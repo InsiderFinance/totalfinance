@@ -54,6 +54,7 @@ server.
 - [Technical indicators (all 335)](./guides/ta-indicators.md)
 - [TA warmup semantics](./guides/ta-warmup.md)
 - [TA-Lib / pandas-ta compatibility](./guides/ta-compatibility.md)
+- [Technical-analysis gaps compared with TAAPI — library and service boundaries](./reviews/taapi-library-gaps-2026-12-01.md)
 - [Live/streaming TA charts](./guides/ta-live-charts.md)
 - [MCP server](./guides/mcp.md)
 - [Command line (`totalfinance`)](./guides/cli.md)

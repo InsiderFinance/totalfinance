@@ -1,10 +1,10 @@
 {
   "version": 1,
   "summary": {
-    "surfaces": 276,
+    "surfaces": 277,
     "byClass": {
       "current-runnable": 95,
-      "future-target": 88,
+      "future-target": 89,
       "generated": 82,
       "formula-notation": 1,
       "historical": 8,
@@ -12,7 +12,7 @@
     },
     "executableFences": 4708,
     "checkedUnderTruthfulness": 177,
-    "checkedUnderVocabulary": 88,
+    "checkedUnderVocabulary": 89,
     "shippedNamesWatched": 10110,
     "documentedExceptions": 9,
     "findings": 0
@@ -769,6 +769,13 @@
     },
     {
       "path": "docs/reviews/sector-performance-readiness.md",
+      "class": "future-target",
+      "owner": "human",
+      "rule": "vocabulary",
+      "codeFences": 0
+    },
+    {
+      "path": "docs/reviews/taapi-library-gaps-2026-12-01.md",
       "class": "future-target",
       "owner": "human",
       "rule": "vocabulary",
