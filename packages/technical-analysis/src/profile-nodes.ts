@@ -30,7 +30,10 @@ export interface HighVolumeNodeReport {
   diagnostics: { warnings: QuantWarning[] };
 }
 
-/** Positive local peaks by price. A flat-topped peak is one node; the fraction is relative to the largest bin. */
+/**
+ * Positive local peaks by price. A flat-topped peak is one node; bins within a relative 1e-9 of the
+ * largest bin count as equal. The fraction is relative to the largest bin.
+ */
 export function highVolumeNodes(input: HighVolumeNodesInput): HighVolumeNodeReport {
   const name = 'highVolumeNodes';
   requireArgumentObject(name, 'input', input);
@@ -94,27 +97,30 @@ export function highVolumeNodes(input: HighVolumeNodesInput): HighVolumeNodeRepo
   const { singlePrice, profile, window } = buildProfile();
   const buckets = profile.bins;
   const largest = buckets.reduce((peak, b) => Math.max(peak, b.volume), 0);
+  // Bin volumes come from floating-point overlap fractions. Treat volumes within a relative 1e-9 of
+  // the largest bin as equal, so rounding noise cannot split a flat plateau into a false peak.
+  const tolerance = largest * 1e-9;
   const nodes: HighVolumeNodeReport['nodes'] = [];
   for (let i = 0; i < buckets.length; i++) {
     const first = i,
       peak = buckets[i]!.volume;
-    while (i + 1 < buckets.length && buckets[i + 1]!.volume === peak) i++;
+    let peakBinVolume = peak,
+      volume = peak;
+    while (i + 1 < buckets.length && Math.abs(buckets[i + 1]!.volume - peak) <= tolerance) {
+      i++;
+      peakBinVolume = Math.max(peakBinVolume, buckets[i]!.volume);
+      volume += buckets[i]!.volume;
+    }
     if (
-      peak <= 0 ||
-      peak < minimumPeakFraction * largest ||
-      (buckets[first - 1]?.volume ?? 0) >= peak ||
-      (buckets[i + 1]?.volume ?? 0) >= peak
+      peak <= tolerance ||
+      peak < minimumPeakFraction * largest - tolerance ||
+      (buckets[first - 1]?.volume ?? 0) >= peak - tolerance ||
+      (buckets[i + 1]?.volume ?? 0) >= peak - tolerance
     )
       continue;
     const low = singlePrice ?? buckets[first]!.low,
       high = singlePrice ?? buckets[i]!.high;
-    nodes.push({
-      low,
-      high,
-      midpoint: low / 2 + high / 2,
-      peakBinVolume: peak,
-      volume: peak * (i - first + 1),
-    });
+    nodes.push({ low, high, midpoint: low / 2 + high / 2, peakBinVolume, volume });
   }
   const result: HighVolumeNodeReport = {
     nodes,

@@ -156,7 +156,10 @@ interface FibonacciSwing {
   end: Pivot;
   levels: FibLevel[];
 }
-/** Largest chronological high/low move in the trailing window. Ties keep the earliest completed move. */
+/**
+ * Largest chronological high/low move in the trailing window. Ties keep the earliest completed move.
+ * The selection is an as-of snapshot: a later bar can extend the swing's end or replace the swing.
+ */
 export function fibonacciSwingRetracement(
   input: FibonacciSwingInput,
 ): ChartStudyReport<
@@ -233,7 +236,11 @@ interface TrendlineRules extends PivotWindow {
   source: 'wick' | 'close';
   tolerance: TouchTolerance;
 }
-/** Ranked pivot lines as of the final supplied bar, with observed touch prices and confirmation time. */
+/**
+ * Ranked unbroken pivot lines as of the final supplied bar, with observed touch prices and confirmation
+ * time. A confirmed pivot or a close beyond the adverse tolerance after the first anchor discards a
+ * line. The report is an as-of snapshot: replay it bar by bar for point-in-time backtests.
+ */
 export function trendlineEvidence(
   input: TrendlineEvidenceInput,
 ): ChartStudyReport<TouchedTrendline[], TrendlineRules> {
@@ -307,6 +314,13 @@ export function trendlineEvidence(
           if (k === j || Math.abs(deviation) <= distance) touches.push(p);
         }
         if (broken || touches.length < minimumTouches) continue;
+        // A close beyond the adverse tolerance anywhere after the first anchor breaks the rail, even
+        // before a new pivot forms there. A falling knife never confirms a pivot below support.
+        for (let k = start.index + 1; k < bars.length && !broken; k++) {
+          const deviation = bars[k]!.close - (start.price + slopePerBar * (k - start.index));
+          broken = (side === 'support' ? -deviation : deviation) > distances[k]!;
+        }
+        if (broken) continue;
         const key = side + ':' + touches.map((p) => p.index).join(',');
         if (seen.has(key)) continue;
         // The rail itself needs both anchors; the minimum number of touches must also be observable.
@@ -345,13 +359,35 @@ export function trendlineEvidence(
   });
 }
 
-/** ZigZag pivots with calendar timestamps and comparisons to the previous pivot of the same kind. */
-export function zigzagStructure(input: { bars: readonly TimeBar[]; deviation: number }) {
+export interface ZigZagStructurePivot extends ChartInstant {
+  kind: 'high' | 'low';
+  price: number;
+  /**
+   * Bar whose reversal first confirmed this pivot. Act on the pivot at this bar, never at the pivot's
+   * own bar. `null` while the pivot is provisional.
+   */
+  confirmedAt: ChartInstant | null;
+  /** One-based position in the alternating sequence. */
+  number: number;
+  /** Price compared with the previous pivot of the same kind. */
+  comparison: 'first' | 'higher' | 'lower' | 'equal';
+  /** True only for the final pivot, which a larger move can still extend. */
+  provisional: boolean;
+}
+
+/**
+ * ZigZag pivots with calendar timestamps, confirmation bars and comparisons to the previous pivot of
+ * the same kind. A pivot and its comparison become knowable at `confirmedAt`.
+ */
+export function zigzagStructure(input: {
+  bars: readonly TimeBar[];
+  deviation: number;
+}): ChartStudyReport<ZigZagStructurePivot[], { deviation: number }> {
   const name = 'zigzagStructure';
   validateChartInput(name, input, ['deviation']);
   const report = zigzag(input.bars, { deviation: input.deviation });
   let high: number | undefined, low: number | undefined;
-  const value = report.pivots.map((p, i) => {
+  const value = report.pivots.map((p, i): ZigZagStructurePivot => {
     const previous = p.kind === 'high' ? high : low;
     const comparison =
       previous === undefined
@@ -364,8 +400,10 @@ export function zigzagStructure(input: { bars: readonly TimeBar[]; deviation: nu
     if (p.kind === 'high') high = p.price;
     else low = p.price;
     return {
-      ...p,
       ...instant(input.bars, p.index),
+      kind: p.kind,
+      price: p.price,
+      confirmedAt: p.confirmedIndex === null ? null : instant(input.bars, p.confirmedIndex),
       number: i + 1,
       comparison,
       provisional: report.provisional && i === report.pivots.length - 1,

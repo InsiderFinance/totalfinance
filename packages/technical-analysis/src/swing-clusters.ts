@@ -13,3 +13,31 @@ export function swingClusters(points: SwingPoint[], tolerance: number) {
   }
   return levels.sort((a, b) => b.members.length - a.members.length);
 }
+
+/**
+ * Cluster swings in confirmation (index) order. Each swing joins the existing cluster whose running
+ * centroid is nearest and within the relative tolerance, else it starts a new cluster. Later swings
+ * never move earlier members, so a cluster with members up to bar t is reproducible from bars up to
+ * t. Clusters are returned in creation order.
+ */
+export function causalSwingClusters(points: readonly SwingPoint[], tolerance: number) {
+  const ordered = [...points].sort((a, b) => a.index - b.index);
+  const levels: { price: number; members: SwingPoint[] }[] = [];
+  for (const point of ordered) {
+    let nearest: (typeof levels)[number] | undefined;
+    for (const level of levels) {
+      const distance = Math.abs(point.price - level.price);
+      if (
+        distance <= tolerance * Math.abs(level.price) &&
+        (nearest === undefined || distance < Math.abs(point.price - nearest.price))
+      )
+        nearest = level;
+    }
+    if (nearest === undefined) levels.push({ price: point.price, members: [point] });
+    else {
+      nearest.price = nearest.price + (point.price - nearest.price) / (nearest.members.length + 1);
+      nearest.members.push(point);
+    }
+  }
+  return levels;
+}

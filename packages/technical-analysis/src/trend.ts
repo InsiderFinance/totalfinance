@@ -1409,6 +1409,11 @@ export interface ZigZagPivot {
   index: number;
   price: number;
   kind: 'high' | 'low';
+  /**
+   * Bar whose high or low first completed the reversal away from this pivot, so the pivot is
+   * knowable at that bar's close. `null` for the provisional final pivot.
+   */
+  confirmedIndex: number | null;
 }
 
 /** ZigZag report (Law 2): the pivot list plus the applied conventions and diagnostics. */
@@ -1424,8 +1429,12 @@ export interface ZigZagReport {
 
 /**
  * ZigZag pivots: alternating swing highs and lows that each reverse price by at least `deviation`%.
- * The last pivot is provisional — a larger move can still extend the final leg — so it is flagged via
- * `provisional`. ZigZag repaints by nature; it is a batch utility, not a streaming indicator.
+ * Each confirmed pivot records `confirmedIndex`, the bar that completed its reversal. A backtest acts
+ * on a pivot at that bar, not at the pivot's own bar. A bar cannot both set an extreme and confirm a
+ * reversal away from it, because a bar's high and low have no known order; equal extremes keep the
+ * earliest bar. The last pivot is provisional — a larger move can still extend the final leg — so it
+ * is flagged via `provisional`. ZigZag repaints by nature; it is a batch utility, not a streaming
+ * indicator.
  */
 export function zigzag(bars: ArrayLike<BarInput>, parameters: ZigZagParameters): ZigZagReport {
   requireArgumentArray('zigzag', 'bars', bars);
@@ -1453,47 +1462,47 @@ export function zigzag(bars: ArrayLike<BarInput>, parameters: ZigZagParameters):
   for (let i = 1; i < bars.length; i++) {
     const b = bars[i]!;
     if (dir === 0) {
-      // anchor running high & low from bar 0; the first confirmed pivot is whichever extreme
-      // price retraces away from by at least the threshold
-      if (b.high >= extremeHigh) {
+      // Anchor the running high and low from bar 0. The first confirmed pivot is whichever earlier
+      // extreme this bar moves away from by at least the threshold.
+      if (b.high > extremeHigh) {
         extremeHigh = b.high;
         extremeHighIdx = i;
       }
-      if (b.low <= extremeLow) {
+      if (b.low < extremeLow) {
         extremeLow = b.low;
         extremeLowIdx = i;
       }
-      if (b.low <= extremeHigh * (1 - thr)) {
-        pivots.push({ index: extremeHighIdx, price: extremeHigh, kind: 'high' });
+      if (extremeHighIdx < i && b.low <= extremeHigh * (1 - thr)) {
+        pivots.push({ index: extremeHighIdx, price: extremeHigh, kind: 'high', confirmedIndex: i });
         dir = -1;
         extremeLow = b.low;
         extremeIdx = i;
-      } else if (b.high >= extremeLow * (1 + thr)) {
-        pivots.push({ index: extremeLowIdx, price: extremeLow, kind: 'low' });
+      } else if (extremeLowIdx < i && b.high >= extremeLow * (1 + thr)) {
+        pivots.push({ index: extremeLowIdx, price: extremeLow, kind: 'low', confirmedIndex: i });
         dir = 1;
         extremeHigh = b.high;
         extremeIdx = i;
       }
     } else if (dir === 1) {
-      // seeking a swing high: track the running high, confirm it on a downward reversal
-      if (b.high >= extremeHigh) {
+      // Seeking a swing high: track the running high and confirm it on a later downward reversal.
+      if (b.high > extremeHigh) {
         extremeHigh = b.high;
         extremeIdx = i;
       }
-      if (b.low <= extremeHigh * (1 - thr)) {
-        pivots.push({ index: extremeIdx, price: extremeHigh, kind: 'high' });
+      if (extremeIdx < i && b.low <= extremeHigh * (1 - thr)) {
+        pivots.push({ index: extremeIdx, price: extremeHigh, kind: 'high', confirmedIndex: i });
         dir = -1;
         extremeLow = b.low;
         extremeIdx = i;
       }
     } else {
-      // seeking a swing low: track the running low, confirm it on an upward reversal
-      if (b.low <= extremeLow) {
+      // Seeking a swing low: track the running low and confirm it on a later upward reversal.
+      if (b.low < extremeLow) {
         extremeLow = b.low;
         extremeIdx = i;
       }
-      if (b.high >= extremeLow * (1 + thr)) {
-        pivots.push({ index: extremeIdx, price: extremeLow, kind: 'low' });
+      if (extremeIdx < i && b.high >= extremeLow * (1 + thr)) {
+        pivots.push({ index: extremeIdx, price: extremeLow, kind: 'low', confirmedIndex: i });
         dir = 1;
         extremeHigh = b.high;
         extremeIdx = i;
@@ -1503,10 +1512,10 @@ export function zigzag(bars: ArrayLike<BarInput>, parameters: ZigZagParameters):
   // close out with the provisional final extreme
   let provisional = false;
   if (dir === 1) {
-    pivots.push({ index: extremeIdx, price: extremeHigh, kind: 'high' });
+    pivots.push({ index: extremeIdx, price: extremeHigh, kind: 'high', confirmedIndex: null });
     provisional = true;
   } else if (dir === -1) {
-    pivots.push({ index: extremeIdx, price: extremeLow, kind: 'low' });
+    pivots.push({ index: extremeIdx, price: extremeLow, kind: 'low', confirmedIndex: null });
     provisional = true;
   }
   return report(pivots, provisional);

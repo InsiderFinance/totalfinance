@@ -10,7 +10,7 @@ import {
 import { instant, requireChartBars, type ChartInstant } from './chart-data.js';
 import { swings, type SwingPoint } from './price-action.js';
 import type { TimeBar } from './resample.js';
-import { swingClusters } from './swing-clusters.js';
+import { causalSwingClusters } from './swing-clusters.js';
 import { rsi } from './rsi.js';
 import { cmo } from './oscillators.js';
 import { requireInRange, requireOneOf, requirePeriod } from './validate.js';
@@ -45,7 +45,12 @@ export interface SupportResistanceEvidenceReport {
   diagnostics: { warnings: QuantWarning[] };
 }
 
-/** Final as-of clusters. A final centroid is tested for closing breaks only once all its members are confirmed. */
+/**
+ * Support and resistance clusters built in confirmation order, so later swings never regroup earlier
+ * ones. A level's price is the mean of its members and becomes knowable at `confirmedAt`, when its
+ * last member is confirmed. Breaks are tested from that bar. A level reported with `confirmedAt` at or
+ * before bar t has the same price, members and confirmation in a report computed from bars up to t.
+ */
 export function supportResistanceEvidence(
   input: SupportResistanceEvidenceInput,
 ): SupportResistanceEvidenceReport {
@@ -61,8 +66,7 @@ export function supportResistanceEvidence(
   const close = bars.at(-1)?.close;
   function add(points: SwingPoint[], origin: Side): void {
     if (close === undefined) return;
-    for (const { price, members } of swingClusters(points, toleranceFraction)) {
-      members.sort((a, b) => a.index - b.index);
+    for (const { price, members } of causalSwingClusters(points, toleranceFraction)) {
       const lastPivot = members.at(-1)!.index;
       const confirmed = lastPivot + strength;
       let lastTouch = instant(bars, lastPivot);
