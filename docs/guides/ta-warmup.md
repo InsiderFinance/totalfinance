@@ -1,12 +1,12 @@
 # TotalFinance indicator warmup / lookahead / displacement
 
-Warmup is the number of leading bars before the first real value, measured at the canonical parameters shown (via `indicator.explain(...).diagnostics.warmup`). 342 indicators.
+Warmup is the number of leading bars before the first real value, measured at the canonical parameters shown (via `indicator.explain(...).diagnostics.warmup`). 351 indicators.
 
 **Lookahead: none.** Batch output is derived from a left-to-right stream, so no value depends on a future bar — causality is structural across the whole catalog.
 
 **Plot alignment.** Williams Alligator returns the delayed jaw, teeth and lips at their plotted bars. Set all three offsets to zero for the current averages. Ichimoku leading spans and classic DPO use observation-time alignment, with any display offset applied downstream.
 
-## transform (14)
+## transform (15)
 
 | Indicator           | Inputs | Warmup | Canonical parameters           |
 | ------------------- | ------ | ------ | ------------------------------ |
@@ -17,6 +17,7 @@ Warmup is the number of leading bars before the first real value, measured at th
 | `logReturns`        | series | 1      | —                              |
 | `lowerShadow`       | bars   | 0      | —                              |
 | `medianPrice`       | bars   | 0      | —                              |
+| `openingMarubozu`   | bars   | 0      | —                              |
 | `realBody`          | bars   | 0      | —                              |
 | `returns`           | series | 1      | —                              |
 | `rollingVolatility` | series | 14     | `period=14, annualization=252` |
@@ -65,7 +66,7 @@ Warmup is the number of leading bars before the first real value, measured at th
 | `wma`                     | series | 13     | `period=14`                                                         |
 | `zlema`                   | series | 13     | `period=14`                                                         |
 
-## momentum (59)
+## momentum (60)
 
 | Indicator                   | Inputs | Warmup | Canonical parameters                                                                                                                                                                   |
 | --------------------------- | ------ | ------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -100,6 +101,7 @@ Warmup is the number of leading bars before the first real value, measured at th
 | `momentum`                  | series | 14     | `period=14`                                                                                                                                                                            |
 | `pgo`                       | bars   | 13     | `period=14`                                                                                                                                                                            |
 | `ppo`                       | series | 33     | `fast=12, slow=26, signal=9`                                                                                                                                                           |
+| `priceDirectionBalance`     | series | 5      | `period=5`                                                                                                                                                                             |
 | `projectionOscillator`      | bars   | 13     | `period=14`                                                                                                                                                                            |
 | `psychologicalLine`         | series | 14     | `period=14`                                                                                                                                                                            |
 | `pvo`                       | bars   | 33     | `fast=12, slow=26, signal=9`                                                                                                                                                           |
@@ -249,31 +251,36 @@ Warmup is the number of leading bars before the first real value, measured at th
 | `htTrendMode` | series | 6      | —                    |
 | `msw`         | series | 14     | `period=14`          |
 
-## math (21)
+## math (26)
 
-| Indicator   | Inputs | Warmup | Canonical parameters |
-| ----------- | ------ | ------ | -------------------- |
-| `acos`      | series | 0      | —                    |
-| `add`       | pair   | 0      | —                    |
-| `asin`      | series | 0      | —                    |
-| `atan`      | series | 0      | —                    |
-| `ceil`      | series | 0      | —                    |
-| `cos`       | series | 0      | —                    |
-| `cosh`      | series | 0      | —                    |
-| `crossany`  | pair   | 0      | —                    |
-| `crossover` | pair   | 0      | —                    |
-| `div`       | pair   | 0      | —                    |
-| `exp`       | series | 0      | —                    |
-| `floor`     | series | 0      | —                    |
-| `ln`        | series | 0      | —                    |
-| `log10`     | series | 0      | —                    |
-| `mult`      | pair   | 0      | —                    |
-| `sin`       | series | 0      | —                    |
-| `sinh`      | series | 0      | —                    |
-| `sqrt`      | series | 0      | —                    |
-| `sub`       | pair   | 0      | —                    |
-| `tan`       | series | 0      | —                    |
-| `tanh`      | series | 0      | —                    |
+| Indicator          | Inputs | Warmup | Canonical parameters |
+| ------------------ | ------ | ------ | -------------------- |
+| `abs`              | series | 0      | —                    |
+| `acos`             | series | 0      | —                    |
+| `add`              | pair   | 0      | —                    |
+| `asin`             | series | 0      | —                    |
+| `atan`             | series | 0      | —                    |
+| `ceil`             | series | 0      | —                    |
+| `cos`              | series | 0      | —                    |
+| `cosh`             | series | 0      | —                    |
+| `crossany`         | pair   | 0      | —                    |
+| `crossover`        | pair   | 0      | —                    |
+| `degreesToRadians` | series | 0      | —                    |
+| `div`              | pair   | 0      | —                    |
+| `exp`              | series | 0      | —                    |
+| `floor`            | series | 0      | —                    |
+| `ln`               | series | 0      | —                    |
+| `log10`            | series | 0      | —                    |
+| `mult`             | pair   | 0      | —                    |
+| `radiansToDegrees` | series | 0      | —                    |
+| `round`            | series | 0      | —                    |
+| `sin`              | series | 0      | —                    |
+| `sinh`             | series | 0      | —                    |
+| `sqrt`             | series | 0      | —                    |
+| `sub`              | pair   | 0      | —                    |
+| `tan`              | series | 0      | —                    |
+| `tanh`             | series | 0      | —                    |
+| `trunc`            | series | 0      | —                    |
 
 ## performance (1)
 
@@ -281,49 +288,51 @@ Warmup is the number of leading bars before the first real value, measured at th
 | ---------- | ------ | ------ | -------------------- |
 | `drawdown` | series | 0      | —                    |
 
-## statistic (39)
+## statistic (41)
 
-| Indicator            | Inputs | Warmup | Canonical parameters                |
-| -------------------- | ------ | ------ | ----------------------------------- |
-| `barSince`           | series | 0      | —                                   |
-| `beta`               | pair   | 14     | `period=14`                         |
-| `change`             | series | 14     | `period=14`                         |
-| `correl`             | pair   | 13     | `period=14`                         |
-| `covariance`         | pair   | 13     | `period=14, sample=true`            |
-| `cum`                | series | 0      | —                                   |
-| `diff`               | series | 14     | `period=14`                         |
-| `entropy`            | series | 13     | `period=14`                         |
-| `fractionalChange`   | series | 14     | `period=14`                         |
-| `highestBars`        | series | 13     | `period=14`                         |
-| `kurtosis`           | series | 13     | `period=14`                         |
-| `lag`                | series | 14     | `period=14`                         |
-| `lowestBars`         | series | 13     | `period=14`                         |
-| `mad`                | series | 13     | `period=14`                         |
-| `normalize`          | series | 13     | `period=14`                         |
-| `percentRank`        | series | 13     | `period=14`                         |
-| `rescale`            | series | 13     | `period=14, min=0, max=0.2`         |
-| `rollingBeta`        | pair   | 14     | `period=14`                         |
-| `rollingCorrelation` | pair   | 13     | `period=14`                         |
-| `rollingMax`         | series | 13     | `period=14`                         |
-| `rollingMaxIndex`    | series | 13     | `period=14`                         |
-| `rollingMean`        | series | 13     | `period=14`                         |
-| `rollingMedian`      | series | 13     | `period=14`                         |
-| `rollingMin`         | series | 13     | `period=14`                         |
-| `rollingMinIndex`    | series | 13     | `period=14`                         |
-| `rollingMinMax`      | series | 13     | `period=14`                         |
-| `rollingMinMaxIndex` | series | 13     | `period=14`                         |
-| `rollingQuantile`    | series | 13     | `period=14, quantile=0.5`           |
-| `rollingRank`        | series | 13     | `period=14`                         |
-| `rollingRegression`  | pair   | 13     | `period=14`                         |
-| `rollingSum`         | series | 13     | `period=14`                         |
-| `rSquared`           | pair   | 13     | `period=14`                         |
-| `shift`              | series | 14     | `period=14`                         |
-| `skew`               | series | 13     | `period=14`                         |
-| `standardError`      | series | 13     | `period=14`                         |
-| `tosStdevAll`        | series | 13     | `period=14, stds=[1,2,3], ddof=1`   |
-| `valueWhen`          | pair   | 0      | `occurrence=0`                      |
-| `winsorize`          | series | 13     | `period=14, lower=0.05, upper=0.95` |
-| `zScore`             | series | 13     | `period=14`                         |
+| Indicator                 | Inputs | Warmup | Canonical parameters                |
+| ------------------------- | ------ | ------ | ----------------------------------- |
+| `barSince`                | series | 0      | —                                   |
+| `beta`                    | pair   | 14     | `period=14`                         |
+| `change`                  | series | 14     | `period=14`                         |
+| `correl`                  | pair   | 13     | `period=14`                         |
+| `covariance`              | pair   | 13     | `period=14, sample=true`            |
+| `cum`                     | series | 0      | —                                   |
+| `diff`                    | series | 14     | `period=14`                         |
+| `entropy`                 | series | 13     | `period=14`                         |
+| `fractionalChange`        | series | 14     | `period=14`                         |
+| `highestBars`             | series | 13     | `period=14`                         |
+| `kurtosis`                | series | 13     | `period=14`                         |
+| `lag`                     | series | 14     | `period=14`                         |
+| `lowestBars`              | series | 13     | `period=14`                         |
+| `mad`                     | series | 13     | `period=14`                         |
+| `normalize`               | series | 13     | `period=14`                         |
+| `percentRank`             | series | 13     | `period=14`                         |
+| `priceDeviationFromMean`  | series | 4      | `period=5`                          |
+| `regressionStandardError` | series | 13     | `period=14`                         |
+| `rescale`                 | series | 13     | `period=14, min=0, max=0.2`         |
+| `rollingBeta`             | pair   | 14     | `period=14`                         |
+| `rollingCorrelation`      | pair   | 13     | `period=14`                         |
+| `rollingMax`              | series | 13     | `period=14`                         |
+| `rollingMaxIndex`         | series | 13     | `period=14`                         |
+| `rollingMean`             | series | 13     | `period=14`                         |
+| `rollingMedian`           | series | 13     | `period=14`                         |
+| `rollingMin`              | series | 13     | `period=14`                         |
+| `rollingMinIndex`         | series | 13     | `period=14`                         |
+| `rollingMinMax`           | series | 13     | `period=14`                         |
+| `rollingMinMaxIndex`      | series | 13     | `period=14`                         |
+| `rollingQuantile`         | series | 13     | `period=14, quantile=0.5`           |
+| `rollingRank`             | series | 13     | `period=14`                         |
+| `rollingRegression`       | pair   | 13     | `period=14`                         |
+| `rollingSum`              | series | 13     | `period=14`                         |
+| `rSquared`                | pair   | 13     | `period=14`                         |
+| `shift`                   | series | 14     | `period=14`                         |
+| `skew`                    | series | 13     | `period=14`                         |
+| `standardError`           | series | 13     | `period=14`                         |
+| `tosStdevAll`             | series | 13     | `period=14, stds=[1,2,3], ddof=1`   |
+| `valueWhen`               | pair   | 0      | `occurrence=0`                      |
+| `winsorize`               | series | 13     | `period=14, lower=0.05, upper=0.95` |
+| `zScore`                  | series | 13     | `period=14`                         |
 
 ## candlestick (65)
 

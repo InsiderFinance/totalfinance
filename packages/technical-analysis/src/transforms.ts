@@ -349,3 +349,5 @@ export const heikinAshi = withBuiltinMetadata(
 );
 
 export { MapBarStream, TrueRangeStream, GapStream, HeikinAshiStream };
+
+export { openingMarubozu } from './named-studies.js';

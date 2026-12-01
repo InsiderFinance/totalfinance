@@ -34,3 +34,5 @@ export { acceleratorOscillator, type AcceleratorOscillatorParameters } from './n
 export { mcClellanOscillator, type McClellanOscillatorParameters } from './named-studies.js';
 
 export * from './breadth.js';
+
+export { priceDirectionBalance } from './named-studies.js';

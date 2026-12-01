@@ -14,3 +14,5 @@ export * from './volume-core.js';
 export * from './volume-ext.js';
 
 export * from './profile-nodes.js';
+
+export * from './candle-volume.js';

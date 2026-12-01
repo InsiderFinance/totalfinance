@@ -1,4 +1,13 @@
-import { ErrorCode, InputError, requireFiniteFields } from '@totalfinance/core';
+import {
+  assertFiniteValue,
+  CONVENTIONS_VERSION,
+  ensureKnownKeys,
+  requireArgumentObject,
+  type QuantWarning,
+  ErrorCode,
+  InputError,
+  requireFiniteFields,
+} from '@totalfinance/core';
 import type { TimeBar } from './resample.js';
 import { requireBars } from './validate.js';
 
@@ -28,4 +37,34 @@ export function requireChartBars(bars: readonly TimeBar[], name: string): void {
         { code: ErrorCode.InputOutOfRange, context: { index } },
       );
   }
+}
+
+/** Shared validation and result conventions for timestamped chart reports. */
+export function validateChartInput(
+  name: string,
+  input: { bars: readonly TimeBar[] },
+  keys: readonly string[],
+): void {
+  requireArgumentObject(name, 'input', input);
+  ensureKnownKeys(name, 'input', input, ['bars', ...keys]);
+  requireChartBars(input.bars, name);
+}
+
+export interface ChartStudyReport<Value, Assumptions> {
+  value: Value;
+  assumptions: Assumptions & { conventionsVersion: string };
+  diagnostics: { warnings: QuantWarning[] };
+}
+export function chartStudyReport<V, A extends object>(
+  name: string,
+  value: V,
+  assumptions: A,
+): ChartStudyReport<V, A> {
+  const result = {
+    value,
+    assumptions: { ...assumptions, conventionsVersion: CONVENTIONS_VERSION },
+    diagnostics: { warnings: [] },
+  };
+  assertFiniteValue(name, result);
+  return result;
 }

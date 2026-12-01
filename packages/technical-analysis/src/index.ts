@@ -418,6 +418,11 @@ export {
   acos,
   asin,
   atan,
+  abs,
+  round,
+  trunc,
+  degreesToRadians,
+  radiansToDegrees,
   ceil,
   cos,
   cosh,
@@ -498,6 +503,8 @@ export {
   rescale,
   rollingMedian,
   rollingMeanAbsoluteDeviation,
+  regressionStandardError,
+  priceDeviationFromMean,
   standardError,
   rollingRank,
   percentRank,
@@ -839,3 +846,20 @@ export type { ChartInstant } from './chart-data.js';
 export * from './profile-nodes.js';
 
 export * from './breadth.js';
+
+export * from './gap-history.js';
+
+export * from './chart-swings.js';
+
+export * from './candle-volume.js';
+
+export {
+  sessionRangeHistory,
+  type CalendarAnchor,
+  type SessionAssignment,
+  type SessionRangeInput,
+  type SessionRangePoint,
+  type ObservedRange,
+} from './session-history.js';
+
+export type { ChartStudyReport } from './chart-data.js';

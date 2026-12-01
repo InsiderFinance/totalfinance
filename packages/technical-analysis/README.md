@@ -53,7 +53,7 @@ Indicators are addressable by their TotalFinance name and by common TA-Lib / Tra
 
 ## API
 
-`@insiderfinance/totalfinance/technical-analysis` exposes **411** runtime exports (**696** including types) across 32 entrypoints (`.`, `./aliases`, `./bands`, `./bars`, `./candle-aliases`, `./candle-talib`, `./candlesticks`, `./chart-types`, `./cycle`, `./divergence`, `./features`, `./framework`, `./macd`, `./math`, `./microstructure`, `./momentum`, `./moving-averages`, `./oscillators`, `./overlap`, `./pipeline`, `./price-action`, `./registry`, `./resample`, `./rsi`, `./series`, `./signal`, `./statistics`, `./transforms`, `./trend`, `./volatility`, `./volume`, `./warmup`). See the generated [`etc/technical-analysis.api.md`](https://github.com/InsiderFinance/totalfinance/blob/main/packages/technical-analysis/etc/technical-analysis.api.md) for the full surface.
+`@insiderfinance/totalfinance/technical-analysis` exposes **430** runtime exports (**731** including types) across 32 entrypoints (`.`, `./aliases`, `./bands`, `./bars`, `./candle-aliases`, `./candle-talib`, `./candlesticks`, `./chart-types`, `./cycle`, `./divergence`, `./features`, `./framework`, `./macd`, `./math`, `./microstructure`, `./momentum`, `./moving-averages`, `./oscillators`, `./overlap`, `./pipeline`, `./price-action`, `./registry`, `./resample`, `./rsi`, `./series`, `./signal`, `./statistics`, `./transforms`, `./trend`, `./volatility`, `./volume`, `./warmup`). See the generated [`etc/technical-analysis.api.md`](https://github.com/InsiderFinance/totalfinance/blob/main/packages/technical-analysis/etc/technical-analysis.api.md) for the full surface.
 
 ## License
 

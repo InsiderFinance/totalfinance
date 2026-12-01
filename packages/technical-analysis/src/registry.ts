@@ -364,6 +364,7 @@ type Entry = [name: string, indicator: AnyIndicator, metadata: BuiltinIndicatorM
 
 const BUILTINS: Record<IndicatorCategory, Entry[]> = {
   transform: [
+    ['openingMarubozu', studies.openingMarubozu, builtinMetadata.openingMarubozuMetadata],
     ['typicalPrice', transforms.typicalPrice, builtinMetadata.typicalPriceMetadata],
     ['medianPrice', transforms.medianPrice, builtinMetadata.medianPriceMetadata],
     ['weightedClose', transforms.weightedClose, builtinMetadata.weightedCloseMetadata],
@@ -429,6 +430,11 @@ const BUILTINS: Record<IndicatorCategory, Entry[]> = {
     ['rollingAnchoredVwap', ovx.rollingAnchoredVwap, builtinMetadata.rollingAnchoredVwapMetadata],
   ],
   momentum: [
+    [
+      'priceDirectionBalance',
+      studies.priceDirectionBalance,
+      builtinMetadata.priceDirectionBalanceMetadata,
+    ],
     [
       'mcClellanOscillator',
       studies.mcClellanOscillator,
@@ -663,6 +669,16 @@ const BUILTINS: Record<IndicatorCategory, Entry[]> = {
     ['rescale', fx.rescale, builtinMetadata.rescaleMetadata],
     ['rollingMedian', fx.rollingMedian, builtinMetadata.rollingMedianMetadata],
     ['mad', fx.rollingMeanAbsoluteDeviation, builtinMetadata.madMetadata],
+    [
+      'regressionStandardError',
+      fx.regressionStandardError,
+      builtinMetadata.regressionStandardErrorMetadata,
+    ],
+    [
+      'priceDeviationFromMean',
+      fx.priceDeviationFromMean,
+      builtinMetadata.priceDeviationFromMeanMetadata,
+    ],
     ['standardError', fx.standardError, builtinMetadata.standardErrorMetadata],
     ['rollingRank', fx.rollingRank, builtinMetadata.rollingRankMetadata],
     ['percentRank', fx.percentRank, builtinMetadata.percentRankMetadata],
@@ -689,6 +705,11 @@ const BUILTINS: Record<IndicatorCategory, Entry[]> = {
     ['acos', math.acos, builtinMetadata.acosMetadata],
     ['asin', math.asin, builtinMetadata.asinMetadata],
     ['atan', math.atan, builtinMetadata.atanMetadata],
+    ['abs', math.abs, builtinMetadata.absMetadata],
+    ['round', math.round, builtinMetadata.roundMetadata],
+    ['trunc', math.trunc, builtinMetadata.truncMetadata],
+    ['degreesToRadians', math.degreesToRadians, builtinMetadata.degreesToRadiansMetadata],
+    ['radiansToDegrees', math.radiansToDegrees, builtinMetadata.radiansToDegreesMetadata],
     ['ceil', math.ceil, builtinMetadata.ceilMetadata],
     ['cos', math.cos, builtinMetadata.cosMetadata],
     ['cosh', math.cosh, builtinMetadata.coshMetadata],

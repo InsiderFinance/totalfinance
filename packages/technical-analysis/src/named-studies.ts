@@ -11,6 +11,7 @@ import {
   type SnapshotState,
   type TechnicalAnalysisSnapshot,
 } from './framework.js';
+import { difference } from './features-ext.js';
 import { ema, rma, sma } from './moving-averages.js';
 import { rollingMax, rollingMin, rollingMinMax, rollingSum } from './statistics.js';
 import { requireSnapshotArrayCardinality } from './snapshot-cardinality.js';
@@ -103,7 +104,12 @@ function composedStudy<P extends object, I, O>(
       },
       next(input) {
         if (metadata.inputs === 'bars') requireBar(input, name, 'bar');
-        else requireFinite(input as number, name, 'netAdvances');
+        else
+          requireFinite(
+            input as number,
+            name,
+            name === 'mcClellanOscillator' ? 'netAdvances' : 'value',
+          );
         value = calculate(input);
         return value;
       },
@@ -132,7 +138,7 @@ export interface StochasticMomentumIndexParameters {
 }
 export interface StochasticMomentumIndexPoint {
   smi: number;
-  signal: number;
+  signal: number | null;
 }
 
 /** Classic Blau SMI in percent of half-range; signal is an EMA of the SMI. */
@@ -179,7 +185,7 @@ export const stochasticMomentumIndex = /* @__PURE__ */ composedStudy<
       const denominator = rangeAgainStream.next(range);
       if (numerator === null || denominator === null) return null;
       const smi = denominator === 0 ? 0 : (numerator / denominator) * 100;
-      return { smi, signal: signalStream.next(smi) ?? NaN };
+      return { smi, signal: signalStream.next(smi) };
     };
   },
 );
@@ -191,7 +197,7 @@ export interface DoubleSmoothedStochasticsParameters {
 }
 export interface DoubleSmoothedStochasticsPoint {
   dss: number;
-  trigger: number;
+  trigger: number | null;
 }
 
 /** Bressert double-smoothed stochastics (0–100) and EMA trigger. */
@@ -234,7 +240,7 @@ export const doubleSmoothedStochastics = /* @__PURE__ */ composedStudy<
       const range = rangeStream.next(first);
       if (range === null) return null;
       const dss = secondStream.next(stochasticPercent(first, range));
-      return dss === null ? null : { dss, trigger: triggerStream.next(dss) ?? NaN };
+      return dss === null ? null : { dss, trigger: triggerStream.next(dss) };
     };
   },
 );
@@ -324,9 +330,9 @@ export interface AverageDailyRangeParameters {
 }
 export interface AverageDailyRangePoint {
   averageRange: number;
-  averageRangePercent: number;
+  averageRangePercent: number | null;
   currentRange: number;
-  rangeUsedPercent: number;
+  rangeUsedPercent: number | null;
 }
 
 /** Average preceding daily high-low range, average range as a percent of each low, and current range usage. */
@@ -355,9 +361,9 @@ export const averageDailyRange = /* @__PURE__ */ composedStudy<
       if (averageRange === null || averageRangePercent === null) return null;
       return {
         averageRange,
-        averageRangePercent,
+        averageRangePercent: Number.isNaN(averageRangePercent) ? null : averageRangePercent,
         currentRange: range,
-        rangeUsedPercent: averageRange === 0 ? NaN : (range / averageRange) * 100,
+        rangeUsedPercent: averageRange === 0 ? null : (range / averageRange) * 100,
       };
     };
   },
@@ -372,9 +378,9 @@ export interface WilliamsAlligatorParameters {
   lipsOffset?: number;
 }
 export interface WilliamsAlligatorPoint {
-  jaw: number;
-  teeth: number;
-  lips: number;
+  jaw: number | null;
+  teeth: number | null;
+  lips: number | null;
 }
 
 /** Williams Alligator jaw, teeth and lips, aligned to the plotted bar using only prior observations. */
@@ -432,7 +438,7 @@ export const williamsAlligator = /* @__PURE__ */ composedStudy<
       const teeth = teethStream.next(median);
       const lips = lipsStream.next(median);
       if (jaw === null && teeth === null && lips === null) return null;
-      return { jaw: jaw ?? NaN, teeth: teeth ?? NaN, lips: lips ?? NaN };
+      return { jaw, teeth, lips };
     };
   },
 );
@@ -473,5 +479,43 @@ export const mcClellanOscillator = /* @__PURE__ */ composedStudy<
       const slow = slowStream.next(net);
       return fast === null || slow === null ? null : fast - slow;
     };
+  },
+);
+
+/** Average direction of consecutive changes, from −1 to 1. */
+export const priceDirectionBalance = /* @__PURE__ */ composedStudy<
+  { period?: number },
+  number,
+  number
+>(
+  'priceDirectionBalance',
+  metadata.priceDirectionBalanceMetadata,
+  () => NaN,
+  (p, use) => {
+    const period = requirePeriod(p.period ?? 5, 'priceDirectionBalance', 'period');
+    const changes = use('change', difference, { period: 1 });
+    const average = use('average', sma, { period });
+    return (value) => {
+      const delta = changes.next(value);
+      return delta === null ? null : average.next(Math.sign(delta));
+    };
+  },
+);
+/** Strict single-candle opening Marubozu. Requires an observed open. */
+export const openingMarubozu = /* @__PURE__ */ composedStudy<
+  Record<string, never>,
+  BarInput & { open: number },
+  number
+>(
+  'openingMarubozu',
+  metadata.openingMarubozuMetadata,
+  () => NaN,
+  () => (bar) => {
+    const open = requireFinite(bar.open, 'openingMarubozu', 'open');
+    return bar.close > open && bar.low === open
+      ? 100
+      : bar.close < open && bar.high === open
+        ? -100
+        : 0;
   },
 );

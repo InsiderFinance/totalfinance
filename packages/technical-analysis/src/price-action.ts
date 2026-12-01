@@ -948,3 +948,16 @@ export * from './price-action-ext.js';
 export * from './chart-patterns.js';
 export * from './level-evidence.js';
 export type { ChartInstant } from './chart-data.js';
+
+export * from './gap-history.js';
+
+export * from './chart-swings.js';
+
+export {
+  sessionRangeHistory,
+  type CalendarAnchor,
+  type SessionAssignment,
+  type SessionRangeInput,
+  type SessionRangePoint,
+  type ObservedRange,
+} from './session-history.js';

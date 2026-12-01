@@ -1,8 +1,8 @@
 # TotalFinance indicator registry
 
-Auto-generated from `@insiderfinance/totalfinance/technical-analysis` — 342 registered indicators.
+Auto-generated from `@insiderfinance/totalfinance/technical-analysis` — 351 registered indicators.
 
-## transform (14)
+## transform (15)
 
 | Indicator           | Inputs | Parameters                | Output                         |
 | ------------------- | ------ | ------------------------- | ------------------------------ |
@@ -13,6 +13,7 @@ Auto-generated from `@insiderfinance/totalfinance/technical-analysis` — 342 re
 | `logReturns`        | series | —                         | number                         |
 | `lowerShadow`       | bars   | —                         | number                         |
 | `medianPrice`       | bars   | —                         | number                         |
+| `openingMarubozu`   | bars   | —                         | number                         |
 | `realBody`          | bars   | —                         | number                         |
 | `returns`           | series | —                         | number                         |
 | `rollingVolatility` | series | `period`, `annualization` | number                         |
@@ -61,7 +62,7 @@ Auto-generated from `@insiderfinance/totalfinance/technical-analysis` — 342 re
 | `wma`                     | series | `period`                                                    | number                      |
 | `zlema`                   | series | `period`                                                    | number                      |
 
-## momentum (59)
+## momentum (60)
 
 | Indicator                   | Inputs | Parameters                                                                                                                                                                       | Output                                                               |
 | --------------------------- | ------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------- |
@@ -96,6 +97,7 @@ Auto-generated from `@insiderfinance/totalfinance/technical-analysis` — 342 re
 | `momentum`                  | series | `period`                                                                                                                                                                         | number                                                               |
 | `pgo`                       | bars   | `period`                                                                                                                                                                         | number                                                               |
 | `ppo`                       | series | `fast`, `slow`, `signal`                                                                                                                                                         | record{histogram, ppo, signal}                                       |
+| `priceDirectionBalance`     | series | `period`                                                                                                                                                                         | number                                                               |
 | `projectionOscillator`      | bars   | `period`                                                                                                                                                                         | record{lower, po, upper}                                             |
 | `psychologicalLine`         | series | `period`                                                                                                                                                                         | number                                                               |
 | `pvo`                       | bars   | `fast`, `slow`, `signal`                                                                                                                                                         | record{histogram, pvo, signal}                                       |
@@ -250,31 +252,36 @@ wrong by √252.
 | `htTrendMode` | series | —                | number                      |
 | `msw`         | series | `period`         | record{lead, sine}          |
 
-## math (21)
+## math (26)
 
-| Indicator   | Inputs | Parameters | Output |
-| ----------- | ------ | ---------- | ------ |
-| `acos`      | series | —          | number |
-| `add`       | pair   | —          | number |
-| `asin`      | series | —          | number |
-| `atan`      | series | —          | number |
-| `ceil`      | series | —          | number |
-| `cos`       | series | —          | number |
-| `cosh`      | series | —          | number |
-| `crossany`  | pair   | —          | number |
-| `crossover` | pair   | —          | number |
-| `div`       | pair   | —          | number |
-| `exp`       | series | —          | number |
-| `floor`     | series | —          | number |
-| `ln`        | series | —          | number |
-| `log10`     | series | —          | number |
-| `mult`      | pair   | —          | number |
-| `sin`       | series | —          | number |
-| `sinh`      | series | —          | number |
-| `sqrt`      | series | —          | number |
-| `sub`       | pair   | —          | number |
-| `tan`       | series | —          | number |
-| `tanh`      | series | —          | number |
+| Indicator          | Inputs | Parameters | Output |
+| ------------------ | ------ | ---------- | ------ |
+| `abs`              | series | —          | number |
+| `acos`             | series | —          | number |
+| `add`              | pair   | —          | number |
+| `asin`             | series | —          | number |
+| `atan`             | series | —          | number |
+| `ceil`             | series | —          | number |
+| `cos`              | series | —          | number |
+| `cosh`             | series | —          | number |
+| `crossany`         | pair   | —          | number |
+| `crossover`        | pair   | —          | number |
+| `degreesToRadians` | series | —          | number |
+| `div`              | pair   | —          | number |
+| `exp`              | series | —          | number |
+| `floor`            | series | —          | number |
+| `ln`               | series | —          | number |
+| `log10`            | series | —          | number |
+| `mult`             | pair   | —          | number |
+| `radiansToDegrees` | series | —          | number |
+| `round`            | series | —          | number |
+| `sin`              | series | —          | number |
+| `sinh`             | series | —          | number |
+| `sqrt`             | series | —          | number |
+| `sub`              | pair   | —          | number |
+| `tan`              | series | —          | number |
+| `tanh`             | series | —          | number |
+| `trunc`            | series | —          | number |
 
 ## performance (1)
 
@@ -282,49 +289,51 @@ wrong by √252.
 | ---------- | ------ | ---------- | ------------------------------ |
 | `drawdown` | series | —          | record{drawdown, log, percent} |
 
-## statistic (39)
+## statistic (41)
 
-| Indicator            | Inputs | Parameters                 | Output                             |
-| -------------------- | ------ | -------------------------- | ---------------------------------- |
-| `barSince`           | series | —                          | number                             |
-| `beta`               | pair   | `period`                   | number                             |
-| `change`             | series | `period`                   | number                             |
-| `correl`             | pair   | `period`                   | number                             |
-| `covariance`         | pair   | `period`, `sample`         | number                             |
-| `cum`                | series | —                          | number                             |
-| `diff`               | series | `period`                   | number                             |
-| `entropy`            | series | `period`                   | number                             |
-| `fractionalChange`   | series | `period`                   | number                             |
-| `highestBars`        | series | `period`                   | number                             |
-| `kurtosis`           | series | `period`                   | number                             |
-| `lag`                | series | `period`                   | number                             |
-| `lowestBars`         | series | `period`                   | number                             |
-| `mad`                | series | `period`                   | number                             |
-| `normalize`          | series | `period`                   | number                             |
-| `percentRank`        | series | `period`                   | number                             |
-| `rescale`            | series | `period`, `min`, `max`     | number                             |
-| `rollingBeta`        | pair   | `period`                   | number                             |
-| `rollingCorrelation` | pair   | `period`                   | number                             |
-| `rollingMax`         | series | `period`                   | number                             |
-| `rollingMaxIndex`    | series | `period`                   | number                             |
-| `rollingMean`        | series | `period`                   | number                             |
-| `rollingMedian`      | series | `period`                   | number                             |
-| `rollingMin`         | series | `period`                   | number                             |
-| `rollingMinIndex`    | series | `period`                   | number                             |
-| `rollingMinMax`      | series | `period`                   | record{max, min}                   |
-| `rollingMinMaxIndex` | series | `period`                   | record{maxIndex, minIndex}         |
-| `rollingQuantile`    | series | `period`, `quantile`       | number                             |
-| `rollingRank`        | series | `period`                   | number                             |
-| `rollingRegression`  | pair   | `period`                   | record{intercept, rSquared, slope} |
-| `rollingSum`         | series | `period`                   | number                             |
-| `rSquared`           | pair   | `period`                   | number                             |
-| `shift`              | series | `period`                   | number                             |
-| `skew`               | series | `period`                   | number                             |
-| `standardError`      | series | `period`                   | number                             |
-| `tosStdevAll`        | series | `period`, `stds`, `ddof`   | record{line, lower, upper}         |
-| `valueWhen`          | pair   | `occurrence`               | number                             |
-| `winsorize`          | series | `period`, `lower`, `upper` | number                             |
-| `zScore`             | series | `period`                   | number                             |
+| Indicator                 | Inputs | Parameters                 | Output                             |
+| ------------------------- | ------ | -------------------------- | ---------------------------------- |
+| `barSince`                | series | —                          | number                             |
+| `beta`                    | pair   | `period`                   | number                             |
+| `change`                  | series | `period`                   | number                             |
+| `correl`                  | pair   | `period`                   | number                             |
+| `covariance`              | pair   | `period`, `sample`         | number                             |
+| `cum`                     | series | —                          | number                             |
+| `diff`                    | series | `period`                   | number                             |
+| `entropy`                 | series | `period`                   | number                             |
+| `fractionalChange`        | series | `period`                   | number                             |
+| `highestBars`             | series | `period`                   | number                             |
+| `kurtosis`                | series | `period`                   | number                             |
+| `lag`                     | series | `period`                   | number                             |
+| `lowestBars`              | series | `period`                   | number                             |
+| `mad`                     | series | `period`                   | number                             |
+| `normalize`               | series | `period`                   | number                             |
+| `percentRank`             | series | `period`                   | number                             |
+| `priceDeviationFromMean`  | series | `period`                   | number                             |
+| `regressionStandardError` | series | `period`                   | number                             |
+| `rescale`                 | series | `period`, `min`, `max`     | number                             |
+| `rollingBeta`             | pair   | `period`                   | number                             |
+| `rollingCorrelation`      | pair   | `period`                   | number                             |
+| `rollingMax`              | series | `period`                   | number                             |
+| `rollingMaxIndex`         | series | `period`                   | number                             |
+| `rollingMean`             | series | `period`                   | number                             |
+| `rollingMedian`           | series | `period`                   | number                             |
+| `rollingMin`              | series | `period`                   | number                             |
+| `rollingMinIndex`         | series | `period`                   | number                             |
+| `rollingMinMax`           | series | `period`                   | record{max, min}                   |
+| `rollingMinMaxIndex`      | series | `period`                   | record{maxIndex, minIndex}         |
+| `rollingQuantile`         | series | `period`, `quantile`       | number                             |
+| `rollingRank`             | series | `period`                   | number                             |
+| `rollingRegression`       | pair   | `period`                   | record{intercept, rSquared, slope} |
+| `rollingSum`              | series | `period`                   | number                             |
+| `rSquared`                | pair   | `period`                   | number                             |
+| `shift`                   | series | `period`                   | number                             |
+| `skew`                    | series | `period`                   | number                             |
+| `standardError`           | series | `period`                   | number                             |
+| `tosStdevAll`             | series | `period`, `stds`, `ddof`   | record{line, lower, upper}         |
+| `valueWhen`               | pair   | `occurrence`               | number                             |
+| `winsorize`               | series | `period`, `lower`, `upper` | number                             |
+| `zScore`                  | series | `period`                   | number                             |
 
 ## candlestick (65)
 

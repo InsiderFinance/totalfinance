@@ -11,8 +11,8 @@ const parameters = new Map(indicatorWarmups(280).map((entry) => [entry.name, ent
 
 describe('single-source built-in metadata', () => {
   it('preserves all discovery contracts and the catalog size', () => {
-    expect(entries).toHaveLength(342);
-    expect(new Set(entries.map((entry) => entry.indicator)).size).toBe(328);
+    expect(entries).toHaveLength(351);
+    expect(new Set(entries.map((entry) => entry.indicator)).size).toBe(337);
     const named = contracts as unknown as Record<string, BuiltinIndicatorMetadata>;
     for (const entry of entries) {
       const declared: BuiltinIndicatorMetadata =

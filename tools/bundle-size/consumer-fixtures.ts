@@ -84,9 +84,9 @@ const leanBudgets = {
 // Single-symbol/time and optional-metadata validation add 231 B; only this coarse ceiling moves
 // from 103.25 to 103.5 KiB. Leaf RSI and every unrelated-domain exclusion remain unchanged.
 // The named studies and chart reports also ship in esbuild's coarse root TA namespace.
-// Node 22.23.2 measured 112,309 B gzip from the installed namespace and 8,950 B
-// from its feature import. Only the coarse namespace uses this 109.875 KiB ceiling.
-const coarseBudgets = { normal: 42, rsi: 109.875, facade: 97.75 } as const;
+// Node 22.23.2 measured 120,537 B gzip from the installed namespace and 8,950 B
+// from its feature import. Only the coarse namespace uses this 117.875 KiB ceiling.
+const coarseBudgets = { normal: 42, rsi: 117.875, facade: 97.75 } as const;
 
 function calculation(
   canary: Exclude<ConsumerCanary, 'unused' | 'dynamic'>,

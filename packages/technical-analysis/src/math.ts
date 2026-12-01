@@ -179,3 +179,24 @@ export const crossany = withBuiltinMetadata(
 );
 
 export { UnaryMathStream, BinaryMathStream, CrossPairStream };
+
+/** Magnitude in input units. */
+export const abs = withBuiltinMetadata(unary('abs', Math.abs), builtinMetadata.absMetadata);
+
+/** Nearest integer; halfway values round toward positive infinity. */
+export const round = withBuiltinMetadata(unary('round', Math.round), builtinMetadata.roundMetadata);
+
+/** Discard the fractional part toward zero. */
+export const trunc = withBuiltinMetadata(unary('trunc', Math.trunc), builtinMetadata.truncMetadata);
+
+/** Degrees multiplied by pi / 180. */
+export const degreesToRadians = withBuiltinMetadata(
+  unary('degreesToRadians', (value) => value * (Math.PI / 180)),
+  builtinMetadata.degreesToRadiansMetadata,
+);
+
+/** Radians multiplied by 180 / pi. */
+export const radiansToDegrees = withBuiltinMetadata(
+  unary('radiansToDegrees', (value) => value * (180 / Math.PI)),
+  builtinMetadata.radiansToDegreesMetadata,
+);

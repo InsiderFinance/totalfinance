@@ -1,19 +1,19 @@
 {
   "version": 1,
   "summary": {
-    "surfaces": 279,
+    "surfaces": 281,
     "byClass": {
-      "current-runnable": 96,
-      "future-target": 90,
+      "current-runnable": 97,
+      "future-target": 91,
       "generated": 82,
       "formula-notation": 1,
       "historical": 8,
       "migration-evidence": 2
     },
-    "executableFences": 4749,
-    "checkedUnderTruthfulness": 178,
-    "checkedUnderVocabulary": 90,
-    "shippedNamesWatched": 10207,
+    "executableFences": 4785,
+    "checkedUnderTruthfulness": 179,
+    "checkedUnderVocabulary": 91,
+    "shippedNamesWatched": 10278,
     "documentedExceptions": 9,
     "findings": 0
   },
@@ -285,6 +285,13 @@
       "codeFences": 6
     },
     {
+      "path": "docs/guides/ta-supplied-data.md",
+      "class": "current-runnable",
+      "owner": "human",
+      "rule": "truthfulness",
+      "codeFences": 1
+    },
+    {
       "path": "docs/guides/ta-warmup.md",
       "class": "generated",
       "owner": "tools/ta-warmup-doc.ts",
@@ -345,7 +352,7 @@
       "class": "generated",
       "owner": "tools/llms-docs.ts",
       "rule": "truthfulness",
-      "codeFences": 4444
+      "codeFences": 4479
     },
     {
       "path": "docs/llms.txt",
@@ -1508,6 +1515,13 @@
       "owner": "human",
       "rule": "truthfulness",
       "codeFences": 1
+    },
+    {
+      "path": "docs/specs/ta-supplied-data-coverage.md",
+      "class": "future-target",
+      "owner": "human",
+      "rule": "vocabulary",
+      "codeFences": 0
     },
     {
       "path": "docs/specs/tail-risk-index.md",

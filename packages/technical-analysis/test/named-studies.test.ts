@@ -14,12 +14,12 @@ describe('named study contracts', () => {
   it('matches rational, separately calculated two-stage smoothing and trigger vectors', () => {
     const smi = ta.stochasticMomentumIndex.explain(bars, { period: 3, smooth: 2, signal: 2 });
     expect(smi.diagnostics.warmup).toBe(4);
-    expect(smi.value[4]).toEqual({ smi: 25, signal: NaN });
+    expect(smi.value[4]).toEqual({ smi: 25, signal: null });
     expect(smi.value[5]!.signal).toBeCloseTo(485 / 26, 12);
     expect(smi.value[9]!.smi).toBeCloseTo(-203600 / 5449, 12);
     const dss = ta.doubleSmoothedStochastics.explain(bars, { period: 3, smooth: 2, trigger: 2 });
     expect(dss.diagnostics.warmup).toBe(6);
-    expect(dss.value[6]).toEqual({ dss: 50, trigger: NaN });
+    expect(dss.value[6]).toEqual({ dss: 50, trigger: null });
     expect(dss.value[9]!.dss).toBeCloseTo(50 / 27, 12);
     expect(dss.value[9]!.trigger).toBeCloseTo(500 / 81, 12);
   });
@@ -63,9 +63,9 @@ describe('named study contracts', () => {
     const adr = ta.averageDailyRange([{ high: 0, low: 0, close: 0 }, ...flat], { period: 1 });
     expect(adr[1]).toEqual({
       averageRange: 0,
-      averageRangePercent: NaN,
+      averageRangePercent: null,
       currentRange: 0,
-      rangeUsedPercent: NaN,
+      rangeUsedPercent: null,
     });
     expect(adr[2]!.averageRangePercent).toBe(0);
   });

@@ -132,6 +132,9 @@ const OVERRIDES: Readonly<Record<string, Record<string, unknown>>> = {
   // `anchor` is a 0-based bar index here, not the 'high'/'low' mode used by rollingAnchoredVwap.
   anchoredVwap: { anchor: 0 },
   ebsw: { period: 40 },
+  regressionStandardError: builtinMetadata.regressionStandardErrorMetadata.defaults,
+  priceDeviationFromMean: builtinMetadata.priceDeviationFromMeanMetadata.defaults,
+  priceDirectionBalance: builtinMetadata.priceDirectionBalanceMetadata.defaults,
   stochasticMomentumIndex: builtinMetadata.stochasticMomentumIndexMetadata.defaults,
   doubleSmoothedStochastics: builtinMetadata.doubleSmoothedStochasticsMetadata.defaults,
   intradayMomentumIndex: builtinMetadata.intradayMomentumIndexMetadata.defaults,

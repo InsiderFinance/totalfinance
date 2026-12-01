@@ -221,7 +221,7 @@ describe('every built-in family is self-contained without registry initializatio
     const registry = await (
       isolated.exports['loadRegistry'] as () => Promise<{ listIndicators: typeof listIndicators }>
     )();
-    expect(registry.listIndicators()).toHaveLength(342);
+    expect(registry.listIndicators()).toHaveLength(351);
     for (const [name, expected] of before) {
       const entry = entries.find((entry) => entry.name === name)!;
       expect(

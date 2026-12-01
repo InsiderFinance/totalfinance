@@ -1732,7 +1732,7 @@ export const averageDailyRangeMetadata = {
   conventions: {
     reference: 'one supplied bar per daily session; prior completed ranges only',
     percentageBase: 'average of each prior high-low range divided by its low',
-    zeroDenominator: 'a zero session low or zero average range yields NaN for its percentage',
+    zeroDenominator: 'a zero session low or zero average range yields null for its percentage',
   },
 } satisfies BuiltinIndicatorMetadata;
 
@@ -1762,5 +1762,66 @@ export const mcClellanOscillatorMetadata = {
     reference: 'one net advances observation per session from a caller-defined universe',
     smoothing: 'fast EMA minus slow EMA',
     seeding: 'SMA',
+  },
+} satisfies BuiltinIndicatorMetadata;
+
+export const absMetadata = {
+  inputs: 'series',
+  parameters: [],
+  conventions: { reference: 'magnitude in input units' },
+} satisfies BuiltinIndicatorMetadata;
+
+export const roundMetadata = {
+  inputs: 'series',
+  parameters: [],
+  conventions: { reference: 'nearest integer; halfway values round toward positive infinity' },
+} satisfies BuiltinIndicatorMetadata;
+
+export const truncMetadata = {
+  inputs: 'series',
+  parameters: [],
+  conventions: { reference: 'discard the fractional part toward zero' },
+} satisfies BuiltinIndicatorMetadata;
+
+export const degreesToRadiansMetadata = {
+  inputs: 'series',
+  parameters: [],
+  conventions: { reference: 'degrees multiplied by pi / 180' },
+} satisfies BuiltinIndicatorMetadata;
+
+export const radiansToDegreesMetadata = {
+  inputs: 'series',
+  parameters: [],
+  conventions: { reference: 'radians multiplied by 180 / pi' },
+} satisfies BuiltinIndicatorMetadata;
+
+export const regressionStandardErrorMetadata = {
+  inputs: 'series',
+  parameters: ['period'],
+  defaults: { period: 14 },
+  conventions: {
+    reference: 'square root of OLS residual sum of squares divided by period minus two',
+  },
+} satisfies BuiltinIndicatorMetadata;
+
+export const priceDeviationFromMeanMetadata = {
+  inputs: 'series',
+  parameters: ['period'],
+  defaults: { period: 5 },
+  conventions: { reference: 'latest value minus the arithmetic window mean, in input units' },
+} satisfies BuiltinIndicatorMetadata;
+
+export const priceDirectionBalanceMetadata = {
+  inputs: 'series',
+  parameters: ['period'],
+  defaults: { period: 5 },
+  conventions: { reference: 'mean sign of consecutive close changes; ties contribute zero' },
+} satisfies BuiltinIndicatorMetadata;
+export const openingMarubozuMetadata = {
+  inputs: 'bars',
+  parameters: [],
+  conventions: {
+    reference:
+      'nonzero candle body with exactly zero shadow at the open; bullish 100, bearish -100',
   },
 } satisfies BuiltinIndicatorMetadata;

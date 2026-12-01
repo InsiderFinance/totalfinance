@@ -1,0 +1,16 @@
+# Technical analysis on supplied data
+
+Extend the [named studies and chart reports](./technical-analysis-patterns-and-studies.md) with the remaining calculations identified in the December 1 catalog comparison. Preserve existing formulas and APIs. Review and deliver the combined implementation in PR #44.
+
+1. Track three-candle fair value gaps on chronological OHLC. Retain creation, middle candle, fill time, counts and latest open gap per direction on every bar. Support wick and close fills and a threshold relative to the middle close.
+2. Report prior and developing day/week OHLC, premarket range, position and persistent high/low breaks. Accept explicit period and phase assignments for exchange calendars and optional UTC calendar grouping for continuous markets. Distinguish incomplete initial history.
+3. Supply per-candle and rolling sum/mean buy/sell volumes and weighted percentages from reported taker volumes or an explicitly requested close-location estimate. Compute delta and UTC hour/day/ISO week/month/year anchored cumulative delta. Disclose partial first anchors and zero-volume conventions. Classified prints can be aggregated with the existing footprint operation.
+4. Add confirmed multi-touch trendlines, automatic or directed Fibonacci swing selection and RSI-pivot divergence with asymmetric confirmation and inclusive spacing. Preserve older two-swing lines, explicit Fibonacci anchors and price-pivot divergence. Report indices, times and rules. Cover prior swing, single horizontal line and labeled ZigZag projections as useful report outputs.
+5. Add absolute value, rounding, truncation and both angle transforms, rolling regression residual error, signed price deviation and its percentage. Document the vendor ambiguity; keep standard error of the mean available. Expose calculable names or SDK recipes for all entries in the dated directory, including candle-only price/volume access, aliases and report filters. Distinguish descriptive compatibility from same-input validation.
+6. Exercise analytic and temporal boundaries, input validation, SDK imports, discovery and the installed package. Update generated artifacts, measure bundles and pass current PR checks. Leave review and merge to the maintainer.
+
+## Acceptance evidence
+
+- The [calculation tests](../../packages/technical-analysis/test/supplied-data.test.ts) check gap formation and fills at every prefix, exchange and continuous-market boundaries, shortened sessions, DST, supplied and estimated volume, calendar resets, Fibonacci direction, body-band spacing and the confirmation bar for each of the four RSI divergences.
+- The [directory test](../../packages/technical-analysis/test/taapi-directory.test.ts) compares the frozen list with the union of 225 qualified indicator names and 38 documented calculations. Each resolves to a callable in the public technical-analysis package. The signed `pd` example matches one archived input. Its vendor formula remains unconfirmed.
+- The [installed-package suite](../../tools/packed-consumer.test.ts) exercises root and feature imports for the new studies. The [developer guide](../guides/ta-supplied-data.md) records source requirements, default windows, units and confirmation rules.

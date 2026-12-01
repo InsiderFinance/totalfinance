@@ -1017,6 +1017,7 @@ export const CANONICAL_TOKENS: Readonly<Record<string, string>> = {
   sin: 'Sine, as mathematics writes it.',
   smc: 'Smart Money Concepts - the published price-action family.',
   smi: 'Stochastic Momentum Index identity.',
+  abs: 'Absolute value, the standard mathematical function matching JavaScript Math.abs.',
   dss: 'Double Smoothed Stochastics, the Bressert oscillator line paired with its trigger.',
   sr: 'Sharpe ratio / support-resistance, per the scope it names.',
   ss: 'xoshiro128** ("ss" = star-star) PRNG variant identity — the published algorithm name. NOT the\n    Super Smoother filter, which an earlier version of this rationale claimed: measured against the\n    surface, `ss` excused exactly one identity, `xoshiro128ss`, and no Ehlers filter anywhere.',

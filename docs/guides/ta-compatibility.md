@@ -1,245 +1,253 @@
 # TotalFinance indicator compatibility matrix
 
-TotalFinance names and aliases from TA-Lib, pandas-ta, TradingView and TAAPI. Any name below resolves via `resolveIndicator` (case-insensitive). 232 of 342 registered indicators are mapped.
+TotalFinance names and aliases from TA-Lib, pandas-ta, TradingView and TAAPI. Any name below resolves via `resolveIndicator` (case-insensitive). 303 of 351 registered indicators are mapped.
 
-## transform (8)
+## transform (9)
 
-| TotalFinance    | TA-Lib     | pandas-ta           | TradingView    | TAAPI (qualified) |
-| --------------- | ---------- | ------------------- | -------------- | ----------------- |
-| `averagePrice`  | `AVGPRICE` | `avgprice`, `ohlc4` | Average Price  | —                 |
-| `heikinAshi`    | —          | `ha`                | Heikin Ashi    | —                 |
-| `logReturns`    | —          | `log_return`        | —              | —                 |
-| `medianPrice`   | `MEDPRICE` | `hl2`, `medprice`   | Median Price   | —                 |
-| `returns`       | —          | `percent_return`    | —              | —                 |
-| `trueRange`     | `TRANGE`   | `true_range`        | —              | —                 |
-| `typicalPrice`  | `TYPPRICE` | `hlc3`, `typprice`  | Typical Price  | —                 |
-| `weightedClose` | `WCLPRICE` | `wcp`               | Weighted Close | —                 |
+| TotalFinance      | TA-Lib     | pandas-ta           | TradingView    | TAAPI (qualified)         |
+| ----------------- | ---------- | ------------------- | -------------- | ------------------------- |
+| `averagePrice`    | `AVGPRICE` | `avgprice`, `ohlc4` | Average Price  | `taapi:avgprice`          |
+| `heikinAshi`      | —          | `ha`                | Heikin Ashi    | `taapi:heikinashicandles` |
+| `logReturns`      | —          | `log_return`        | —              | —                         |
+| `medianPrice`     | `MEDPRICE` | `hl2`, `medprice`   | Median Price   | `taapi:medprice`          |
+| `openingMarubozu` | —          | —                   | —              | `taapi:openingmarubozu`   |
+| `returns`         | —          | `percent_return`    | —              | —                         |
+| `trueRange`       | `TRANGE`   | `true_range`        | —              | `taapi:trange`            |
+| `typicalPrice`    | `TYPPRICE` | `hlc3`, `typprice`  | Typical Price  | `taapi:typprice`          |
+| `weightedClose`   | `WCLPRICE` | `wcp`               | Weighted Close | `taapi:wclprice`          |
 
 ## moving-average (29)
 
 | TotalFinance              | TA-Lib     | pandas-ta  | TradingView         | TAAPI (qualified)             |
 | ------------------------- | ---------- | ---------- | ------------------- | ----------------------------- |
 | `alma`                    | —          | `alma`     | ALMA                | —                             |
-| `dema`                    | `DEMA`     | `dema`     | —                   | —                             |
-| `ema`                     | `EMA`      | `ema`      | EMA                 | —                             |
+| `dema`                    | `DEMA`     | `dema`     | —                   | `taapi:dema`                  |
+| `ema`                     | `EMA`      | `ema`      | EMA                 | `taapi:ema`                   |
 | `fwma`                    | —          | `fwma`     | —                   | —                             |
-| `gannHighLowActivator`    | —          | `hilo`     | Gann HiLo Activator | —                             |
-| `hma`                     | —          | `hma`      | HMA                 | —                             |
+| `gannHighLowActivator`    | —          | `hilo`     | Gann HiLo Activator | `taapi:hiloact`               |
+| `hma`                     | —          | `hma`      | HMA                 | `taapi:hma`                   |
 | `holtWinterMovingAverage` | —          | `hwma`     | —                   | —                             |
 | `jma`                     | —          | `jma`      | —                   | —                             |
-| `kama`                    | `KAMA`     | `kama`     | —                   | —                             |
-| `mama`                    | `MAMA`     | `mama`     | —                   | —                             |
+| `kama`                    | `KAMA`     | `kama`     | —                   | `taapi:kama`                  |
+| `mama`                    | `MAMA`     | `mama`     | —                   | `taapi:mama`                  |
 | `mcginley`                | —          | `mcgd`     | McGinley Dynamic    | —                             |
-| `midpoint`                | `MIDPOINT` | `midpoint` | —                   | —                             |
-| `midprice`                | `MIDPRICE` | `midprice` | —                   | —                             |
-| `movingAverage`           | `MA`       | `ma`       | —                   | —                             |
+| `midpoint`                | `MIDPOINT` | `midpoint` | —                   | `taapi:midpoint`              |
+| `midprice`                | `MIDPRICE` | `midprice` | —                   | `taapi:midprice`              |
+| `movingAverage`           | `MA`       | `ma`       | —                   | `taapi:ma`                    |
 | `movingAverageRibbon`     | —          | `mmar`     | —                   | —                             |
 | `pascalWma`               | —          | `pwma`     | —                   | —                             |
 | `rainbowMovingAverage`    | —          | `rainbow`  | —                   | —                             |
 | `rma`                     | —          | `rma`      | RMA                 | `taapi:smma`, `taapi:wilders` |
 | `sineWma`                 | —          | `sinwma`   | —                   | —                             |
-| `sma`                     | `SMA`      | `sma`      | SMA                 | —                             |
+| `sma`                     | `SMA`      | `sma`      | SMA                 | `taapi:sma`                   |
 | `superSmoother`           | —          | `ssf`      | —                   | —                             |
 | `symmetricWma`            | —          | `swma`     | —                   | —                             |
-| `t3`                      | `T3`       | `t3`       | —                   | —                             |
-| `tema`                    | `TEMA`     | `tema`     | —                   | —                             |
-| `trima`                   | `TRIMA`    | `trima`    | —                   | —                             |
-| `vidya`                   | —          | `vidya`    | VIDYA               | —                             |
-| `vwma`                    | —          | `vwma`     | VWMA                | —                             |
-| `wma`                     | `WMA`      | `wma`      | WMA                 | —                             |
-| `zlema`                   | —          | `zlma`     | ZLEMA               | —                             |
+| `t3`                      | `T3`       | `t3`       | —                   | `taapi:t3`                    |
+| `tema`                    | `TEMA`     | `tema`     | —                   | `taapi:tema`                  |
+| `trima`                   | `TRIMA`    | `trima`    | —                   | `taapi:trima`                 |
+| `vidya`                   | —          | `vidya`    | VIDYA               | `taapi:vidya`                 |
+| `vwma`                    | —          | `vwma`     | VWMA                | `taapi:vwma`                  |
+| `wma`                     | `WMA`      | `wma`      | WMA                 | `taapi:wma`                   |
+| `zlema`                   | —          | `zlma`     | ZLEMA               | `taapi:zlema`                 |
 
 ## momentum (58)
 
 | TotalFinance                | TA-Lib     | pandas-ta     | TradingView        | TAAPI (qualified)    |
 | --------------------------- | ---------- | ------------- | ------------------ | -------------------- |
 | `acceleratorOscillator`     | —          | —             | —                  | `taapi:accosc`       |
-| `apo`                       | `APO`      | `apo`         | —                  | —                    |
-| `awesomeOscillator`         | —          | `ao`          | Awesome Oscillator | —                    |
+| `apo`                       | `APO`      | `apo`         | —                  | `taapi:apo`          |
+| `awesomeOscillator`         | —          | `ao`          | Awesome Oscillator | `taapi:ao`           |
 | `bias`                      | —          | `bias`        | —                  | —                    |
-| `bop`                       | `BOP`      | `bop`         | —                  | —                    |
+| `bop`                       | `BOP`      | `bop`         | —                  | `taapi:bop`          |
 | `brar`                      | —          | `brar`        | —                  | —                    |
-| `cci`                       | `CCI`      | `cci`         | CCI                | —                    |
+| `cci`                       | `CCI`      | `cci`         | CCI                | `taapi:cci`          |
 | `centerOfGravity`           | —          | `cg`          | —                  | —                    |
 | `cfo`                       | —          | `cfo`         | —                  | —                    |
-| `cmo`                       | `CMO`      | `cmo`         | —                  | —                    |
+| `cmo`                       | `CMO`      | `cmo`         | —                  | `taapi:cmo`          |
 | `coppock`                   | —          | `coppock`     | Coppock Curve      | `taapi:coppockcurve` |
 | `cti`                       | —          | `cti`         | —                  | —                    |
 | `doubleSmoothedStochastics` | —          | —             | —                  | `taapi:dss`          |
-| `dpo`                       | —          | `dpo`         | —                  | —                    |
+| `dpo`                       | —          | `dpo`         | —                  | `taapi:dpo`          |
 | `efficiencyRatio`           | —          | `er`          | —                  | —                    |
 | `elderRay`                  | —          | `eri`         | Elder Ray          | —                    |
 | `fisherTransform`           | —          | `fisher`      | Fisher Transform   | `taapi:fisher`       |
-| `forecastOscillator`        | —          | `fosc`        | —                  | —                    |
+| `forecastOscillator`        | —          | `fosc`        | —                  | `taapi:fosc`         |
 | `inertia`                   | —          | `inertia`     | —                  | —                    |
 | `intradayMomentumIndex`     | —          | —             | —                  | `taapi:imi`          |
-| `kdj`                       | —          | `kdj`         | KDJ                | —                    |
+| `kdj`                       | —          | `kdj`         | KDJ                | `taapi:kdj`          |
 | `kst`                       | —          | `kst`         | KST                | —                    |
 | `laguerreRsi`               | —          | `lrsi`        | —                  | —                    |
-| `macd`                      | `MACD`     | `macd`        | MACD               | —                    |
-| `macdExt`                   | `MACDEXT`  | `macdext`     | —                  | —                    |
+| `macd`                      | `MACD`     | `macd`        | MACD               | `taapi:macd`         |
+| `macdExt`                   | `MACDEXT`  | `macdext`     | —                  | `taapi:macdext`      |
 | `macdFix`                   | `MACDFIX`  | `macdfix`     | —                  | —                    |
 | `mcClellanOscillator`       | —          | —             | —                  | `taapi:mcclellan`    |
-| `momentum`                  | `MOM`      | `mom`         | —                  | —                    |
+| `momentum`                  | `MOM`      | `mom`         | —                  | `taapi:mom`          |
 | `pgo`                       | —          | `pgo`         | —                  | —                    |
-| `ppo`                       | `PPO`      | `ppo`         | —                  | —                    |
+| `ppo`                       | `PPO`      | `ppo`         | —                  | `taapi:ppo`          |
 | `projectionOscillator`      | —          | `po`          | —                  | —                    |
 | `psychologicalLine`         | —          | `psl`         | —                  | —                    |
 | `pvo`                       | —          | `pvo`         | —                  | —                    |
 | `qqe`                       | —          | `qqe`         | QQE                | —                    |
-| `relativeVigorIndex`        | —          | `rvgi`        | RVGI               | —                    |
-| `roc`                       | `ROC`      | `roc`         | —                  | —                    |
-| `rocp`                      | `ROCP`     | `rocp`        | —                  | —                    |
-| `rocr`                      | `ROCR`     | `rocr`        | —                  | —                    |
-| `rocr100`                   | `ROCR100`  | `rocr100`     | —                  | —                    |
-| `rsi`                       | `RSI`      | `rsi`         | RSI                | —                    |
+| `relativeVigorIndex`        | —          | `rvgi`        | RVGI               | `taapi:rvgi`         |
+| `roc`                       | `ROC`      | `roc`         | —                  | `taapi:roc`          |
+| `rocp`                      | `ROCP`     | `rocp`        | —                  | `taapi:rocp`         |
+| `rocr`                      | `ROCR`     | `rocr`        | —                  | `taapi:rocr`         |
+| `rocr100`                   | `ROCR100`  | `rocr100`     | —                  | `taapi:rocr100`      |
+| `rsi`                       | `RSI`      | `rsi`         | RSI                | `taapi:rsi`          |
 | `rsx`                       | —          | `rsx`         | —                  | —                    |
-| `schaffTrendCycle`          | —          | `stc`         | Schaff Trend Cycle | —                    |
+| `schaffTrendCycle`          | —          | `stc`         | Schaff Trend Cycle | `taapi:stc`          |
 | `slope`                     | —          | `slope`       | —                  | —                    |
 | `smcSweep`                  | —          | `smc_sweep`   | —                  | —                    |
 | `smiErgodic`                | —          | `smi`         | SMI Ergodic        | —                    |
-| `squeeze`                   | —          | `squeeze`     | TTM Squeeze        | —                    |
+| `squeeze`                   | —          | `squeeze`     | TTM Squeeze        | `taapi:squeeze`      |
 | `squeezePro`                | —          | `squeeze_pro` | —                  | —                    |
-| `stochastic`                | `STOCH`    | `stoch`       | Stochastic         | —                    |
+| `stochastic`                | `STOCH`    | `stoch`       | Stochastic         | `taapi:stoch`        |
 | `stochasticMomentumIndex`   | —          | —             | —                  | `taapi:smi`          |
-| `stochFast`                 | `STOCHF`   | `stochf`      | —                  | —                    |
-| `stochRsi`                  | `STOCHRSI` | `stochrsi`    | Stochastic RSI     | —                    |
-| `tdSequential`              | —          | `td_seq`      | TD Sequential      | —                    |
-| `trix`                      | `TRIX`     | `trix`        | —                  | —                    |
+| `stochFast`                 | `STOCHF`   | `stochf`      | —                  | `taapi:stochf`       |
+| `stochRsi`                  | `STOCHRSI` | `stochrsi`    | Stochastic RSI     | `taapi:stochrsi`     |
+| `tdSequential`              | —          | `td_seq`      | TD Sequential      | `taapi:tdsequential` |
+| `trix`                      | `TRIX`     | `trix`        | —                  | `taapi:trix`         |
 | `trixHistogram`             | —          | `trixh`       | —                  | —                    |
-| `tsi`                       | —          | `tsi`         | TSI                | —                    |
-| `ultimateOscillator`        | `ULTOSC`   | `uo`          | —                  | —                    |
+| `tsi`                       | —          | `tsi`         | TSI                | `taapi:tsi`          |
+| `ultimateOscillator`        | `ULTOSC`   | `uo`          | —                  | `taapi:ultosc`       |
 | `volumeWeightedMacd`        | —          | `vwmacd`      | —                  | —                    |
-| `williamsR`                 | `WILLR`    | `willr`       | Williams %R        | —                    |
+| `williamsR`                 | `WILLR`    | `willr`       | Williams %R        | `taapi:willr`        |
 
 ## trend (38)
 
-| TotalFinance               | TA-Lib                | pandas-ta               | TradingView         | TAAPI (qualified)         |
-| -------------------------- | --------------------- | ----------------------- | ------------------- | ------------------------- |
-| `adx`                      | `ADX`                 | `adx`                   | ADX                 | —                         |
-| `adxr`                     | `ADXR`                | `adxr`                  | —                   | —                         |
-| `amat`                     | —                     | `amat`                  | —                   | —                         |
-| `aroon`                    | `AROON`               | `aroon`                 | Aroon               | —                         |
-| `aroonOscillator`          | `AROONOSC`            | `aroonosc`              | —                   | —                         |
-| `centralPivotRange`        | —                     | `cpr`, `cpr_option`     | Central Pivot Range | —                         |
-| `chandeKrollStop`          | —                     | `cksp`                  | Chande Kroll Stop   | —                         |
-| `chandelierExit`           | —                     | `ce`                    | Chandelier Exit     | —                         |
-| `choppinessIndex`          | —                     | `chop`                  | Choppiness Index    | —                         |
-| `crossSignals`             | —                     | `xsignals`              | —                   | —                         |
-| `decreasing`               | —                     | `decreasing`            | —                   | —                         |
-| `dmi`                      | —                     | `dm`                    | —                   | —                         |
-| `dx`                       | `DX`                  | `dx`                    | —                   | —                         |
-| `exponentialDecay`         | —                     | `edecay`                | —                   | —                         |
-| `ichimoku`                 | —                     | `ichimoku`              | Ichimoku Cloud      | —                         |
-| `increasing`               | —                     | `increasing`            | —                   | —                         |
-| `linearDecay`              | —                     | `decay`, `linear_decay` | —                   | —                         |
-| `linreg`                   | `LINEARREG`           | `linreg`                | —                   | —                         |
-| `linregAngle`              | `LINEARREG_ANGLE`     | `linregangle`           | —                   | —                         |
-| `linregIntercept`          | `LINEARREG_INTERCEPT` | `linregintercept`       | —                   | —                         |
-| `linregSlope`              | `LINEARREG_SLOPE`     | `linregslope`           | —                   | —                         |
-| `longRun`                  | —                     | `long_run`              | —                   | —                         |
-| `minusDI`                  | `MINUS_DI`            | —                       | —                   | —                         |
-| `minusDM`                  | `MINUS_DM`            | `minus_dm`              | —                   | —                         |
-| `plusDI`                   | `PLUS_DI`             | —                       | —                   | —                         |
-| `plusDM`                   | `PLUS_DM`             | `plus_dm`               | —                   | —                         |
-| `pMax`                     | —                     | `pmax`                  | PMax                | —                         |
-| `psar`                     | `SAR`                 | `psar`                  | Parabolic SAR       | —                         |
-| `psarExt`                  | `SAREXT`              | `sarext`                | —                   | —                         |
-| `qstick`                   | —                     | `qstick`                | —                   | —                         |
-| `shortRun`                 | —                     | `short_run`             | —                   | —                         |
-| `supertrend`               | —                     | `supertrend`            | Supertrend          | —                         |
-| `trendSignals`             | —                     | `tsignals`              | —                   | —                         |
-| `tsf`                      | `TSF`                 | `tsf`                   | —                   | —                         |
-| `ttmTrend`                 | —                     | `ttm_trend`             | TTM Trend           | —                         |
-| `verticalHorizontalFilter` | —                     | `vhf`                   | —                   | —                         |
-| `vortex`                   | —                     | `vortex`                | Vortex              | —                         |
-| `williamsAlligator`        | —                     | —                       | —                   | `taapi:williamsalligator` |
+| TotalFinance               | TA-Lib                | pandas-ta               | TradingView         | TAAPI (qualified)                                    |
+| -------------------------- | --------------------- | ----------------------- | ------------------- | ---------------------------------------------------- |
+| `adx`                      | `ADX`                 | `adx`                   | ADX                 | `taapi:adx`, `taapi:dmi`                             |
+| `adxr`                     | `ADXR`                | `adxr`                  | —                   | `taapi:adxr`                                         |
+| `amat`                     | —                     | `amat`                  | —                   | —                                                    |
+| `aroon`                    | `AROON`               | `aroon`                 | Aroon               | `taapi:aroon`                                        |
+| `aroonOscillator`          | `AROONOSC`            | `aroonosc`              | —                   | `taapi:aroonosc`                                     |
+| `centralPivotRange`        | —                     | `cpr`, `cpr_option`     | Central Pivot Range | —                                                    |
+| `chandeKrollStop`          | —                     | `cksp`                  | Chande Kroll Stop   | —                                                    |
+| `chandelierExit`           | —                     | `ce`                    | Chandelier Exit     | —                                                    |
+| `choppinessIndex`          | —                     | `chop`                  | Choppiness Index    | `taapi:chop`                                         |
+| `crossSignals`             | —                     | `xsignals`              | —                   | —                                                    |
+| `decreasing`               | —                     | `decreasing`            | —                   | —                                                    |
+| `dmi`                      | —                     | `dm`                    | —                   | `taapi:di`, `taapi:dm`                               |
+| `dx`                       | `DX`                  | `dx`                    | —                   | `taapi:dx`                                           |
+| `exponentialDecay`         | —                     | `edecay`                | —                   | `taapi:edecay`                                       |
+| `ichimoku`                 | —                     | `ichimoku`              | Ichimoku Cloud      | `taapi:ichimoku`                                     |
+| `increasing`               | —                     | `increasing`            | —                   | —                                                    |
+| `linearDecay`              | —                     | `decay`, `linear_decay` | —                   | `taapi:decay`                                        |
+| `linreg`                   | `LINEARREG`           | `linreg`                | —                   | `taapi:linearreg`, `taapi:linreg`                    |
+| `linregAngle`              | `LINEARREG_ANGLE`     | `linregangle`           | —                   | `taapi:linearreg_angle`                              |
+| `linregIntercept`          | `LINEARREG_INTERCEPT` | `linregintercept`       | —                   | `taapi:linearreg_intercept`, `taapi:linregintercept` |
+| `linregSlope`              | `LINEARREG_SLOPE`     | `linregslope`           | —                   | `taapi:linearreg_slope`, `taapi:linregslope`         |
+| `longRun`                  | —                     | `long_run`              | —                   | —                                                    |
+| `minusDI`                  | `MINUS_DI`            | —                       | —                   | `taapi:minus_di`                                     |
+| `minusDM`                  | `MINUS_DM`            | `minus_dm`              | —                   | `taapi:minus_dm`                                     |
+| `plusDI`                   | `PLUS_DI`             | —                       | —                   | `taapi:plus_di`                                      |
+| `plusDM`                   | `PLUS_DM`             | `plus_dm`               | —                   | `taapi:plus_dm`                                      |
+| `pMax`                     | —                     | `pmax`                  | PMax                | —                                                    |
+| `psar`                     | `SAR`                 | `psar`                  | Parabolic SAR       | `taapi:psar`, `taapi:sar`                            |
+| `psarExt`                  | `SAREXT`              | `sarext`                | —                   | `taapi:sarext`                                       |
+| `qstick`                   | —                     | `qstick`                | —                   | `taapi:qstick`                                       |
+| `shortRun`                 | —                     | `short_run`             | —                   | —                                                    |
+| `supertrend`               | —                     | `supertrend`            | Supertrend          | `taapi:supertrend`                                   |
+| `trendSignals`             | —                     | `tsignals`              | —                   | —                                                    |
+| `tsf`                      | `TSF`                 | `tsf`                   | —                   | `taapi:tsf`                                          |
+| `ttmTrend`                 | —                     | `ttm_trend`             | TTM Trend           | —                                                    |
+| `verticalHorizontalFilter` | —                     | `vhf`                   | —                   | `taapi:vhf`                                          |
+| `vortex`                   | —                     | `vortex`                | Vortex              | `taapi:vortex`                                       |
+| `williamsAlligator`        | —                     | —                       | —                   | `taapi:williamsalligator`                            |
 
-## volatility (18)
+## volatility (19)
 
 | TotalFinance              | TA-Lib   | pandas-ta         | TradingView               | TAAPI (qualified)        |
 | ------------------------- | -------- | ----------------- | ------------------------- | ------------------------ |
 | `aberration`              | —        | `aberration`      | —                         | —                        |
-| `accelerationBands`       | —        | `accbands`        | Acceleration Bands        | —                        |
-| `atr`                     | `ATR`    | `atr`             | ATR                       | —                        |
+| `accelerationBands`       | —        | `accbands`        | Acceleration Bands        | `taapi:accbands`         |
+| `atr`                     | `ATR`    | `atr`             | ATR                       | `taapi:atr`              |
 | `averageDailyRange`       | —        | —                 | —                         | `taapi:adr`              |
-| `bbands`                  | `BBANDS` | `bbands`          | Bollinger Bands           | —                        |
-| `chaikinVolatility`       | —        | `cvi`             | —                         | —                        |
+| `bbands`                  | `BBANDS` | `bbands`          | Bollinger Bands           | `taapi:bbands`           |
+| `bollingerBandWidth`      | —        | —                 | —                         | `taapi:bbw`              |
+| `chaikinVolatility`       | —        | `cvi`             | —                         | `taapi:cvi`              |
 | `donchian`                | —        | `donchian`        | Donchian Channels         | `taapi:donchianchannels` |
 | `elderThermometer`        | —        | `thermo`          | —                         | —                        |
-| `historicalVolatility`    | —        | `hvol`, `avolume` | —                         | —                        |
+| `historicalVolatility`    | —        | `hvol`, `avolume` | —                         | `taapi:volatility`       |
 | `holtWinterChannel`       | —        | `hwc`             | —                         | —                        |
 | `keltner`                 | —        | `kc`              | Keltner Channels          | `taapi:keltnerchannels`  |
-| `massIndex`               | —        | `massi`           | Mass Index                | —                        |
-| `natr`                    | `NATR`   | `natr`            | —                         | —                        |
+| `massIndex`               | —        | `massi`           | Mass Index                | `taapi:mass`             |
+| `natr`                    | `NATR`   | `natr`            | —                         | `taapi:natr`             |
 | `priceDistance`           | —        | `pdist`           | —                         | —                        |
 | `relativeVolatilityIndex` | —        | `rvi`             | Relative Volatility Index | —                        |
-| `standardDeviation`       | `STDDEV` | `stdev`           | —                         | —                        |
+| `standardDeviation`       | `STDDEV` | `stdev`           | —                         | `taapi:stddev`           |
 | `ulcerIndex`              | —        | `ui`              | Ulcer Index               | —                        |
-| `variance`                | `VAR`    | `variance`        | —                         | —                        |
+| `variance`                | `VAR`    | `variance`        | —                         | `taapi:var`              |
 
-## volume (18)
+## volume (19)
 
 | TotalFinance              | TA-Lib  | pandas-ta  | TradingView               | TAAPI (qualified) |
 | ------------------------- | ------- | ---------- | ------------------------- | ----------------- |
-| `adLine`                  | `AD`    | `ad`       | Accumulation/Distribution | —                 |
+| `adLine`                  | `AD`    | `ad`       | Accumulation/Distribution | `taapi:ad`        |
 | `archerObv`               | —       | `aobv`     | —                         | —                 |
-| `chaikinMoneyFlow`        | —       | `cmf`      | CMF                       | —                 |
-| `chaikinOscillator`       | `ADOSC` | `adosc`    | —                         | —                 |
-| `easeOfMovement`          | —       | `eom`      | Ease of Movement          | —                 |
+| `chaikinMoneyFlow`        | —       | `cmf`      | CMF                       | `taapi:cmf`       |
+| `chaikinOscillator`       | `ADOSC` | `adosc`    | —                         | `taapi:adosc`     |
+| `easeOfMovement`          | —       | `eom`      | Ease of Movement          | `taapi:eom`       |
 | `forceIndex`              | —       | `efi`      | Force Index               | —                 |
 | `klinger`                 | —       | `kvo`      | Klinger Oscillator        | —                 |
-| `marketFacilitationIndex` | —       | `marketfi` | Market Facilitation Index | —                 |
-| `mfi`                     | `MFI`   | `mfi`      | Money Flow Index          | —                 |
-| `nvi`                     | —       | `nvi`      | —                         | —                 |
-| `obv`                     | `OBV`   | `obv`      | OBV                       | —                 |
+| `kvo`                     | —       | —          | —                         | `taapi:kvo`       |
+| `marketFacilitationIndex` | —       | `marketfi` | Market Facilitation Index | `taapi:marketfi`  |
+| `mfi`                     | `MFI`   | `mfi`      | Money Flow Index          | `taapi:mfi`       |
+| `nvi`                     | —       | `nvi`      | —                         | `taapi:nvi`       |
+| `obv`                     | `OBV`   | `obv`      | OBV                       | `taapi:obv`       |
 | `priceVolume`             | —       | `pvol`     | —                         | —                 |
 | `priceVolumeRank`         | —       | `pvr`      | —                         | —                 |
-| `pvi`                     | —       | `pvi`      | —                         | —                 |
+| `pvi`                     | —       | `pvi`      | —                         | `taapi:pvi`       |
 | `pvt`                     | —       | `pvt`      | Price Volume Trend        | —                 |
-| `volumeOscillator`        | —       | `vosc`     | Volume Oscillator         | —                 |
-| `vwap`                    | —       | `vwap`     | VWAP                      | —                 |
-| `williamsAd`              | —       | `wad`      | Williams A/D              | —                 |
+| `volumeOscillator`        | —       | `vosc`     | Volume Oscillator         | `taapi:vosc`      |
+| `vwap`                    | —       | `vwap`     | VWAP                      | `taapi:vwap`      |
+| `williamsAd`              | —       | `wad`      | Williams A/D              | `taapi:wad`       |
 
 ## cycle (9)
 
-| TotalFinance  | TA-Lib         | pandas-ta      | TradingView | TAAPI (qualified) |
-| ------------- | -------------- | -------------- | ----------- | ----------------- |
-| `dsp`         | —              | `dsp`          | —           | —                 |
-| `ebsw`        | —              | `ebsw`         | —           | —                 |
-| `htDcPeriod`  | `HT_DCPERIOD`  | `ht_dcperiod`  | —           | —                 |
-| `htDcPhase`   | `HT_DCPHASE`   | `ht_dcphase`   | —           | —                 |
-| `htPhasor`    | `HT_PHASOR`    | `ht_phasor`    | —           | —                 |
-| `htSine`      | `HT_SINE`      | `ht_sine`      | —           | —                 |
-| `htTrendline` | `HT_TRENDLINE` | `ht_trendline` | —           | —                 |
-| `htTrendMode` | `HT_TRENDMODE` | `ht_trendmode` | —           | —                 |
-| `msw`         | —              | `msw`          | —           | —                 |
+| TotalFinance  | TA-Lib         | pandas-ta      | TradingView | TAAPI (qualified)    |
+| ------------- | -------------- | -------------- | ----------- | -------------------- |
+| `dsp`         | —              | `dsp`          | —           | —                    |
+| `ebsw`        | —              | `ebsw`         | —           | —                    |
+| `htDcPeriod`  | `HT_DCPERIOD`  | `ht_dcperiod`  | —           | `taapi:ht_dcperiod`  |
+| `htDcPhase`   | `HT_DCPHASE`   | `ht_dcphase`   | —           | `taapi:ht_dcphase`   |
+| `htPhasor`    | `HT_PHASOR`    | `ht_phasor`    | —           | `taapi:ht_phasor`    |
+| `htSine`      | `HT_SINE`      | `ht_sine`      | —           | `taapi:ht_sine`      |
+| `htTrendline` | `HT_TRENDLINE` | `ht_trendline` | —           | `taapi:ht_trendline` |
+| `htTrendMode` | `HT_TRENDMODE` | `ht_trendmode` | —           | `taapi:ht_trendmode` |
+| `msw`         | —              | `msw`          | —           | `taapi:msw`          |
 
-## math (21)
+## math (26)
 
-| TotalFinance | TA-Lib  | pandas-ta   | TradingView | TAAPI (qualified) |
-| ------------ | ------- | ----------- | ----------- | ----------------- |
-| `acos`       | `ACOS`  | `acos`      | —           | —                 |
-| `add`        | `ADD`   | `add`       | —           | —                 |
-| `asin`       | `ASIN`  | `asin`      | —           | —                 |
-| `atan`       | `ATAN`  | `atan`      | —           | —                 |
-| `ceil`       | `CEIL`  | `ceil`      | —           | —                 |
-| `cos`        | `COS`   | `cos`       | —           | —                 |
-| `cosh`       | `COSH`  | `cosh`      | —           | —                 |
-| `crossany`   | —       | `crossany`  | —           | —                 |
-| `crossover`  | —       | `crossover` | —           | —                 |
-| `div`        | `DIV`   | `div`       | —           | —                 |
-| `exp`        | `EXP`   | `exp`       | —           | —                 |
-| `floor`      | `FLOOR` | `floor`     | —           | —                 |
-| `ln`         | `LN`    | `ln`        | —           | —                 |
-| `log10`      | `LOG10` | `log10`     | —           | —                 |
-| `mult`       | `MULT`  | `mult`      | —           | —                 |
-| `sin`        | `SIN`   | `sin`       | —           | —                 |
-| `sinh`       | `SINH`  | `sinh`      | —           | —                 |
-| `sqrt`       | `SQRT`  | `sqrt`      | —           | —                 |
-| `sub`        | `SUB`   | `sub`       | —           | —                 |
-| `tan`        | `TAN`   | `tan`       | —           | —                 |
-| `tanh`       | `TANH`  | `tanh`      | —           | —                 |
+| TotalFinance       | TA-Lib  | pandas-ta   | TradingView | TAAPI (qualified)         |
+| ------------------ | ------- | ----------- | ----------- | ------------------------- |
+| `abs`              | —       | —           | —           | `taapi:abs`               |
+| `acos`             | `ACOS`  | `acos`      | —           | `taapi:acos`              |
+| `add`              | `ADD`   | `add`       | —           | `taapi:add`               |
+| `asin`             | `ASIN`  | `asin`      | —           | `taapi:asin`              |
+| `atan`             | `ATAN`  | `atan`      | —           | `taapi:atan`              |
+| `ceil`             | `CEIL`  | `ceil`      | —           | `taapi:ceil`              |
+| `cos`              | `COS`   | `cos`       | —           | `taapi:cos`               |
+| `cosh`             | `COSH`  | `cosh`      | —           | `taapi:cosh`              |
+| `crossany`         | —       | `crossany`  | —           | —                         |
+| `crossover`        | —       | `crossover` | —           | —                         |
+| `degreesToRadians` | —       | —           | —           | `taapi:torad`             |
+| `div`              | `DIV`   | `div`       | —           | `taapi:div`               |
+| `exp`              | `EXP`   | `exp`       | —           | `taapi:exp`               |
+| `floor`            | `FLOOR` | `floor`     | —           | `taapi:floor`             |
+| `ln`               | `LN`    | `ln`        | —           | `taapi:ln`                |
+| `log10`            | `LOG10` | `log10`     | —           | `taapi:log10`             |
+| `mult`             | `MULT`  | `mult`      | —           | `taapi:mul`, `taapi:mult` |
+| `radiansToDegrees` | —       | —           | —           | `taapi:todeg`             |
+| `round`            | —       | —           | —           | `taapi:round`             |
+| `sin`              | `SIN`   | `sin`       | —           | `taapi:sin`               |
+| `sinh`             | `SINH`  | `sinh`      | —           | `taapi:sinh`              |
+| `sqrt`             | `SQRT`  | `sqrt`      | —           | `taapi:sqrt`              |
+| `sub`              | `SUB`   | `sub`       | —           | `taapi:sub`               |
+| `tan`              | `TAN`   | `tan`       | —           | `taapi:tan`               |
+| `tanh`             | `TANH`  | `tanh`      | —           | `taapi:tanh`              |
+| `trunc`            | —       | —           | —           | `taapi:trunc`             |
 
 ## performance (1)
 
@@ -247,40 +255,103 @@ TotalFinance names and aliases from TA-Lib, pandas-ta, TradingView and TAAPI. An
 | ------------ | ------ | ---------- | ----------- | ----------------- |
 | `drawdown`   | —      | `drawdown` | —           | —                 |
 
-## statistic (22)
+## statistic (24)
 
-| TotalFinance         | TA-Lib        | pandas-ta      | TradingView | TAAPI (qualified) |
-| -------------------- | ------------- | -------------- | ----------- | ----------------- |
-| `barSince`           | —             | —              | BarsSince   | —                 |
-| `beta`               | `BETA`        | `beta`         | —           | —                 |
-| `correl`             | `CORREL`      | `correl`       | —           | —                 |
-| `entropy`            | —             | `entropy`      | —           | —                 |
-| `highestBars`        | —             | —              | HighestBars | —                 |
-| `kurtosis`           | —             | `kurtosis`     | —           | —                 |
-| `lowestBars`         | —             | —              | LowestBars  | —                 |
-| `mad`                | —             | `mad`, `md`    | —           | —                 |
-| `rollingMax`         | `MAX`         | `rolling_max`  | —           | —                 |
-| `rollingMaxIndex`    | `MAXINDEX`    | —              | —           | —                 |
-| `rollingMedian`      | —             | `median`       | —           | —                 |
-| `rollingMin`         | `MIN`         | `rolling_min`  | —           | —                 |
-| `rollingMinIndex`    | `MININDEX`    | —              | —           | —                 |
-| `rollingMinMax`      | `MINMAX`      | —              | —           | —                 |
-| `rollingMinMaxIndex` | `MINMAXINDEX` | —              | —           | —                 |
-| `rollingQuantile`    | —             | `quantile`     | —           | —                 |
-| `rollingSum`         | `SUM`         | `rolling_sum`  | —           | —                 |
-| `skew`               | —             | `skew`         | —           | —                 |
-| `standardError`      | —             | —              | —           | —                 |
-| `tosStdevAll`        | —             | `tos_stdevall` | —           | —                 |
-| `valueWhen`          | —             | —              | ValueWhen   | —                 |
-| `zScore`             | —             | `zscore`       | —           | —                 |
+| TotalFinance              | TA-Lib        | pandas-ta      | TradingView | TAAPI (qualified)          |
+| ------------------------- | ------------- | -------------- | ----------- | -------------------------- |
+| `barSince`                | —             | —              | BarsSince   | —                          |
+| `beta`                    | `BETA`        | `beta`         | —           | `taapi:beta`               |
+| `correl`                  | `CORREL`      | `correl`       | —           | `taapi:correl`             |
+| `entropy`                 | —             | `entropy`      | —           | —                          |
+| `highestBars`             | —             | —              | HighestBars | —                          |
+| `kurtosis`                | —             | `kurtosis`     | —           | —                          |
+| `lag`                     | —             | —              | —           | `taapi:lag`                |
+| `lowestBars`              | —             | —              | LowestBars  | —                          |
+| `mad`                     | —             | `mad`, `md`    | —           | `taapi:avgdev`, `taapi:md` |
+| `regressionStandardError` | —             | —              | —           | `taapi:stderr`             |
+| `rollingMax`              | `MAX`         | `rolling_max`  | —           | `taapi:max`                |
+| `rollingMaxIndex`         | `MAXINDEX`    | —              | —           | `taapi:maxindex`           |
+| `rollingMedian`           | —             | `median`       | —           | —                          |
+| `rollingMin`              | `MIN`         | `rolling_min`  | —           | `taapi:min`                |
+| `rollingMinIndex`         | `MININDEX`    | —              | —           | `taapi:minindex`           |
+| `rollingMinMax`           | `MINMAX`      | —              | —           | `taapi:minmax`             |
+| `rollingMinMaxIndex`      | `MINMAXINDEX` | —              | —           | `taapi:minmaxindex`        |
+| `rollingQuantile`         | —             | `quantile`     | —           | —                          |
+| `rollingSum`              | `SUM`         | `rolling_sum`  | —           | `taapi:sum`                |
+| `skew`                    | —             | `skew`         | —           | —                          |
+| `standardError`           | —             | —              | —           | —                          |
+| `tosStdevAll`             | —             | `tos_stdevall` | —           | —                          |
+| `valueWhen`               | —             | —              | ValueWhen   | —                          |
+| `zScore`                  | —             | `zscore`       | —           | —                          |
 
-## candlestick (3)
+## candlestick (64)
 
-| TotalFinance | TA-Lib | pandas-ta    | TradingView | TAAPI (qualified) |
-| ------------ | ------ | ------------ | ----------- | ----------------- |
-| `cdlDoji`    | —      | `cdl_doji`   | —           | —                 |
-| `cdlInside`  | —      | `cdl_inside` | —           | —                 |
-| `cdlZ`       | —      | `cdl_z`      | —           | —                 |
+| TotalFinance           | TA-Lib | pandas-ta    | TradingView | TAAPI (qualified)        |
+| ---------------------- | ------ | ------------ | ----------- | ------------------------ |
+| `abandonedBaby`        | —      | —            | —           | `taapi:abandonedbaby`    |
+| `advanceBlock`         | —      | —            | —           | `taapi:advanceblock`     |
+| `beltHold`             | —      | —            | —           | `taapi:belthold`         |
+| `breakaway`            | —      | —            | —           | `taapi:breakaway`        |
+| `cdlDoji`              | —      | `cdl_doji`   | —           | —                        |
+| `cdlInside`            | —      | `cdl_inside` | —           | —                        |
+| `cdlZ`                 | —      | `cdl_z`      | —           | —                        |
+| `closingMarubozu`      | —      | —            | —           | `taapi:closingmarubozu`  |
+| `concealBabySwallow`   | —      | —            | —           | `taapi:concealbabyswall` |
+| `counterattack`        | —      | —            | —           | `taapi:counterattack`    |
+| `darkCloudCover`       | —      | —            | —           | `taapi:darkcloudcover`   |
+| `doji`                 | —      | —            | —           | `taapi:doji`             |
+| `dojiStar`             | —      | —            | —           | `taapi:dojistar`         |
+| `dragonflyDoji`        | —      | —            | —           | `taapi:dragonflydoji`    |
+| `engulfing`            | —      | —            | —           | `taapi:engulfing`        |
+| `eveningDojiStar`      | —      | —            | —           | `taapi:eveningdojistar`  |
+| `eveningStar`          | —      | —            | —           | `taapi:eveningstar`      |
+| `gapSideSideWhite`     | —      | —            | —           | `taapi:gapsidesidewhite` |
+| `gravestoneDoji`       | —      | —            | —           | `taapi:gravestonedoji`   |
+| `hammer`               | —      | —            | —           | `taapi:hammer`           |
+| `hangingMan`           | —      | —            | —           | `taapi:hangingman`       |
+| `harami`               | —      | —            | —           | `taapi:harami`           |
+| `haramiCross`          | —      | —            | —           | `taapi:haramicross`      |
+| `highWave`             | —      | —            | —           | `taapi:highwave`         |
+| `hikkake`              | —      | —            | —           | `taapi:hikkake`          |
+| `hikkakeMod`           | —      | —            | —           | `taapi:hikkakemod`       |
+| `homingPigeon`         | —      | —            | —           | `taapi:homingpigeon`     |
+| `identicalThreeCrows`  | —      | —            | —           | `taapi:identical3crows`  |
+| `inNeck`               | —      | —            | —           | `taapi:inneck`           |
+| `invertedHammer`       | —      | —            | —           | `taapi:invertedhammer`   |
+| `kicking`              | —      | —            | —           | `taapi:kicking`          |
+| `kickingByLength`      | —      | —            | —           | `taapi:kickingbylength`  |
+| `ladderBottom`         | —      | —            | —           | `taapi:ladderbottom`     |
+| `longLeggedDoji`       | —      | —            | —           | `taapi:longleggeddoji`   |
+| `longLine`             | —      | —            | —           | `taapi:longline`         |
+| `marubozu`             | —      | —            | —           | `taapi:marubozu`         |
+| `matchingLow`          | —      | —            | —           | `taapi:matchinglow`      |
+| `matHold`              | —      | —            | —           | `taapi:mathold`          |
+| `morningDojiStar`      | —      | —            | —           | `taapi:morningdojistar`  |
+| `morningStar`          | —      | —            | —           | `taapi:morningstar`      |
+| `onNeck`               | —      | —            | —           | `taapi:onneck`           |
+| `piercing`             | —      | —            | —           | `taapi:piercing`         |
+| `rickshawMan`          | —      | —            | —           | `taapi:rickshawman`      |
+| `riseFallThreeMethods` | —      | —            | —           | `taapi:risefall3methods` |
+| `separatingLines`      | —      | —            | —           | `taapi:separatinglines`  |
+| `shootingStar`         | —      | —            | —           | `taapi:shootingstar`     |
+| `shortLine`            | —      | —            | —           | `taapi:shortline`        |
+| `spinningTop`          | —      | —            | —           | `taapi:spinningtop`      |
+| `stalledPattern`       | —      | —            | —           | `taapi:stalledpattern`   |
+| `stickSandwich`        | —      | —            | —           | `taapi:sticksandwich`    |
+| `takuri`               | —      | —            | —           | `taapi:takuri`           |
+| `tasukiGap`            | —      | —            | —           | `taapi:tasukigap`        |
+| `threeBlackCrows`      | —      | —            | —           | `taapi:3blackcrows`      |
+| `threeInside`          | —      | —            | —           | `taapi:3inside`          |
+| `threeLineStrike`      | —      | —            | —           | `taapi:3linestrike`      |
+| `threeOutside`         | —      | —            | —           | `taapi:3outside`         |
+| `threeStarsInSouth`    | —      | —            | —           | `taapi:3starsinsouth`    |
+| `threeWhiteSoldiers`   | —      | —            | —           | `taapi:3whitesoldiers`   |
+| `thrusting`            | —      | —            | —           | `taapi:thrusting`        |
+| `triStar`              | —      | —            | —           | `taapi:tristar`          |
+| `twoCrows`             | —      | —            | —           | `taapi:2crows`           |
+| `uniqueThreeRiver`     | —      | —            | —           | `taapi:unique3river`     |
+| `upsideGapTwoCrows`    | —      | —            | —           | `taapi:upsidegap2crows`  |
+| `xSideGapThreeMethods` | —      | —            | —           | `taapi:xsidegap3methods` |
 
 ## price-action (7)
 

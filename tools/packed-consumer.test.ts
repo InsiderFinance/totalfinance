@@ -600,6 +600,20 @@ it('detects a named pattern and inspects level evidence from installed public su
     assert.equal(supportResistanceEvidence({bars,strength:1}).nearestResistance.price,9);
     assert.deepEqual(momentumLevelSegments({bars,method:'thresholds'}).segments,[]);
     assert.equal(highVolumeNodes({bars,source:'bars'}).window.observations,6);
+    const {fairValueGapHistory, sessionRangeHistory, trendlineEvidence, fibonacciSwingRetracement, rsiPivotDivergences} = await import('@insiderfinance/totalfinance/technical-analysis/price-action');
+    const {candleVolumeSplit, anchoredVolumeDelta} = await import('@insiderfinance/totalfinance/technical-analysis/volume');
+    const {regressionStandardError} = await import('@insiderfinance/totalfinance/technical-analysis/features');
+    const {resolveIndicator} = await import('@insiderfinance/totalfinance/technical-analysis/aliases');
+    assert.equal(fairValueGapHistory({bars}).value.length,6);
+    assert.equal(sessionRangeHistory({bars,calendar:{type:'utc',period:'day'}}).value.length,6);
+    assert.equal(trendlineEvidence({bars}).value.length,0);
+    assert.ok(fibonacciSwingRetracement({bars}).value);
+    assert.deepEqual(rsiPivotDivergences({bars}).value,[]);
+    assert.equal(candleVolumeSplit({bars,method:'closeLocation'}).value.length,6);
+    assert.equal(anchoredVolumeDelta({bars,method:'closeLocation',anchor:'none'}).value.length,6);
+    assert.equal(regressionStandardError([1,2,3],{period:3}).at(-1),0);
+    assert.equal(resolveIndicator('taapi:stderr').indicator,regressionStandardError);
+
     assert.equal(mcClellanOscillator([0,6,netAdvances({advances:4,declines:4})],{fast:2,slow:3})[2],-1);
   `,
     ],
@@ -609,10 +623,10 @@ it('detects a named pattern and inspects level evidence from installed public su
 
 it('the complete installed indicator catalog is independent of discovery imports', async () => {
   const coverage = await assertInstalledIndicatorMetadata(consumer);
-  expect(coverage.names).toBe(342);
-  expect(coverage.identities).toBe(328);
+  expect(coverage.names).toBe(351);
+  expect(coverage.identities).toBe(337);
   expect(coverage.leafEntrypoints).toBeGreaterThan(20);
-  expect(coverage.comparisons).toBeGreaterThan(342 * 10);
+  expect(coverage.comparisons).toBeGreaterThan(351 * 10);
   expect(coverage.dependentDefaults.sort()).toEqual([
     'chaikinVolatility.rocPeriod',
     'relativeVolatilityIndex.stdevPeriod',
