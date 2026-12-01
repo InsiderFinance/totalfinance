@@ -77,10 +77,13 @@ describe('alias table integrity', () => {
 });
 
 describe('compatibility matrix', () => {
-  it('renders a grouped Markdown matrix with the canonical/TA-Lib/pandas/TradingView columns', () => {
+  it('renders a five-column Markdown matrix with qualified TAAPI aliases', () => {
     const md = compatibilityMatrixMarkdown();
     expect(md).toContain('# TotalFinance indicator compatibility matrix');
-    expect(md).toContain('| TotalFinance | TA-Lib | pandas-ta | TradingView |');
+    expect(md).toContain(
+      '| TotalFinance | TA-Lib | pandas-ta | TradingView | TAAPI (qualified) |\n| --- | --- | --- | --- | --- |',
+    );
+    expect(md).toContain('`taapi:smi`');
     expect(md).toContain('`williamsR`');
     expect(md).toContain('`WILLR`');
     expect(md).toContain('Williams %R');

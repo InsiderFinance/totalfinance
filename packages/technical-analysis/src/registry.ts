@@ -12,6 +12,7 @@
  * caller-declared metadata through `bindIndicatorMetadata`.
  */
 
+import * as studies from './named-studies.js';
 import * as builtinMetadata from './builtin-metadata.js';
 import { frozenCopy, type BuiltinIndicatorMetadata } from './indicator-metadata.js';
 import { ensureKnownKeys, ErrorCode, InputError, requireArgumentObject } from '@totalfinance/core';
@@ -428,6 +429,31 @@ const BUILTINS: Record<IndicatorCategory, Entry[]> = {
     ['rollingAnchoredVwap', ovx.rollingAnchoredVwap, builtinMetadata.rollingAnchoredVwapMetadata],
   ],
   momentum: [
+    [
+      'mcClellanOscillator',
+      studies.mcClellanOscillator,
+      builtinMetadata.mcClellanOscillatorMetadata,
+    ],
+    [
+      'acceleratorOscillator',
+      studies.acceleratorOscillator,
+      builtinMetadata.acceleratorOscillatorMetadata,
+    ],
+    [
+      'intradayMomentumIndex',
+      studies.intradayMomentumIndex,
+      builtinMetadata.intradayMomentumIndexMetadata,
+    ],
+    [
+      'doubleSmoothedStochastics',
+      studies.doubleSmoothedStochastics,
+      builtinMetadata.doubleSmoothedStochasticsMetadata,
+    ],
+    [
+      'stochasticMomentumIndex',
+      studies.stochasticMomentumIndex,
+      builtinMetadata.stochasticMomentumIndexMetadata,
+    ],
     ['rsi', rsi, builtinMetadata.rsiMetadata],
     ['macd', macd, builtinMetadata.macdMetadata],
     ['roc', osc.roc, builtinMetadata.rocMetadata],
@@ -491,6 +517,7 @@ const BUILTINS: Record<IndicatorCategory, Entry[]> = {
     ['smcSweep', pax.smcSweep, builtinMetadata.smcSweepMetadata],
   ],
   trend: [
+    ['williamsAlligator', studies.williamsAlligator, builtinMetadata.williamsAlligatorMetadata],
     ['adx', bars.adx, builtinMetadata.adxMetadata],
     ['dmi', trend.dmi, builtinMetadata.dmiMetadata],
     ['plusDI', trend.plusDI, builtinMetadata.plusDIMetadata],
@@ -535,6 +562,7 @@ const BUILTINS: Record<IndicatorCategory, Entry[]> = {
     ['crossSignals', trx.crossSignals, builtinMetadata.crossSignalsMetadata],
   ],
   volatility: [
+    ['averageDailyRange', studies.averageDailyRange, builtinMetadata.averageDailyRangeMetadata],
     ['atr', bars.atr, builtinMetadata.atrMetadata],
     ['natr', vol.natr, builtinMetadata.natrMetadata],
     ['keltner', vol.keltner, builtinMetadata.keltnerMetadata],

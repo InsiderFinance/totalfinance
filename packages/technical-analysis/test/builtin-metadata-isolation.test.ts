@@ -106,8 +106,8 @@ function errorCode(run: () => unknown): unknown {
 
 describe('every built-in family is self-contained without registry initialization', () => {
   it('finds every construction family rather than relying on a handwritten roster', () => {
-    expect(families).toHaveLength(25);
-    expect(paths).toHaveLength(30);
+    expect(families).toHaveLength(26);
+    expect(paths).toHaveLength(31);
   });
 
   it.each(paths)(
@@ -221,7 +221,7 @@ describe('every built-in family is self-contained without registry initializatio
     const registry = await (
       isolated.exports['loadRegistry'] as () => Promise<{ listIndicators: typeof listIndicators }>
     )();
-    expect(registry.listIndicators()).toHaveLength(335);
+    expect(registry.listIndicators()).toHaveLength(342);
     for (const [name, expected] of before) {
       const entry = entries.find((entry) => entry.name === name)!;
       expect(

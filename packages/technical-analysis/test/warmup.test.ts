@@ -48,7 +48,7 @@ describe('indicator warmups', () => {
     const md = warmupMarkdown();
     expect(md).toContain('# TotalFinance indicator warmup');
     expect(md).toContain('**Lookahead: none.**');
-    expect(md).toContain('**Displacement: none.**');
+    expect(md).toContain('Williams Alligator returns the delayed jaw, teeth and lips');
     expect(md).toContain('| Indicator | Inputs | Warmup | Canonical parameters |');
     expect(md).toContain('`rsi`');
   });

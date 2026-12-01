@@ -1,25 +1,25 @@
 {
   "version": 1,
   "summary": {
-    "identities": 44592,
+    "identities": 44920,
     "unresolved": 0,
     "byDisposition": {
-      "canonical-term": 4119,
-      "explicit": 40311,
+      "canonical-term": 4136,
+      "explicit": 40622,
       "opaque-state": 3,
       "scoped-symbol": 159
     },
     "byKind": {
       "code-string": 299,
       "enum-member": 299,
-      "export": 7582,
-      "field": 23509,
-      "literal-value": 5054,
+      "export": 7660,
+      "field": 23679,
+      "literal-value": 5109,
       "mcp-field": 1553,
       "mcp-tool": 57,
-      "method": 1794,
+      "method": 1797,
       "package": 25,
-      "parameter": 4225,
+      "parameter": 4247,
       "subpath": 195
     },
     "byPackage": {
@@ -43,11 +43,11 @@
       "@totalfinance/scenarios": 1375,
       "@totalfinance/strategy": 1751,
       "@totalfinance/structure": 1132,
-      "@totalfinance/technical-analysis": 4958,
+      "@totalfinance/technical-analysis": 5247,
       "@totalfinance/valuation": 1492,
       "@totalfinance/volatility": 2866,
       "@totalfinance/workflows": 2706,
-      "totalfinance": 3270
+      "totalfinance": 3309
     },
     "byForbiddenToken": {},
     "directions": {}
@@ -210345,6 +210345,22 @@
       "disposition": "explicit"
     },
     {
+      "id": "@totalfinance/technical-analysis|export|acceleratorOscillator",
+      "name": "acceleratorOscillator",
+      "kind": "export",
+      "position": "module",
+      "entrypoints": [".", "./momentum"],
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/technical-analysis|export|AcceleratorOscillatorParameters",
+      "name": "AcceleratorOscillatorParameters",
+      "kind": "export",
+      "position": "module",
+      "entrypoints": [".", "./momentum"],
+      "disposition": "explicit"
+    },
+    {
       "id": "@totalfinance/technical-analysis|export|acos",
       "name": "acos",
       "kind": "export",
@@ -210728,6 +210744,30 @@
       "entrypoints": [".", "./price-action"],
       "disposition": "canonical-term",
       "policy": "Dominant indicator identity."
+    },
+    {
+      "id": "@totalfinance/technical-analysis|export|averageDailyRange",
+      "name": "averageDailyRange",
+      "kind": "export",
+      "position": "module",
+      "entrypoints": [".", "./volatility"],
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/technical-analysis|export|AverageDailyRangeParameters",
+      "name": "AverageDailyRangeParameters",
+      "kind": "export",
+      "position": "module",
+      "entrypoints": [".", "./volatility"],
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/technical-analysis|export|AverageDailyRangePoint",
+      "name": "AverageDailyRangePoint",
+      "kind": "export",
+      "position": "module",
+      "entrypoints": [".", "./volatility"],
+      "disposition": "explicit"
     },
     {
       "id": "@totalfinance/technical-analysis|export|averagePrice",
@@ -211423,6 +211463,54 @@
       "disposition": "explicit"
     },
     {
+      "id": "@totalfinance/technical-analysis|export|ChartInstant",
+      "name": "ChartInstant",
+      "kind": "export",
+      "position": "module",
+      "entrypoints": [".", "./price-action"],
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/technical-analysis|export|ChartPattern",
+      "name": "ChartPattern",
+      "kind": "export",
+      "position": "module",
+      "entrypoints": [".", "./price-action"],
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/technical-analysis|export|ChartPatternName",
+      "name": "ChartPatternName",
+      "kind": "export",
+      "position": "module",
+      "entrypoints": [".", "./price-action"],
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/technical-analysis|export|ChartPatternReport",
+      "name": "ChartPatternReport",
+      "kind": "export",
+      "position": "module",
+      "entrypoints": [".", "./price-action"],
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/technical-analysis|export|chartPatterns",
+      "name": "chartPatterns",
+      "kind": "export",
+      "position": "module",
+      "entrypoints": [".", "./price-action"],
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/technical-analysis|export|ChartPatternsInput",
+      "name": "ChartPatternsInput",
+      "kind": "export",
+      "position": "module",
+      "entrypoints": [".", "./price-action"],
+      "disposition": "explicit"
+    },
+    {
       "id": "@totalfinance/technical-analysis|export|charts",
       "name": "charts",
       "kind": "export",
@@ -212010,6 +212098,30 @@
       "kind": "export",
       "position": "module",
       "entrypoints": ["./trend"],
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/technical-analysis|export|doubleSmoothedStochastics",
+      "name": "doubleSmoothedStochastics",
+      "kind": "export",
+      "position": "module",
+      "entrypoints": [".", "./momentum"],
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/technical-analysis|export|DoubleSmoothedStochasticsParameters",
+      "name": "DoubleSmoothedStochasticsParameters",
+      "kind": "export",
+      "position": "module",
+      "entrypoints": [".", "./momentum"],
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/technical-analysis|export|DoubleSmoothedStochasticsPoint",
+      "name": "DoubleSmoothedStochasticsPoint",
+      "kind": "export",
+      "position": "module",
+      "entrypoints": [".", "./momentum"],
       "disposition": "explicit"
     },
     {
@@ -212717,6 +212829,30 @@
       "disposition": "explicit"
     },
     {
+      "id": "@totalfinance/technical-analysis|export|HighVolumeNodeReport",
+      "name": "HighVolumeNodeReport",
+      "kind": "export",
+      "position": "module",
+      "entrypoints": [".", "./volume"],
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/technical-analysis|export|highVolumeNodes",
+      "name": "highVolumeNodes",
+      "kind": "export",
+      "position": "module",
+      "entrypoints": [".", "./volume"],
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/technical-analysis|export|HighVolumeNodesInput",
+      "name": "HighVolumeNodesInput",
+      "kind": "export",
+      "position": "module",
+      "entrypoints": [".", "./volume"],
+      "disposition": "explicit"
+    },
+    {
       "id": "@totalfinance/technical-analysis|export|HilbertCore",
       "name": "HilbertCore",
       "kind": "export",
@@ -213158,6 +213294,22 @@
       "kind": "export",
       "position": "module",
       "entrypoints": [".", "./chart-types"],
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/technical-analysis|export|intradayMomentumIndex",
+      "name": "intradayMomentumIndex",
+      "kind": "export",
+      "position": "module",
+      "entrypoints": [".", "./momentum"],
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/technical-analysis|export|IntradayMomentumIndexParameters",
+      "name": "IntradayMomentumIndexParameters",
+      "kind": "export",
+      "position": "module",
+      "entrypoints": [".", "./momentum"],
       "disposition": "explicit"
     },
     {
@@ -213851,6 +214003,24 @@
       "disposition": "explicit"
     },
     {
+      "id": "@totalfinance/technical-analysis|export|mcClellanOscillator",
+      "name": "mcClellanOscillator",
+      "kind": "export",
+      "position": "module",
+      "entrypoints": [".", "./momentum"],
+      "disposition": "canonical-term",
+      "policy": "The breadth oscillator carries the surname of Sherman and Marian McClellan."
+    },
+    {
+      "id": "@totalfinance/technical-analysis|export|McClellanOscillatorParameters",
+      "name": "McClellanOscillatorParameters",
+      "kind": "export",
+      "position": "module",
+      "entrypoints": [".", "./momentum"],
+      "disposition": "canonical-term",
+      "policy": "Parameters for the McClellan Oscillator share its published name."
+    },
+    {
       "id": "@totalfinance/technical-analysis|export|mcginley",
       "name": "mcginley",
       "kind": "export",
@@ -214008,6 +214178,38 @@
       "disposition": "explicit"
     },
     {
+      "id": "@totalfinance/technical-analysis|export|MomentumLevelReport",
+      "name": "MomentumLevelReport",
+      "kind": "export",
+      "position": "module",
+      "entrypoints": [".", "./price-action"],
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/technical-analysis|export|MomentumLevelSegment",
+      "name": "MomentumLevelSegment",
+      "kind": "export",
+      "position": "module",
+      "entrypoints": [".", "./price-action"],
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/technical-analysis|export|momentumLevelSegments",
+      "name": "momentumLevelSegments",
+      "kind": "export",
+      "position": "module",
+      "entrypoints": [".", "./price-action"],
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/technical-analysis|export|MomentumLevelSegmentsInput",
+      "name": "MomentumLevelSegmentsInput",
+      "kind": "export",
+      "position": "module",
+      "entrypoints": [".", "./price-action"],
+      "disposition": "explicit"
+    },
+    {
       "id": "@totalfinance/technical-analysis|export|MOVING_AVERAGE_NAMES",
       "name": "MOVING_AVERAGE_NAMES",
       "kind": "export",
@@ -214141,6 +214343,22 @@
       "entrypoints": ["./volatility"],
       "disposition": "canonical-term",
       "policy": "Dominant indicator identity."
+    },
+    {
+      "id": "@totalfinance/technical-analysis|export|netAdvances",
+      "name": "netAdvances",
+      "kind": "export",
+      "position": "module",
+      "entrypoints": [".", "./momentum"],
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/technical-analysis|export|NetAdvancesInput",
+      "name": "NetAdvancesInput",
+      "kind": "export",
+      "position": "module",
+      "entrypoints": [".", "./momentum"],
+      "disposition": "explicit"
     },
     {
       "id": "@totalfinance/technical-analysis|export|normalize",
@@ -214340,6 +214558,22 @@
       "entrypoints": [".", "./overlap"],
       "disposition": "canonical-term",
       "policy": "Dominant indicator identity."
+    },
+    {
+      "id": "@totalfinance/technical-analysis|export|PatternPivot",
+      "name": "PatternPivot",
+      "kind": "export",
+      "position": "module",
+      "entrypoints": [".", "./price-action"],
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/technical-analysis|export|PatternRail",
+      "name": "PatternRail",
+      "kind": "export",
+      "position": "module",
+      "entrypoints": [".", "./price-action"],
+      "disposition": "explicit"
     },
     {
       "id": "@totalfinance/technical-analysis|export|percentAtr",
@@ -214553,6 +214787,14 @@
       "kind": "export",
       "position": "module",
       "entrypoints": [".", "./volatility"],
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/technical-analysis|export|PriceLevelEvidence",
+      "name": "PriceLevelEvidence",
+      "kind": "export",
+      "position": "module",
+      "entrypoints": [".", "./price-action"],
       "disposition": "explicit"
     },
     {
@@ -215916,6 +216158,30 @@
       "disposition": "explicit"
     },
     {
+      "id": "@totalfinance/technical-analysis|export|stochasticMomentumIndex",
+      "name": "stochasticMomentumIndex",
+      "kind": "export",
+      "position": "module",
+      "entrypoints": [".", "./momentum"],
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/technical-analysis|export|StochasticMomentumIndexParameters",
+      "name": "StochasticMomentumIndexParameters",
+      "kind": "export",
+      "position": "module",
+      "entrypoints": [".", "./momentum"],
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/technical-analysis|export|StochasticMomentumIndexPoint",
+      "name": "StochasticMomentumIndexPoint",
+      "kind": "export",
+      "position": "module",
+      "entrypoints": [".", "./momentum"],
+      "disposition": "explicit"
+    },
+    {
       "id": "@totalfinance/technical-analysis|export|StochasticParameters",
       "name": "StochasticParameters",
       "kind": "export",
@@ -216076,6 +216342,30 @@
     {
       "id": "@totalfinance/technical-analysis|export|SupportResistance",
       "name": "SupportResistance",
+      "kind": "export",
+      "position": "module",
+      "entrypoints": [".", "./price-action"],
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/technical-analysis|export|supportResistanceEvidence",
+      "name": "supportResistanceEvidence",
+      "kind": "export",
+      "position": "module",
+      "entrypoints": [".", "./price-action"],
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/technical-analysis|export|SupportResistanceEvidenceInput",
+      "name": "SupportResistanceEvidenceInput",
+      "kind": "export",
+      "position": "module",
+      "entrypoints": [".", "./price-action"],
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/technical-analysis|export|SupportResistanceEvidenceReport",
+      "name": "SupportResistanceEvidenceReport",
       "kind": "export",
       "position": "module",
       "entrypoints": [".", "./price-action"],
@@ -217017,6 +217307,30 @@
       "policy": "TA-Lib Accumulation/Distribution line identity."
     },
     {
+      "id": "@totalfinance/technical-analysis|export|williamsAlligator",
+      "name": "williamsAlligator",
+      "kind": "export",
+      "position": "module",
+      "entrypoints": [".", "./overlap"],
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/technical-analysis|export|WilliamsAlligatorParameters",
+      "name": "WilliamsAlligatorParameters",
+      "kind": "export",
+      "position": "module",
+      "entrypoints": [".", "./overlap"],
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/technical-analysis|export|WilliamsAlligatorPoint",
+      "name": "WilliamsAlligatorPoint",
+      "kind": "export",
+      "position": "module",
+      "entrypoints": [".", "./overlap"],
+      "disposition": "explicit"
+    },
+    {
       "id": "@totalfinance/technical-analysis|export|williamsR",
       "name": "williamsR",
       "kind": "export",
@@ -217257,6 +217571,48 @@
       "disposition": "explicit"
     },
     {
+      "id": "@totalfinance/technical-analysis|field|acceleratorOscillator(parameters).fast",
+      "name": "fast",
+      "kind": "field",
+      "position": "request",
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/technical-analysis|field|acceleratorOscillator(parameters).signal",
+      "name": "signal",
+      "kind": "field",
+      "position": "request",
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/technical-analysis|field|acceleratorOscillator(parameters).slow",
+      "name": "slow",
+      "kind": "field",
+      "position": "request",
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/technical-analysis|field|AcceleratorOscillatorParameters.fast",
+      "name": "fast",
+      "kind": "field",
+      "position": "artifact",
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/technical-analysis|field|AcceleratorOscillatorParameters.signal",
+      "name": "signal",
+      "kind": "field",
+      "position": "artifact",
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/technical-analysis|field|AcceleratorOscillatorParameters.slow",
+      "name": "slow",
+      "kind": "field",
+      "position": "artifact",
+      "disposition": "explicit"
+    },
+    {
       "id": "@totalfinance/technical-analysis|field|AdLineStream.value",
       "name": "value",
       "kind": "field",
@@ -217391,6 +217747,13 @@
     {
       "id": "@totalfinance/technical-analysis|field|aliasesOf().pandas",
       "name": "pandas",
+      "kind": "field",
+      "position": "result",
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/technical-analysis|field|aliasesOf().taapi",
+      "name": "taapi",
       "kind": "field",
       "position": "result",
       "disposition": "explicit"
@@ -217990,6 +218353,48 @@
     {
       "id": "@totalfinance/technical-analysis|field|AtrTrailingStopParameters.period",
       "name": "period",
+      "kind": "field",
+      "position": "artifact",
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/technical-analysis|field|averageDailyRange(parameters).period",
+      "name": "period",
+      "kind": "field",
+      "position": "request",
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/technical-analysis|field|AverageDailyRangeParameters.period",
+      "name": "period",
+      "kind": "field",
+      "position": "artifact",
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/technical-analysis|field|AverageDailyRangePoint.averageRange",
+      "name": "averageRange",
+      "kind": "field",
+      "position": "artifact",
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/technical-analysis|field|AverageDailyRangePoint.averageRangePercent",
+      "name": "averageRangePercent",
+      "kind": "field",
+      "position": "artifact",
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/technical-analysis|field|AverageDailyRangePoint.currentRange",
+      "name": "currentRange",
+      "kind": "field",
+      "position": "artifact",
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/technical-analysis|field|AverageDailyRangePoint.rangeUsedPercent",
+      "name": "rangeUsedPercent",
       "kind": "field",
       "position": "artifact",
       "disposition": "explicit"
@@ -219482,6 +219887,210 @@
       "disposition": "explicit"
     },
     {
+      "id": "@totalfinance/technical-analysis|field|ChartInstant.index",
+      "name": "index",
+      "kind": "field",
+      "position": "result",
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/technical-analysis|field|ChartInstant.timestampMs",
+      "name": "timestampMs",
+      "kind": "field",
+      "position": "result",
+      "disposition": "canonical-term",
+      "policy": "Milliseconds - the unit suffix this library uses throughout."
+    },
+    {
+      "id": "@totalfinance/technical-analysis|field|ChartPattern.breakout",
+      "name": "breakout",
+      "kind": "field",
+      "position": "result",
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/technical-analysis|field|ChartPattern.breakout.close",
+      "name": "close",
+      "kind": "field",
+      "position": "result",
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/technical-analysis|field|ChartPattern.breakout.level",
+      "name": "level",
+      "kind": "field",
+      "position": "result",
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/technical-analysis|field|ChartPattern.breakout.target",
+      "name": "target",
+      "kind": "field",
+      "position": "result",
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/technical-analysis|field|ChartPattern.breakoutRail",
+      "name": "breakoutRail",
+      "kind": "field",
+      "position": "result",
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/technical-analysis|field|ChartPattern.confirmedAt",
+      "name": "confirmedAt",
+      "kind": "field",
+      "position": "result",
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/technical-analysis|field|ChartPattern.direction",
+      "name": "direction",
+      "kind": "field",
+      "position": "result",
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/technical-analysis|field|ChartPattern.height",
+      "name": "height",
+      "kind": "field",
+      "position": "result",
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/technical-analysis|field|ChartPattern.invalidationRail",
+      "name": "invalidationRail",
+      "kind": "field",
+      "position": "result",
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/technical-analysis|field|ChartPattern.name",
+      "name": "name",
+      "kind": "field",
+      "position": "result",
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/technical-analysis|field|ChartPattern.pivots",
+      "name": "pivots",
+      "kind": "field",
+      "position": "result",
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/technical-analysis|field|ChartPattern.projectedTarget",
+      "name": "projectedTarget",
+      "kind": "field",
+      "position": "result",
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/technical-analysis|field|ChartPattern.resolvedAt",
+      "name": "resolvedAt",
+      "kind": "field",
+      "position": "result",
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/technical-analysis|field|ChartPattern.state",
+      "name": "state",
+      "kind": "field",
+      "position": "result",
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/technical-analysis|field|ChartPatternReport.assumptions",
+      "name": "assumptions",
+      "kind": "field",
+      "position": "result",
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/technical-analysis|field|ChartPatternReport.assumptions.breakoutBasis",
+      "name": "breakoutBasis",
+      "kind": "field",
+      "position": "result",
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/technical-analysis|field|ChartPatternReport.assumptions.conventionsVersion",
+      "name": "conventionsVersion",
+      "kind": "field",
+      "position": "result",
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/technical-analysis|field|ChartPatternReport.assumptions.patterns",
+      "name": "patterns",
+      "kind": "field",
+      "position": "result",
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/technical-analysis|field|ChartPatternReport.assumptions.strength",
+      "name": "strength",
+      "kind": "field",
+      "position": "result",
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/technical-analysis|field|ChartPatternReport.assumptions.toleranceFraction",
+      "name": "toleranceFraction",
+      "kind": "field",
+      "position": "result",
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/technical-analysis|field|ChartPatternReport.diagnostics",
+      "name": "diagnostics",
+      "kind": "field",
+      "position": "result",
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/technical-analysis|field|ChartPatternReport.diagnostics.warnings",
+      "name": "warnings",
+      "kind": "field",
+      "position": "result",
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/technical-analysis|field|ChartPatternReport.patterns",
+      "name": "patterns",
+      "kind": "field",
+      "position": "result",
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/technical-analysis|field|ChartPatternsInput.bars",
+      "name": "bars",
+      "kind": "field",
+      "position": "request",
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/technical-analysis|field|ChartPatternsInput.patterns",
+      "name": "patterns",
+      "kind": "field",
+      "position": "request",
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/technical-analysis|field|ChartPatternsInput.strength",
+      "name": "strength",
+      "kind": "field",
+      "position": "request",
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/technical-analysis|field|ChartPatternsInput.toleranceFraction",
+      "name": "toleranceFraction",
+      "kind": "field",
+      "position": "request",
+      "disposition": "explicit"
+    },
+    {
       "id": "@totalfinance/technical-analysis|field|charts.lineBreak(parameters).lines",
       "name": "lines",
       "kind": "field",
@@ -220318,6 +220927,63 @@
     {
       "id": "@totalfinance/technical-analysis|field|DonchianTrendStream.value",
       "name": "value",
+      "kind": "field",
+      "position": "artifact",
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/technical-analysis|field|doubleSmoothedStochastics(parameters).period",
+      "name": "period",
+      "kind": "field",
+      "position": "request",
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/technical-analysis|field|doubleSmoothedStochastics(parameters).smooth",
+      "name": "smooth",
+      "kind": "field",
+      "position": "request",
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/technical-analysis|field|doubleSmoothedStochastics(parameters).trigger",
+      "name": "trigger",
+      "kind": "field",
+      "position": "request",
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/technical-analysis|field|DoubleSmoothedStochasticsParameters.period",
+      "name": "period",
+      "kind": "field",
+      "position": "artifact",
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/technical-analysis|field|DoubleSmoothedStochasticsParameters.smooth",
+      "name": "smooth",
+      "kind": "field",
+      "position": "artifact",
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/technical-analysis|field|DoubleSmoothedStochasticsParameters.trigger",
+      "name": "trigger",
+      "kind": "field",
+      "position": "artifact",
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/technical-analysis|field|DoubleSmoothedStochasticsPoint.dss",
+      "name": "dss",
+      "kind": "field",
+      "position": "artifact",
+      "disposition": "canonical-term",
+      "policy": "Double Smoothed Stochastics, the Bressert oscillator line paired with its trigger."
+    },
+    {
+      "id": "@totalfinance/technical-analysis|field|DoubleSmoothedStochasticsPoint.trigger",
+      "name": "trigger",
       "kind": "field",
       "position": "artifact",
       "disposition": "explicit"
@@ -221499,6 +222165,233 @@
       "disposition": "explicit"
     },
     {
+      "id": "@totalfinance/technical-analysis|field|HighVolumeNodeReport.assumptions",
+      "name": "assumptions",
+      "kind": "field",
+      "position": "result",
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/technical-analysis|field|HighVolumeNodeReport.assumptions.bins",
+      "name": "bins",
+      "kind": "field",
+      "position": "result",
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/technical-analysis|field|HighVolumeNodeReport.assumptions.conventionsVersion",
+      "name": "conventionsVersion",
+      "kind": "field",
+      "position": "result",
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/technical-analysis|field|HighVolumeNodeReport.assumptions.method",
+      "name": "method",
+      "kind": "field",
+      "position": "result",
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/technical-analysis|field|HighVolumeNodeReport.assumptions.minimumPeakFraction",
+      "name": "minimumPeakFraction",
+      "kind": "field",
+      "position": "result",
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/technical-analysis|field|HighVolumeNodeReport.diagnostics",
+      "name": "diagnostics",
+      "kind": "field",
+      "position": "result",
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/technical-analysis|field|HighVolumeNodeReport.diagnostics.warnings",
+      "name": "warnings",
+      "kind": "field",
+      "position": "result",
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/technical-analysis|field|HighVolumeNodeReport.nodes",
+      "name": "nodes",
+      "kind": "field",
+      "position": "result",
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/technical-analysis|field|HighVolumeNodeReport.nodes.high",
+      "name": "high",
+      "kind": "field",
+      "position": "result",
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/technical-analysis|field|HighVolumeNodeReport.nodes.low",
+      "name": "low",
+      "kind": "field",
+      "position": "result",
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/technical-analysis|field|HighVolumeNodeReport.nodes.midpoint",
+      "name": "midpoint",
+      "kind": "field",
+      "position": "result",
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/technical-analysis|field|HighVolumeNodeReport.nodes.peakBinVolume",
+      "name": "peakBinVolume",
+      "kind": "field",
+      "position": "result",
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/technical-analysis|field|HighVolumeNodeReport.nodes.volume",
+      "name": "volume",
+      "kind": "field",
+      "position": "result",
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/technical-analysis|field|HighVolumeNodeReport.window",
+      "name": "window",
+      "kind": "field",
+      "position": "result",
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/technical-analysis|field|HighVolumeNodeReport.window.endTimestampMs",
+      "name": "endTimestampMs",
+      "kind": "field",
+      "position": "result",
+      "disposition": "canonical-term",
+      "policy": "Milliseconds - the unit suffix this library uses throughout."
+    },
+    {
+      "id": "@totalfinance/technical-analysis|field|HighVolumeNodeReport.window.observations",
+      "name": "observations",
+      "kind": "field",
+      "position": "result",
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/technical-analysis|field|HighVolumeNodeReport.window.startTimestampMs",
+      "name": "startTimestampMs",
+      "kind": "field",
+      "position": "result",
+      "disposition": "canonical-term",
+      "policy": "Milliseconds - the unit suffix this library uses throughout."
+    },
+    {
+      "id": "@totalfinance/technical-analysis|field|HighVolumeNodesInput.bars",
+      "name": "bars",
+      "kind": "field",
+      "position": "request",
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/technical-analysis|field|HighVolumeNodesInput.bars.close",
+      "name": "close",
+      "kind": "field",
+      "position": "request",
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/technical-analysis|field|HighVolumeNodesInput.bars.high",
+      "name": "high",
+      "kind": "field",
+      "position": "request",
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/technical-analysis|field|HighVolumeNodesInput.bars.low",
+      "name": "low",
+      "kind": "field",
+      "position": "request",
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/technical-analysis|field|HighVolumeNodesInput.bars.open",
+      "name": "open",
+      "kind": "field",
+      "position": "request",
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/technical-analysis|field|HighVolumeNodesInput.bars.timestampMs",
+      "name": "timestampMs",
+      "kind": "field",
+      "position": "request",
+      "disposition": "canonical-term",
+      "policy": "Milliseconds - the unit suffix this library uses throughout."
+    },
+    {
+      "id": "@totalfinance/technical-analysis|field|HighVolumeNodesInput.bars.volume",
+      "name": "volume",
+      "kind": "field",
+      "position": "request",
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/technical-analysis|field|HighVolumeNodesInput.bins",
+      "name": "bins",
+      "kind": "field",
+      "position": "request",
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/technical-analysis|field|HighVolumeNodesInput.minimumPeakFraction",
+      "name": "minimumPeakFraction",
+      "kind": "field",
+      "position": "request",
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/technical-analysis|field|HighVolumeNodesInput.source",
+      "name": "source",
+      "kind": "field",
+      "position": "request",
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/technical-analysis|field|HighVolumeNodesInput.trades",
+      "name": "trades",
+      "kind": "field",
+      "position": "request",
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/technical-analysis|field|HighVolumeNodesInput.trades.price",
+      "name": "price",
+      "kind": "field",
+      "position": "request",
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/technical-analysis|field|HighVolumeNodesInput.trades.side",
+      "name": "side",
+      "kind": "field",
+      "position": "request",
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/technical-analysis|field|HighVolumeNodesInput.trades.size",
+      "name": "size",
+      "kind": "field",
+      "position": "request",
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/technical-analysis|field|HighVolumeNodesInput.trades.time",
+      "name": "time",
+      "kind": "field",
+      "position": "request",
+      "disposition": "explicit"
+    },
+    {
       "id": "@totalfinance/technical-analysis|field|HilbertCore.update().dcPeriod",
       "name": "dcPeriod",
       "kind": "field",
@@ -222070,6 +222963,13 @@
       "disposition": "explicit"
     },
     {
+      "id": "@totalfinance/technical-analysis|field|IndicatorAliasRow.taapi",
+      "name": "taapi",
+      "kind": "field",
+      "position": "module",
+      "disposition": "explicit"
+    },
+    {
       "id": "@totalfinance/technical-analysis|field|IndicatorAliasRow.talib",
       "name": "talib",
       "kind": "field",
@@ -222150,6 +223050,13 @@
     {
       "id": "@totalfinance/technical-analysis|field|IndicatorDescription.aliases.pandas",
       "name": "pandas",
+      "kind": "field",
+      "position": "result",
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/technical-analysis|field|IndicatorDescription.aliases.taapi",
+      "name": "taapi",
       "kind": "field",
       "position": "result",
       "disposition": "explicit"
@@ -222624,6 +223531,55 @@
       "name": "type",
       "kind": "field",
       "position": "result",
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/technical-analysis|field|intradayMomentumIndex(input).close",
+      "name": "close",
+      "kind": "field",
+      "position": "request",
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/technical-analysis|field|intradayMomentumIndex(input).high",
+      "name": "high",
+      "kind": "field",
+      "position": "request",
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/technical-analysis|field|intradayMomentumIndex(input).low",
+      "name": "low",
+      "kind": "field",
+      "position": "request",
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/technical-analysis|field|intradayMomentumIndex(input).open",
+      "name": "open",
+      "kind": "field",
+      "position": "request",
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/technical-analysis|field|intradayMomentumIndex(input).volume",
+      "name": "volume",
+      "kind": "field",
+      "position": "request",
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/technical-analysis|field|intradayMomentumIndex(parameters).period",
+      "name": "period",
+      "kind": "field",
+      "position": "request",
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/technical-analysis|field|IntradayMomentumIndexParameters.period",
+      "name": "period",
+      "kind": "field",
+      "position": "artifact",
       "disposition": "explicit"
     },
     {
@@ -224099,6 +225055,34 @@
       "disposition": "explicit"
     },
     {
+      "id": "@totalfinance/technical-analysis|field|mcClellanOscillator(parameters).fast",
+      "name": "fast",
+      "kind": "field",
+      "position": "request",
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/technical-analysis|field|mcClellanOscillator(parameters).slow",
+      "name": "slow",
+      "kind": "field",
+      "position": "request",
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/technical-analysis|field|McClellanOscillatorParameters.fast",
+      "name": "fast",
+      "kind": "field",
+      "position": "artifact",
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/technical-analysis|field|McClellanOscillatorParameters.slow",
+      "name": "slow",
+      "kind": "field",
+      "position": "artifact",
+      "disposition": "explicit"
+    },
+    {
       "id": "@totalfinance/technical-analysis|field|mcginley(parameters).period",
       "name": "period",
       "kind": "field",
@@ -224316,6 +225300,157 @@
       "disposition": "explicit"
     },
     {
+      "id": "@totalfinance/technical-analysis|field|MomentumLevelReport.assumptions",
+      "name": "assumptions",
+      "kind": "field",
+      "position": "result",
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/technical-analysis|field|MomentumLevelReport.assumptions.cmoPeriod",
+      "name": "cmoPeriod",
+      "kind": "field",
+      "position": "result",
+      "disposition": "canonical-term",
+      "policy": "Chande Momentum Oscillator identity."
+    },
+    {
+      "id": "@totalfinance/technical-analysis|field|MomentumLevelReport.assumptions.conventionsVersion",
+      "name": "conventionsVersion",
+      "kind": "field",
+      "position": "result",
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/technical-analysis|field|MomentumLevelReport.assumptions.method",
+      "name": "method",
+      "kind": "field",
+      "position": "result",
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/technical-analysis|field|MomentumLevelReport.assumptions.minimumLength",
+      "name": "minimumLength",
+      "kind": "field",
+      "position": "result",
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/technical-analysis|field|MomentumLevelReport.assumptions.rsiPeriod",
+      "name": "rsiPeriod",
+      "kind": "field",
+      "position": "result",
+      "disposition": "canonical-term",
+      "policy": "Dominant indicator identity."
+    },
+    {
+      "id": "@totalfinance/technical-analysis|field|MomentumLevelReport.assumptions.strength",
+      "name": "strength",
+      "kind": "field",
+      "position": "result",
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/technical-analysis|field|MomentumLevelReport.diagnostics",
+      "name": "diagnostics",
+      "kind": "field",
+      "position": "result",
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/technical-analysis|field|MomentumLevelReport.diagnostics.warnings",
+      "name": "warnings",
+      "kind": "field",
+      "position": "result",
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/technical-analysis|field|MomentumLevelReport.segments",
+      "name": "segments",
+      "kind": "field",
+      "position": "result",
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/technical-analysis|field|MomentumLevelSegment.end",
+      "name": "end",
+      "kind": "field",
+      "position": "result",
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/technical-analysis|field|MomentumLevelSegment.pivot",
+      "name": "pivot",
+      "kind": "field",
+      "position": "result",
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/technical-analysis|field|MomentumLevelSegment.price",
+      "name": "price",
+      "kind": "field",
+      "position": "result",
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/technical-analysis|field|MomentumLevelSegment.side",
+      "name": "side",
+      "kind": "field",
+      "position": "result",
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/technical-analysis|field|MomentumLevelSegment.start",
+      "name": "start",
+      "kind": "field",
+      "position": "result",
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/technical-analysis|field|MomentumLevelSegmentsInput.bars",
+      "name": "bars",
+      "kind": "field",
+      "position": "request",
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/technical-analysis|field|MomentumLevelSegmentsInput.cmoPeriod",
+      "name": "cmoPeriod",
+      "kind": "field",
+      "position": "request",
+      "disposition": "canonical-term",
+      "policy": "Chande Momentum Oscillator identity."
+    },
+    {
+      "id": "@totalfinance/technical-analysis|field|MomentumLevelSegmentsInput.method",
+      "name": "method",
+      "kind": "field",
+      "position": "request",
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/technical-analysis|field|MomentumLevelSegmentsInput.minimumLength",
+      "name": "minimumLength",
+      "kind": "field",
+      "position": "request",
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/technical-analysis|field|MomentumLevelSegmentsInput.rsiPeriod",
+      "name": "rsiPeriod",
+      "kind": "field",
+      "position": "request",
+      "disposition": "canonical-term",
+      "policy": "Dominant indicator identity."
+    },
+    {
+      "id": "@totalfinance/technical-analysis|field|MomentumLevelSegmentsInput.strength",
+      "name": "strength",
+      "kind": "field",
+      "position": "request",
+      "disposition": "explicit"
+    },
+    {
       "id": "@totalfinance/technical-analysis|field|movingAverage(parameters).movingAverageType",
       "name": "movingAverageType",
       "kind": "field",
@@ -224425,6 +225560,27 @@
       "name": "value",
       "kind": "field",
       "position": "artifact",
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/technical-analysis|field|NetAdvancesInput.advances",
+      "name": "advances",
+      "kind": "field",
+      "position": "request",
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/technical-analysis|field|NetAdvancesInput.declines",
+      "name": "declines",
+      "kind": "field",
+      "position": "request",
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/technical-analysis|field|NetAdvancesInput.ratioAdjusted",
+      "name": "ratioAdjusted",
+      "kind": "field",
+      "position": "request",
       "disposition": "explicit"
     },
     {
@@ -224623,6 +225779,49 @@
       "name": "period",
       "kind": "field",
       "position": "request",
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/technical-analysis|field|PatternPivot.index",
+      "name": "index",
+      "kind": "field",
+      "position": "result",
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/technical-analysis|field|PatternPivot.kind",
+      "name": "kind",
+      "kind": "field",
+      "position": "result",
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/technical-analysis|field|PatternPivot.price",
+      "name": "price",
+      "kind": "field",
+      "position": "result",
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/technical-analysis|field|PatternPivot.timestampMs",
+      "name": "timestampMs",
+      "kind": "field",
+      "position": "result",
+      "disposition": "canonical-term",
+      "policy": "Milliseconds - the unit suffix this library uses throughout."
+    },
+    {
+      "id": "@totalfinance/technical-analysis|field|PatternRail.from",
+      "name": "from",
+      "kind": "field",
+      "position": "result",
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/technical-analysis|field|PatternRail.to",
+      "name": "to",
+      "kind": "field",
+      "position": "result",
       "disposition": "explicit"
     },
     {
@@ -225052,6 +226251,69 @@
       "name": "drift",
       "kind": "field",
       "position": "request",
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/technical-analysis|field|PriceLevelEvidence.broken",
+      "name": "broken",
+      "kind": "field",
+      "position": "result",
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/technical-analysis|field|PriceLevelEvidence.confirmedAt",
+      "name": "confirmedAt",
+      "kind": "field",
+      "position": "result",
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/technical-analysis|field|PriceLevelEvidence.currentRole",
+      "name": "currentRole",
+      "kind": "field",
+      "position": "result",
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/technical-analysis|field|PriceLevelEvidence.distancePercent",
+      "name": "distancePercent",
+      "kind": "field",
+      "position": "result",
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/technical-analysis|field|PriceLevelEvidence.firstBreak",
+      "name": "firstBreak",
+      "kind": "field",
+      "position": "result",
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/technical-analysis|field|PriceLevelEvidence.lastTouch",
+      "name": "lastTouch",
+      "kind": "field",
+      "position": "result",
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/technical-analysis|field|PriceLevelEvidence.origin",
+      "name": "origin",
+      "kind": "field",
+      "position": "result",
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/technical-analysis|field|PriceLevelEvidence.price",
+      "name": "price",
+      "kind": "field",
+      "position": "result",
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/technical-analysis|field|PriceLevelEvidence.swingTouches",
+      "name": "swingTouches",
+      "kind": "field",
+      "position": "result",
       "disposition": "explicit"
     },
     {
@@ -227811,6 +229073,63 @@
       "policy": "Stochastic oscillator %K and %D: the published parameter names of the indicator."
     },
     {
+      "id": "@totalfinance/technical-analysis|field|stochasticMomentumIndex(parameters).period",
+      "name": "period",
+      "kind": "field",
+      "position": "request",
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/technical-analysis|field|stochasticMomentumIndex(parameters).signal",
+      "name": "signal",
+      "kind": "field",
+      "position": "request",
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/technical-analysis|field|stochasticMomentumIndex(parameters).smooth",
+      "name": "smooth",
+      "kind": "field",
+      "position": "request",
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/technical-analysis|field|StochasticMomentumIndexParameters.period",
+      "name": "period",
+      "kind": "field",
+      "position": "artifact",
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/technical-analysis|field|StochasticMomentumIndexParameters.signal",
+      "name": "signal",
+      "kind": "field",
+      "position": "artifact",
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/technical-analysis|field|StochasticMomentumIndexParameters.smooth",
+      "name": "smooth",
+      "kind": "field",
+      "position": "artifact",
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/technical-analysis|field|StochasticMomentumIndexPoint.signal",
+      "name": "signal",
+      "kind": "field",
+      "position": "artifact",
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/technical-analysis|field|StochasticMomentumIndexPoint.smi",
+      "name": "smi",
+      "kind": "field",
+      "position": "artifact",
+      "disposition": "canonical-term",
+      "policy": "Stochastic Momentum Index identity."
+    },
+    {
       "id": "@totalfinance/technical-analysis|field|StochasticParameters.dPeriod",
       "name": "dPeriod",
       "kind": "field",
@@ -228237,6 +229556,97 @@
       "name": "tolerance",
       "kind": "field",
       "position": "request",
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/technical-analysis|field|SupportResistanceEvidenceInput.bars",
+      "name": "bars",
+      "kind": "field",
+      "position": "request",
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/technical-analysis|field|SupportResistanceEvidenceInput.strength",
+      "name": "strength",
+      "kind": "field",
+      "position": "request",
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/technical-analysis|field|SupportResistanceEvidenceInput.toleranceFraction",
+      "name": "toleranceFraction",
+      "kind": "field",
+      "position": "request",
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/technical-analysis|field|SupportResistanceEvidenceReport.assumptions",
+      "name": "assumptions",
+      "kind": "field",
+      "position": "result",
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/technical-analysis|field|SupportResistanceEvidenceReport.assumptions.breakBasis",
+      "name": "breakBasis",
+      "kind": "field",
+      "position": "result",
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/technical-analysis|field|SupportResistanceEvidenceReport.assumptions.conventionsVersion",
+      "name": "conventionsVersion",
+      "kind": "field",
+      "position": "result",
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/technical-analysis|field|SupportResistanceEvidenceReport.assumptions.strength",
+      "name": "strength",
+      "kind": "field",
+      "position": "result",
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/technical-analysis|field|SupportResistanceEvidenceReport.assumptions.toleranceFraction",
+      "name": "toleranceFraction",
+      "kind": "field",
+      "position": "result",
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/technical-analysis|field|SupportResistanceEvidenceReport.diagnostics",
+      "name": "diagnostics",
+      "kind": "field",
+      "position": "result",
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/technical-analysis|field|SupportResistanceEvidenceReport.diagnostics.warnings",
+      "name": "warnings",
+      "kind": "field",
+      "position": "result",
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/technical-analysis|field|SupportResistanceEvidenceReport.levels",
+      "name": "levels",
+      "kind": "field",
+      "position": "result",
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/technical-analysis|field|SupportResistanceEvidenceReport.nearestResistance",
+      "name": "nearestResistance",
+      "kind": "field",
+      "position": "result",
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/technical-analysis|field|SupportResistanceEvidenceReport.nearestSupport",
+      "name": "nearestSupport",
+      "kind": "field",
+      "position": "result",
       "disposition": "explicit"
     },
     {
@@ -230249,6 +231659,111 @@
       "disposition": "explicit"
     },
     {
+      "id": "@totalfinance/technical-analysis|field|williamsAlligator(parameters).jawOffset",
+      "name": "jawOffset",
+      "kind": "field",
+      "position": "request",
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/technical-analysis|field|williamsAlligator(parameters).jawPeriod",
+      "name": "jawPeriod",
+      "kind": "field",
+      "position": "request",
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/technical-analysis|field|williamsAlligator(parameters).lipsOffset",
+      "name": "lipsOffset",
+      "kind": "field",
+      "position": "request",
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/technical-analysis|field|williamsAlligator(parameters).lipsPeriod",
+      "name": "lipsPeriod",
+      "kind": "field",
+      "position": "request",
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/technical-analysis|field|williamsAlligator(parameters).teethOffset",
+      "name": "teethOffset",
+      "kind": "field",
+      "position": "request",
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/technical-analysis|field|williamsAlligator(parameters).teethPeriod",
+      "name": "teethPeriod",
+      "kind": "field",
+      "position": "request",
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/technical-analysis|field|WilliamsAlligatorParameters.jawOffset",
+      "name": "jawOffset",
+      "kind": "field",
+      "position": "artifact",
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/technical-analysis|field|WilliamsAlligatorParameters.jawPeriod",
+      "name": "jawPeriod",
+      "kind": "field",
+      "position": "artifact",
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/technical-analysis|field|WilliamsAlligatorParameters.lipsOffset",
+      "name": "lipsOffset",
+      "kind": "field",
+      "position": "artifact",
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/technical-analysis|field|WilliamsAlligatorParameters.lipsPeriod",
+      "name": "lipsPeriod",
+      "kind": "field",
+      "position": "artifact",
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/technical-analysis|field|WilliamsAlligatorParameters.teethOffset",
+      "name": "teethOffset",
+      "kind": "field",
+      "position": "artifact",
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/technical-analysis|field|WilliamsAlligatorParameters.teethPeriod",
+      "name": "teethPeriod",
+      "kind": "field",
+      "position": "artifact",
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/technical-analysis|field|WilliamsAlligatorPoint.jaw",
+      "name": "jaw",
+      "kind": "field",
+      "position": "artifact",
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/technical-analysis|field|WilliamsAlligatorPoint.lips",
+      "name": "lips",
+      "kind": "field",
+      "position": "artifact",
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/technical-analysis|field|WilliamsAlligatorPoint.teeth",
+      "name": "teeth",
+      "kind": "field",
+      "position": "artifact",
+      "disposition": "explicit"
+    },
+    {
       "id": "@totalfinance/technical-analysis|field|williamsR(parameters).period",
       "name": "period",
       "kind": "field",
@@ -230726,6 +232241,265 @@
       "disposition": "explicit"
     },
     {
+      "id": "@totalfinance/technical-analysis|literal-value|ChartPattern.direction:bearish",
+      "name": "bearish",
+      "kind": "literal-value",
+      "position": "serialized",
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/technical-analysis|literal-value|ChartPattern.direction:bullish",
+      "name": "bullish",
+      "kind": "literal-value",
+      "position": "serialized",
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/technical-analysis|literal-value|ChartPattern.name:ascendingTriangle",
+      "name": "ascendingTriangle",
+      "kind": "literal-value",
+      "position": "serialized",
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/technical-analysis|literal-value|ChartPattern.name:bearishSymmetricalTriangle",
+      "name": "bearishSymmetricalTriangle",
+      "kind": "literal-value",
+      "position": "serialized",
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/technical-analysis|literal-value|ChartPattern.name:bullishSymmetricalTriangle",
+      "name": "bullishSymmetricalTriangle",
+      "kind": "literal-value",
+      "position": "serialized",
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/technical-analysis|literal-value|ChartPattern.name:cupAndHandle",
+      "name": "cupAndHandle",
+      "kind": "literal-value",
+      "position": "serialized",
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/technical-analysis|literal-value|ChartPattern.name:descendingTriangle",
+      "name": "descendingTriangle",
+      "kind": "literal-value",
+      "position": "serialized",
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/technical-analysis|literal-value|ChartPattern.name:doubleBottom",
+      "name": "doubleBottom",
+      "kind": "literal-value",
+      "position": "serialized",
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/technical-analysis|literal-value|ChartPattern.name:doubleTop",
+      "name": "doubleTop",
+      "kind": "literal-value",
+      "position": "serialized",
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/technical-analysis|literal-value|ChartPattern.name:headAndShoulders",
+      "name": "headAndShoulders",
+      "kind": "literal-value",
+      "position": "serialized",
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/technical-analysis|literal-value|ChartPattern.name:inverseCupAndHandle",
+      "name": "inverseCupAndHandle",
+      "kind": "literal-value",
+      "position": "serialized",
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/technical-analysis|literal-value|ChartPattern.name:inverseHeadAndShoulders",
+      "name": "inverseHeadAndShoulders",
+      "kind": "literal-value",
+      "position": "serialized",
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/technical-analysis|literal-value|ChartPattern.state:awaitingBreakout",
+      "name": "awaitingBreakout",
+      "kind": "literal-value",
+      "position": "serialized",
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/technical-analysis|literal-value|ChartPattern.state:brokenOut",
+      "name": "brokenOut",
+      "kind": "literal-value",
+      "position": "serialized",
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/technical-analysis|literal-value|ChartPattern.state:expired",
+      "name": "expired",
+      "kind": "literal-value",
+      "position": "serialized",
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/technical-analysis|literal-value|ChartPattern.state:invalidated",
+      "name": "invalidated",
+      "kind": "literal-value",
+      "position": "serialized",
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/technical-analysis|literal-value|ChartPatternName:ascendingTriangle",
+      "name": "ascendingTriangle",
+      "kind": "literal-value",
+      "position": "serialized",
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/technical-analysis|literal-value|ChartPatternName:bearishSymmetricalTriangle",
+      "name": "bearishSymmetricalTriangle",
+      "kind": "literal-value",
+      "position": "serialized",
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/technical-analysis|literal-value|ChartPatternName:bullishSymmetricalTriangle",
+      "name": "bullishSymmetricalTriangle",
+      "kind": "literal-value",
+      "position": "serialized",
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/technical-analysis|literal-value|ChartPatternName:cupAndHandle",
+      "name": "cupAndHandle",
+      "kind": "literal-value",
+      "position": "serialized",
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/technical-analysis|literal-value|ChartPatternName:descendingTriangle",
+      "name": "descendingTriangle",
+      "kind": "literal-value",
+      "position": "serialized",
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/technical-analysis|literal-value|ChartPatternName:doubleBottom",
+      "name": "doubleBottom",
+      "kind": "literal-value",
+      "position": "serialized",
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/technical-analysis|literal-value|ChartPatternName:doubleTop",
+      "name": "doubleTop",
+      "kind": "literal-value",
+      "position": "serialized",
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/technical-analysis|literal-value|ChartPatternName:headAndShoulders",
+      "name": "headAndShoulders",
+      "kind": "literal-value",
+      "position": "serialized",
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/technical-analysis|literal-value|ChartPatternName:inverseCupAndHandle",
+      "name": "inverseCupAndHandle",
+      "kind": "literal-value",
+      "position": "serialized",
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/technical-analysis|literal-value|ChartPatternName:inverseHeadAndShoulders",
+      "name": "inverseHeadAndShoulders",
+      "kind": "literal-value",
+      "position": "serialized",
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/technical-analysis|literal-value|ChartPatternReport.assumptions.breakoutBasis:close",
+      "name": "close",
+      "kind": "literal-value",
+      "position": "serialized",
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/technical-analysis|literal-value|ChartPatternsInput.patterns:ascendingTriangle",
+      "name": "ascendingTriangle",
+      "kind": "literal-value",
+      "position": "serialized",
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/technical-analysis|literal-value|ChartPatternsInput.patterns:bearishSymmetricalTriangle",
+      "name": "bearishSymmetricalTriangle",
+      "kind": "literal-value",
+      "position": "serialized",
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/technical-analysis|literal-value|ChartPatternsInput.patterns:bullishSymmetricalTriangle",
+      "name": "bullishSymmetricalTriangle",
+      "kind": "literal-value",
+      "position": "serialized",
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/technical-analysis|literal-value|ChartPatternsInput.patterns:cupAndHandle",
+      "name": "cupAndHandle",
+      "kind": "literal-value",
+      "position": "serialized",
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/technical-analysis|literal-value|ChartPatternsInput.patterns:descendingTriangle",
+      "name": "descendingTriangle",
+      "kind": "literal-value",
+      "position": "serialized",
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/technical-analysis|literal-value|ChartPatternsInput.patterns:doubleBottom",
+      "name": "doubleBottom",
+      "kind": "literal-value",
+      "position": "serialized",
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/technical-analysis|literal-value|ChartPatternsInput.patterns:doubleTop",
+      "name": "doubleTop",
+      "kind": "literal-value",
+      "position": "serialized",
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/technical-analysis|literal-value|ChartPatternsInput.patterns:headAndShoulders",
+      "name": "headAndShoulders",
+      "kind": "literal-value",
+      "position": "serialized",
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/technical-analysis|literal-value|ChartPatternsInput.patterns:inverseCupAndHandle",
+      "name": "inverseCupAndHandle",
+      "kind": "literal-value",
+      "position": "serialized",
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/technical-analysis|literal-value|ChartPatternsInput.patterns:inverseHeadAndShoulders",
+      "name": "inverseHeadAndShoulders",
+      "kind": "literal-value",
+      "position": "serialized",
+      "disposition": "explicit"
+    },
+    {
       "id": "@totalfinance/technical-analysis|literal-value|CrossPairStream.constructor.kind:crossany",
       "name": "crossany",
       "kind": "literal-value",
@@ -230891,6 +232665,48 @@
     {
       "id": "@totalfinance/technical-analysis|literal-value|FootprintBarParameters.by:volume",
       "name": "volume",
+      "kind": "literal-value",
+      "position": "serialized",
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/technical-analysis|literal-value|HighVolumeNodeReport.assumptions.method:barRangeOverlap",
+      "name": "barRangeOverlap",
+      "kind": "literal-value",
+      "position": "serialized",
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/technical-analysis|literal-value|HighVolumeNodeReport.assumptions.method:tradePrice",
+      "name": "tradePrice",
+      "kind": "literal-value",
+      "position": "serialized",
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/technical-analysis|literal-value|HighVolumeNodesInput.source:bars",
+      "name": "bars",
+      "kind": "literal-value",
+      "position": "serialized",
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/technical-analysis|literal-value|HighVolumeNodesInput.source:trades",
+      "name": "trades",
+      "kind": "literal-value",
+      "position": "serialized",
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/technical-analysis|literal-value|HighVolumeNodesInput.trades.side:buy",
+      "name": "buy",
+      "kind": "literal-value",
+      "position": "serialized",
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/technical-analysis|literal-value|HighVolumeNodesInput.trades.side:sell",
+      "name": "sell",
       "kind": "literal-value",
       "position": "serialized",
       "disposition": "explicit"
@@ -231426,6 +233242,36 @@
       "disposition": "explicit"
     },
     {
+      "id": "@totalfinance/technical-analysis|literal-value|MomentumLevelReport.assumptions.method:rsiPivots",
+      "name": "rsiPivots",
+      "kind": "literal-value",
+      "position": "serialized",
+      "disposition": "canonical-term",
+      "policy": "Dominant indicator identity."
+    },
+    {
+      "id": "@totalfinance/technical-analysis|literal-value|MomentumLevelReport.assumptions.method:thresholds",
+      "name": "thresholds",
+      "kind": "literal-value",
+      "position": "serialized",
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/technical-analysis|literal-value|MomentumLevelSegmentsInput.method:rsiPivots",
+      "name": "rsiPivots",
+      "kind": "literal-value",
+      "position": "serialized",
+      "disposition": "canonical-term",
+      "policy": "Dominant indicator identity."
+    },
+    {
+      "id": "@totalfinance/technical-analysis|literal-value|MomentumLevelSegmentsInput.method:thresholds",
+      "name": "thresholds",
+      "kind": "literal-value",
+      "position": "serialized",
+      "disposition": "explicit"
+    },
+    {
       "id": "@totalfinance/technical-analysis|literal-value|MovingAverageName:dema",
       "name": "dema",
       "kind": "literal-value",
@@ -231567,6 +233413,20 @@
       "policy": "Dominant indicator identity."
     },
     {
+      "id": "@totalfinance/technical-analysis|literal-value|PatternPivot.kind:high",
+      "name": "high",
+      "kind": "literal-value",
+      "position": "serialized",
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/technical-analysis|literal-value|PatternPivot.kind:low",
+      "name": "low",
+      "kind": "literal-value",
+      "position": "serialized",
+      "disposition": "explicit"
+    },
+    {
       "id": "@totalfinance/technical-analysis|literal-value|PivotMethod:camarilla",
       "name": "camarilla",
       "kind": "literal-value",
@@ -231683,6 +233543,27 @@
     {
       "id": "@totalfinance/technical-analysis|literal-value|priceAction.pivots(method):woodie",
       "name": "woodie",
+      "kind": "literal-value",
+      "position": "serialized",
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/technical-analysis|literal-value|PriceLevelEvidence.currentRole:atPrice",
+      "name": "atPrice",
+      "kind": "literal-value",
+      "position": "serialized",
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/technical-analysis|literal-value|PriceLevelEvidence.currentRole:resistance",
+      "name": "resistance",
+      "kind": "literal-value",
+      "position": "serialized",
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/technical-analysis|literal-value|PriceLevelEvidence.currentRole:support",
+      "name": "support",
       "kind": "literal-value",
       "position": "serialized",
       "disposition": "explicit"
@@ -231893,6 +233774,20 @@
       "disposition": "explicit"
     },
     {
+      "id": "@totalfinance/technical-analysis|literal-value|Side:resistance",
+      "name": "resistance",
+      "kind": "literal-value",
+      "position": "serialized",
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/technical-analysis|literal-value|Side:support",
+      "name": "support",
+      "kind": "literal-value",
+      "position": "serialized",
+      "disposition": "explicit"
+    },
+    {
       "id": "@totalfinance/technical-analysis|literal-value|StructureEventType:BOS",
       "name": "BOS",
       "kind": "literal-value",
@@ -231907,6 +233802,13 @@
       "position": "serialized",
       "disposition": "canonical-term",
       "policy": "Change of Character — Smart Money Concepts market-structure event, printed exactly so."
+    },
+    {
+      "id": "@totalfinance/technical-analysis|literal-value|SupportResistanceEvidenceReport.assumptions.breakBasis:closeOutsideBand",
+      "name": "closeOutsideBand",
+      "kind": "literal-value",
+      "position": "serialized",
+      "disposition": "explicit"
     },
     {
       "id": "@totalfinance/technical-analysis|literal-value|SwingLabel:HH",
@@ -234852,6 +236754,13 @@
       "disposition": "explicit"
     },
     {
+      "id": "@totalfinance/technical-analysis|method|priceAction.chartPatterns",
+      "name": "chartPatterns",
+      "kind": "method",
+      "position": "module",
+      "disposition": "explicit"
+    },
+    {
       "id": "@totalfinance/technical-analysis|method|priceAction.fibExtension",
       "name": "fibExtension",
       "kind": "method",
@@ -234903,6 +236812,13 @@
       "disposition": "explicit"
     },
     {
+      "id": "@totalfinance/technical-analysis|method|priceAction.momentumLevelSegments",
+      "name": "momentumLevelSegments",
+      "kind": "method",
+      "position": "module",
+      "disposition": "explicit"
+    },
+    {
       "id": "@totalfinance/technical-analysis|method|priceAction.openingRange",
       "name": "openingRange",
       "kind": "method",
@@ -234948,6 +236864,13 @@
     {
       "id": "@totalfinance/technical-analysis|method|priceAction.supportResistance",
       "name": "supportResistance",
+      "kind": "method",
+      "position": "module",
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/technical-analysis|method|priceAction.supportResistanceEvidence",
+      "name": "supportResistanceEvidence",
       "kind": "method",
       "position": "module",
       "disposition": "explicit"
@@ -236629,6 +238552,20 @@
       "disposition": "explicit"
     },
     {
+      "id": "@totalfinance/technical-analysis|parameter|acceleratorOscillator(input)",
+      "name": "input",
+      "kind": "parameter",
+      "position": "signature",
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/technical-analysis|parameter|acceleratorOscillator(parameters)",
+      "name": "parameters",
+      "kind": "parameter",
+      "position": "signature",
+      "disposition": "explicit"
+    },
+    {
       "id": "@totalfinance/technical-analysis|parameter|acos(input)",
       "name": "input",
       "kind": "parameter",
@@ -237113,6 +239050,20 @@
     },
     {
       "id": "@totalfinance/technical-analysis|parameter|atrTrailingStop(parameters)",
+      "name": "parameters",
+      "kind": "parameter",
+      "position": "signature",
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/technical-analysis|parameter|averageDailyRange(input)",
+      "name": "input",
+      "kind": "parameter",
+      "position": "signature",
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/technical-analysis|parameter|averageDailyRange(parameters)",
       "name": "parameters",
       "kind": "parameter",
       "position": "signature",
@@ -238360,6 +240311,13 @@
       "disposition": "explicit"
     },
     {
+      "id": "@totalfinance/technical-analysis|parameter|chartPatterns(input)",
+      "name": "input",
+      "kind": "parameter",
+      "position": "signature",
+      "disposition": "explicit"
+    },
+    {
       "id": "@totalfinance/technical-analysis|parameter|charts.dollarBars(bars)",
       "name": "bars",
       "kind": "parameter",
@@ -239330,6 +241288,20 @@
     {
       "id": "@totalfinance/technical-analysis|parameter|DonchianTrendStream.next(bar)",
       "name": "bar",
+      "kind": "parameter",
+      "position": "signature",
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/technical-analysis|parameter|doubleSmoothedStochastics(input)",
+      "name": "input",
+      "kind": "parameter",
+      "position": "signature",
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/technical-analysis|parameter|doubleSmoothedStochastics(parameters)",
+      "name": "parameters",
       "kind": "parameter",
       "position": "signature",
       "disposition": "explicit"
@@ -240441,6 +242413,13 @@
       "disposition": "explicit"
     },
     {
+      "id": "@totalfinance/technical-analysis|parameter|highVolumeNodes(input)",
+      "name": "input",
+      "kind": "parameter",
+      "position": "signature",
+      "disposition": "explicit"
+    },
+    {
       "id": "@totalfinance/technical-analysis|parameter|HilbertCore.fromJSON(snapshot)",
       "name": "snapshot",
       "kind": "parameter",
@@ -240940,6 +242919,20 @@
     {
       "id": "@totalfinance/technical-analysis|parameter|InformationBarAggregator.next(bar)",
       "name": "bar",
+      "kind": "parameter",
+      "position": "signature",
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/technical-analysis|parameter|intradayMomentumIndex(input)",
+      "name": "input",
+      "kind": "parameter",
+      "position": "signature",
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/technical-analysis|parameter|intradayMomentumIndex(parameters)",
+      "name": "parameters",
       "kind": "parameter",
       "position": "signature",
       "disposition": "explicit"
@@ -241807,6 +243800,20 @@
       "disposition": "explicit"
     },
     {
+      "id": "@totalfinance/technical-analysis|parameter|mcClellanOscillator(input)",
+      "name": "input",
+      "kind": "parameter",
+      "position": "signature",
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/technical-analysis|parameter|mcClellanOscillator(parameters)",
+      "name": "parameters",
+      "kind": "parameter",
+      "position": "signature",
+      "disposition": "explicit"
+    },
+    {
       "id": "@totalfinance/technical-analysis|parameter|mcginley(input)",
       "name": "input",
       "kind": "parameter",
@@ -242073,6 +244080,13 @@
       "disposition": "explicit"
     },
     {
+      "id": "@totalfinance/technical-analysis|parameter|momentumLevelSegments(input)",
+      "name": "input",
+      "kind": "parameter",
+      "position": "signature",
+      "disposition": "explicit"
+    },
+    {
       "id": "@totalfinance/technical-analysis|parameter|movingAverage(input)",
       "name": "input",
       "kind": "parameter",
@@ -242201,6 +244215,13 @@
     {
       "id": "@totalfinance/technical-analysis|parameter|NatrStream.next(bar)",
       "name": "bar",
+      "kind": "parameter",
+      "position": "signature",
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/technical-analysis|parameter|netAdvances(input)",
+      "name": "input",
       "kind": "parameter",
       "position": "signature",
       "disposition": "explicit"
@@ -242615,6 +244636,13 @@
       "disposition": "explicit"
     },
     {
+      "id": "@totalfinance/technical-analysis|parameter|priceAction.chartPatterns(input)",
+      "name": "input",
+      "kind": "parameter",
+      "position": "signature",
+      "disposition": "explicit"
+    },
+    {
       "id": "@totalfinance/technical-analysis|parameter|priceAction.fibExtension(input)",
       "name": "input",
       "kind": "parameter",
@@ -242701,6 +244729,13 @@
     {
       "id": "@totalfinance/technical-analysis|parameter|priceAction.marketStructure(options)",
       "name": "options",
+      "kind": "parameter",
+      "position": "signature",
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/technical-analysis|parameter|priceAction.momentumLevelSegments(input)",
+      "name": "input",
       "kind": "parameter",
       "position": "signature",
       "disposition": "explicit"
@@ -242801,6 +244836,13 @@
     {
       "id": "@totalfinance/technical-analysis|parameter|priceAction.supportResistance(options)",
       "name": "options",
+      "kind": "parameter",
+      "position": "signature",
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/technical-analysis|parameter|priceAction.supportResistanceEvidence(input)",
+      "name": "input",
       "kind": "parameter",
       "position": "signature",
       "disposition": "explicit"
@@ -244991,6 +247033,20 @@
       "disposition": "explicit"
     },
     {
+      "id": "@totalfinance/technical-analysis|parameter|stochasticMomentumIndex(input)",
+      "name": "input",
+      "kind": "parameter",
+      "position": "signature",
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/technical-analysis|parameter|stochasticMomentumIndex(parameters)",
+      "name": "parameters",
+      "kind": "parameter",
+      "position": "signature",
+      "disposition": "explicit"
+    },
+    {
       "id": "@totalfinance/technical-analysis|parameter|StochasticStream.constructor(parameters)",
       "name": "parameters",
       "kind": "parameter",
@@ -245168,6 +247224,13 @@
     {
       "id": "@totalfinance/technical-analysis|parameter|supportResistance(options)",
       "name": "options",
+      "kind": "parameter",
+      "position": "signature",
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/technical-analysis|parameter|supportResistanceEvidence(input)",
+      "name": "input",
       "kind": "parameter",
       "position": "signature",
       "disposition": "explicit"
@@ -246212,6 +248275,20 @@
     },
     {
       "id": "@totalfinance/technical-analysis|parameter|williamsAd(parameters)",
+      "name": "parameters",
+      "kind": "parameter",
+      "position": "signature",
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/technical-analysis|parameter|williamsAlligator(input)",
+      "name": "input",
+      "kind": "parameter",
+      "position": "signature",
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/technical-analysis|parameter|williamsAlligator(parameters)",
       "name": "parameters",
       "kind": "parameter",
       "position": "signature",
@@ -297503,6 +299580,22 @@
       "disposition": "explicit"
     },
     {
+      "id": "totalfinance|export|acceleratorOscillator",
+      "name": "acceleratorOscillator",
+      "kind": "export",
+      "position": "module",
+      "entrypoints": ["./technical-analysis"],
+      "disposition": "explicit"
+    },
+    {
+      "id": "totalfinance|export|AcceleratorOscillatorParameters",
+      "name": "AcceleratorOscillatorParameters",
+      "kind": "export",
+      "position": "module",
+      "entrypoints": ["./technical-analysis"],
+      "disposition": "explicit"
+    },
+    {
       "id": "totalfinance|export|AccountFlowSegment",
       "name": "AccountFlowSegment",
       "kind": "export",
@@ -298782,6 +300875,30 @@
       "kind": "export",
       "position": "module",
       "entrypoints": ["./research"],
+      "disposition": "explicit"
+    },
+    {
+      "id": "totalfinance|export|averageDailyRange",
+      "name": "averageDailyRange",
+      "kind": "export",
+      "position": "module",
+      "entrypoints": ["./technical-analysis"],
+      "disposition": "explicit"
+    },
+    {
+      "id": "totalfinance|export|AverageDailyRangeParameters",
+      "name": "AverageDailyRangeParameters",
+      "kind": "export",
+      "position": "module",
+      "entrypoints": ["./technical-analysis"],
+      "disposition": "explicit"
+    },
+    {
+      "id": "totalfinance|export|AverageDailyRangePoint",
+      "name": "AverageDailyRangePoint",
+      "kind": "export",
+      "position": "module",
+      "entrypoints": ["./technical-analysis"],
       "disposition": "explicit"
     },
     {
@@ -301223,6 +303340,54 @@
       "kind": "export",
       "position": "module",
       "entrypoints": ["./strategy"],
+      "disposition": "explicit"
+    },
+    {
+      "id": "totalfinance|export|ChartInstant",
+      "name": "ChartInstant",
+      "kind": "export",
+      "position": "module",
+      "entrypoints": ["./technical-analysis"],
+      "disposition": "explicit"
+    },
+    {
+      "id": "totalfinance|export|ChartPattern",
+      "name": "ChartPattern",
+      "kind": "export",
+      "position": "module",
+      "entrypoints": ["./technical-analysis"],
+      "disposition": "explicit"
+    },
+    {
+      "id": "totalfinance|export|ChartPatternName",
+      "name": "ChartPatternName",
+      "kind": "export",
+      "position": "module",
+      "entrypoints": ["./technical-analysis"],
+      "disposition": "explicit"
+    },
+    {
+      "id": "totalfinance|export|ChartPatternReport",
+      "name": "ChartPatternReport",
+      "kind": "export",
+      "position": "module",
+      "entrypoints": ["./technical-analysis"],
+      "disposition": "explicit"
+    },
+    {
+      "id": "totalfinance|export|chartPatterns",
+      "name": "chartPatterns",
+      "kind": "export",
+      "position": "module",
+      "entrypoints": ["./technical-analysis"],
+      "disposition": "explicit"
+    },
+    {
+      "id": "totalfinance|export|ChartPatternsInput",
+      "name": "ChartPatternsInput",
+      "kind": "export",
+      "position": "module",
+      "entrypoints": ["./technical-analysis"],
       "disposition": "explicit"
     },
     {
@@ -304571,6 +306736,30 @@
       "kind": "export",
       "position": "module",
       "entrypoints": ["./strategy"],
+      "disposition": "explicit"
+    },
+    {
+      "id": "totalfinance|export|doubleSmoothedStochastics",
+      "name": "doubleSmoothedStochastics",
+      "kind": "export",
+      "position": "module",
+      "entrypoints": ["./technical-analysis"],
+      "disposition": "explicit"
+    },
+    {
+      "id": "totalfinance|export|DoubleSmoothedStochasticsParameters",
+      "name": "DoubleSmoothedStochasticsParameters",
+      "kind": "export",
+      "position": "module",
+      "entrypoints": ["./technical-analysis"],
+      "disposition": "explicit"
+    },
+    {
+      "id": "totalfinance|export|DoubleSmoothedStochasticsPoint",
+      "name": "DoubleSmoothedStochasticsPoint",
+      "kind": "export",
+      "position": "module",
+      "entrypoints": ["./technical-analysis"],
       "disposition": "explicit"
     },
     {
@@ -308035,6 +310224,30 @@
       "disposition": "explicit"
     },
     {
+      "id": "totalfinance|export|HighVolumeNodeReport",
+      "name": "HighVolumeNodeReport",
+      "kind": "export",
+      "position": "module",
+      "entrypoints": ["./technical-analysis"],
+      "disposition": "explicit"
+    },
+    {
+      "id": "totalfinance|export|highVolumeNodes",
+      "name": "highVolumeNodes",
+      "kind": "export",
+      "position": "module",
+      "entrypoints": ["./technical-analysis"],
+      "disposition": "explicit"
+    },
+    {
+      "id": "totalfinance|export|HighVolumeNodesInput",
+      "name": "HighVolumeNodesInput",
+      "kind": "export",
+      "position": "module",
+      "entrypoints": ["./technical-analysis"],
+      "disposition": "explicit"
+    },
+    {
       "id": "totalfinance|export|HilbertCore",
       "name": "HilbertCore",
       "kind": "export",
@@ -309003,6 +311216,22 @@
       "kind": "export",
       "position": "module",
       "entrypoints": ["./math"],
+      "disposition": "explicit"
+    },
+    {
+      "id": "totalfinance|export|intradayMomentumIndex",
+      "name": "intradayMomentumIndex",
+      "kind": "export",
+      "position": "module",
+      "entrypoints": ["./technical-analysis"],
+      "disposition": "explicit"
+    },
+    {
+      "id": "totalfinance|export|IntradayMomentumIndexParameters",
+      "name": "IntradayMomentumIndexParameters",
+      "kind": "export",
+      "position": "module",
+      "entrypoints": ["./technical-analysis"],
       "disposition": "explicit"
     },
     {
@@ -311062,6 +313291,24 @@
       "disposition": "explicit"
     },
     {
+      "id": "totalfinance|export|mcClellanOscillator",
+      "name": "mcClellanOscillator",
+      "kind": "export",
+      "position": "module",
+      "entrypoints": ["./technical-analysis"],
+      "disposition": "canonical-term",
+      "policy": "The breadth oscillator carries the surname of Sherman and Marian McClellan."
+    },
+    {
+      "id": "totalfinance|export|McClellanOscillatorParameters",
+      "name": "McClellanOscillatorParameters",
+      "kind": "export",
+      "position": "module",
+      "entrypoints": ["./technical-analysis"],
+      "disposition": "canonical-term",
+      "policy": "Parameters for the McClellan Oscillator share its published name."
+    },
+    {
       "id": "totalfinance|export|mcginley",
       "name": "mcginley",
       "kind": "export",
@@ -311427,6 +313674,38 @@
     {
       "id": "totalfinance|export|momentum",
       "name": "momentum",
+      "kind": "export",
+      "position": "module",
+      "entrypoints": ["./technical-analysis"],
+      "disposition": "explicit"
+    },
+    {
+      "id": "totalfinance|export|MomentumLevelReport",
+      "name": "MomentumLevelReport",
+      "kind": "export",
+      "position": "module",
+      "entrypoints": ["./technical-analysis"],
+      "disposition": "explicit"
+    },
+    {
+      "id": "totalfinance|export|MomentumLevelSegment",
+      "name": "MomentumLevelSegment",
+      "kind": "export",
+      "position": "module",
+      "entrypoints": ["./technical-analysis"],
+      "disposition": "explicit"
+    },
+    {
+      "id": "totalfinance|export|momentumLevelSegments",
+      "name": "momentumLevelSegments",
+      "kind": "export",
+      "position": "module",
+      "entrypoints": ["./technical-analysis"],
+      "disposition": "explicit"
+    },
+    {
+      "id": "totalfinance|export|MomentumLevelSegmentsInput",
+      "name": "MomentumLevelSegmentsInput",
       "kind": "export",
       "position": "module",
       "entrypoints": ["./technical-analysis"],
@@ -312001,6 +314280,22 @@
       "kind": "export",
       "position": "module",
       "entrypoints": ["./math"],
+      "disposition": "explicit"
+    },
+    {
+      "id": "totalfinance|export|netAdvances",
+      "name": "netAdvances",
+      "kind": "export",
+      "position": "module",
+      "entrypoints": ["./technical-analysis"],
+      "disposition": "explicit"
+    },
+    {
+      "id": "totalfinance|export|NetAdvancesInput",
+      "name": "NetAdvancesInput",
+      "kind": "export",
+      "position": "module",
+      "entrypoints": ["./technical-analysis"],
       "disposition": "explicit"
     },
     {
@@ -313636,6 +315931,22 @@
       "policy": "Dominant indicator identity."
     },
     {
+      "id": "totalfinance|export|PatternPivot",
+      "name": "PatternPivot",
+      "kind": "export",
+      "position": "module",
+      "entrypoints": ["./technical-analysis"],
+      "disposition": "explicit"
+    },
+    {
+      "id": "totalfinance|export|PatternRail",
+      "name": "PatternRail",
+      "kind": "export",
+      "position": "module",
+      "entrypoints": ["./technical-analysis"],
+      "disposition": "explicit"
+    },
+    {
       "id": "totalfinance|export|payablesTurnover",
       "name": "payablesTurnover",
       "kind": "export",
@@ -314982,6 +317293,14 @@
       "kind": "export",
       "position": "module",
       "entrypoints": ["./valuation"],
+      "disposition": "explicit"
+    },
+    {
+      "id": "totalfinance|export|PriceLevelEvidence",
+      "name": "PriceLevelEvidence",
+      "kind": "export",
+      "position": "module",
+      "entrypoints": ["./technical-analysis"],
       "disposition": "explicit"
     },
     {
@@ -320057,6 +322376,30 @@
       "disposition": "explicit"
     },
     {
+      "id": "totalfinance|export|stochasticMomentumIndex",
+      "name": "stochasticMomentumIndex",
+      "kind": "export",
+      "position": "module",
+      "entrypoints": ["./technical-analysis"],
+      "disposition": "explicit"
+    },
+    {
+      "id": "totalfinance|export|StochasticMomentumIndexParameters",
+      "name": "StochasticMomentumIndexParameters",
+      "kind": "export",
+      "position": "module",
+      "entrypoints": ["./technical-analysis"],
+      "disposition": "explicit"
+    },
+    {
+      "id": "totalfinance|export|StochasticMomentumIndexPoint",
+      "name": "StochasticMomentumIndexPoint",
+      "kind": "export",
+      "position": "module",
+      "entrypoints": ["./technical-analysis"],
+      "disposition": "explicit"
+    },
+    {
       "id": "totalfinance|export|StochasticParameters",
       "name": "StochasticParameters",
       "kind": "export",
@@ -320649,6 +322992,30 @@
     {
       "id": "totalfinance|export|SupportResistance",
       "name": "SupportResistance",
+      "kind": "export",
+      "position": "module",
+      "entrypoints": ["./technical-analysis"],
+      "disposition": "explicit"
+    },
+    {
+      "id": "totalfinance|export|supportResistanceEvidence",
+      "name": "supportResistanceEvidence",
+      "kind": "export",
+      "position": "module",
+      "entrypoints": ["./technical-analysis"],
+      "disposition": "explicit"
+    },
+    {
+      "id": "totalfinance|export|SupportResistanceEvidenceInput",
+      "name": "SupportResistanceEvidenceInput",
+      "kind": "export",
+      "position": "module",
+      "entrypoints": ["./technical-analysis"],
+      "disposition": "explicit"
+    },
+    {
+      "id": "totalfinance|export|SupportResistanceEvidenceReport",
+      "name": "SupportResistanceEvidenceReport",
       "kind": "export",
       "position": "module",
       "entrypoints": ["./technical-analysis"],
@@ -323517,6 +325884,30 @@
       "entrypoints": ["./technical-analysis"],
       "disposition": "canonical-term",
       "policy": "TA-Lib Accumulation/Distribution line identity."
+    },
+    {
+      "id": "totalfinance|export|williamsAlligator",
+      "name": "williamsAlligator",
+      "kind": "export",
+      "position": "module",
+      "entrypoints": ["./technical-analysis"],
+      "disposition": "explicit"
+    },
+    {
+      "id": "totalfinance|export|WilliamsAlligatorParameters",
+      "name": "WilliamsAlligatorParameters",
+      "kind": "export",
+      "position": "module",
+      "entrypoints": ["./technical-analysis"],
+      "disposition": "explicit"
+    },
+    {
+      "id": "totalfinance|export|WilliamsAlligatorPoint",
+      "name": "WilliamsAlligatorPoint",
+      "kind": "export",
+      "position": "module",
+      "entrypoints": ["./technical-analysis"],
+      "disposition": "explicit"
     },
     {
       "id": "totalfinance|export|williamsR",

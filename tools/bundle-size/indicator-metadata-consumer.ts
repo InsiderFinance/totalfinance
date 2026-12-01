@@ -121,9 +121,9 @@ const entries = [...registered].sort((a, b) => a.name.localeCompare(b.name));
 const effectiveConventions = new Map();
 for (const entry of registered)
   if (entry.conventions !== undefined) effectiveConventions.set(entry.indicator, entry.conventions);
-assert.equal(entries.length, 335, 'Update the explicit catalog census for an intentional API change');
+assert.equal(entries.length, 342, 'Update the explicit catalog census for an intentional API change');
 const identities = [...new Set(entries.map(entry => entry.indicator))];
-assert.equal(identities.length, 321, 'An alias identity disappeared or changed');
+assert.equal(identities.length, 328, 'An alias identity disappeared or changed');
 const canonical = new Map(indicatorWarmups(280).map(row => [row.name, row.parameters]));
 const data = probeInputs();
 const dependentDefaults = [], nullableDefaults = [];
@@ -328,8 +328,8 @@ globalThis.consumerCall = (path, probes) => {
       }
     }
   }
-  assert.equal(testedNames.size, 335);
-  assert.equal(testedIdentities.size, 321);
+  assert.equal(testedNames.size, 342);
+  assert.equal(testedIdentities.size, 328);
   assert.deepEqual([...testedNames].sort(), [...byName.keys()].sort());
   assert.equal(
     failures.length,

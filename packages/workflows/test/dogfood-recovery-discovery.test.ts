@@ -39,6 +39,30 @@ const data = () =>
   }));
 
 describe('first-failure recovery and discovery', () => {
+  it('finds classic SMI by qualified name and calculates the discovered canonical study', () => {
+    const r = registry();
+    const listed = r.run({
+      id: 'totalfinance.technical_analysis.list',
+      input: { search: 'taapi:smi' },
+    });
+    expect(listed.structured['indicators']).toEqual([
+      expect.objectContaining({ name: 'stochasticMomentumIndex', inputs: 'bars' }),
+    ]);
+    const card = r.run({
+      id: 'totalfinance.technical_analysis.describe',
+      input: { name: 'taapi:smi' },
+    });
+    expect(card.structured['warmup']).toBe(13);
+    const result = r.run({
+      id: 'totalfinance.technical_analysis.calculate',
+      input: {
+        indicator: card.structured['name'],
+        bars: [{ high: 12, low: 8, close: 11 }],
+        parameters: { period: 1, smooth: 1, signal: 1 },
+      },
+    });
+    expect(result.structured['value']).toEqual([{ smi: 50, signal: 50 }]);
+  });
   it('bounds repeated row errors and preserves counts and indexed field teaching', () => {
     const r = registry();
     const op = r.require('totalfinance.technical_analysis.calculate');

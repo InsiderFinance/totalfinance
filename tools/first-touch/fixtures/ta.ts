@@ -74,6 +74,19 @@ export const TA_FIXTURES: Record<string, FixtureThunk> = {
   'technical-analysis.zigzag': () => [BARS(), { deviation: 3 }],
   'technical-analysis.footprintBars': () => [trades(), { by: 'volume', threshold: 100 }],
 
+  'technical-analysis.chartPatterns': () => [
+    { bars: timeBars(30, 60000), strength: 2, toleranceFraction: 0.01, patterns: ['doubleTop'] },
+  ],
+  'technical-analysis.supportResistanceEvidence': () => [
+    { bars: timeBars(30, 60000), strength: 2, toleranceFraction: 0.005 },
+  ],
+  'technical-analysis.momentumLevelSegments': () => [
+    { bars: timeBars(30, 60000), method: 'rsiPivots', strength: 2, minimumLength: 3, rsiPeriod: 9 },
+  ],
+  'technical-analysis.highVolumeNodes': () => [
+    { source: 'bars', bars: timeBars(30, 60000), bins: 8, minimumPeakFraction: 0.5 },
+  ],
+  'technical-analysis.netAdvances': () => [{ advances: 32, declines: 18, ratioAdjusted: true }],
   // price action
   'technical-analysis.sessionRanges': () => [BARS().slice(0, 24), sessionIds()],
   // acos/asin are domain-limited transforms ([-1, 1]); prices would NaN the whole series.

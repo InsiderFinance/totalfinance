@@ -1684,3 +1684,83 @@ export const divergenceMetadata = {
     kinds: ['bullish', 'bearish', 'hiddenBullish', 'hiddenBearish'],
   },
 } satisfies BuiltinIndicatorMetadata;
+
+export const stochasticMomentumIndexMetadata = {
+  inputs: 'bars',
+  parameters: ['period', 'smooth', 'signal'],
+  defaults: { period: 10, smooth: 3, signal: 3 },
+  conventions: {
+    smoothing: 'EMA twice on midpoint distance and half-range; EMA signal',
+    seeding: 'SMA',
+    flatSeries: 0,
+  },
+} satisfies BuiltinIndicatorMetadata;
+
+export const doubleSmoothedStochasticsMetadata = {
+  inputs: 'bars',
+  parameters: ['period', 'smooth', 'trigger'],
+  defaults: { period: 10, smooth: 9, trigger: 5 },
+  conventions: {
+    smoothing: 'Bressert stochastic, EMA, stochastic, EMA; EMA trigger',
+    seeding: 'SMA',
+    flatSeries: 50,
+  },
+} satisfies BuiltinIndicatorMetadata;
+
+export const intradayMomentumIndexMetadata = {
+  inputs: 'bars',
+  parameters: ['period'],
+  defaults: { period: 14 },
+  conventions: {
+    reference: 'close minus supplied open on each candle',
+    scale: '0 to 100',
+    flatSeries: 50,
+  },
+} satisfies BuiltinIndicatorMetadata;
+
+export const acceleratorOscillatorMetadata = {
+  inputs: 'bars',
+  parameters: ['fast', 'slow', 'signal'],
+  defaults: { fast: 5, slow: 34, signal: 5 },
+  conventions: { reference: 'Awesome Oscillator minus its trailing SMA', scale: 'price units' },
+} satisfies BuiltinIndicatorMetadata;
+
+export const averageDailyRangeMetadata = {
+  inputs: 'bars',
+  parameters: ['period'],
+  defaults: { period: 14 },
+  conventions: {
+    reference: 'one supplied bar per daily session; prior completed ranges only',
+    percentageBase: 'average of each prior high-low range divided by its low',
+    zeroDenominator: 'a zero session low or zero average range yields NaN for its percentage',
+  },
+} satisfies BuiltinIndicatorMetadata;
+
+export const williamsAlligatorMetadata = {
+  inputs: 'bars',
+  parameters: ['jawPeriod', 'teethPeriod', 'lipsPeriod', 'jawOffset', 'teethOffset', 'lipsOffset'],
+  defaults: {
+    jawPeriod: 13,
+    teethPeriod: 8,
+    lipsPeriod: 5,
+    jawOffset: 8,
+    teethOffset: 5,
+    lipsOffset: 3,
+  },
+  conventions: {
+    reference: 'median price; each value is already aligned to its plotted bar',
+    smoothing: 'Wilder SMMA',
+    seeding: 'SMA',
+  },
+} satisfies BuiltinIndicatorMetadata;
+
+export const mcClellanOscillatorMetadata = {
+  inputs: 'series',
+  parameters: ['fast', 'slow'],
+  defaults: { fast: 19, slow: 39 },
+  conventions: {
+    reference: 'one net advances observation per session from a caller-defined universe',
+    smoothing: 'fast EMA minus slow EMA',
+    seeding: 'SMA',
+  },
+} satisfies BuiltinIndicatorMetadata;

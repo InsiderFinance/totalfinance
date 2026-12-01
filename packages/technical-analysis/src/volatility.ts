@@ -961,3 +961,9 @@ export {
 };
 
 export * from './volatility-ext.js';
+
+export {
+  averageDailyRange,
+  type AverageDailyRangeParameters,
+  type AverageDailyRangePoint,
+} from './named-studies.js';

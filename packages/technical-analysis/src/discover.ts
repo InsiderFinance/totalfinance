@@ -1,11 +1,10 @@
 /**
- * Targeted TA discovery (spec: `docs/specs/ta-discovery.md`, roadmap Tier 3, agent-native). The registry
- * is ~335 indicators, so `listIndicators()` is a large payload; these give the *narrow* paths an agent
- * actually needs — one indicator's full card (`describeIndicator`) and a name/alias search with
- * pagination (`searchIndicators`) — so discovery costs a fraction of the tokens.
+ * Targeted TA discovery. Use `describeIndicator` for one indicator's card and
+ * `searchIndicators` for a paginated name or alias search. See `docs/specs/ta-discovery.md`.
  */
 
 import { ErrorCode, InputError, ensureKnownKeys } from '@totalfinance/core';
+import { externalNames } from './alias-names.js';
 import { type IndicatorAliasRow, aliasesOf, resolveIndicator } from './aliases.js';
 import { bestSimilarity, type NormalizedName, normalizeName } from './fuzzy.js';
 import type { IndicatorConventions } from './framework.js';
@@ -42,7 +41,7 @@ export interface IndicatorDescription {
    * without leaving the tool schema.
    */
   conventions?: IndicatorConventions;
-  /** Cross-library aliases (TA-Lib / pandas-ta / TradingView), when known. */
+  /** Cross-library names, including TAAPI endpoint ids when known. */
   aliases?: Omit<IndicatorAliasRow, 'totalfinance'>;
 }
 
@@ -160,20 +159,6 @@ export function describeIndicator(name: string, probeLength = 512): IndicatorDes
   };
 }
 
-/** Flatten an alias row's cross-library names to a searchable string list. */
-function aliasStrings(row: IndicatorAliasRow | undefined): string[] {
-  if (row === undefined) return [];
-  const out: string[] = [];
-  const add = (v: string | string[] | undefined): void => {
-    if (typeof v === 'string') out.push(v);
-    else if (Array.isArray(v)) out.push(...v);
-  };
-  add(row.talib);
-  add(row.pandas);
-  add(row.tradingview);
-  return out;
-}
-
 /** Match-class ordering: exact beats substring beats fuzzy; canonical beats alias within a tier. */
 const CLASS_RANK: Record<IndicatorMatchEvidence['kind'], number> = {
   'canonical-exact': 0,
@@ -237,8 +222,8 @@ function computeMatch(
 }
 
 /**
- * Filter the registry by a name/alias search and category, then paginate — the token-lean alternative to
- * pulling all ~335 indicators. `query` matches the canonical name or any TA-Lib/pandas/TradingView alias.
+ * Filter the registry by name or alias and category, then paginate the matches. A query can use
+ * a canonical name, a TA-Lib, pandas or TradingView alias, or a qualified TAAPI name such as `taapi:smi`.
  * `match: 'auto'` (default) uses exact/substring hits when any exist and falls back to a deterministic
  * Damerau–Levenshtein fuzzy match only when they do not; queried rows carry inspectable `match` evidence.
  * See `docs/specs/wave6-quant-moats.md` §4.
@@ -342,7 +327,7 @@ export function searchIndicators(options: SearchIndicatorsOptions = {}): SearchI
     const candidates: Array<{ source: 'canonical' | 'alias'; raw: string; norm: NormalizedName }> =
       [
         { source: 'canonical', raw: entry.name, norm: normalizeName(entry.name) },
-        ...aliasStrings(aliasesOf(entry.name)).map((a) => ({
+        ...externalNames(aliasesOf(entry.name)).map((a) => ({
           source: 'alias' as const,
           raw: a,
           norm: normalizeName(a),

@@ -584,12 +584,35 @@ afterAll(() => {
 // TS1/TS3 reuse the tarballs and installation above; no duplicate pack/install cycle.
 registerInstalledConsumerTests(() => consumer);
 
+it('detects a named pattern and inspects level evidence from installed public subpaths', () => {
+  sh(
+    'node',
+    [
+      '--input-type=module',
+      '--eval',
+      `
+    import assert from 'node:assert/strict';
+    import { chartPatterns, supportResistanceEvidence, momentumLevelSegments } from '@insiderfinance/totalfinance/technical-analysis/price-action';
+    import { highVolumeNodes } from '@insiderfinance/totalfinance/technical-analysis/volume';
+    import { netAdvances, mcClellanOscillator } from '@insiderfinance/totalfinance/technical-analysis/momentum';
+    const bars = [8,12,9,12,10,8].map((close,i)=>({timestampMs:i*60000, open:close,high:close,low:close,close,volume:1}));
+    assert.equal(chartPatterns({bars,strength:1,patterns:['doubleTop']}).patterns[0].breakout.target,6);
+    assert.equal(supportResistanceEvidence({bars,strength:1}).nearestResistance.price,9);
+    assert.deepEqual(momentumLevelSegments({bars,method:'thresholds'}).segments,[]);
+    assert.equal(highVolumeNodes({bars,source:'bars'}).window.observations,6);
+    assert.equal(mcClellanOscillator([0,6,netAdvances({advances:4,declines:4})],{fast:2,slow:3})[2],-1);
+  `,
+    ],
+    consumer,
+  );
+});
+
 it('the complete installed indicator catalog is independent of discovery imports', async () => {
   const coverage = await assertInstalledIndicatorMetadata(consumer);
-  expect(coverage.names).toBe(335);
-  expect(coverage.identities).toBe(321);
+  expect(coverage.names).toBe(342);
+  expect(coverage.identities).toBe(328);
   expect(coverage.leafEntrypoints).toBeGreaterThan(20);
-  expect(coverage.comparisons).toBeGreaterThan(335 * 10);
+  expect(coverage.comparisons).toBeGreaterThan(342 * 10);
   expect(coverage.dependentDefaults.sort()).toEqual([
     'chaikinVolatility.rocPeriod',
     'relativeVolatilityIndex.stdevPeriod',

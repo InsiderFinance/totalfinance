@@ -1,10 +1,10 @@
 # TotalFinance indicator warmup / lookahead / displacement
 
-Warmup is the number of leading bars before the first real value, measured at the canonical parameters shown (via `indicator.explain(...).diagnostics.warmup`). 335 indicators.
+Warmup is the number of leading bars before the first real value, measured at the canonical parameters shown (via `indicator.explain(...).diagnostics.warmup`). 342 indicators.
 
 **Lookahead: none.** Batch output is derived from a left-to-right stream, so no value depends on a future bar — causality is structural across the whole catalog.
 
-**Displacement: none.** Each value is aligned to the bar it is computed on. Charting platforms plot some indicators shifted (Ichimoku's leading spans 26 bars ahead, the classic DPO shifted back); TotalFinance never plot-shifts — apply any display offset downstream.
+**Plot alignment.** Williams Alligator returns the delayed jaw, teeth and lips at their plotted bars. Set all three offsets to zero for the current averages. Ichimoku leading spans and classic DPO use observation-time alignment, with any display offset applied downstream.
 
 ## transform (14)
 
@@ -65,66 +65,71 @@ Warmup is the number of leading bars before the first real value, measured at th
 | `wma`                     | series | 13     | `period=14`                                                         |
 | `zlema`                   | series | 13     | `period=14`                                                         |
 
-## momentum (54)
+## momentum (59)
 
-| Indicator              | Inputs | Warmup | Canonical parameters                                                                                                                                                                   |
-| ---------------------- | ------ | ------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `apo`                  | series | 25     | `fast=12, slow=26`                                                                                                                                                                     |
-| `awesomeOscillator`    | bars   | 25     | `fast=12, slow=26`                                                                                                                                                                     |
-| `bias`                 | series | 13     | `period=14`                                                                                                                                                                            |
-| `bop`                  | bars   | 0      | —                                                                                                                                                                                      |
-| `brar`                 | bars   | 14     | `period=14`                                                                                                                                                                            |
-| `cci`                  | bars   | 13     | `period=14`                                                                                                                                                                            |
-| `centerOfGravity`      | series | 13     | `period=14`                                                                                                                                                                            |
-| `cfo`                  | series | 13     | `period=14`                                                                                                                                                                            |
-| `cmo`                  | series | 14     | `period=14, talib=false`                                                                                                                                                               |
-| `connorsRsi`           | series | 101    | `rsiPeriod=14, streakPeriod=2, rankPeriod=100`                                                                                                                                         |
-| `coppock`              | series | 23     | `longRoc=14, shortRoc=11, wma=10`                                                                                                                                                      |
-| `cti`                  | series | 13     | `period=14`                                                                                                                                                                            |
-| `dpo`                  | series | 13     | `period=14`                                                                                                                                                                            |
-| `efficiencyRatio`      | series | 14     | `period=14`                                                                                                                                                                            |
-| `elderRay`             | bars   | 13     | `period=14`                                                                                                                                                                            |
-| `fisherTransform`      | bars   | 13     | `period=14`                                                                                                                                                                            |
-| `forecastOscillator`   | series | 13     | `period=14`                                                                                                                                                                            |
-| `inertia`              | series | 39     | `period=14, rviPeriod=14`                                                                                                                                                              |
-| `kdj`                  | bars   | 13     | `period=14, signal=9`                                                                                                                                                                  |
-| `kst`                  | series | 52     | `rocPeriods=[10,15,20,30], smaPeriods=[10,10,10,15], signal=9`                                                                                                                         |
-| `laguerreRsi`          | series | 0      | `gamma=0.5`                                                                                                                                                                            |
-| `macd`                 | series | 33     | `fast=12, slow=26, signal=9`                                                                                                                                                           |
-| `macdExt`              | series | 33     | `fast=12, slow=26, signal=9, fastMovingAverageType="ema", slowMovingAverageType="ema", signalMovingAverageType="ema"`                                                                  |
-| `macdFix`              | series | 33     | `signal=9`                                                                                                                                                                             |
-| `momentum`             | series | 14     | `period=14`                                                                                                                                                                            |
-| `pgo`                  | bars   | 13     | `period=14`                                                                                                                                                                            |
-| `ppo`                  | series | 33     | `fast=12, slow=26, signal=9`                                                                                                                                                           |
-| `projectionOscillator` | bars   | 13     | `period=14`                                                                                                                                                                            |
-| `psychologicalLine`    | series | 14     | `period=14`                                                                                                                                                                            |
-| `pvo`                  | bars   | 33     | `fast=12, slow=26, signal=9`                                                                                                                                                           |
-| `qqe`                  | series | 71     | `rsiPeriod=14, smooth=5, factor=4.236`                                                                                                                                                 |
-| `relativeVigorIndex`   | bars   | 19     | `period=14`                                                                                                                                                                            |
-| `roc`                  | series | 14     | `period=14`                                                                                                                                                                            |
-| `rocp`                 | series | 14     | `period=14`                                                                                                                                                                            |
-| `rocr`                 | series | 14     | `period=14`                                                                                                                                                                            |
-| `rocr100`              | series | 14     | `period=14`                                                                                                                                                                            |
-| `rsi`                  | series | 14     | `period=14`                                                                                                                                                                            |
-| `rsx`                  | series | 14     | `period=14`                                                                                                                                                                            |
-| `schaffTrendCycle`     | series | 43     | `fast=12, slow=26, cycle=10`                                                                                                                                                           |
-| `slope`                | series | 14     | `period=14`                                                                                                                                                                            |
-| `smcSweep`             | bars   | 0      | `period=14, wickMultiplier=1.5`                                                                                                                                                        |
-| `smiErgodic`           | series | 45     | `long=25, short=13, signal=9`                                                                                                                                                          |
-| `squeeze`              | bars   | 38     | `bollingerBandPeriod=20, bollingerStandardDeviations=2, keltnerChannelPeriod=20, keltnerChannelMultiplier=1.5`                                                                         |
-| `squeezePro`           | bars   | 38     | `bollingerBandPeriod=20, bollingerStandardDeviations=2, keltnerChannelPeriod=20, wideKeltnerChannelMultiplier=2, normalKeltnerChannelMultiplier=1.5, narrowKeltnerChannelMultiplier=1` |
-| `stochastic`           | bars   | 15     | `kPeriod=14, dPeriod=3, smoothK=1`                                                                                                                                                     |
-| `stochFast`            | bars   | 15     | `kPeriod=14, dPeriod=3, smoothK=1`                                                                                                                                                     |
-| `stochRsi`             | series | 42     | `rsiPeriod=14, stochPeriod=14, kPeriod=14, dPeriod=3`                                                                                                                                  |
-| `tdSequential`         | bars   | 20     | `lookback=20`                                                                                                                                                                          |
-| `trix`                 | series | 40     | `period=14`                                                                                                                                                                            |
-| `trixHistogram`        | series | 48     | `period=14, signal=9`                                                                                                                                                                  |
-| `tsi`                  | series | 45     | `long=25, short=13, signal=9`                                                                                                                                                          |
-| `ultimateOscillator`   | bars   | 25     | `short=13, medium=14, long=25`                                                                                                                                                         |
-| `volumeWeightedMacd`   | bars   | 33     | `fast=12, slow=26, signal=9`                                                                                                                                                           |
-| `williamsR`            | bars   | 13     | `period=14`                                                                                                                                                                            |
+| Indicator                   | Inputs | Warmup | Canonical parameters                                                                                                                                                                   |
+| --------------------------- | ------ | ------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `acceleratorOscillator`     | bars   | 37     | `fast=5, slow=34, signal=5`                                                                                                                                                            |
+| `apo`                       | series | 25     | `fast=12, slow=26`                                                                                                                                                                     |
+| `awesomeOscillator`         | bars   | 25     | `fast=12, slow=26`                                                                                                                                                                     |
+| `bias`                      | series | 13     | `period=14`                                                                                                                                                                            |
+| `bop`                       | bars   | 0      | —                                                                                                                                                                                      |
+| `brar`                      | bars   | 14     | `period=14`                                                                                                                                                                            |
+| `cci`                       | bars   | 13     | `period=14`                                                                                                                                                                            |
+| `centerOfGravity`           | series | 13     | `period=14`                                                                                                                                                                            |
+| `cfo`                       | series | 13     | `period=14`                                                                                                                                                                            |
+| `cmo`                       | series | 14     | `period=14, talib=false`                                                                                                                                                               |
+| `connorsRsi`                | series | 101    | `rsiPeriod=14, streakPeriod=2, rankPeriod=100`                                                                                                                                         |
+| `coppock`                   | series | 23     | `longRoc=14, shortRoc=11, wma=10`                                                                                                                                                      |
+| `cti`                       | series | 13     | `period=14`                                                                                                                                                                            |
+| `doubleSmoothedStochastics` | bars   | 34     | `period=10, smooth=9, trigger=5`                                                                                                                                                       |
+| `dpo`                       | series | 13     | `period=14`                                                                                                                                                                            |
+| `efficiencyRatio`           | series | 14     | `period=14`                                                                                                                                                                            |
+| `elderRay`                  | bars   | 13     | `period=14`                                                                                                                                                                            |
+| `fisherTransform`           | bars   | 13     | `period=14`                                                                                                                                                                            |
+| `forecastOscillator`        | series | 13     | `period=14`                                                                                                                                                                            |
+| `inertia`                   | series | 39     | `period=14, rviPeriod=14`                                                                                                                                                              |
+| `intradayMomentumIndex`     | bars   | 13     | `period=14`                                                                                                                                                                            |
+| `kdj`                       | bars   | 13     | `period=14, signal=9`                                                                                                                                                                  |
+| `kst`                       | series | 52     | `rocPeriods=[10,15,20,30], smaPeriods=[10,10,10,15], signal=9`                                                                                                                         |
+| `laguerreRsi`               | series | 0      | `gamma=0.5`                                                                                                                                                                            |
+| `macd`                      | series | 33     | `fast=12, slow=26, signal=9`                                                                                                                                                           |
+| `macdExt`                   | series | 33     | `fast=12, slow=26, signal=9, fastMovingAverageType="ema", slowMovingAverageType="ema", signalMovingAverageType="ema"`                                                                  |
+| `macdFix`                   | series | 33     | `signal=9`                                                                                                                                                                             |
+| `mcClellanOscillator`       | series | 38     | `fast=19, slow=39`                                                                                                                                                                     |
+| `momentum`                  | series | 14     | `period=14`                                                                                                                                                                            |
+| `pgo`                       | bars   | 13     | `period=14`                                                                                                                                                                            |
+| `ppo`                       | series | 33     | `fast=12, slow=26, signal=9`                                                                                                                                                           |
+| `projectionOscillator`      | bars   | 13     | `period=14`                                                                                                                                                                            |
+| `psychologicalLine`         | series | 14     | `period=14`                                                                                                                                                                            |
+| `pvo`                       | bars   | 33     | `fast=12, slow=26, signal=9`                                                                                                                                                           |
+| `qqe`                       | series | 71     | `rsiPeriod=14, smooth=5, factor=4.236`                                                                                                                                                 |
+| `relativeVigorIndex`        | bars   | 19     | `period=14`                                                                                                                                                                            |
+| `roc`                       | series | 14     | `period=14`                                                                                                                                                                            |
+| `rocp`                      | series | 14     | `period=14`                                                                                                                                                                            |
+| `rocr`                      | series | 14     | `period=14`                                                                                                                                                                            |
+| `rocr100`                   | series | 14     | `period=14`                                                                                                                                                                            |
+| `rsi`                       | series | 14     | `period=14`                                                                                                                                                                            |
+| `rsx`                       | series | 14     | `period=14`                                                                                                                                                                            |
+| `schaffTrendCycle`          | series | 43     | `fast=12, slow=26, cycle=10`                                                                                                                                                           |
+| `slope`                     | series | 14     | `period=14`                                                                                                                                                                            |
+| `smcSweep`                  | bars   | 0      | `period=14, wickMultiplier=1.5`                                                                                                                                                        |
+| `smiErgodic`                | series | 45     | `long=25, short=13, signal=9`                                                                                                                                                          |
+| `squeeze`                   | bars   | 38     | `bollingerBandPeriod=20, bollingerStandardDeviations=2, keltnerChannelPeriod=20, keltnerChannelMultiplier=1.5`                                                                         |
+| `squeezePro`                | bars   | 38     | `bollingerBandPeriod=20, bollingerStandardDeviations=2, keltnerChannelPeriod=20, wideKeltnerChannelMultiplier=2, normalKeltnerChannelMultiplier=1.5, narrowKeltnerChannelMultiplier=1` |
+| `stochastic`                | bars   | 15     | `kPeriod=14, dPeriod=3, smoothK=1`                                                                                                                                                     |
+| `stochasticMomentumIndex`   | bars   | 13     | `period=10, smooth=3, signal=3`                                                                                                                                                        |
+| `stochFast`                 | bars   | 15     | `kPeriod=14, dPeriod=3, smoothK=1`                                                                                                                                                     |
+| `stochRsi`                  | series | 42     | `rsiPeriod=14, stochPeriod=14, kPeriod=14, dPeriod=3`                                                                                                                                  |
+| `tdSequential`              | bars   | 20     | `lookback=20`                                                                                                                                                                          |
+| `trix`                      | series | 40     | `period=14`                                                                                                                                                                            |
+| `trixHistogram`             | series | 48     | `period=14, signal=9`                                                                                                                                                                  |
+| `tsi`                       | series | 45     | `long=25, short=13, signal=9`                                                                                                                                                          |
+| `ultimateOscillator`        | bars   | 25     | `short=13, medium=14, long=25`                                                                                                                                                         |
+| `volumeWeightedMacd`        | bars   | 33     | `fast=12, slow=26, signal=9`                                                                                                                                                           |
+| `williamsR`                 | bars   | 13     | `period=14`                                                                                                                                                                            |
 
-## trend (38)
+## trend (39)
 
 | Indicator                  | Inputs | Warmup | Canonical parameters                                                                                                                             |
 | -------------------------- | ------ | ------ | ------------------------------------------------------------------------------------------------------------------------------------------------ |
@@ -166,8 +171,9 @@ Warmup is the number of leading bars before the first real value, measured at th
 | `ttmTrend`                 | bars   | 13     | `period=14`                                                                                                                                      |
 | `verticalHorizontalFilter` | series | 14     | `period=14`                                                                                                                                      |
 | `vortex`                   | bars   | 14     | `period=14`                                                                                                                                      |
+| `williamsAlligator`        | bars   | 7      | `jawPeriod=13, teethPeriod=8, lipsPeriod=5, jawOffset=8, teethOffset=5, lipsOffset=3`                                                            |
 
-## volatility (27)
+## volatility (28)
 
 | Indicator                 | Inputs | Warmup | Canonical parameters                                                                                 |
 | ------------------------- | ------ | ------ | ---------------------------------------------------------------------------------------------------- |
@@ -175,6 +181,7 @@ Warmup is the number of leading bars before the first real value, measured at th
 | `accelerationBands`       | bars   | 13     | `period=14, multiplier=2`                                                                            |
 | `atr`                     | bars   | 13     | `period=14`                                                                                          |
 | `atrBands`                | bars   | 13     | `period=14, multiplier=2`                                                                            |
+| `averageDailyRange`       | bars   | 14     | `period=14`                                                                                          |
 | `bbands`                  | series | 13     | `period=14, standardDeviation=2`                                                                     |
 | `bollingerBandWidth`      | series | 13     | `period=14, standardDeviation=2`                                                                     |
 | `bollingerPercentB`       | series | 13     | `period=14, standardDeviation=2`                                                                     |

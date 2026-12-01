@@ -798,8 +798,14 @@ export const charts = {
   dollarRunBars,
 } as const;
 
-/** Price-action group: swings, structure, ranges, and level detection. */
+import { chartPatterns } from './chart-patterns.js';
+import { momentumLevelSegments, supportResistanceEvidence } from './level-evidence.js';
+
+/** Price-action group: swings, structure, ranges, patterns and level detection. */
 export const priceAction = {
+  chartPatterns,
+  momentumLevelSegments,
+  supportResistanceEvidence,
   pivots,
   swings,
   fractals,
@@ -823,3 +829,13 @@ export const priceAction = {
 // The eponymous `ta` namespace object was DELETED (P3.3): it duplicated the module's own
 // exports one level down (umbrella users saw `technicalAnalysis.ta`). Use the module namespace instead:
 // `import * as ta from '@insiderfinance/totalfinance/technical-analysis'`.
+
+export * from './named-studies.js';
+
+export * from './chart-patterns.js';
+export * from './level-evidence.js';
+export type { ChartInstant } from './chart-data.js';
+
+export * from './profile-nodes.js';
+
+export * from './breadth.js';

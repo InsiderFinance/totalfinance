@@ -498,10 +498,11 @@ export const BUNDLE_BUDGETS: readonly BundleBudget[] = [
   {
     specifier: '@insiderfinance/totalfinance/workflows',
     entry: 'packages/workflows/src/index.ts',
-    budgetKB: 509.625,
+    budgetKB: 512.125,
     intent:
       'Stage 7A: the protocol-neutral operation registry and the curated operations every transport adapts — bundles the compute it composes; a transport imports it, an application imports the domain packages directly',
     rationale:
+      'Named TA studies and chart evidence (2026-12-01): the workflow indicator registry includes the seven new studies and discovery metadata. Node 22.23.2 / esbuild 0.25.12 measured 524,258 B gzip. The 512.125 KiB ceiling applies to this whole-entrypoint import. ' +
       'Finite-difference bump policy per owner (issue #37 second review, 2026-11-24): measured 521,762 → 521,814 B gzip (+52 B) on Node 22.23.2/esbuild 0.25.12. All of it is the SABR and Heston extended-Greek bump helpers that pin the reference steps and disclose exactly the bumps used; the per-engine bump policy measured +0 B here. The unchanged 509.625 KiB ceiling leaves 42 B; structural exclusions are unchanged. ' +
       'Scale-aware finite-difference Greek steps (issue #37, 2026-11-24): measured 521,707 → 521,762 B gzip (+55 B) on Node 22.23.2/esbuild 0.25.12. All of it is the shared bump resolver (resolveFdSteps) that Monte-Carlo Greeks use; the Bjerksund–Stensland kernel is not in this graph (it measured unchanged at 521,707 B). The 509.625 KiB ceiling left 94 B; structural exclusions are unchanged. ' +
       'PR32 second review: 521,207 → 521,450 B gzip on Node 22.23.2/esbuild 0.25.12. Cheaper validation-only Cholesky, guarded Kirk moneyness and compatible IV explanations add 243 B across existing owners. The 509.5 KiB ceiling leaves 278 B; no new registry operation, dependency or exclusion. ' +
@@ -699,10 +700,11 @@ export const BUNDLE_BUDGETS: readonly BundleBudget[] = [
   {
     specifier: '@insiderfinance/totalfinance',
     entry: 'packages/totalfinance/src/index.ts',
-    budgetKB: 717.125,
+    budgetKB: 723.625,
     intent: 'the deliberately-everything umbrella import; tree-shakes or use totalfinance/<domain>',
     timeoutMs: 120_000,
     rationale:
+      'Named TA studies and chart evidence (2026-12-01): the full SDK also includes the ten chart patterns, level evidence and volume nodes. Node 22.23.2 / esbuild 0.25.12 measured 740,844 B gzip. The 723.625 KiB ceiling applies to this whole-entrypoint import. ' +
       'Central stencils kept for reference-policy engines (issue #37 third review, 2026-11-24): measured 734,275 → 734,314 B gzip (+39 B) on Node 22.23.2/esbuild 0.25.12. The one-sided exercise-branch stencil now runs only for the scale-aware closed forms. A separate central-difference helper measured +72 B, so the switch is a required field on the existing helper. The unchanged 717.125 KiB ceiling leaves 22 B; workflows measured unchanged at 521,814 B. ' +
       'Finite-difference bump policy per owner (issue #37 second review, 2026-11-24): measured 734,105 → 734,275 B gzip (+170 B) on Node 22.23.2/esbuild 0.25.12, one change at a time: +104 B for the SABR and Heston extended-Greek bump helpers that pin the reference steps and disclose exactly the bumps used, +66 B for the per-engine bump policy that keeps the reference steps for lattice and PDE engines while the closed forms use the scale-aware steps. Documentation-only source edits measured +0 B. Together with the entries below, 732,903 → 734,275 B (+1,372 B). The 717.125 KiB ceiling leaves 61 B; every other cap is unchanged. ' +
       'Scale-aware finite-difference Greek steps and review repairs (issue #37, 2026-11-24): measured 733,746 → 734,105 B gzip (+359 B) on Node 22.23.2/esbuild 0.25.12, one change at a time: +7 B for scale-free boundary ratios in the price kernel, +113 B for the shared bump resolver with the reference policy Monte Carlo keeps and the branch-aware differencing helper, +238 B for exercise-branch differencing in the shared American engine factory, +1 B for price-only internal calls. Together with the stability kernel below, 732,903 → 734,105 B (+1,202 B). The 717 KiB ceiling left 103 B; every other cap except workflows was unchanged. ' +

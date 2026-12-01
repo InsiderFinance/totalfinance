@@ -5,6 +5,12 @@
 > If another document calls a different phase "current," this sequence wins until that document is
 > synchronized.
 
+### Named technical studies and chart evidence (2026-12-01)
+
+The maintainer selected the library calculations from the TAAPI gap review. The
+[implementation contract](./specs/technical-analysis-patterns-and-studies.md) covers supplied-data
+studies, timestamped pattern and level evidence, compatibility mappings and public SDK verification.
+
 ### Active: Bjerksund–Stensland low-volatility stability (2026-11-24)
 
 The maintainer authorized a bounded source fix for [issue #37](https://github.com/InsiderFinance/totalfinance/issues/37).
@@ -690,8 +696,8 @@ NAME entries for published notation (VaR/CVaR, R², p-value, stochastic %K/%D, I
 Bollinger %B, greeks partials, Gatheral's `g`, SSVI's `w`, G2++, z-score/Z-spread, k-fold) — names,
 never tokens, since one `r` or `k` token entry would exempt every compound containing that letter.
 
-44,592 public naming identities are walked and 0 are unresolved; 40,311 are `explicit`,
-4,119 allowlisted canonical terms each carry a written rationale — a gate fails if any is
+44,920 public naming identities are walked and 0 are unresolved; 40,622 are `explicit`,
+4,136 allowlisted canonical terms each carry a written rationale — a gate fails if any is
 blank — 159 are scoped notation and 3 are opaque payload interiors. All 115 retired forms have
 executable removal evidence (`tools/naming-removals.test.ts`),
 behind a gate that fails if a fixture is recorded without an assertion. Eight tests hold the surface;

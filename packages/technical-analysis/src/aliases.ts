@@ -12,6 +12,7 @@
  * registry at module load, so a typo or a removed indicator fails fast.
  */
 
+import { externalNames, qualifiedTaapiNames, toArray } from './alias-names.js';
 import { ErrorCode, InputError } from '@totalfinance/core';
 import {
   getIndicator,
@@ -27,6 +28,8 @@ export interface IndicatorAliasRow {
   talib?: string | string[];
   /** pandas-ta name(s), snake_case. */
   pandas?: string | string[];
+  /** TAAPI endpoint id. Resolve with the taapi: prefix to avoid cross-vendor collisions. */
+  taapi?: string | string[];
   /** TradingView display name. */
   tradingview?: string;
 }
@@ -36,6 +39,13 @@ export interface IndicatorAliasRow {
  * the order is informational only (resolution and the matrix index it independently).
  */
 export const ALIAS_TABLE: readonly IndicatorAliasRow[] = [
+  { totalfinance: 'stochasticMomentumIndex', taapi: 'smi' },
+  { totalfinance: 'doubleSmoothedStochastics', taapi: 'dss' },
+  { totalfinance: 'intradayMomentumIndex', taapi: 'imi' },
+  { totalfinance: 'acceleratorOscillator', taapi: 'accosc' },
+  { totalfinance: 'averageDailyRange', taapi: 'adr' },
+  { totalfinance: 'williamsAlligator', taapi: 'williamsalligator' },
+  { totalfinance: 'mcClellanOscillator', taapi: 'mcclellan' },
   // ── transforms / price ──────────────────────────────────────────────────
   {
     totalfinance: 'typicalPrice',
@@ -71,7 +81,7 @@ export const ALIAS_TABLE: readonly IndicatorAliasRow[] = [
   { totalfinance: 'sma', talib: 'SMA', pandas: 'sma', tradingview: 'SMA' },
   { totalfinance: 'ema', talib: 'EMA', pandas: 'ema', tradingview: 'EMA' },
   { totalfinance: 'wma', talib: 'WMA', pandas: 'wma', tradingview: 'WMA' },
-  { totalfinance: 'rma', pandas: 'rma', tradingview: 'RMA' },
+  { totalfinance: 'rma', taapi: ['smma', 'wilders'], pandas: 'rma', tradingview: 'RMA' },
   { totalfinance: 'dema', talib: 'DEMA', pandas: 'dema' },
   { totalfinance: 'tema', talib: 'TEMA', pandas: 'tema' },
   { totalfinance: 'trima', talib: 'TRIMA', pandas: 'trima' },
@@ -125,7 +135,12 @@ export const ALIAS_TABLE: readonly IndicatorAliasRow[] = [
   { totalfinance: 'williamsR', talib: 'WILLR', pandas: 'willr', tradingview: 'Williams %R' },
   { totalfinance: 'awesomeOscillator', pandas: 'ao', tradingview: 'Awesome Oscillator' },
   { totalfinance: 'ultimateOscillator', talib: 'ULTOSC', pandas: 'uo' },
-  { totalfinance: 'fisherTransform', pandas: 'fisher', tradingview: 'Fisher Transform' },
+  {
+    totalfinance: 'fisherTransform',
+    taapi: 'fisher',
+    pandas: 'fisher',
+    tradingview: 'Fisher Transform',
+  },
   { totalfinance: 'stochastic', talib: 'STOCH', pandas: 'stoch', tradingview: 'Stochastic' },
   { totalfinance: 'stochFast', talib: 'STOCHF', pandas: 'stochf' },
   { totalfinance: 'bop', talib: 'BOP', pandas: 'bop' },
@@ -133,7 +148,12 @@ export const ALIAS_TABLE: readonly IndicatorAliasRow[] = [
   { totalfinance: 'cfo', pandas: 'cfo' },
   { totalfinance: 'forecastOscillator', pandas: 'fosc' },
   { totalfinance: 'cti', pandas: 'cti' },
-  { totalfinance: 'coppock', pandas: 'coppock', tradingview: 'Coppock Curve' },
+  {
+    totalfinance: 'coppock',
+    taapi: 'coppockcurve',
+    pandas: 'coppock',
+    tradingview: 'Coppock Curve',
+  },
   { totalfinance: 'efficiencyRatio', pandas: 'er' },
   { totalfinance: 'centerOfGravity', pandas: 'cg' },
   { totalfinance: 'psychologicalLine', pandas: 'psl' },
@@ -205,8 +225,18 @@ export const ALIAS_TABLE: readonly IndicatorAliasRow[] = [
   { totalfinance: 'atr', talib: 'ATR', pandas: 'atr', tradingview: 'ATR' },
   { totalfinance: 'natr', talib: 'NATR', pandas: 'natr' },
   { totalfinance: 'bbands', talib: 'BBANDS', pandas: 'bbands', tradingview: 'Bollinger Bands' },
-  { totalfinance: 'keltner', pandas: 'kc', tradingview: 'Keltner Channels' },
-  { totalfinance: 'donchian', pandas: 'donchian', tradingview: 'Donchian Channels' },
+  {
+    totalfinance: 'keltner',
+    taapi: 'keltnerchannels',
+    pandas: 'kc',
+    tradingview: 'Keltner Channels',
+  },
+  {
+    totalfinance: 'donchian',
+    taapi: 'donchianchannels',
+    pandas: 'donchian',
+    tradingview: 'Donchian Channels',
+  },
   { totalfinance: 'standardDeviation', talib: 'STDDEV', pandas: 'stdev' },
   { totalfinance: 'variance', talib: 'VAR', pandas: 'variance' },
   {
@@ -323,15 +353,6 @@ export const ALIAS_TABLE: readonly IndicatorAliasRow[] = [
   { totalfinance: 'lowestBars', tradingview: 'LowestBars' },
 ];
 
-const toArray = (x?: string | string[]): string[] =>
-  x === undefined ? [] : Array.isArray(x) ? x : [x];
-
-const externalNames = (row: IndicatorAliasRow): string[] => [
-  ...toArray(row.talib),
-  ...toArray(row.pandas),
-  ...(row.tradingview ? [row.tradingview] : []),
-];
-
 // ── build the resolution indices (validated at module load) ────────────────
 
 /** Lowercased canonical name → canonical name (case-insensitive canonical lookup). */
@@ -431,7 +452,7 @@ const CATEGORY_ORDER = [
   'custom',
 ] as const;
 
-/** Render the TotalFinance ↔ TA-Lib ↔ pandas-ta ↔ TradingView name map as a Markdown matrix. */
+/** Render the canonical and vendor names as a Markdown matrix grouped by indicator category. */
 export function compatibilityMatrixMarkdown(): string {
   const cell = (x?: string | string[]): string => {
     const arr = toArray(x);
@@ -444,7 +465,7 @@ export function compatibilityMatrixMarkdown(): string {
   }
   const lines: string[] = ['# TotalFinance indicator compatibility matrix', ''];
   lines.push(
-    `Cross-reference of TotalFinance canonical names against TA-Lib, pandas-ta and TradingView. ` +
+    `TotalFinance names and aliases from TA-Lib, pandas-ta, TradingView and TAAPI. ` +
       `Any name below resolves via \`resolveIndicator\` (case-insensitive). ` +
       `${ALIAS_TABLE.length} of ${listIndicators().length} registered indicators are mapped.`,
     '',
@@ -454,10 +475,13 @@ export function compatibilityMatrixMarkdown(): string {
     if (!rows || rows.length === 0) continue;
     rows.sort((a, b) => a.totalfinance.localeCompare(b.totalfinance));
     lines.push(`## ${cat} (${rows.length})`, '');
-    lines.push('| TotalFinance | TA-Lib | pandas-ta | TradingView |', '| --- | --- | --- | --- |');
+    lines.push(
+      '| TotalFinance | TA-Lib | pandas-ta | TradingView | TAAPI (qualified) |',
+      '| --- | --- | --- | --- | --- |',
+    );
     for (const r of rows) {
       lines.push(
-        `| \`${r.totalfinance}\` | ${cell(r.talib)} | ${cell(r.pandas)} | ${r.tradingview ? r.tradingview : '—'} |`,
+        `| \`${r.totalfinance}\` | ${cell(r.talib)} | ${cell(r.pandas)} | ${r.tradingview ? r.tradingview : '—'} | ${cell(qualifiedTaapiNames(r))} |`,
       );
     }
     lines.push('');

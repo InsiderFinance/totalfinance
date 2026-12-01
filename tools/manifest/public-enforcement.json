@@ -1650,6 +1650,11 @@
               "vwapBands",
               "sessionVwap",
               "rollingAnchoredVwap",
+              "mcClellanOscillator",
+              "acceleratorOscillator",
+              "intradayMomentumIndex",
+              "doubleSmoothedStochastics",
+              "stochasticMomentumIndex",
               "rsi",
               "macd",
               "roc",
@@ -1704,6 +1709,7 @@
               "projectionOscillator",
               "tdSequential",
               "smcSweep",
+              "williamsAlligator",
               "adx",
               "dmi",
               "plusDI",
@@ -1742,6 +1748,7 @@
               "verticalHorizontalFilter",
               "trendSignals",
               "crossSignals",
+              "averageDailyRange",
               "atr",
               "natr",
               "keltner",
@@ -2083,7 +2090,7 @@
         },
         "required": ["indicator", "value", "assumptions", "diagnostics"]
       },
-      "inputSchemaHash": "cdec192b636bad73",
+      "inputSchemaHash": "246c4e34b5d7029b",
       "outputSchemaHash": "812ea03cbc7b74a6",
       "inputFields": ["bars", "closes", "indicator", "parameters", "series", "x", "y"],
       "requiredInputFields": ["indicator"],
@@ -2103,7 +2110,7 @@
         "properties": {
           "name": {
             "type": "string",
-            "description": "Indicator name or a TA-Lib/pandas/TradingView alias (e.g. \"rsi\", \"RSI\", \"STOCH\")"
+            "description": "Indicator name or cross-library alias, e.g. \"rsi\", \"STOCH\", or \"taapi:smi\""
           }
         },
         "additionalProperties": false,
@@ -2149,13 +2156,13 @@
           },
           "aliases": {
             "type": "object",
-            "description": "Cross-library names (TA-Lib / pandas-ta / TradingView), when known"
+            "description": "Cross-library names (TA-Lib, pandas-ta, TradingView, TAAPI), when known"
           }
         },
         "required": ["name", "category", "inputs", "parameters", "defaults", "required", "warmup"]
       },
-      "inputSchemaHash": "4ff5db130d7e87fc",
-      "outputSchemaHash": "191610579380e2f3",
+      "inputSchemaHash": "e402431321146503",
+      "outputSchemaHash": "6dff66821a755a1d",
       "inputFields": ["name"],
       "requiredInputFields": ["name"],
       "outputFields": [
@@ -2184,7 +2191,7 @@
         "properties": {
           "search": {
             "type": "string",
-            "description": "Case-insensitive substring of an indicator name OR a TA-Lib/pandas/TradingView alias"
+            "description": "Case-insensitive substring of an indicator name or alias, including qualified TAAPI names such as taapi:smi"
           },
           "category": {
             "type": "string",
@@ -2270,7 +2277,7 @@
         },
         "required": ["count", "indicators"]
       },
-      "inputSchemaHash": "c19fcc585a565e2b",
+      "inputSchemaHash": "91eee241077e713f",
       "outputSchemaHash": "1548198ddd202b46",
       "inputFields": ["category", "limit", "offset", "search"],
       "requiredInputFields": [],
@@ -2842,10 +2849,10 @@
     "mcpToolsWithRequiredList": 19,
     "mcpToolsMeasured": 7,
     "mcpToolsDefective": 0,
-    "candidates": 5469,
-    "enforced": 2578,
+    "candidates": 5533,
+    "enforced": 2604,
     "defective": 0,
-    "partial": 2705,
+    "partial": 2743,
     "unmeasured": 186,
     "unmeasuredByReason": {
       "no-input": 48,
@@ -2870,50 +2877,50 @@
       "volatility.snapshot_version_mismatch": 1
     },
     "mutationsExecuted": {
-      "unknown-key": 2804,
-      "null-when-nonnullable": 27014,
-      "omit-required": 13687,
-      "wrong-type": 17344,
-      "non-finite": 9589,
-      "optional-wrong-type": 8513,
-      "invalid-literal": 2011,
-      "empty-series": 916,
-      "non-finite-element": 844,
-      "wrong-element-type": 440,
+      "unknown-key": 2831,
+      "null-when-nonnullable": 27094,
+      "omit-required": 13697,
+      "wrong-type": 17384,
+      "non-finite": 9619,
+      "optional-wrong-type": 8553,
+      "invalid-literal": 2014,
+      "empty-series": 930,
+      "non-finite-element": 858,
+      "wrong-element-type": 442,
       "ragged-matrix": 59
     },
     "mutationsCovered": {
-      "unknown-key": 6672,
-      "null-when-nonnullable": 68020,
-      "omit-required": 34893,
-      "wrong-type": 44324,
-      "non-finite": 24981,
-      "optional-wrong-type": 20368,
-      "invalid-literal": 5151,
-      "empty-series": 2417,
-      "non-finite-element": 2179,
-      "wrong-element-type": 1176,
+      "unknown-key": 6739,
+      "null-when-nonnullable": 68222,
+      "omit-required": 34923,
+      "wrong-type": 44444,
+      "non-finite": 25071,
+      "optional-wrong-type": 20450,
+      "invalid-literal": 5160,
+      "empty-series": 2452,
+      "non-finite-element": 2214,
+      "wrong-element-type": 1181,
       "ragged-matrix": 204
     },
     "failuresDirect": 0,
     "failuresAttributed": 0,
-    "inherited": 3086,
-    "fromSynthesizedInput": 2005,
+    "inherited": 3124,
+    "fromSynthesizedInput": 2033,
     "alternativeUnmeasuredByReason": {
       "no-input": 1782,
       "external-callback-contract": 250,
       "branch-not-realized": 615,
-      "baseline-rejected": 3460,
+      "baseline-rejected": 3463,
       "incomplete-baseline": 494,
       "callback-input-required": 21
     },
     "receiverGroupingGaps": 75,
     "alternatives": {
-      "total": 13283,
-      "enforced": 4018,
-      "partial": 2521,
+      "total": 13353,
+      "enforced": 4050,
+      "partial": 2556,
       "defective": 0,
-      "unmeasured": 6744,
+      "unmeasured": 6747,
       "truncated": 0
     },
     "staticFalsePositives": 0,
@@ -79194,6 +79201,88 @@
       "synthesized": true
     },
     {
+      "id": "@totalfinance/technical-analysis:acceleratorOscillator",
+      "package": "@totalfinance/technical-analysis",
+      "implementation": "packages/technical-analysis/dist/named-studies.d.ts#acceleratorOscillator",
+      "verdict": "partial",
+      "guardReachability": "direct",
+      "undecided": ["empty-series"],
+      "mutationsExecuted": {
+        "empty-series": 1,
+        "non-finite-element": 1,
+        "unknown-key": 1,
+        "null-when-nonnullable": 3,
+        "wrong-type": 3,
+        "non-finite": 3
+      },
+      "mutationsCovered": {
+        "empty-series": 1,
+        "non-finite-element": 1,
+        "unknown-key": 1,
+        "null-when-nonnullable": 3,
+        "wrong-type": 3,
+        "non-finite": 3
+      },
+      "advisory": [
+        {
+          "mutation": "empty-series",
+          "argumentIndex": 0,
+          "verdict": "accepted",
+          "returned": "[]"
+        }
+      ],
+      "fixtureSource": "@totalfinance/technical-analysis:acceleratorOscillator"
+    },
+    {
+      "id": "@totalfinance/technical-analysis:acceleratorOscillator.explain",
+      "package": "@totalfinance/technical-analysis",
+      "implementation": "packages/technical-analysis/dist/framework.d.ts#Indicator.explain",
+      "verdict": "partial",
+      "guardReachability": "direct",
+      "undecided": ["empty-series"],
+      "mutationsExecuted": {
+        "empty-series": 1,
+        "non-finite-element": 1,
+        "unknown-key": 1,
+        "null-when-nonnullable": 3,
+        "optional-wrong-type": 3
+      },
+      "mutationsCovered": {
+        "empty-series": 1,
+        "non-finite-element": 1,
+        "unknown-key": 1,
+        "null-when-nonnullable": 3,
+        "optional-wrong-type": 3
+      },
+      "synthesized": true,
+      "advisory": [
+        {
+          "mutation": "empty-series",
+          "argumentIndex": 0,
+          "verdict": "accepted",
+          "returned": "{\"value\":[],\"assumptions\":{\"conventionsVersion\":\"0.0.1\",\"indicator\":\"acceleratorOscillator\",\"parameters\":{\"fast\":5,\"slow"
+        }
+      ]
+    },
+    {
+      "id": "@totalfinance/technical-analysis:acceleratorOscillator.stream",
+      "package": "@totalfinance/technical-analysis",
+      "implementation": "packages/technical-analysis/dist/framework.d.ts#Indicator.stream",
+      "verdict": "enforced",
+      "guardReachability": "delegated",
+      "mutationsExecuted": {
+        "unknown-key": 1,
+        "null-when-nonnullable": 3,
+        "optional-wrong-type": 3
+      },
+      "mutationsCovered": {
+        "unknown-key": 1,
+        "null-when-nonnullable": 3,
+        "optional-wrong-type": 3
+      },
+      "synthesized": true
+    },
+    {
       "id": "@totalfinance/technical-analysis:acos",
       "package": "@totalfinance/technical-analysis",
       "implementation": "packages/technical-analysis/dist/math.d.ts#acos",
@@ -80802,6 +80891,88 @@
         "unknown-key": 1,
         "null-when-nonnullable": 2,
         "optional-wrong-type": 2
+      },
+      "synthesized": true
+    },
+    {
+      "id": "@totalfinance/technical-analysis:averageDailyRange",
+      "package": "@totalfinance/technical-analysis",
+      "implementation": "packages/technical-analysis/dist/named-studies.d.ts#averageDailyRange",
+      "verdict": "partial",
+      "guardReachability": "direct",
+      "undecided": ["empty-series"],
+      "mutationsExecuted": {
+        "empty-series": 1,
+        "non-finite-element": 1,
+        "unknown-key": 1,
+        "null-when-nonnullable": 1,
+        "wrong-type": 1,
+        "non-finite": 1
+      },
+      "mutationsCovered": {
+        "empty-series": 1,
+        "non-finite-element": 1,
+        "unknown-key": 1,
+        "null-when-nonnullable": 1,
+        "wrong-type": 1,
+        "non-finite": 1
+      },
+      "advisory": [
+        {
+          "mutation": "empty-series",
+          "argumentIndex": 0,
+          "verdict": "accepted",
+          "returned": "[]"
+        }
+      ],
+      "fixtureSource": "@totalfinance/technical-analysis:averageDailyRange"
+    },
+    {
+      "id": "@totalfinance/technical-analysis:averageDailyRange.explain",
+      "package": "@totalfinance/technical-analysis",
+      "implementation": "packages/technical-analysis/dist/framework.d.ts#Indicator.explain",
+      "verdict": "partial",
+      "guardReachability": "direct",
+      "undecided": ["empty-series"],
+      "mutationsExecuted": {
+        "empty-series": 1,
+        "non-finite-element": 1,
+        "unknown-key": 1,
+        "null-when-nonnullable": 1,
+        "optional-wrong-type": 1
+      },
+      "mutationsCovered": {
+        "empty-series": 1,
+        "non-finite-element": 1,
+        "unknown-key": 1,
+        "null-when-nonnullable": 1,
+        "optional-wrong-type": 1
+      },
+      "synthesized": true,
+      "advisory": [
+        {
+          "mutation": "empty-series",
+          "argumentIndex": 0,
+          "verdict": "accepted",
+          "returned": "{\"value\":[],\"assumptions\":{\"conventionsVersion\":\"0.0.1\",\"indicator\":\"averageDailyRange\",\"parameters\":{\"period\":14},\"conv"
+        }
+      ]
+    },
+    {
+      "id": "@totalfinance/technical-analysis:averageDailyRange.stream",
+      "package": "@totalfinance/technical-analysis",
+      "implementation": "packages/technical-analysis/dist/framework.d.ts#Indicator.stream",
+      "verdict": "enforced",
+      "guardReachability": "delegated",
+      "mutationsExecuted": {
+        "unknown-key": 1,
+        "null-when-nonnullable": 1,
+        "optional-wrong-type": 1
+      },
+      "mutationsCovered": {
+        "unknown-key": 1,
+        "null-when-nonnullable": 1,
+        "optional-wrong-type": 1
       },
       "synthesized": true
     },
@@ -87387,6 +87558,28 @@
       "fixtureSource": "@totalfinance/technical-analysis:channel"
     },
     {
+      "id": "@totalfinance/technical-analysis:chartPatterns",
+      "package": "@totalfinance/technical-analysis",
+      "implementation": "packages/technical-analysis/dist/chart-patterns.d.ts#chartPatterns",
+      "verdict": "enforced",
+      "guardReachability": "direct",
+      "mutationsExecuted": {
+        "unknown-key": 1,
+        "null-when-nonnullable": 4,
+        "omit-required": 1,
+        "wrong-type": 4,
+        "non-finite": 2
+      },
+      "mutationsCovered": {
+        "unknown-key": 1,
+        "null-when-nonnullable": 4,
+        "omit-required": 1,
+        "wrong-type": 4,
+        "non-finite": 2
+      },
+      "fixtureSource": "@totalfinance/technical-analysis:chartPatterns"
+    },
+    {
       "id": "@totalfinance/technical-analysis:checkSnapshotVersion",
       "package": "@totalfinance/technical-analysis",
       "implementation": "packages/technical-analysis/dist/framework.d.ts#checkSnapshotVersion",
@@ -89802,6 +89995,88 @@
         "unknown-key": 1,
         "null-when-nonnullable": 1,
         "optional-wrong-type": 1
+      },
+      "synthesized": true
+    },
+    {
+      "id": "@totalfinance/technical-analysis:doubleSmoothedStochastics",
+      "package": "@totalfinance/technical-analysis",
+      "implementation": "packages/technical-analysis/dist/named-studies.d.ts#doubleSmoothedStochastics",
+      "verdict": "partial",
+      "guardReachability": "direct",
+      "undecided": ["empty-series"],
+      "mutationsExecuted": {
+        "empty-series": 1,
+        "non-finite-element": 1,
+        "unknown-key": 1,
+        "null-when-nonnullable": 3,
+        "wrong-type": 3,
+        "non-finite": 3
+      },
+      "mutationsCovered": {
+        "empty-series": 1,
+        "non-finite-element": 1,
+        "unknown-key": 1,
+        "null-when-nonnullable": 3,
+        "wrong-type": 3,
+        "non-finite": 3
+      },
+      "advisory": [
+        {
+          "mutation": "empty-series",
+          "argumentIndex": 0,
+          "verdict": "accepted",
+          "returned": "[]"
+        }
+      ],
+      "fixtureSource": "@totalfinance/technical-analysis:doubleSmoothedStochastics"
+    },
+    {
+      "id": "@totalfinance/technical-analysis:doubleSmoothedStochastics.explain",
+      "package": "@totalfinance/technical-analysis",
+      "implementation": "packages/technical-analysis/dist/framework.d.ts#Indicator.explain",
+      "verdict": "partial",
+      "guardReachability": "direct",
+      "undecided": ["empty-series"],
+      "mutationsExecuted": {
+        "empty-series": 1,
+        "non-finite-element": 1,
+        "unknown-key": 1,
+        "null-when-nonnullable": 3,
+        "optional-wrong-type": 3
+      },
+      "mutationsCovered": {
+        "empty-series": 1,
+        "non-finite-element": 1,
+        "unknown-key": 1,
+        "null-when-nonnullable": 3,
+        "optional-wrong-type": 3
+      },
+      "synthesized": true,
+      "advisory": [
+        {
+          "mutation": "empty-series",
+          "argumentIndex": 0,
+          "verdict": "accepted",
+          "returned": "{\"value\":[],\"assumptions\":{\"conventionsVersion\":\"0.0.1\",\"indicator\":\"doubleSmoothedStochastics\",\"parameters\":{\"period\":1"
+        }
+      ]
+    },
+    {
+      "id": "@totalfinance/technical-analysis:doubleSmoothedStochastics.stream",
+      "package": "@totalfinance/technical-analysis",
+      "implementation": "packages/technical-analysis/dist/framework.d.ts#Indicator.stream",
+      "verdict": "enforced",
+      "guardReachability": "delegated",
+      "mutationsExecuted": {
+        "unknown-key": 1,
+        "null-when-nonnullable": 3,
+        "optional-wrong-type": 3
+      },
+      "mutationsCovered": {
+        "unknown-key": 1,
+        "null-when-nonnullable": 3,
+        "optional-wrong-type": 3
       },
       "synthesized": true
     },
@@ -92817,6 +93092,50 @@
       "synthesized": true
     },
     {
+      "id": "@totalfinance/technical-analysis:highVolumeNodes",
+      "package": "@totalfinance/technical-analysis",
+      "implementation": "packages/technical-analysis/dist/profile-nodes.d.ts#highVolumeNodes",
+      "verdict": "enforced",
+      "guardReachability": "direct",
+      "mutationsExecuted": {
+        "unknown-key": 2,
+        "null-when-nonnullable": 8,
+        "omit-required": 4,
+        "wrong-type": 6,
+        "non-finite": 2,
+        "invalid-literal": 2,
+        "optional-wrong-type": 2
+      },
+      "mutationsCovered": {
+        "unknown-key": 2,
+        "null-when-nonnullable": 8,
+        "omit-required": 4,
+        "wrong-type": 6,
+        "non-finite": 2,
+        "invalid-literal": 2,
+        "optional-wrong-type": 2
+      },
+      "alternatives": [
+        {
+          "id": "arg0:source=bars",
+          "verdict": "enforced",
+          "fixtureSource": "@totalfinance/technical-analysis:highVolumeNodes"
+        },
+        {
+          "id": "arg0:source=trades",
+          "verdict": "enforced"
+        }
+      ],
+      "alternativeSummary": {
+        "total": 2,
+        "enforced": 2,
+        "partial": 0,
+        "defective": 0,
+        "unmeasured": 0
+      },
+      "fixtureSource": "@totalfinance/technical-analysis:highVolumeNodes"
+    },
+    {
       "id": "@totalfinance/technical-analysis:highestBars",
       "package": "@totalfinance/technical-analysis",
       "implementation": "packages/technical-analysis/dist/features-ext.d.ts#highestBars",
@@ -94321,6 +94640,88 @@
         "unknown-key": 1,
         "null-when-nonnullable": 2,
         "optional-wrong-type": 2
+      },
+      "synthesized": true
+    },
+    {
+      "id": "@totalfinance/technical-analysis:intradayMomentumIndex",
+      "package": "@totalfinance/technical-analysis",
+      "implementation": "packages/technical-analysis/dist/named-studies.d.ts#intradayMomentumIndex",
+      "verdict": "partial",
+      "guardReachability": "direct",
+      "undecided": ["empty-series"],
+      "mutationsExecuted": {
+        "empty-series": 1,
+        "non-finite-element": 1,
+        "unknown-key": 1,
+        "null-when-nonnullable": 1,
+        "wrong-type": 1,
+        "non-finite": 1
+      },
+      "mutationsCovered": {
+        "empty-series": 1,
+        "non-finite-element": 1,
+        "unknown-key": 1,
+        "null-when-nonnullable": 1,
+        "wrong-type": 1,
+        "non-finite": 1
+      },
+      "advisory": [
+        {
+          "mutation": "empty-series",
+          "argumentIndex": 0,
+          "verdict": "accepted",
+          "returned": "[]"
+        }
+      ],
+      "fixtureSource": "@totalfinance/technical-analysis:intradayMomentumIndex"
+    },
+    {
+      "id": "@totalfinance/technical-analysis:intradayMomentumIndex.explain",
+      "package": "@totalfinance/technical-analysis",
+      "implementation": "packages/technical-analysis/dist/framework.d.ts#Indicator.explain",
+      "verdict": "partial",
+      "guardReachability": "direct",
+      "undecided": ["empty-series"],
+      "mutationsExecuted": {
+        "empty-series": 1,
+        "non-finite-element": 1,
+        "unknown-key": 1,
+        "null-when-nonnullable": 1,
+        "optional-wrong-type": 1
+      },
+      "mutationsCovered": {
+        "empty-series": 1,
+        "non-finite-element": 1,
+        "unknown-key": 1,
+        "null-when-nonnullable": 1,
+        "optional-wrong-type": 1
+      },
+      "synthesized": true,
+      "advisory": [
+        {
+          "mutation": "empty-series",
+          "argumentIndex": 0,
+          "verdict": "accepted",
+          "returned": "{\"value\":[],\"assumptions\":{\"conventionsVersion\":\"0.0.1\",\"indicator\":\"intradayMomentumIndex\",\"parameters\":{\"period\":14},\""
+        }
+      ]
+    },
+    {
+      "id": "@totalfinance/technical-analysis:intradayMomentumIndex.stream",
+      "package": "@totalfinance/technical-analysis",
+      "implementation": "packages/technical-analysis/dist/framework.d.ts#Indicator.stream",
+      "verdict": "enforced",
+      "guardReachability": "delegated",
+      "mutationsExecuted": {
+        "unknown-key": 1,
+        "null-when-nonnullable": 1,
+        "optional-wrong-type": 1
+      },
+      "mutationsCovered": {
+        "unknown-key": 1,
+        "null-when-nonnullable": 1,
+        "optional-wrong-type": 1
       },
       "synthesized": true
     },
@@ -97281,6 +97682,92 @@
       "fixtureSource": "@totalfinance/technical-analysis:mavp"
     },
     {
+      "id": "@totalfinance/technical-analysis:mcClellanOscillator",
+      "package": "@totalfinance/technical-analysis",
+      "implementation": "packages/technical-analysis/dist/named-studies.d.ts#mcClellanOscillator",
+      "verdict": "partial",
+      "guardReachability": "direct",
+      "undecided": ["empty-series"],
+      "mutationsExecuted": {
+        "empty-series": 1,
+        "wrong-element-type": 1,
+        "non-finite-element": 1,
+        "unknown-key": 1,
+        "null-when-nonnullable": 2,
+        "wrong-type": 2,
+        "non-finite": 2
+      },
+      "mutationsCovered": {
+        "empty-series": 1,
+        "wrong-element-type": 1,
+        "non-finite-element": 1,
+        "unknown-key": 1,
+        "null-when-nonnullable": 2,
+        "wrong-type": 2,
+        "non-finite": 2
+      },
+      "advisory": [
+        {
+          "mutation": "empty-series",
+          "argumentIndex": 0,
+          "verdict": "accepted",
+          "returned": "[]"
+        }
+      ],
+      "fixtureSource": "@totalfinance/technical-analysis:mcClellanOscillator"
+    },
+    {
+      "id": "@totalfinance/technical-analysis:mcClellanOscillator.explain",
+      "package": "@totalfinance/technical-analysis",
+      "implementation": "packages/technical-analysis/dist/framework.d.ts#Indicator.explain",
+      "verdict": "partial",
+      "guardReachability": "direct",
+      "undecided": ["empty-series"],
+      "mutationsExecuted": {
+        "empty-series": 1,
+        "wrong-element-type": 1,
+        "non-finite-element": 1,
+        "unknown-key": 1,
+        "null-when-nonnullable": 2,
+        "optional-wrong-type": 2
+      },
+      "mutationsCovered": {
+        "empty-series": 1,
+        "wrong-element-type": 1,
+        "non-finite-element": 1,
+        "unknown-key": 1,
+        "null-when-nonnullable": 2,
+        "optional-wrong-type": 2
+      },
+      "synthesized": true,
+      "advisory": [
+        {
+          "mutation": "empty-series",
+          "argumentIndex": 0,
+          "verdict": "accepted",
+          "returned": "{\"value\":[],\"assumptions\":{\"conventionsVersion\":\"0.0.1\",\"indicator\":\"mcClellanOscillator\",\"parameters\":{\"fast\":19,\"slow\""
+        }
+      ]
+    },
+    {
+      "id": "@totalfinance/technical-analysis:mcClellanOscillator.stream",
+      "package": "@totalfinance/technical-analysis",
+      "implementation": "packages/technical-analysis/dist/framework.d.ts#Indicator.stream",
+      "verdict": "enforced",
+      "guardReachability": "delegated",
+      "mutationsExecuted": {
+        "unknown-key": 1,
+        "null-when-nonnullable": 2,
+        "optional-wrong-type": 2
+      },
+      "mutationsCovered": {
+        "unknown-key": 1,
+        "null-when-nonnullable": 2,
+        "optional-wrong-type": 2
+      },
+      "synthesized": true
+    },
+    {
       "id": "@totalfinance/technical-analysis:mcginley",
       "package": "@totalfinance/technical-analysis",
       "implementation": "packages/technical-analysis/dist/moving-averages.d.ts#mcginley",
@@ -98109,6 +98596,56 @@
       "synthesized": true
     },
     {
+      "id": "@totalfinance/technical-analysis:momentumLevelSegments",
+      "package": "@totalfinance/technical-analysis",
+      "implementation": "packages/technical-analysis/dist/level-evidence.d.ts#momentumLevelSegments",
+      "verdict": "partial",
+      "guardReachability": "direct",
+      "mutationsExecuted": {
+        "unknown-key": 1,
+        "null-when-nonnullable": 5,
+        "omit-required": 2,
+        "wrong-type": 5,
+        "invalid-literal": 1,
+        "non-finite": 3
+      },
+      "mutationsCovered": {
+        "unknown-key": 1,
+        "null-when-nonnullable": 5,
+        "omit-required": 2,
+        "wrong-type": 5,
+        "invalid-literal": 1,
+        "non-finite": 3
+      },
+      "undecided": ["alternative arg0:method=thresholds (unmeasured: baseline-rejected)"],
+      "alternatives": [
+        {
+          "id": "arg0:method=rsiPivots",
+          "verdict": "enforced",
+          "fixtureSource": "@totalfinance/technical-analysis:momentumLevelSegments"
+        },
+        {
+          "id": "arg0:method=thresholds",
+          "verdict": "unmeasured",
+          "unmeasuredReason": "baseline-rejected",
+          "rejection": {
+            "code": "input.out_of_range",
+            "typed": true,
+            "field": "bars[1].timestampMs",
+            "message": "momentumLevelSegments: bars[1].timestampMs must be an integer epoch millisecond in strictly increasing order."
+          }
+        }
+      ],
+      "alternativeSummary": {
+        "total": 2,
+        "enforced": 1,
+        "partial": 0,
+        "defective": 0,
+        "unmeasured": 1
+      },
+      "fixtureSource": "@totalfinance/technical-analysis:momentumLevelSegments"
+    },
+    {
       "id": "@totalfinance/technical-analysis:movingAverage",
       "package": "@totalfinance/technical-analysis",
       "implementation": "packages/technical-analysis/dist/statistics.d.ts#movingAverage",
@@ -98591,6 +99128,28 @@
         "optional-wrong-type": 1
       },
       "synthesized": true
+    },
+    {
+      "id": "@totalfinance/technical-analysis:netAdvances",
+      "package": "@totalfinance/technical-analysis",
+      "implementation": "packages/technical-analysis/dist/breadth.d.ts#netAdvances",
+      "verdict": "enforced",
+      "guardReachability": "direct",
+      "mutationsExecuted": {
+        "unknown-key": 1,
+        "null-when-nonnullable": 3,
+        "omit-required": 2,
+        "wrong-type": 3,
+        "non-finite": 2
+      },
+      "mutationsCovered": {
+        "unknown-key": 1,
+        "null-when-nonnullable": 3,
+        "omit-required": 2,
+        "wrong-type": 3,
+        "non-finite": 2
+      },
+      "fixtureSource": "@totalfinance/technical-analysis:netAdvances"
     },
     {
       "id": "@totalfinance/technical-analysis:normalize",
@@ -107227,6 +107786,88 @@
       "synthesized": true
     },
     {
+      "id": "@totalfinance/technical-analysis:stochasticMomentumIndex",
+      "package": "@totalfinance/technical-analysis",
+      "implementation": "packages/technical-analysis/dist/named-studies.d.ts#stochasticMomentumIndex",
+      "verdict": "partial",
+      "guardReachability": "direct",
+      "undecided": ["empty-series"],
+      "mutationsExecuted": {
+        "empty-series": 1,
+        "non-finite-element": 1,
+        "unknown-key": 1,
+        "null-when-nonnullable": 3,
+        "wrong-type": 3,
+        "non-finite": 3
+      },
+      "mutationsCovered": {
+        "empty-series": 1,
+        "non-finite-element": 1,
+        "unknown-key": 1,
+        "null-when-nonnullable": 3,
+        "wrong-type": 3,
+        "non-finite": 3
+      },
+      "advisory": [
+        {
+          "mutation": "empty-series",
+          "argumentIndex": 0,
+          "verdict": "accepted",
+          "returned": "[]"
+        }
+      ],
+      "fixtureSource": "@totalfinance/technical-analysis:stochasticMomentumIndex"
+    },
+    {
+      "id": "@totalfinance/technical-analysis:stochasticMomentumIndex.explain",
+      "package": "@totalfinance/technical-analysis",
+      "implementation": "packages/technical-analysis/dist/framework.d.ts#Indicator.explain",
+      "verdict": "partial",
+      "guardReachability": "direct",
+      "undecided": ["empty-series"],
+      "mutationsExecuted": {
+        "empty-series": 1,
+        "non-finite-element": 1,
+        "unknown-key": 1,
+        "null-when-nonnullable": 3,
+        "optional-wrong-type": 3
+      },
+      "mutationsCovered": {
+        "empty-series": 1,
+        "non-finite-element": 1,
+        "unknown-key": 1,
+        "null-when-nonnullable": 3,
+        "optional-wrong-type": 3
+      },
+      "synthesized": true,
+      "advisory": [
+        {
+          "mutation": "empty-series",
+          "argumentIndex": 0,
+          "verdict": "accepted",
+          "returned": "{\"value\":[],\"assumptions\":{\"conventionsVersion\":\"0.0.1\",\"indicator\":\"stochasticMomentumIndex\",\"parameters\":{\"period\":10,"
+        }
+      ]
+    },
+    {
+      "id": "@totalfinance/technical-analysis:stochasticMomentumIndex.stream",
+      "package": "@totalfinance/technical-analysis",
+      "implementation": "packages/technical-analysis/dist/framework.d.ts#Indicator.stream",
+      "verdict": "enforced",
+      "guardReachability": "delegated",
+      "mutationsExecuted": {
+        "unknown-key": 1,
+        "null-when-nonnullable": 3,
+        "optional-wrong-type": 3
+      },
+      "mutationsCovered": {
+        "unknown-key": 1,
+        "null-when-nonnullable": 3,
+        "optional-wrong-type": 3
+      },
+      "synthesized": true
+    },
+    {
       "id": "@totalfinance/technical-analysis:streamAsync",
       "package": "@totalfinance/technical-analysis",
       "implementation": "packages/technical-analysis/dist/framework.d.ts#streamAsync",
@@ -107575,6 +108216,28 @@
         }
       ],
       "fixtureSource": "@totalfinance/technical-analysis:supportResistance"
+    },
+    {
+      "id": "@totalfinance/technical-analysis:supportResistanceEvidence",
+      "package": "@totalfinance/technical-analysis",
+      "implementation": "packages/technical-analysis/dist/level-evidence.d.ts#supportResistanceEvidence",
+      "verdict": "enforced",
+      "guardReachability": "direct",
+      "mutationsExecuted": {
+        "unknown-key": 1,
+        "null-when-nonnullable": 3,
+        "omit-required": 1,
+        "wrong-type": 3,
+        "non-finite": 2
+      },
+      "mutationsCovered": {
+        "unknown-key": 1,
+        "null-when-nonnullable": 3,
+        "omit-required": 1,
+        "wrong-type": 3,
+        "non-finite": 2
+      },
+      "fixtureSource": "@totalfinance/technical-analysis:supportResistanceEvidence"
     },
     {
       "id": "@totalfinance/technical-analysis:swingTrailingStop",
@@ -111270,6 +111933,88 @@
       },
       "mutationsCovered": {
         "unknown-key": 1
+      },
+      "synthesized": true
+    },
+    {
+      "id": "@totalfinance/technical-analysis:williamsAlligator",
+      "package": "@totalfinance/technical-analysis",
+      "implementation": "packages/technical-analysis/dist/named-studies.d.ts#williamsAlligator",
+      "verdict": "partial",
+      "guardReachability": "direct",
+      "undecided": ["empty-series"],
+      "mutationsExecuted": {
+        "empty-series": 1,
+        "non-finite-element": 1,
+        "unknown-key": 1,
+        "null-when-nonnullable": 6,
+        "wrong-type": 6,
+        "non-finite": 6
+      },
+      "mutationsCovered": {
+        "empty-series": 1,
+        "non-finite-element": 1,
+        "unknown-key": 1,
+        "null-when-nonnullable": 6,
+        "wrong-type": 6,
+        "non-finite": 6
+      },
+      "advisory": [
+        {
+          "mutation": "empty-series",
+          "argumentIndex": 0,
+          "verdict": "accepted",
+          "returned": "[]"
+        }
+      ],
+      "fixtureSource": "@totalfinance/technical-analysis:williamsAlligator"
+    },
+    {
+      "id": "@totalfinance/technical-analysis:williamsAlligator.explain",
+      "package": "@totalfinance/technical-analysis",
+      "implementation": "packages/technical-analysis/dist/framework.d.ts#Indicator.explain",
+      "verdict": "partial",
+      "guardReachability": "direct",
+      "undecided": ["empty-series"],
+      "mutationsExecuted": {
+        "empty-series": 1,
+        "non-finite-element": 1,
+        "unknown-key": 1,
+        "null-when-nonnullable": 6,
+        "optional-wrong-type": 6
+      },
+      "mutationsCovered": {
+        "empty-series": 1,
+        "non-finite-element": 1,
+        "unknown-key": 1,
+        "null-when-nonnullable": 6,
+        "optional-wrong-type": 6
+      },
+      "synthesized": true,
+      "advisory": [
+        {
+          "mutation": "empty-series",
+          "argumentIndex": 0,
+          "verdict": "accepted",
+          "returned": "{\"value\":[],\"assumptions\":{\"conventionsVersion\":\"0.0.1\",\"indicator\":\"williamsAlligator\",\"parameters\":{\"jawPeriod\":13,\"te"
+        }
+      ]
+    },
+    {
+      "id": "@totalfinance/technical-analysis:williamsAlligator.stream",
+      "package": "@totalfinance/technical-analysis",
+      "implementation": "packages/technical-analysis/dist/framework.d.ts#Indicator.stream",
+      "verdict": "enforced",
+      "guardReachability": "delegated",
+      "mutationsExecuted": {
+        "unknown-key": 1,
+        "null-when-nonnullable": 6,
+        "optional-wrong-type": 6
+      },
+      "mutationsCovered": {
+        "unknown-key": 1,
+        "null-when-nonnullable": 6,
+        "optional-wrong-type": 6
       },
       "synthesized": true
     },
@@ -124768,6 +125513,33 @@
       "fixtureSource": "@totalfinance/technical-analysis:accelerationBands"
     },
     {
+      "id": "totalfinance:acceleratorOscillator",
+      "package": "totalfinance",
+      "implementation": "packages/technical-analysis/dist/named-studies.d.ts#acceleratorOscillator",
+      "verdict": "partial",
+      "measurementSource": "@totalfinance/technical-analysis:acceleratorOscillator",
+      "inheritedFrom": "@totalfinance/technical-analysis:acceleratorOscillator",
+      "guardReachability": "direct",
+      "advisory": [
+        {
+          "mutation": "empty-series",
+          "argumentIndex": 0,
+          "verdict": "accepted",
+          "returned": "[]"
+        }
+      ],
+      "undecided": ["empty-series"],
+      "mutationsCovered": {
+        "empty-series": 1,
+        "non-finite-element": 1,
+        "unknown-key": 1,
+        "null-when-nonnullable": 3,
+        "wrong-type": 3,
+        "non-finite": 3
+      },
+      "fixtureSource": "@totalfinance/technical-analysis:acceleratorOscillator"
+    },
+    {
       "id": "totalfinance:accrualRatio",
       "package": "totalfinance",
       "implementation": "packages/fundamentals/dist/ratio-heads.d.ts#accrualRatio",
@@ -127576,6 +128348,33 @@
         "optional-wrong-type": 5
       },
       "fixtureSource": "@totalfinance/options:autocallable.monteCarloPrice"
+    },
+    {
+      "id": "totalfinance:averageDailyRange",
+      "package": "totalfinance",
+      "implementation": "packages/technical-analysis/dist/named-studies.d.ts#averageDailyRange",
+      "verdict": "partial",
+      "measurementSource": "@totalfinance/technical-analysis:averageDailyRange",
+      "inheritedFrom": "@totalfinance/technical-analysis:averageDailyRange",
+      "guardReachability": "direct",
+      "advisory": [
+        {
+          "mutation": "empty-series",
+          "argumentIndex": 0,
+          "verdict": "accepted",
+          "returned": "[]"
+        }
+      ],
+      "undecided": ["empty-series"],
+      "mutationsCovered": {
+        "empty-series": 1,
+        "non-finite-element": 1,
+        "unknown-key": 1,
+        "null-when-nonnullable": 1,
+        "wrong-type": 1,
+        "non-finite": 1
+      },
+      "fixtureSource": "@totalfinance/technical-analysis:averageDailyRange"
     },
     {
       "id": "totalfinance:averagePrice",
@@ -139336,6 +140135,23 @@
         "unmeasured": 6
       },
       "fixtureSource": "@totalfinance/structure:charmExposure"
+    },
+    {
+      "id": "totalfinance:chartPatterns",
+      "package": "totalfinance",
+      "implementation": "packages/technical-analysis/dist/chart-patterns.d.ts#chartPatterns",
+      "verdict": "enforced",
+      "measurementSource": "@totalfinance/technical-analysis:chartPatterns",
+      "inheritedFrom": "@totalfinance/technical-analysis:chartPatterns",
+      "guardReachability": "direct",
+      "mutationsCovered": {
+        "unknown-key": 1,
+        "null-when-nonnullable": 4,
+        "omit-required": 1,
+        "wrong-type": 4,
+        "non-finite": 2
+      },
+      "fixtureSource": "@totalfinance/technical-analysis:chartPatterns"
     },
     {
       "id": "totalfinance:checkBlackScholesNoArbitrage",
@@ -152831,6 +153647,33 @@
         "unmeasured": 3
       },
       "fixtureSource": "@totalfinance/strategy:doubleDiagonal"
+    },
+    {
+      "id": "totalfinance:doubleSmoothedStochastics",
+      "package": "totalfinance",
+      "implementation": "packages/technical-analysis/dist/named-studies.d.ts#doubleSmoothedStochastics",
+      "verdict": "partial",
+      "measurementSource": "@totalfinance/technical-analysis:doubleSmoothedStochastics",
+      "inheritedFrom": "@totalfinance/technical-analysis:doubleSmoothedStochastics",
+      "guardReachability": "direct",
+      "advisory": [
+        {
+          "mutation": "empty-series",
+          "argumentIndex": 0,
+          "verdict": "accepted",
+          "returned": "[]"
+        }
+      ],
+      "undecided": ["empty-series"],
+      "mutationsCovered": {
+        "empty-series": 1,
+        "non-finite-element": 1,
+        "unknown-key": 1,
+        "null-when-nonnullable": 3,
+        "wrong-type": 3,
+        "non-finite": 3
+      },
+      "fixtureSource": "@totalfinance/technical-analysis:doubleSmoothedStochastics"
     },
     {
       "id": "totalfinance:doubleTouch.greeks",
@@ -177117,6 +177960,43 @@
       "fixtureSource": "@totalfinance/options:heston.price"
     },
     {
+      "id": "totalfinance:highVolumeNodes",
+      "package": "totalfinance",
+      "implementation": "packages/technical-analysis/dist/profile-nodes.d.ts#highVolumeNodes",
+      "verdict": "enforced",
+      "measurementSource": "@totalfinance/technical-analysis:highVolumeNodes",
+      "inheritedFrom": "@totalfinance/technical-analysis:highVolumeNodes",
+      "guardReachability": "direct",
+      "mutationsCovered": {
+        "unknown-key": 2,
+        "null-when-nonnullable": 8,
+        "omit-required": 4,
+        "wrong-type": 6,
+        "non-finite": 2,
+        "invalid-literal": 2,
+        "optional-wrong-type": 2
+      },
+      "alternatives": [
+        {
+          "id": "arg0:source=bars",
+          "verdict": "enforced",
+          "fixtureSource": "@totalfinance/technical-analysis:highVolumeNodes"
+        },
+        {
+          "id": "arg0:source=trades",
+          "verdict": "enforced"
+        }
+      ],
+      "alternativeSummary": {
+        "total": 2,
+        "enforced": 2,
+        "partial": 0,
+        "defective": 0,
+        "unmeasured": 0
+      },
+      "fixtureSource": "@totalfinance/technical-analysis:highVolumeNodes"
+    },
+    {
       "id": "totalfinance:highestBars",
       "package": "totalfinance",
       "implementation": "packages/technical-analysis/dist/features-ext.d.ts#highestBars",
@@ -179249,6 +180129,33 @@
         "unmeasured": 0
       },
       "fixtureSource": "@totalfinance/valuation:internalRateOfReturn"
+    },
+    {
+      "id": "totalfinance:intradayMomentumIndex",
+      "package": "totalfinance",
+      "implementation": "packages/technical-analysis/dist/named-studies.d.ts#intradayMomentumIndex",
+      "verdict": "partial",
+      "measurementSource": "@totalfinance/technical-analysis:intradayMomentumIndex",
+      "inheritedFrom": "@totalfinance/technical-analysis:intradayMomentumIndex",
+      "guardReachability": "direct",
+      "advisory": [
+        {
+          "mutation": "empty-series",
+          "argumentIndex": 0,
+          "verdict": "accepted",
+          "returned": "[]"
+        }
+      ],
+      "undecided": ["empty-series"],
+      "mutationsCovered": {
+        "empty-series": 1,
+        "non-finite-element": 1,
+        "unknown-key": 1,
+        "null-when-nonnullable": 1,
+        "wrong-type": 1,
+        "non-finite": 1
+      },
+      "fixtureSource": "@totalfinance/technical-analysis:intradayMomentumIndex"
     },
     {
       "id": "totalfinance:inventoryTurnover",
@@ -185939,6 +186846,34 @@
       "fixtureSource": "@totalfinance/risk:maxSharpe"
     },
     {
+      "id": "totalfinance:mcClellanOscillator",
+      "package": "totalfinance",
+      "implementation": "packages/technical-analysis/dist/named-studies.d.ts#mcClellanOscillator",
+      "verdict": "partial",
+      "measurementSource": "@totalfinance/technical-analysis:mcClellanOscillator",
+      "inheritedFrom": "@totalfinance/technical-analysis:mcClellanOscillator",
+      "guardReachability": "direct",
+      "advisory": [
+        {
+          "mutation": "empty-series",
+          "argumentIndex": 0,
+          "verdict": "accepted",
+          "returned": "[]"
+        }
+      ],
+      "undecided": ["empty-series"],
+      "mutationsCovered": {
+        "empty-series": 1,
+        "wrong-element-type": 1,
+        "non-finite-element": 1,
+        "unknown-key": 1,
+        "null-when-nonnullable": 2,
+        "wrong-type": 2,
+        "non-finite": 2
+      },
+      "fixtureSource": "@totalfinance/technical-analysis:mcClellanOscillator"
+    },
+    {
       "id": "totalfinance:mcginley",
       "package": "totalfinance",
       "implementation": "packages/technical-analysis/dist/moving-averages.d.ts#mcginley",
@@ -186670,6 +187605,50 @@
         "non-finite": 1
       },
       "fixtureSource": "@totalfinance/technical-analysis:momentum"
+    },
+    {
+      "id": "totalfinance:momentumLevelSegments",
+      "package": "totalfinance",
+      "implementation": "packages/technical-analysis/dist/level-evidence.d.ts#momentumLevelSegments",
+      "verdict": "partial",
+      "measurementSource": "@totalfinance/technical-analysis:momentumLevelSegments",
+      "inheritedFrom": "@totalfinance/technical-analysis:momentumLevelSegments",
+      "guardReachability": "direct",
+      "undecided": ["alternative arg0:method=thresholds (unmeasured: baseline-rejected)"],
+      "mutationsCovered": {
+        "unknown-key": 1,
+        "null-when-nonnullable": 5,
+        "omit-required": 2,
+        "wrong-type": 5,
+        "invalid-literal": 1,
+        "non-finite": 3
+      },
+      "alternatives": [
+        {
+          "id": "arg0:method=rsiPivots",
+          "verdict": "enforced",
+          "fixtureSource": "@totalfinance/technical-analysis:momentumLevelSegments"
+        },
+        {
+          "id": "arg0:method=thresholds",
+          "verdict": "unmeasured",
+          "unmeasuredReason": "baseline-rejected",
+          "rejection": {
+            "code": "input.out_of_range",
+            "typed": true,
+            "field": "bars[1].timestampMs",
+            "message": "momentumLevelSegments: bars[1].timestampMs must be an integer epoch millisecond in strictly increasing order."
+          }
+        }
+      ],
+      "alternativeSummary": {
+        "total": 2,
+        "enforced": 1,
+        "partial": 0,
+        "defective": 0,
+        "unmeasured": 1
+      },
+      "fixtureSource": "@totalfinance/technical-analysis:momentumLevelSegments"
     },
     {
       "id": "totalfinance:moneyWeightedReturn",
@@ -187489,6 +188468,23 @@
         "optional-wrong-type": 1
       },
       "fixtureSource": "@totalfinance/math:nelderMead"
+    },
+    {
+      "id": "totalfinance:netAdvances",
+      "package": "totalfinance",
+      "implementation": "packages/technical-analysis/dist/breadth.d.ts#netAdvances",
+      "verdict": "enforced",
+      "measurementSource": "@totalfinance/technical-analysis:netAdvances",
+      "inheritedFrom": "@totalfinance/technical-analysis:netAdvances",
+      "guardReachability": "direct",
+      "mutationsCovered": {
+        "unknown-key": 1,
+        "null-when-nonnullable": 3,
+        "omit-required": 2,
+        "wrong-type": 3,
+        "non-finite": 2
+      },
+      "fixtureSource": "@totalfinance/technical-analysis:netAdvances"
     },
     {
       "id": "totalfinance:netDebtToEbitda",
@@ -222766,6 +223762,33 @@
       "fixtureSource": "@totalfinance/technical-analysis:stoch"
     },
     {
+      "id": "totalfinance:stochasticMomentumIndex",
+      "package": "totalfinance",
+      "implementation": "packages/technical-analysis/dist/named-studies.d.ts#stochasticMomentumIndex",
+      "verdict": "partial",
+      "measurementSource": "@totalfinance/technical-analysis:stochasticMomentumIndex",
+      "inheritedFrom": "@totalfinance/technical-analysis:stochasticMomentumIndex",
+      "guardReachability": "direct",
+      "advisory": [
+        {
+          "mutation": "empty-series",
+          "argumentIndex": 0,
+          "verdict": "accepted",
+          "returned": "[]"
+        }
+      ],
+      "undecided": ["empty-series"],
+      "mutationsCovered": {
+        "empty-series": 1,
+        "non-finite-element": 1,
+        "unknown-key": 1,
+        "null-when-nonnullable": 3,
+        "wrong-type": 3,
+        "non-finite": 3
+      },
+      "fixtureSource": "@totalfinance/technical-analysis:stochasticMomentumIndex"
+    },
+    {
       "id": "totalfinance:straddle",
       "package": "totalfinance",
       "implementation": "packages/strategy/dist/manifest.d.ts#straddle",
@@ -231350,6 +232373,23 @@
       "fixtureSource": "@totalfinance/technical-analysis:supportResistance"
     },
     {
+      "id": "totalfinance:supportResistanceEvidence",
+      "package": "totalfinance",
+      "implementation": "packages/technical-analysis/dist/level-evidence.d.ts#supportResistanceEvidence",
+      "verdict": "enforced",
+      "measurementSource": "@totalfinance/technical-analysis:supportResistanceEvidence",
+      "inheritedFrom": "@totalfinance/technical-analysis:supportResistanceEvidence",
+      "guardReachability": "direct",
+      "mutationsCovered": {
+        "unknown-key": 1,
+        "null-when-nonnullable": 3,
+        "omit-required": 1,
+        "wrong-type": 3,
+        "non-finite": 2
+      },
+      "fixtureSource": "@totalfinance/technical-analysis:supportResistanceEvidence"
+    },
+    {
       "id": "totalfinance:surfaceArbitrageReport",
       "package": "totalfinance",
       "implementation": "packages/volatility/dist/arbitrage.d.ts#surfaceArbitrageReport",
@@ -234979,6 +236019,74 @@
       "synthesized": true
     },
     {
+      "id": "totalfinance:technicalAnalysis.acceleratorOscillator",
+      "package": "totalfinance",
+      "implementation": "packages/technical-analysis/dist/named-studies.d.ts#acceleratorOscillator",
+      "verdict": "partial",
+      "measurementSource": "@totalfinance/technical-analysis:acceleratorOscillator",
+      "inheritedFrom": "@totalfinance/technical-analysis:acceleratorOscillator",
+      "guardReachability": "direct",
+      "advisory": [
+        {
+          "mutation": "empty-series",
+          "argumentIndex": 0,
+          "verdict": "accepted",
+          "returned": "[]"
+        }
+      ],
+      "undecided": ["empty-series"],
+      "mutationsCovered": {
+        "empty-series": 1,
+        "non-finite-element": 1,
+        "unknown-key": 1,
+        "null-when-nonnullable": 3,
+        "wrong-type": 3,
+        "non-finite": 3
+      },
+      "fixtureSource": "@totalfinance/technical-analysis:acceleratorOscillator"
+    },
+    {
+      "id": "totalfinance:technicalAnalysis.acceleratorOscillator.explain",
+      "package": "totalfinance",
+      "implementation": "packages/technical-analysis/dist/framework.d.ts#Indicator.explain",
+      "verdict": "partial",
+      "measurementSource": "@totalfinance/technical-analysis:acceleratorOscillator.explain",
+      "inheritedFrom": "@totalfinance/technical-analysis:acceleratorOscillator.explain",
+      "guardReachability": "direct",
+      "advisory": [
+        {
+          "mutation": "empty-series",
+          "argumentIndex": 0,
+          "verdict": "accepted",
+          "returned": "{\"value\":[],\"assumptions\":{\"conventionsVersion\":\"0.0.1\",\"indicator\":\"acceleratorOscillator\",\"parameters\":{\"fast\":5,\"slow"
+        }
+      ],
+      "undecided": ["empty-series"],
+      "mutationsCovered": {
+        "empty-series": 1,
+        "non-finite-element": 1,
+        "unknown-key": 1,
+        "null-when-nonnullable": 3,
+        "optional-wrong-type": 3
+      },
+      "synthesized": true
+    },
+    {
+      "id": "totalfinance:technicalAnalysis.acceleratorOscillator.stream",
+      "package": "totalfinance",
+      "implementation": "packages/technical-analysis/dist/framework.d.ts#Indicator.stream",
+      "verdict": "enforced",
+      "measurementSource": "@totalfinance/technical-analysis:acceleratorOscillator.stream",
+      "inheritedFrom": "@totalfinance/technical-analysis:acceleratorOscillator.stream",
+      "guardReachability": "delegated",
+      "mutationsCovered": {
+        "unknown-key": 1,
+        "null-when-nonnullable": 3,
+        "optional-wrong-type": 3
+      },
+      "synthesized": true
+    },
+    {
       "id": "totalfinance:technicalAnalysis.acos",
       "package": "totalfinance",
       "implementation": "packages/technical-analysis/dist/math.d.ts#acos",
@@ -236359,6 +237467,74 @@
         "unknown-key": 1,
         "null-when-nonnullable": 2,
         "optional-wrong-type": 2
+      },
+      "synthesized": true
+    },
+    {
+      "id": "totalfinance:technicalAnalysis.averageDailyRange",
+      "package": "totalfinance",
+      "implementation": "packages/technical-analysis/dist/named-studies.d.ts#averageDailyRange",
+      "verdict": "partial",
+      "measurementSource": "@totalfinance/technical-analysis:averageDailyRange",
+      "inheritedFrom": "@totalfinance/technical-analysis:averageDailyRange",
+      "guardReachability": "direct",
+      "advisory": [
+        {
+          "mutation": "empty-series",
+          "argumentIndex": 0,
+          "verdict": "accepted",
+          "returned": "[]"
+        }
+      ],
+      "undecided": ["empty-series"],
+      "mutationsCovered": {
+        "empty-series": 1,
+        "non-finite-element": 1,
+        "unknown-key": 1,
+        "null-when-nonnullable": 1,
+        "wrong-type": 1,
+        "non-finite": 1
+      },
+      "fixtureSource": "@totalfinance/technical-analysis:averageDailyRange"
+    },
+    {
+      "id": "totalfinance:technicalAnalysis.averageDailyRange.explain",
+      "package": "totalfinance",
+      "implementation": "packages/technical-analysis/dist/framework.d.ts#Indicator.explain",
+      "verdict": "partial",
+      "measurementSource": "@totalfinance/technical-analysis:averageDailyRange.explain",
+      "inheritedFrom": "@totalfinance/technical-analysis:averageDailyRange.explain",
+      "guardReachability": "direct",
+      "advisory": [
+        {
+          "mutation": "empty-series",
+          "argumentIndex": 0,
+          "verdict": "accepted",
+          "returned": "{\"value\":[],\"assumptions\":{\"conventionsVersion\":\"0.0.1\",\"indicator\":\"averageDailyRange\",\"parameters\":{\"period\":14},\"conv"
+        }
+      ],
+      "undecided": ["empty-series"],
+      "mutationsCovered": {
+        "empty-series": 1,
+        "non-finite-element": 1,
+        "unknown-key": 1,
+        "null-when-nonnullable": 1,
+        "optional-wrong-type": 1
+      },
+      "synthesized": true
+    },
+    {
+      "id": "totalfinance:technicalAnalysis.averageDailyRange.stream",
+      "package": "totalfinance",
+      "implementation": "packages/technical-analysis/dist/framework.d.ts#Indicator.stream",
+      "verdict": "enforced",
+      "measurementSource": "@totalfinance/technical-analysis:averageDailyRange.stream",
+      "inheritedFrom": "@totalfinance/technical-analysis:averageDailyRange.stream",
+      "guardReachability": "delegated",
+      "mutationsCovered": {
+        "unknown-key": 1,
+        "null-when-nonnullable": 1,
+        "optional-wrong-type": 1
       },
       "synthesized": true
     },
@@ -239531,6 +240707,23 @@
       "fixtureSource": "@totalfinance/technical-analysis:channel"
     },
     {
+      "id": "totalfinance:technicalAnalysis.chartPatterns",
+      "package": "totalfinance",
+      "implementation": "packages/technical-analysis/dist/chart-patterns.d.ts#chartPatterns",
+      "verdict": "enforced",
+      "measurementSource": "@totalfinance/technical-analysis:chartPatterns",
+      "inheritedFrom": "@totalfinance/technical-analysis:chartPatterns",
+      "guardReachability": "direct",
+      "mutationsCovered": {
+        "unknown-key": 1,
+        "null-when-nonnullable": 4,
+        "omit-required": 1,
+        "wrong-type": 4,
+        "non-finite": 2
+      },
+      "fixtureSource": "@totalfinance/technical-analysis:chartPatterns"
+    },
+    {
       "id": "totalfinance:technicalAnalysis.checkSnapshotVersion",
       "package": "totalfinance",
       "implementation": "packages/technical-analysis/dist/framework.d.ts#checkSnapshotVersion",
@@ -241597,6 +242790,74 @@
         "unknown-key": 1,
         "null-when-nonnullable": 1,
         "optional-wrong-type": 1
+      },
+      "synthesized": true
+    },
+    {
+      "id": "totalfinance:technicalAnalysis.doubleSmoothedStochastics",
+      "package": "totalfinance",
+      "implementation": "packages/technical-analysis/dist/named-studies.d.ts#doubleSmoothedStochastics",
+      "verdict": "partial",
+      "measurementSource": "@totalfinance/technical-analysis:doubleSmoothedStochastics",
+      "inheritedFrom": "@totalfinance/technical-analysis:doubleSmoothedStochastics",
+      "guardReachability": "direct",
+      "advisory": [
+        {
+          "mutation": "empty-series",
+          "argumentIndex": 0,
+          "verdict": "accepted",
+          "returned": "[]"
+        }
+      ],
+      "undecided": ["empty-series"],
+      "mutationsCovered": {
+        "empty-series": 1,
+        "non-finite-element": 1,
+        "unknown-key": 1,
+        "null-when-nonnullable": 3,
+        "wrong-type": 3,
+        "non-finite": 3
+      },
+      "fixtureSource": "@totalfinance/technical-analysis:doubleSmoothedStochastics"
+    },
+    {
+      "id": "totalfinance:technicalAnalysis.doubleSmoothedStochastics.explain",
+      "package": "totalfinance",
+      "implementation": "packages/technical-analysis/dist/framework.d.ts#Indicator.explain",
+      "verdict": "partial",
+      "measurementSource": "@totalfinance/technical-analysis:doubleSmoothedStochastics.explain",
+      "inheritedFrom": "@totalfinance/technical-analysis:doubleSmoothedStochastics.explain",
+      "guardReachability": "direct",
+      "advisory": [
+        {
+          "mutation": "empty-series",
+          "argumentIndex": 0,
+          "verdict": "accepted",
+          "returned": "{\"value\":[],\"assumptions\":{\"conventionsVersion\":\"0.0.1\",\"indicator\":\"doubleSmoothedStochastics\",\"parameters\":{\"period\":1"
+        }
+      ],
+      "undecided": ["empty-series"],
+      "mutationsCovered": {
+        "empty-series": 1,
+        "non-finite-element": 1,
+        "unknown-key": 1,
+        "null-when-nonnullable": 3,
+        "optional-wrong-type": 3
+      },
+      "synthesized": true
+    },
+    {
+      "id": "totalfinance:technicalAnalysis.doubleSmoothedStochastics.stream",
+      "package": "totalfinance",
+      "implementation": "packages/technical-analysis/dist/framework.d.ts#Indicator.stream",
+      "verdict": "enforced",
+      "measurementSource": "@totalfinance/technical-analysis:doubleSmoothedStochastics.stream",
+      "inheritedFrom": "@totalfinance/technical-analysis:doubleSmoothedStochastics.stream",
+      "guardReachability": "delegated",
+      "mutationsCovered": {
+        "unknown-key": 1,
+        "null-when-nonnullable": 3,
+        "optional-wrong-type": 3
       },
       "synthesized": true
     },
@@ -244180,6 +245441,43 @@
       "synthesized": true
     },
     {
+      "id": "totalfinance:technicalAnalysis.highVolumeNodes",
+      "package": "totalfinance",
+      "implementation": "packages/technical-analysis/dist/profile-nodes.d.ts#highVolumeNodes",
+      "verdict": "enforced",
+      "measurementSource": "@totalfinance/technical-analysis:highVolumeNodes",
+      "inheritedFrom": "@totalfinance/technical-analysis:highVolumeNodes",
+      "guardReachability": "direct",
+      "mutationsCovered": {
+        "unknown-key": 2,
+        "null-when-nonnullable": 8,
+        "omit-required": 4,
+        "wrong-type": 6,
+        "non-finite": 2,
+        "invalid-literal": 2,
+        "optional-wrong-type": 2
+      },
+      "alternatives": [
+        {
+          "id": "arg0:source=bars",
+          "verdict": "enforced",
+          "fixtureSource": "@totalfinance/technical-analysis:highVolumeNodes"
+        },
+        {
+          "id": "arg0:source=trades",
+          "verdict": "enforced"
+        }
+      ],
+      "alternativeSummary": {
+        "total": 2,
+        "enforced": 2,
+        "partial": 0,
+        "defective": 0,
+        "unmeasured": 0
+      },
+      "fixtureSource": "@totalfinance/technical-analysis:highVolumeNodes"
+    },
+    {
       "id": "totalfinance:technicalAnalysis.highestBars",
       "package": "totalfinance",
       "implementation": "packages/technical-analysis/dist/features-ext.d.ts#highestBars",
@@ -245475,6 +246773,74 @@
         "unknown-key": 1,
         "null-when-nonnullable": 2,
         "optional-wrong-type": 2
+      },
+      "synthesized": true
+    },
+    {
+      "id": "totalfinance:technicalAnalysis.intradayMomentumIndex",
+      "package": "totalfinance",
+      "implementation": "packages/technical-analysis/dist/named-studies.d.ts#intradayMomentumIndex",
+      "verdict": "partial",
+      "measurementSource": "@totalfinance/technical-analysis:intradayMomentumIndex",
+      "inheritedFrom": "@totalfinance/technical-analysis:intradayMomentumIndex",
+      "guardReachability": "direct",
+      "advisory": [
+        {
+          "mutation": "empty-series",
+          "argumentIndex": 0,
+          "verdict": "accepted",
+          "returned": "[]"
+        }
+      ],
+      "undecided": ["empty-series"],
+      "mutationsCovered": {
+        "empty-series": 1,
+        "non-finite-element": 1,
+        "unknown-key": 1,
+        "null-when-nonnullable": 1,
+        "wrong-type": 1,
+        "non-finite": 1
+      },
+      "fixtureSource": "@totalfinance/technical-analysis:intradayMomentumIndex"
+    },
+    {
+      "id": "totalfinance:technicalAnalysis.intradayMomentumIndex.explain",
+      "package": "totalfinance",
+      "implementation": "packages/technical-analysis/dist/framework.d.ts#Indicator.explain",
+      "verdict": "partial",
+      "measurementSource": "@totalfinance/technical-analysis:intradayMomentumIndex.explain",
+      "inheritedFrom": "@totalfinance/technical-analysis:intradayMomentumIndex.explain",
+      "guardReachability": "direct",
+      "advisory": [
+        {
+          "mutation": "empty-series",
+          "argumentIndex": 0,
+          "verdict": "accepted",
+          "returned": "{\"value\":[],\"assumptions\":{\"conventionsVersion\":\"0.0.1\",\"indicator\":\"intradayMomentumIndex\",\"parameters\":{\"period\":14},\""
+        }
+      ],
+      "undecided": ["empty-series"],
+      "mutationsCovered": {
+        "empty-series": 1,
+        "non-finite-element": 1,
+        "unknown-key": 1,
+        "null-when-nonnullable": 1,
+        "optional-wrong-type": 1
+      },
+      "synthesized": true
+    },
+    {
+      "id": "totalfinance:technicalAnalysis.intradayMomentumIndex.stream",
+      "package": "totalfinance",
+      "implementation": "packages/technical-analysis/dist/framework.d.ts#Indicator.stream",
+      "verdict": "enforced",
+      "measurementSource": "@totalfinance/technical-analysis:intradayMomentumIndex.stream",
+      "inheritedFrom": "@totalfinance/technical-analysis:intradayMomentumIndex.stream",
+      "guardReachability": "delegated",
+      "mutationsCovered": {
+        "unknown-key": 1,
+        "null-when-nonnullable": 1,
+        "optional-wrong-type": 1
       },
       "synthesized": true
     },
@@ -247982,6 +249348,76 @@
       "fixtureSource": "@totalfinance/technical-analysis:mavp"
     },
     {
+      "id": "totalfinance:technicalAnalysis.mcClellanOscillator",
+      "package": "totalfinance",
+      "implementation": "packages/technical-analysis/dist/named-studies.d.ts#mcClellanOscillator",
+      "verdict": "partial",
+      "measurementSource": "@totalfinance/technical-analysis:mcClellanOscillator",
+      "inheritedFrom": "@totalfinance/technical-analysis:mcClellanOscillator",
+      "guardReachability": "direct",
+      "advisory": [
+        {
+          "mutation": "empty-series",
+          "argumentIndex": 0,
+          "verdict": "accepted",
+          "returned": "[]"
+        }
+      ],
+      "undecided": ["empty-series"],
+      "mutationsCovered": {
+        "empty-series": 1,
+        "wrong-element-type": 1,
+        "non-finite-element": 1,
+        "unknown-key": 1,
+        "null-when-nonnullable": 2,
+        "wrong-type": 2,
+        "non-finite": 2
+      },
+      "fixtureSource": "@totalfinance/technical-analysis:mcClellanOscillator"
+    },
+    {
+      "id": "totalfinance:technicalAnalysis.mcClellanOscillator.explain",
+      "package": "totalfinance",
+      "implementation": "packages/technical-analysis/dist/framework.d.ts#Indicator.explain",
+      "verdict": "partial",
+      "measurementSource": "@totalfinance/technical-analysis:mcClellanOscillator.explain",
+      "inheritedFrom": "@totalfinance/technical-analysis:mcClellanOscillator.explain",
+      "guardReachability": "direct",
+      "advisory": [
+        {
+          "mutation": "empty-series",
+          "argumentIndex": 0,
+          "verdict": "accepted",
+          "returned": "{\"value\":[],\"assumptions\":{\"conventionsVersion\":\"0.0.1\",\"indicator\":\"mcClellanOscillator\",\"parameters\":{\"fast\":19,\"slow\""
+        }
+      ],
+      "undecided": ["empty-series"],
+      "mutationsCovered": {
+        "empty-series": 1,
+        "wrong-element-type": 1,
+        "non-finite-element": 1,
+        "unknown-key": 1,
+        "null-when-nonnullable": 2,
+        "optional-wrong-type": 2
+      },
+      "synthesized": true
+    },
+    {
+      "id": "totalfinance:technicalAnalysis.mcClellanOscillator.stream",
+      "package": "totalfinance",
+      "implementation": "packages/technical-analysis/dist/framework.d.ts#Indicator.stream",
+      "verdict": "enforced",
+      "measurementSource": "@totalfinance/technical-analysis:mcClellanOscillator.stream",
+      "inheritedFrom": "@totalfinance/technical-analysis:mcClellanOscillator.stream",
+      "guardReachability": "delegated",
+      "mutationsCovered": {
+        "unknown-key": 1,
+        "null-when-nonnullable": 2,
+        "optional-wrong-type": 2
+      },
+      "synthesized": true
+    },
+    {
       "id": "totalfinance:technicalAnalysis.mcginley",
       "package": "totalfinance",
       "implementation": "packages/technical-analysis/dist/moving-averages.d.ts#mcginley",
@@ -248683,6 +250119,50 @@
       "synthesized": true
     },
     {
+      "id": "totalfinance:technicalAnalysis.momentumLevelSegments",
+      "package": "totalfinance",
+      "implementation": "packages/technical-analysis/dist/level-evidence.d.ts#momentumLevelSegments",
+      "verdict": "partial",
+      "measurementSource": "@totalfinance/technical-analysis:momentumLevelSegments",
+      "inheritedFrom": "@totalfinance/technical-analysis:momentumLevelSegments",
+      "guardReachability": "direct",
+      "undecided": ["alternative arg0:method=thresholds (unmeasured: baseline-rejected)"],
+      "mutationsCovered": {
+        "unknown-key": 1,
+        "null-when-nonnullable": 5,
+        "omit-required": 2,
+        "wrong-type": 5,
+        "invalid-literal": 1,
+        "non-finite": 3
+      },
+      "alternatives": [
+        {
+          "id": "arg0:method=rsiPivots",
+          "verdict": "enforced",
+          "fixtureSource": "@totalfinance/technical-analysis:momentumLevelSegments"
+        },
+        {
+          "id": "arg0:method=thresholds",
+          "verdict": "unmeasured",
+          "unmeasuredReason": "baseline-rejected",
+          "rejection": {
+            "code": "input.out_of_range",
+            "typed": true,
+            "field": "bars[1].timestampMs",
+            "message": "momentumLevelSegments: bars[1].timestampMs must be an integer epoch millisecond in strictly increasing order."
+          }
+        }
+      ],
+      "alternativeSummary": {
+        "total": 2,
+        "enforced": 1,
+        "partial": 0,
+        "defective": 0,
+        "unmeasured": 1
+      },
+      "fixtureSource": "@totalfinance/technical-analysis:momentumLevelSegments"
+    },
+    {
       "id": "totalfinance:technicalAnalysis.movingAverage",
       "package": "totalfinance",
       "implementation": "packages/technical-analysis/dist/statistics.d.ts#movingAverage",
@@ -249090,6 +250570,23 @@
         "optional-wrong-type": 1
       },
       "synthesized": true
+    },
+    {
+      "id": "totalfinance:technicalAnalysis.netAdvances",
+      "package": "totalfinance",
+      "implementation": "packages/technical-analysis/dist/breadth.d.ts#netAdvances",
+      "verdict": "enforced",
+      "measurementSource": "@totalfinance/technical-analysis:netAdvances",
+      "inheritedFrom": "@totalfinance/technical-analysis:netAdvances",
+      "guardReachability": "direct",
+      "mutationsCovered": {
+        "unknown-key": 1,
+        "null-when-nonnullable": 3,
+        "omit-required": 2,
+        "wrong-type": 3,
+        "non-finite": 2
+      },
+      "fixtureSource": "@totalfinance/technical-analysis:netAdvances"
     },
     {
       "id": "totalfinance:technicalAnalysis.normalize",
@@ -256506,6 +258003,74 @@
       "synthesized": true
     },
     {
+      "id": "totalfinance:technicalAnalysis.stochasticMomentumIndex",
+      "package": "totalfinance",
+      "implementation": "packages/technical-analysis/dist/named-studies.d.ts#stochasticMomentumIndex",
+      "verdict": "partial",
+      "measurementSource": "@totalfinance/technical-analysis:stochasticMomentumIndex",
+      "inheritedFrom": "@totalfinance/technical-analysis:stochasticMomentumIndex",
+      "guardReachability": "direct",
+      "advisory": [
+        {
+          "mutation": "empty-series",
+          "argumentIndex": 0,
+          "verdict": "accepted",
+          "returned": "[]"
+        }
+      ],
+      "undecided": ["empty-series"],
+      "mutationsCovered": {
+        "empty-series": 1,
+        "non-finite-element": 1,
+        "unknown-key": 1,
+        "null-when-nonnullable": 3,
+        "wrong-type": 3,
+        "non-finite": 3
+      },
+      "fixtureSource": "@totalfinance/technical-analysis:stochasticMomentumIndex"
+    },
+    {
+      "id": "totalfinance:technicalAnalysis.stochasticMomentumIndex.explain",
+      "package": "totalfinance",
+      "implementation": "packages/technical-analysis/dist/framework.d.ts#Indicator.explain",
+      "verdict": "partial",
+      "measurementSource": "@totalfinance/technical-analysis:stochasticMomentumIndex.explain",
+      "inheritedFrom": "@totalfinance/technical-analysis:stochasticMomentumIndex.explain",
+      "guardReachability": "direct",
+      "advisory": [
+        {
+          "mutation": "empty-series",
+          "argumentIndex": 0,
+          "verdict": "accepted",
+          "returned": "{\"value\":[],\"assumptions\":{\"conventionsVersion\":\"0.0.1\",\"indicator\":\"stochasticMomentumIndex\",\"parameters\":{\"period\":10,"
+        }
+      ],
+      "undecided": ["empty-series"],
+      "mutationsCovered": {
+        "empty-series": 1,
+        "non-finite-element": 1,
+        "unknown-key": 1,
+        "null-when-nonnullable": 3,
+        "optional-wrong-type": 3
+      },
+      "synthesized": true
+    },
+    {
+      "id": "totalfinance:technicalAnalysis.stochasticMomentumIndex.stream",
+      "package": "totalfinance",
+      "implementation": "packages/technical-analysis/dist/framework.d.ts#Indicator.stream",
+      "verdict": "enforced",
+      "measurementSource": "@totalfinance/technical-analysis:stochasticMomentumIndex.stream",
+      "inheritedFrom": "@totalfinance/technical-analysis:stochasticMomentumIndex.stream",
+      "guardReachability": "delegated",
+      "mutationsCovered": {
+        "unknown-key": 1,
+        "null-when-nonnullable": 3,
+        "optional-wrong-type": 3
+      },
+      "synthesized": true
+    },
+    {
       "id": "totalfinance:technicalAnalysis.streamAsync",
       "package": "totalfinance",
       "implementation": "packages/technical-analysis/dist/framework.d.ts#streamAsync",
@@ -256802,6 +258367,23 @@
         "non-finite": 2
       },
       "fixtureSource": "@totalfinance/technical-analysis:supportResistance"
+    },
+    {
+      "id": "totalfinance:technicalAnalysis.supportResistanceEvidence",
+      "package": "totalfinance",
+      "implementation": "packages/technical-analysis/dist/level-evidence.d.ts#supportResistanceEvidence",
+      "verdict": "enforced",
+      "measurementSource": "@totalfinance/technical-analysis:supportResistanceEvidence",
+      "inheritedFrom": "@totalfinance/technical-analysis:supportResistanceEvidence",
+      "guardReachability": "direct",
+      "mutationsCovered": {
+        "unknown-key": 1,
+        "null-when-nonnullable": 3,
+        "omit-required": 1,
+        "wrong-type": 3,
+        "non-finite": 2
+      },
+      "fixtureSource": "@totalfinance/technical-analysis:supportResistanceEvidence"
     },
     {
       "id": "totalfinance:technicalAnalysis.swingTrailingStop",
@@ -259975,6 +261557,74 @@
       "guardReachability": "delegated",
       "mutationsCovered": {
         "unknown-key": 1
+      },
+      "synthesized": true
+    },
+    {
+      "id": "totalfinance:technicalAnalysis.williamsAlligator",
+      "package": "totalfinance",
+      "implementation": "packages/technical-analysis/dist/named-studies.d.ts#williamsAlligator",
+      "verdict": "partial",
+      "measurementSource": "@totalfinance/technical-analysis:williamsAlligator",
+      "inheritedFrom": "@totalfinance/technical-analysis:williamsAlligator",
+      "guardReachability": "direct",
+      "advisory": [
+        {
+          "mutation": "empty-series",
+          "argumentIndex": 0,
+          "verdict": "accepted",
+          "returned": "[]"
+        }
+      ],
+      "undecided": ["empty-series"],
+      "mutationsCovered": {
+        "empty-series": 1,
+        "non-finite-element": 1,
+        "unknown-key": 1,
+        "null-when-nonnullable": 6,
+        "wrong-type": 6,
+        "non-finite": 6
+      },
+      "fixtureSource": "@totalfinance/technical-analysis:williamsAlligator"
+    },
+    {
+      "id": "totalfinance:technicalAnalysis.williamsAlligator.explain",
+      "package": "totalfinance",
+      "implementation": "packages/technical-analysis/dist/framework.d.ts#Indicator.explain",
+      "verdict": "partial",
+      "measurementSource": "@totalfinance/technical-analysis:williamsAlligator.explain",
+      "inheritedFrom": "@totalfinance/technical-analysis:williamsAlligator.explain",
+      "guardReachability": "direct",
+      "advisory": [
+        {
+          "mutation": "empty-series",
+          "argumentIndex": 0,
+          "verdict": "accepted",
+          "returned": "{\"value\":[],\"assumptions\":{\"conventionsVersion\":\"0.0.1\",\"indicator\":\"williamsAlligator\",\"parameters\":{\"jawPeriod\":13,\"te"
+        }
+      ],
+      "undecided": ["empty-series"],
+      "mutationsCovered": {
+        "empty-series": 1,
+        "non-finite-element": 1,
+        "unknown-key": 1,
+        "null-when-nonnullable": 6,
+        "optional-wrong-type": 6
+      },
+      "synthesized": true
+    },
+    {
+      "id": "totalfinance:technicalAnalysis.williamsAlligator.stream",
+      "package": "totalfinance",
+      "implementation": "packages/technical-analysis/dist/framework.d.ts#Indicator.stream",
+      "verdict": "enforced",
+      "measurementSource": "@totalfinance/technical-analysis:williamsAlligator.stream",
+      "inheritedFrom": "@totalfinance/technical-analysis:williamsAlligator.stream",
+      "guardReachability": "delegated",
+      "mutationsCovered": {
+        "unknown-key": 1,
+        "null-when-nonnullable": 6,
+        "optional-wrong-type": 6
       },
       "synthesized": true
     },
@@ -268646,6 +270296,33 @@
         "non-finite-element": 1
       },
       "fixtureSource": "@totalfinance/technical-analysis:williamsAd"
+    },
+    {
+      "id": "totalfinance:williamsAlligator",
+      "package": "totalfinance",
+      "implementation": "packages/technical-analysis/dist/named-studies.d.ts#williamsAlligator",
+      "verdict": "partial",
+      "measurementSource": "@totalfinance/technical-analysis:williamsAlligator",
+      "inheritedFrom": "@totalfinance/technical-analysis:williamsAlligator",
+      "guardReachability": "direct",
+      "advisory": [
+        {
+          "mutation": "empty-series",
+          "argumentIndex": 0,
+          "verdict": "accepted",
+          "returned": "[]"
+        }
+      ],
+      "undecided": ["empty-series"],
+      "mutationsCovered": {
+        "empty-series": 1,
+        "non-finite-element": 1,
+        "unknown-key": 1,
+        "null-when-nonnullable": 6,
+        "wrong-type": 6,
+        "non-finite": 6
+      },
+      "fixtureSource": "@totalfinance/technical-analysis:williamsAlligator"
     },
     {
       "id": "totalfinance:williamsR",

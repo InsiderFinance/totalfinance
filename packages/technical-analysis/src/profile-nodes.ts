@@ -1,0 +1,132 @@
+import {
+  assertFiniteValue,
+  CONVENTIONS_VERSION,
+  ensureKnownKeys,
+  ErrorCode,
+  InputError,
+  requireArgumentObject,
+  requireFiniteFields,
+  type QuantWarning,
+} from '@totalfinance/core';
+import { requireChartBars } from './chart-data.js';
+import { tickVolumeProfile, type Trade } from './microstructure.js';
+import type { TimeBar } from './resample.js';
+import { requireInRange, requireOneOf, requirePeriod } from './validate.js';
+import { volumeProfile } from './volume-core.js';
+
+export type HighVolumeNodesInput = { bins?: number; minimumPeakFraction?: number } & (
+  | { source: 'bars'; bars: readonly (TimeBar & { volume: number })[] }
+  | { source: 'trades'; trades: readonly (Trade & { time: number })[] }
+);
+export interface HighVolumeNodeReport {
+  nodes: { low: number; high: number; midpoint: number; peakBinVolume: number; volume: number }[];
+  window: { observations: number; startTimestampMs: number | null; endTimestampMs: number | null };
+  assumptions: {
+    conventionsVersion: string;
+    method: 'barRangeOverlap' | 'tradePrice';
+    bins: number;
+    minimumPeakFraction: number;
+  };
+  diagnostics: { warnings: QuantWarning[] };
+}
+
+/** Positive local peaks by price. A flat-topped peak is one node; the fraction is relative to the largest bin. */
+export function highVolumeNodes(input: HighVolumeNodesInput): HighVolumeNodeReport {
+  const name = 'highVolumeNodes';
+  requireArgumentObject(name, 'input', input);
+  requireOneOf(input.source, ['bars', 'trades'], name, 'source');
+  ensureKnownKeys(name, 'input', input, [
+    'source',
+    'bins',
+    'minimumPeakFraction',
+    input.source === 'bars' ? 'bars' : 'trades',
+  ]);
+  const { bins = 24, minimumPeakFraction = 0.5 } = input;
+  requirePeriod(bins, name, 'bins');
+  requireInRange(minimumPeakFraction, name, 'minimumPeakFraction', 0, 1);
+  function buildProfile() {
+    if (input.source === 'bars') {
+      requireChartBars(input.bars, name);
+      for (const bar of input.bars)
+        requireFiniteFields(name, bar, ['volume'], {
+          exampleCall: "highVolumeNodes({ source: 'bars', bars })",
+        });
+      const singlePrice = input.bars.every((b) => b.high === input.bars[0]?.low && b.low === b.high)
+        ? input.bars[0]?.low
+        : undefined;
+      return {
+        singlePrice,
+        profile: volumeProfile(input.bars, { bins }),
+        window: {
+          observations: input.bars.length,
+          startTimestampMs: input.bars[0]?.timestampMs ?? null,
+          endTimestampMs: input.bars.at(-1)?.timestampMs ?? null,
+        },
+      };
+    }
+    const profile = tickVolumeProfile(input.trades, { bins });
+    for (const [index, trade] of input.trades.entries()) {
+      requireFiniteFields(name, trade, ['time'], {
+        exampleCall: "highVolumeNodes({ source: 'trades', trades })",
+      });
+      if (
+        !Number.isSafeInteger(trade.time) ||
+        (index > 0 && trade.time < input.trades[index - 1]!.time)
+      )
+        throw new InputError(
+          'highVolumeNodes: trade times must be nondecreasing integer epoch milliseconds.',
+          { code: ErrorCode.InputOutOfRange, context: { index } },
+        );
+    }
+    const singlePrice = input.trades.every((t) => t.price === input.trades[0]?.price)
+      ? input.trades[0]?.price
+      : undefined;
+    return {
+      singlePrice,
+      profile,
+      window: {
+        observations: input.trades.length,
+        startTimestampMs: input.trades[0]?.time ?? null,
+        endTimestampMs: input.trades.at(-1)?.time ?? null,
+      },
+    };
+  }
+  const { singlePrice, profile, window } = buildProfile();
+  const buckets = profile.bins;
+  const largest = buckets.reduce((peak, b) => Math.max(peak, b.volume), 0);
+  const nodes: HighVolumeNodeReport['nodes'] = [];
+  for (let i = 0; i < buckets.length; i++) {
+    const first = i,
+      peak = buckets[i]!.volume;
+    while (i + 1 < buckets.length && buckets[i + 1]!.volume === peak) i++;
+    if (
+      peak <= 0 ||
+      peak < minimumPeakFraction * largest ||
+      (buckets[first - 1]?.volume ?? 0) >= peak ||
+      (buckets[i + 1]?.volume ?? 0) >= peak
+    )
+      continue;
+    const low = singlePrice ?? buckets[first]!.low,
+      high = singlePrice ?? buckets[i]!.high;
+    nodes.push({
+      low,
+      high,
+      midpoint: low / 2 + high / 2,
+      peakBinVolume: peak,
+      volume: peak * (i - first + 1),
+    });
+  }
+  const result: HighVolumeNodeReport = {
+    nodes,
+    window,
+    assumptions: {
+      conventionsVersion: CONVENTIONS_VERSION,
+      method: input.source === 'bars' ? 'barRangeOverlap' : 'tradePrice',
+      bins,
+      minimumPeakFraction,
+    },
+    diagnostics: profile.diagnostics,
+  };
+  assertFiniteValue(name, result);
+  return result;
+}

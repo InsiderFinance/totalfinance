@@ -458,6 +458,8 @@ export const CANONICAL_NAME_TOKENS: Readonly<Record<string, readonly string[]>> 
   HarRvForecastFacade: ['rv'],
   HarRvOptions: ['rv'],
   InputNaN: ['n', 'na'],
+  mcClellanOscillator: ['mc'],
+  McClellanOscillatorParameters: ['mc'],
   McGinleyStream: ['mc'],
   PurgedKFoldOptions: ['k'],
   WilliamsRStream: ['r'],
@@ -604,6 +606,10 @@ export const CANONICAL_NAMES: Readonly<Record<string, string>> = {
   // "MonteCarloGinley Dynamic" in the alias table — so the real name failed to resolve while the
   // invented one did. The exemption belongs on the whole identifier: `Mc` here is a Scottish
   // patronymic prefix, not the monte-carlo contraction, and no token rule can tell those apart.
+  mcClellanOscillator:
+    'The breadth oscillator carries the surname of Sherman and Marian McClellan.',
+  McClellanOscillatorParameters:
+    'Parameters for the McClellan Oscillator share its published name.',
   McGinleyStream:
     'McGinley Dynamic is named for John R. McGinley; `Mc` is a surname prefix, not the `mc` ' +
     'monte-carlo contraction that the forbidden-token rule targets.',
@@ -1011,6 +1017,7 @@ export const CANONICAL_TOKENS: Readonly<Record<string, string>> = {
   sin: 'Sine, as mathematics writes it.',
   smc: 'Smart Money Concepts - the published price-action family.',
   smi: 'Stochastic Momentum Index identity.',
+  dss: 'Double Smoothed Stochastics, the Bressert oscillator line paired with its trigger.',
   sr: 'Sharpe ratio / support-resistance, per the scope it names.',
   ss: 'xoshiro128** ("ss" = star-star) PRNG variant identity — the published algorithm name. NOT the\n    Super Smoother filter, which an earlier version of this rationale claimed: measured against the\n    surface, `ss` excused exactly one identity, `xoshiro128ss`, and no Ehlers filter anywhere.',
   stc: 'Schaff Trend Cycle identity.',
@@ -1074,6 +1081,8 @@ export const ORDINARY_TOKENS: readonly string[] = [
   'by',
   'can',
   'cap',
+  'cup',
+  'jaw',
   'day',
   'end',
   'ex',

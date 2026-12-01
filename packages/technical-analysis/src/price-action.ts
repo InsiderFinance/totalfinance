@@ -23,6 +23,7 @@ import {
   WarningCode,
 } from '@totalfinance/core';
 import type { QuantWarning } from '@totalfinance/core';
+import { swingClusters } from './swing-clusters.js';
 import type { BarInput } from './framework.js';
 import {
   requireFinite,
@@ -242,21 +243,11 @@ export function supportResistance(
   ensureFiniteWhenPresent(options.tolerance, 'tolerance', 'supportResistance');
   const tolerance = requirePositive(options.tolerance ?? 0.005, 'supportResistance', 'tolerance'); // clustering band
   const s = swings(bars, { strength });
-  const cluster = (pts: SwingPoint[]): SrLevel[] => {
-    const sorted = pts.map((p) => p.price).sort((a, b) => a - b);
-    const levels: SrLevel[] = [];
-    for (const price of sorted) {
-      const last = levels[levels.length - 1];
-      if (last && Math.abs(price - last.price) <= tolerance * last.price) {
-        // merge into the running cluster (volume-free average)
-        last.price = (last.price * last.touches + price) / (last.touches + 1);
-        last.touches += 1;
-      } else {
-        levels.push({ price, touches: 1 });
-      }
-    }
-    return levels.sort((a, b) => b.touches - a.touches);
-  };
+  const cluster = (points: SwingPoint[]): SrLevel[] =>
+    swingClusters(points, tolerance).map(({ price, members }) => ({
+      price,
+      touches: members.length,
+    }));
   return {
     support: cluster(s.lows),
     resistance: cluster(s.highs),
@@ -953,3 +944,7 @@ export function gapFill(
 }
 
 export * from './price-action-ext.js';
+
+export * from './chart-patterns.js';
+export * from './level-evidence.js';
+export type { ChartInstant } from './chart-data.js';

@@ -14,3 +14,23 @@ export * from './momentum-ext.js';
 // Both `./oscillators` and `./momentum-ext` export an identical `PeriodParameters` ({ period: number }).
 // Re-export one explicitly to resolve the star-export ambiguity (TS2308); the choice is immaterial.
 export type { PeriodParameters } from './oscillators.js';
+
+export {
+  stochasticMomentumIndex,
+  type StochasticMomentumIndexParameters,
+  type StochasticMomentumIndexPoint,
+} from './named-studies.js';
+
+export {
+  doubleSmoothedStochastics,
+  type DoubleSmoothedStochasticsParameters,
+  type DoubleSmoothedStochasticsPoint,
+} from './named-studies.js';
+
+export { intradayMomentumIndex, type IntradayMomentumIndexParameters } from './named-studies.js';
+
+export { acceleratorOscillator, type AcceleratorOscillatorParameters } from './named-studies.js';
+
+export { mcClellanOscillator, type McClellanOscillatorParameters } from './named-studies.js';
+
+export * from './breadth.js';

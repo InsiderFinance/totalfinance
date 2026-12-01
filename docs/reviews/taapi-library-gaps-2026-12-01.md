@@ -1,7 +1,7 @@
 # TotalFinance technical-analysis gaps compared with TAAPI
 
 Date: December 1, 2026. Library source: `e5a5b6fc288be4a7a1741231aa986ce0a9a7f69c`.
-Status: capability investigation and proposed priorities; no algorithms implemented here.
+Status: historical capability investigation at the commit above. See the [implementation guide](../guides/ta-patterns-and-studies.md) for the subsequent library additions and measured compatibility.
 
 TotalFinance already supplies most ordinary technical-analysis calculations. Its largest missing
 calculation family is **named chart-pattern detection**. Smaller gaps include classic Stochastic

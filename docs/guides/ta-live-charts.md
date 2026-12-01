@@ -84,3 +84,6 @@ const events = divergences(closes, rsiValues, {
 The streaming form is the registered `divergence` indicator (`divergence.stream(...)`), which yields a
 numeric `DivergencePoint` per bar (`code: 0` when nothing confirms); `divergences(...)` is the
 convenient event-list view with a string `kind`.
+
+For named formations, dated price levels, breadth and oscillator examples, see
+[chart patterns and named studies](./ta-patterns-and-studies.md).

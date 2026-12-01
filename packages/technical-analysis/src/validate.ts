@@ -503,53 +503,56 @@ export function requireBars(
 ): void {
   requireArgumentArray(functionName, field, values);
   for (let i = 0; i < values.length; i++) {
-    const barField = `${field}[${i}]`;
-    requireArgumentObject(functionName, barField, values[i]);
-    const bar = values[i] as BarLike;
-    const high = requireNumericField(
-      bar.high,
-      functionName,
-      `${barField}.high`,
-      `${functionName}(bars, parameters)`,
-    );
-    const low = requireNumericField(
-      bar.low,
-      functionName,
-      `${barField}.low`,
-      `${functionName}(bars, parameters)`,
-    );
-    const close = requireNumericField(
-      bar.close,
-      functionName,
-      `${barField}.close`,
-      `${functionName}(bars, parameters)`,
-    );
-    if (high < low) {
-      throw new InputError(`${functionName}: ${barField}.high (${high}) must be >= low (${low}).`, {
+    requireBar(values[i], functionName, `${field}[${i}]`);
+  }
+}
+
+export function requireBar(value: unknown, functionName: string, barField: string): void {
+  requireArgumentObject(functionName, barField, value);
+  const bar = value as BarLike;
+  const high = requireNumericField(
+    bar.high,
+    functionName,
+    `${barField}.high`,
+    `${functionName}(bars, parameters)`,
+  );
+  const low = requireNumericField(
+    bar.low,
+    functionName,
+    `${barField}.low`,
+    `${functionName}(bars, parameters)`,
+  );
+  const close = requireNumericField(
+    bar.close,
+    functionName,
+    `${barField}.close`,
+    `${functionName}(bars, parameters)`,
+  );
+  if (high < low) {
+    throw new InputError(`${functionName}: ${barField}.high (${high}) must be >= low (${low}).`, {
+      code: ErrorCode.InputOutOfRange,
+      context: { function: functionName, field: barField, high, low },
+    });
+  }
+  if (close < low || close > high) {
+    throw new InputError(
+      `${functionName}: ${barField}.close (${close}) must be within [low, high].`,
+      {
         code: ErrorCode.InputOutOfRange,
-        context: { function: functionName, field: barField, high, low },
+        context: { function: functionName, field: `${barField}.close`, close, low, high },
+      },
+    );
+  }
+  if (bar.open !== undefined) {
+    ensureFinite(bar.open as number, `${barField}.open`, functionName);
+    if ((bar.open as number) < low || (bar.open as number) > high) {
+      throw new InputError(`${functionName}: ${barField}.open must be within [low, high].`, {
+        code: ErrorCode.InputOutOfRange,
+        context: { function: functionName, field: `${barField}.open`, low, high },
       });
     }
-    if (close < low || close > high) {
-      throw new InputError(
-        `${functionName}: ${barField}.close (${close}) must be within [low, high].`,
-        {
-          code: ErrorCode.InputOutOfRange,
-          context: { function: functionName, field: `${barField}.close`, close, low, high },
-        },
-      );
-    }
-    if (bar.open !== undefined) {
-      ensureFinite(bar.open as number, `${barField}.open`, functionName);
-      if ((bar.open as number) < low || (bar.open as number) > high) {
-        throw new InputError(`${functionName}: ${barField}.open must be within [low, high].`, {
-          code: ErrorCode.InputOutOfRange,
-          context: { function: functionName, field: `${barField}.open`, low, high },
-        });
-      }
-    }
-    if (bar.volume !== undefined) {
-      ensureNonNegative(bar.volume as number, `${barField}.volume`, functionName);
-    }
+  }
+  if (bar.volume !== undefined) {
+    ensureNonNegative(bar.volume as number, `${barField}.volume`, functionName);
   }
 }

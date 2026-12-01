@@ -250,6 +250,53 @@ export const OUTPUT_META: Readonly<Record<string, IndicatorOutputMetadata>> = {
   rollingRegression: {
     value: { type: 'record', fields: { intercept: num, rSquared: num, slope: num } },
   },
+  stochasticMomentumIndex: {
+    value: {
+      type: 'record',
+      fields: {
+        smi: { type: 'number', bounds: [-100, 100] },
+        signal: { type: 'number', bounds: [-100, 100] },
+      },
+    },
+    visualization: { kind: 'oscillator' },
+  },
+  doubleSmoothedStochastics: {
+    value: {
+      type: 'record',
+      fields: {
+        dss: { type: 'number', bounds: [0, 100] },
+        trigger: { type: 'number', bounds: [0, 100] },
+      },
+    },
+    visualization: { kind: 'oscillator' },
+  },
+  intradayMomentumIndex: {
+    value: { type: 'number', role: 'oscillator', bounds: [0, 100] },
+    visualization: { kind: 'oscillator' },
+  },
+  acceleratorOscillator: {
+    value: { type: 'number', unit: 'price' },
+    visualization: { kind: 'histogram' },
+  },
+  mcClellanOscillator: {
+    value: { type: 'number', role: 'oscillator' },
+    visualization: { kind: 'oscillator' },
+  },
+  averageDailyRange: {
+    value: {
+      type: 'record',
+      fields: {
+        averageRange: { type: 'number', unit: 'price' },
+        averageRangePercent: { type: 'number', unit: 'percent' },
+        currentRange: { type: 'number', unit: 'price' },
+        rangeUsedPercent: { type: 'number', unit: 'percent' },
+      },
+    },
+  },
+  williamsAlligator: {
+    value: { type: 'record', fields: { jaw: num, teeth: num, lips: num } },
+    visualization: { kind: 'multi' },
+  },
   smiErgodic: { value: { type: 'record', fields: { oscillator: num, signal: num, smi: num } } },
   squeeze: { value: { type: 'record', fields: { momentum: num, on: num } } },
   squeezePro: {

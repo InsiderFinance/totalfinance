@@ -542,7 +542,7 @@ const TaListInputSchema = schema.object({
     .string()
     .optional()
     .describe(
-      'Case-insensitive substring of an indicator name OR a TA-Lib/pandas/TradingView alias',
+      'Case-insensitive substring of an indicator name or alias, including qualified TAAPI names such as taapi:smi',
     ),
   category: schema
     .enum(INDICATOR_CATEGORIES)
@@ -608,8 +608,8 @@ const taList = defineOperation({
   description:
     'Discover the technical indicators available to `totalfinance.technical_analysis.calculate`. Returns each ' +
     'indicator’s name, category, input kind (series | bars | pair), parameters, defaults, and which ' +
-    'parameters are required. Narrow the ~335-indicator catalog with `search` (matches a name or a ' +
-    'TA-Lib/pandas/TradingView alias) and/or `category`, and page it with `limit` (default 50) / `offset` ' +
+    'parameters are required. Narrow the indicator catalog with `search` (matches a name or a ' +
+    'TA-Lib, pandas, TradingView, or qualified TAAPI alias) and/or `category`, and page it with `limit` (default 50) / `offset` ' +
     '(`total` is the full match count). For one indicator’s full card (including its warmup), use ' +
     '`totalfinance.technical_analysis.describe`. To browse momentum, use { category: "momentum" }, rather than searching the name momentum. Then pass a name to `totalfinance.technical_analysis.calculate`.',
   inputSchema: TaListInputSchema,
@@ -658,7 +658,7 @@ const taList = defineOperation({
 const TaDescribeInputSchema = schema.object({
   name: schema
     .string()
-    .describe('Indicator name or a TA-Lib/pandas/TradingView alias (e.g. "rsi", "RSI", "STOCH")'),
+    .describe('Indicator name or cross-library alias, e.g. "rsi", "STOCH", or "taapi:smi"'),
 });
 
 const TA_DESCRIBE_OUTPUT: JSONSchema = {
@@ -689,7 +689,7 @@ const TA_DESCRIBE_OUTPUT: JSONSchema = {
     },
     aliases: {
       type: 'object',
-      description: 'Cross-library names (TA-Lib / pandas-ta / TradingView), when known',
+      description: 'Cross-library names (TA-Lib, pandas-ta, TradingView, TAAPI), when known',
     },
   },
   required: ['name', 'category', 'inputs', 'parameters', 'defaults', 'required', 'warmup'],
@@ -701,7 +701,7 @@ const taDescribe = defineOperation({
   description:
     'Return the full card for a single indicator (alias-aware): category, input kind, parameters, ' +
     'defaults, which parameters are required, its warmup (leading bars before the first real value), and ' +
-    'its cross-library aliases. The token-lean way to learn one indicator without listing all ~335. ' +
+    'its cross-library aliases. The token-lean way to learn one indicator without listing the entire catalog. ' +
     'Discover names with `totalfinance.technical_analysis.list`; compute with `totalfinance.technical_analysis.calculate`.',
   inputSchema: TaDescribeInputSchema,
   outputSchema: TA_DESCRIBE_OUTPUT,
