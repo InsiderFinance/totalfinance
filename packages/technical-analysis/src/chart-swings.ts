@@ -53,13 +53,21 @@ function pivotWindow(
   };
 }
 export interface RsiPivotDivergenceInput {
+  /** Closed candles in chronological order. */
   bars: readonly TimeBar[];
+  /** Wilder RSI length in bars. Default 14. */
   period?: number;
+  /** Bars left of an RSI pivot that must be strictly beyond it. Default 14. */
   left?: number;
+  /** Bars right of an RSI pivot that must be strictly beyond it; this delays confirmation. Default 5. */
   right?: number;
+  /** Minimum bars between compared pivots, inclusive. Default 5. */
   minimumSpacing?: number;
+  /** Maximum bars between compared pivots, inclusive. Default 60. */
   maximumSpacing?: number;
+  /** Price field RSI is computed from. Default `'close'`. */
   source?: 'open' | 'high' | 'low' | 'close';
+  /** Event kinds to return. Default all four. */
   kinds?: readonly DivergenceKind[];
 }
 interface RsiSwing extends ChartInstant {
@@ -68,8 +76,11 @@ interface RsiSwing extends ChartInstant {
 }
 export interface RsiPivotEvent {
   kind: DivergenceKind;
+  /** Earlier RSI pivot, with the candle low (bullish kinds) or high (bearish kinds) in price units. */
   previous: RsiSwing;
+  /** Later RSI pivot compared with `previous`. */
   pivot: RsiSwing;
+  /** First bar on which the event is knowable: the later pivot plus `right` bars. */
   confirmedAt: ChartInstant;
 }
 interface RsiPivotRules extends PivotWindow {
@@ -145,9 +156,13 @@ export function rsiPivotDivergences(
 }
 
 export interface FibonacciSwingInput {
+  /** Closed candles in chronological order. */
   bars: readonly TimeBar[];
+  /** Trailing bars searched for the swing. Default 50, minimum 2. */
   lookback?: number;
+  /** `'auto'` takes the larger move in either direction. Default `'auto'`. */
   direction?: 'auto' | 'up' | 'down';
+  /** Retracement fractions from 0 to 1. Default 0.236, 0.382, 0.5, 0.618 and 0.786. */
   levels?: readonly number[];
 }
 interface FibonacciSwing {
@@ -207,17 +222,26 @@ export function fibonacciSwingRetracement(
   return chartStudyReport(name, selected, { lookback, direction, levels: [...levels] });
 }
 
+/** Touch distance: a multiple of Wilder ATR at each bar, or a fixed distance in price units. */
 type TouchTolerance =
   | { type: 'atr'; period: number; multiple: number }
   | { type: 'absolute'; priceDistance: number };
 export interface TrendlineEvidenceInput {
+  /** Closed candles in chronological order. */
   bars: readonly TimeBar[];
+  /** Trailing bars searched for pivots. Default 200, maximum 512. */
   windowBars?: number;
+  /** Bars left of a pivot that must be strictly beyond it. Default 5. */
   left?: number;
+  /** Bars right of a pivot that must be strictly beyond it; this delays confirmation. Default 5. */
   right?: number;
+  /** Touches a line needs, including both anchors. Default 3, minimum 2. */
   minimumTouches?: number;
+  /** Lines returned across both sides. Default 5. */
   maximumLines?: number;
+  /** Pivot prices from candle lows/highs or from closes. Default `'wick'`. */
   source?: 'wick' | 'close';
+  /** Default `{ type: 'atr', period: 14, multiple: 0.5 }`. */
   tolerance?: TouchTolerance;
 }
 export interface TouchedTrendline {
@@ -225,8 +249,11 @@ export interface TouchedTrendline {
   start: Pivot;
   end: Pivot;
   touches: Pivot[];
+  /** Price units per bar. */
   slopePerBar: number;
+  /** Bar on which both anchors and the minimum number of touches are confirmed. */
   confirmedAt: ChartInstant;
+  /** Line price at the latest supplied bar, in price units. */
   projectedPrice: number;
 }
 interface TrendlineRules extends PivotWindow {
@@ -417,8 +444,11 @@ export function zigzagStructure(input: {
 
 /** Most recent confirmed high and low, including the actual close on each pivot candle. */
 export function priorSwingLevels(input: {
+  /** Closed candles in chronological order. */
   bars: readonly TimeBar[];
+  /** Bars left of a swing that must be strictly beyond it. Default 5. */
   left?: number;
+  /** Bars right of a swing that must be strictly beyond it; this delays confirmation. Default 5. */
   right?: number;
 }) {
   const name = 'priorSwingLevels';
@@ -444,8 +474,11 @@ export function priorSwingLevels(input: {
 }
 /** Find the most frequently retested lower and upper candle-body bands, with 10–100 bars between touches. */
 export function clusteredPriceLines(input: {
+  /** Closed candles in chronological order. */
   bars: readonly TimeBar[];
+  /** Band width as a fraction of the observed body-edge range, from 0 to 1. Default 0.02. */
   toleranceFraction?: number;
+  /** Trailing bars considered. Default all supplied bars. */
   windowBars?: number;
 }) {
   const name = 'clusteredPriceLines';

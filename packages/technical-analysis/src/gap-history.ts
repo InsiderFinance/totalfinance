@@ -32,8 +32,11 @@ interface GapRules {
 
 /** Aligned gap creation and fill events with the latest open zone on each side. */
 export function fairValueGapHistory(input: {
+  /** Closed candles in chronological order. */
   bars: readonly TimeBar[];
+  /** `'wick'` fills when a wick reaches the far edge; `'close'` needs a close beyond it. Default `'wick'`. */
   fillMode?: 'wick' | 'close';
+  /** Minimum gap width as a percentage of the middle candle's absolute close, 0 to 100. Default 0. */
   minimumGapPercent?: number;
 }): ChartStudyReport<FairValueGapHistoryPoint[], GapRules> {
   const name = 'fairValueGapHistory';

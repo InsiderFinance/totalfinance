@@ -17,8 +17,11 @@ import { requireInRange, requireOneOf, requirePeriod } from './validate.js';
 
 type Side = 'support' | 'resistance';
 export interface SupportResistanceEvidenceInput {
+  /** Closed candles in chronological order. */
   bars: readonly TimeBar[];
+  /** Bars on each side of a swing that must be strictly beyond it. Default 2. */
   strength?: number;
+  /** Cluster and touch band as a fraction of the level's absolute price, from 0 to 1. Default 0.005. */
   toleranceFraction?: number;
 }
 export interface PriceLevelEvidence {
@@ -123,13 +126,27 @@ export function supportResistanceEvidence(
 }
 
 interface SharedMomentumInput {
+  /** Closed candles in chronological order. */
   bars: readonly TimeBar[];
+  /** Wilder RSI length in bars. Default 9. */
   rsiPeriod?: number;
 }
 export type MomentumLevelSegmentsInput = SharedMomentumInput &
   (
-    | { method: 'thresholds'; cmoPeriod?: number }
-    | { method: 'rsiPivots'; strength?: number; minimumLength?: number }
+    | {
+        /** Start a level when RSI and rolling CMO cross fixed thresholds. */
+        method: 'thresholds';
+        /** Chande momentum length in bars. Default 3. */
+        cmoPeriod?: number;
+      }
+    | {
+        /** Anchor a level at a confirmed strict RSI swing. */
+        method: 'rsiPivots';
+        /** Bars on each side of an RSI swing that must be strictly beyond it. Default 2. */
+        strength?: number;
+        /** Active bars a level must survive before it becomes visible. Default 3. */
+        minimumLength?: number;
+      }
   );
 export interface MomentumLevelSegment {
   side: Side;

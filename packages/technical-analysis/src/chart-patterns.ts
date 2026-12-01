@@ -48,8 +48,11 @@ export interface ChartPattern {
   projectedTarget: number;
 }
 export interface ChartPatternsInput {
+  /** Closed candles in chronological order. */
   bars: readonly TimeBar[];
+  /** Pattern names to detect. Default all ten. */
   patterns?: readonly ChartPatternName[];
+  /** Bars on each side of a swing that must be strictly beyond it. Default 2. */
   strength?: number;
   /** Maximum relative mismatch of matching extremes or a horizontal rail, default 0.01. */
   toleranceFraction?: number;

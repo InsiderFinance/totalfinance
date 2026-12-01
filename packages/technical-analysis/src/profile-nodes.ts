@@ -14,9 +14,22 @@ import type { TimeBar } from './resample.js';
 import { requireInRange, requireOneOf, requirePeriod } from './validate.js';
 import { volumeProfile } from './volume-core.js';
 
-export type HighVolumeNodesInput = { bins?: number; minimumPeakFraction?: number } & (
-  | { source: 'bars'; bars: readonly (TimeBar & { volume: number })[] }
-  | { source: 'trades'; trades: readonly (Trade & { time: number })[] }
+export type HighVolumeNodesInput = {
+  /** Equal-width price bins between the window's lowest and highest price. Default 24. */
+  bins?: number;
+  /** Peak floor as a fraction of the largest bin, from 0 to 1. Default 0.5. */
+  minimumPeakFraction?: number;
+} & (
+  | {
+      /** Allocate each bar's volume across bins by high–low overlap. */
+      source: 'bars';
+      bars: readonly (TimeBar & { volume: number })[];
+    }
+  | {
+      /** Allocate each print's size to the bin holding its price. `time` is Unix milliseconds. */
+      source: 'trades';
+      trades: readonly (Trade & { time: number })[];
+    }
 );
 export interface HighVolumeNodeReport {
   nodes: { low: number; high: number; midpoint: number; peakBinVolume: number; volume: number }[];
