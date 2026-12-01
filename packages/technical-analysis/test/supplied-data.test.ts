@@ -300,6 +300,13 @@ describe('supplied-data technical studies', () => {
   it('validates time order, nested boundaries and empty inputs', () => {
     const bars = candles([2, 3]);
     expect(() => ta.fairValueGapHistory({ bars: bars.reverse() })).toThrow(InputError);
+    const outOfRange = [{ ...bars[0]!, timestampMs: Number.MAX_SAFE_INTEGER, volume: 1 }];
+    expect(() =>
+      ta.sessionRangeHistory({ bars: outOfRange, calendar: { type: 'utc', period: 'day' } }),
+    ).toThrow(/^sessionRangeHistory:/);
+    expect(() =>
+      ta.anchoredVolumeDelta({ bars: outOfRange, method: 'closeLocation', anchor: 'day' }),
+    ).toThrow(/^anchoredVolumeDelta:/);
     expect(() =>
       ta.trendlineEvidence({ bars: [], tolerance: { type: 'atr', period: 0, multiple: 1 } }),
     ).toThrow(InputError);

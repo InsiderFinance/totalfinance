@@ -18,13 +18,17 @@ import { requireBooleanWhenPresent, requireOneOf } from './validate.js';
 
 export type CalendarAnchor = 'hour' | 'day' | 'week' | 'month' | 'year';
 /** UTC bucket boundaries. Weeks start on Monday. */
-export function utcPeriodStart(timestampMs: number, anchor: CalendarAnchor): number {
+export function utcPeriodStart(
+  timestampMs: number,
+  anchor: CalendarAnchor,
+  operation: string,
+): number {
   const date = new Date(timestampMs);
   if (!Number.isFinite(date.valueOf()))
-    throw new InputError(
-      'UTC period grouping needs a timestamp representable as a calendar date.',
-      { code: ErrorCode.InputOutOfRange, context: { timestampMs } },
-    );
+    throw new InputError(operation + ': timestampMs is outside the UTC calendar date range.', {
+      code: ErrorCode.InputOutOfRange,
+      context: { timestampMs },
+    });
   if (anchor === 'hour') {
     date.setUTCMinutes(0, 0, 0);
     return date.getTime();
@@ -82,7 +86,7 @@ function newYorkSession(
           'sessionRangeHistory: venue must supply ordered local open and close times for each business day.',
           { code: ErrorCode.InputOutOfRange },
         );
-      const civil = utcPeriodStart(Date.parse(date + 'T00:00:00Z'), period);
+      const civil = utcPeriodStart(Date.parse(date + 'T00:00:00Z'), period, 'sessionRangeHistory');
       // 04:00 UTC is at or just before midnight in New York, before a Sunday DST transition.
       const label = offset
         .formatToParts(civil + 4 * 3_600_000)
@@ -202,7 +206,7 @@ export function sessionRangeHistory(input: SessionRangeInput): ChartStudyReport<
   const points = bars.map((bar, index) => {
     let phase: SessionAssignment['phase'] = 'regular',
       start: number;
-    if (calendar.type === 'utc') start = utcPeriodStart(bar.timestampMs, calendar.period);
+    if (calendar.type === 'utc') start = utcPeriodStart(bar.timestampMs, calendar.period, name);
     else {
       const assignment =
         calendar.type === 'usEquities' ? usSession!(bar.timestampMs) : calendar.assignments[index]!;

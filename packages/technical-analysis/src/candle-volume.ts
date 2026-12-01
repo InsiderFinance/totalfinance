@@ -146,7 +146,7 @@ export function anchoredVolumeDelta(
     sum = 0;
   const points = sides(input, name).map((row, i) => {
     const at = instant(input.bars, i),
-      anchorStartMs = anchor === 'none' ? null : utcPeriodStart(at.timestampMs, anchor);
+      anchorStartMs = anchor === 'none' ? null : utcPeriodStart(at.timestampMs, anchor, name);
     if (anchorStartMs !== previous) {
       known = i > 0 || firstAnchorFromStart || anchorStartMs === at.timestampMs;
       sum = 0;
