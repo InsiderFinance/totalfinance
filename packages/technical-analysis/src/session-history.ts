@@ -150,9 +150,7 @@ function extendRange(
 }
 
 /** Prior completed and developing OHLC with cumulative breaks and premarket extremes. */
-export function sessionRangeHistory(
-  input: SessionRangeInput,
-): ChartStudyReport<
+export function sessionRangeHistory(input: SessionRangeInput): ChartStudyReport<
   SessionRangePoint[],
   {
     calendar: 'utc' | 'exchange' | 'usEquities';
