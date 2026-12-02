@@ -73,6 +73,8 @@ export interface SessionPlacement extends SessionAssignment {
 }
 /** Bars at least this far apart are whole sessions (daily or coarser), not intraday intervals. */
 const WHOLE_SESSION_MS = 20 * 3_600_000;
+/** Whole-session bars at least this long hold several sessions (weekly candles). */
+const MULTI_DAY_MS = 48 * 3_600_000;
 /** The smallest positive spacing between consecutive bars, or null for fewer than two bars. */
 export function barIntervalOf(bars: readonly TimeBar[]): number | null {
   let interval: number | null = null;
@@ -122,6 +124,12 @@ function newYorkSession(parameters: {
     timeZone: 'America/New_York',
     timeZoneName: 'longOffset',
   });
+  const newYorkDate = (ms: number): string => {
+    const p = Object.fromEntries(local.formatToParts(ms).map((x) => [x.type, x.value]));
+    return p['year'] + '-' + p['month'] + '-' + p['day'];
+  };
+  const nextDate = (date: string): string =>
+    new Date(Date.parse(date + 'T00:00:00Z') + 86_400_000).toISOString().slice(0, 10);
   let previousDate = '',
     periodStartMs = 0,
     open = '',
@@ -171,6 +179,27 @@ function newYorkSession(parameters: {
       openMinute: open ? minutesOf(open) : null,
       closeMinute: open ? minutesOf(close) : null,
     };
+    if (wholeSessions && sessionBarMs! >= MULTI_DAY_MS) {
+      // A multi-day candle holds every session it covers. It belongs to the period of its midpoint,
+      // trades if any covered day is a business day, and covers the period's open when it starts on
+      // or before the period's first business day.
+      const first = newYorkDate(timestampMs);
+      const last = newYorkDate(timestampMs + sessionBarMs! - 1);
+      let trades = false;
+      for (let d = first; d <= last && !trades; d = nextDate(d)) trades = venue.isBusinessDay(d);
+      let firstBusiness = new Date(utcPeriodStart(Date.parse(date + 'T00:00:00Z'), period, name))
+        .toISOString()
+        .slice(0, 10);
+      for (let k = 0; k < 7 && !venue.isBusinessDay(firstBusiness); k++)
+        firstBusiness = nextDate(firstBusiness);
+      return {
+        periodStartMs,
+        phase: trades ? 'regular' : 'closed',
+        coversOpen: trades && first <= firstBusiness,
+        closedDay: !trades,
+        ...day,
+      };
+    }
     if (wholeSessions)
       return {
         periodStartMs,
@@ -225,22 +254,23 @@ export function requireBarInterval(name: string, value: unknown): number | undef
  * `periodStartMs`, because the assignments do not carry the venue's open time.
  *
  * US equities bars are placed by their start time unless the caller declares `barIntervalMs` of at
- * least 20 hours, which reads each bar as a whole session on the New York date of its declared
- * midpoint. A declared interval longer than the requested period is refused. Placement never depends
- * on later bars. The bar spacing only informs warnings: a bar that crosses the regular open (or
- * 04:00 for extended hours); a bar that crosses the selected session's cutoff (the regular close, or
- * the postmarket end) while trading continues past it that day, or as the last bar supplied unless
- * the feed has shown that it ends bars at the cutoff; and undeclared bars that look daily. A bar
- * ends at its declared interval, or at the smallest spacing in the feed, or at the next bar's start
- * if that comes first.
+ * least 20 hours, which reads each bar as whole sessions: a daily candle is the session on the New
+ * York date of its declared midpoint, and a multi-day candle holds every session it covers and
+ * belongs to its midpoint's period. A declared interval longer than the requested period is refused.
+ * Placement never depends on later bars. Warnings come from geometry alone: a bar runs for its
+ * declared interval (or the feed's smallest spacing), or to the next bar's start if that comes
+ * first, and it is flagged when the regular open (or 04:00 for extended hours) or the selected
+ * session's cutoff (the regular close, or the postmarket end) falls inside it. `sessionAlignedBars`
+ * declares that the feed ends every bar at those boundaries, which removes the warnings.
  */
 export function placeSessionBars(parameters: {
   name: string;
   bars: readonly TimeBar[];
   calendar: SessionCalendar;
   barIntervalMs?: number;
+  sessionAlignedBars?: boolean;
 }): SessionPlacements {
-  const { name, bars, calendar, barIntervalMs } = parameters;
+  const { name, bars, calendar, barIntervalMs, sessionAlignedBars = false } = parameters;
   if (calendar.type === 'usEquities') {
     ensureKnownKeys(name, 'calendar', calendar, ['type', 'venue', 'period', 'hours']);
     requireOneOf(calendar.period, ['day', 'week'], name, 'calendar.period');
@@ -341,47 +371,29 @@ export function placeSessionBars(parameters: {
     const interval = barIntervalMs ?? spacing;
     let crossOpen = 0,
       crossCutoff = 0;
-    if (interval !== null && interval < WHOLE_SESSION_MS) {
-      // The selected session's end: the regular close, or the postmarket end for extended hours.
-      const cutoffOf = (bar: NewYorkPlacement) =>
-        calendar.hours === 'regular' ? bar.closeMinute! : Math.min(24 * 60, bar.closeMinute! + 240);
-      const endOf = (i: number) => {
-        const bar = local[i]!;
-        const gap =
-          i + 1 < local.length ? bars[i + 1]!.timestampMs - bars[i]!.timestampMs : interval;
-        return bar.minute + Math.min(interval, gap) / 60_000;
-      };
-      // A day whose last bar spans the cutoff and is followed only by the next day shows a feed that
-      // ends its bars at the cutoff (or carries no later trading), so its final bar is not flagged.
-      let endsAtCutoff = false;
-      for (let i = 0; i + 1 < local.length; i++) {
-        const bar = local[i]!;
-        if (bar.closeMinute === null) continue;
-        const cutoff = cutoffOf(bar);
-        if (bar.minute < cutoff && cutoff < endOf(i) && local[i + 1]!.date !== bar.date)
-          endsAtCutoff = true;
-      }
+    if (!sessionAlignedBars && interval !== null && interval < WHOLE_SESSION_MS) {
+      // Geometry only: a bar runs from its start for its interval, or to the next bar's start if
+      // that comes first. A gap after it proves nothing about where it ended.
       for (let i = 0; i < local.length; i++) {
         const bar = local[i]!;
         if (bar.openMinute === null || bar.closeMinute === null) continue;
-        const end = endOf(i);
+        const gap =
+          i + 1 < local.length ? bars[i + 1]!.timestampMs - bars[i]!.timestampMs : interval;
+        const end = bar.minute + Math.min(interval, gap) / 60_000;
         const crosses = (minute: number) => bar.minute < minute && minute < end;
         const opens = calendar.hours === 'regular' ? [bar.openMinute] : [240, bar.openMinute];
         if (opens.some(crosses)) crossOpen++;
-        const cutoff = cutoffOf(bar);
-        if (!crosses(cutoff)) continue;
-        const next = local[i + 1];
-        // Flag a bar that spans the cutoff when trading continues past it that day, or when it is
-        // the last bar supplied and the feed has not shown that it ends bars at the cutoff.
-        if (next === undefined ? !endsAtCutoff : next.date === bar.date && next.minute >= cutoff)
-          crossCutoff++;
+        // The selected session's end: the regular close, or the postmarket end for extended hours.
+        const cutoff =
+          calendar.hours === 'regular' ? bar.closeMinute : Math.min(24 * 60, bar.closeMinute + 240);
+        if (crosses(cutoff)) crossCutoff++;
       }
     }
     if (crossOpen > 0)
       warnings.push(
         warning(
           WarningCode.ModelLimitation,
-          `${name}: ${crossOpen} bar(s) start before the regular open${calendar.hours === 'extended' ? ' or 04:00' : ''} and end after it. Each bar is assigned to the phase at its start time, so the opening trading inside it counts in the earlier phase. Use session-aligned bars, such as 30-minute bars or hourly bars that start at 09:30.`,
+          `${name}: ${crossOpen} bar(s) start before the regular open${calendar.hours === 'extended' ? ' or 04:00' : ''} and may end after it. Each bar is assigned to the phase at its start time, so the opening trading inside it counts in the earlier phase. Use bars that start at the open, such as 30-minute bars or hourly bars from 09:30, and pass sessionAlignedBars: true if your feed ends each bar at the session's open and close.`,
           'warn',
           { bars: crossOpen, barIntervalMs: interval },
         ),
@@ -390,7 +402,7 @@ export function placeSessionBars(parameters: {
       warnings.push(
         warning(
           WarningCode.ModelLimitation,
-          `${name}: ${crossCutoff} bar(s) start before the ${calendar.hours === 'regular' ? 'regular close' : 'postmarket end (20:00, or 17:00 after an early close)'} and may end after it. Each bar is assigned to the phase at its start time, so trading after that cutoff inside it counts in the session. Use bars that end at the cutoff.`,
+          `${name}: ${crossCutoff} bar(s) start before the ${calendar.hours === 'regular' ? 'regular close' : 'postmarket end (20:00, or 17:00 after an early close)'} and may end after it. Each bar is assigned to the phase at its start time, so trading after that cutoff inside it counts in the session. If your feed ends each bar at the session's open and close, pass sessionAlignedBars: true.`,
           'warn',
           { bars: crossCutoff, barIntervalMs: interval },
         ),
@@ -436,6 +448,12 @@ export interface SessionRangeInput {
    * its start time. Placement never depends on later bars. Default: omitted.
    */
   barIntervalMs?: number;
+  /**
+   * Declare that the feed starts and ends every bar at the session's boundaries (the open, the
+   * close and, for extended hours, 04:00 and the postmarket end), as session-aligned charts do.
+   * Without it, a bar whose length crosses a boundary adds a warning. Default false.
+   */
+  sessionAlignedBars?: boolean;
 }
 export interface ObservedRange {
   start: ChartInstant;
@@ -480,6 +498,8 @@ export function sessionRangeHistory(input: SessionRangeInput): ChartStudyReport<
     barIntervalMs: number | null;
     /** True when a declared interval of at least 20 hours read US equities bars as whole sessions. */
     barsAsSessions: boolean;
+    /** True when the caller declared that bars end at the session's boundaries. */
+    sessionAlignedBars: boolean;
   }
 > {
   const name = 'sessionRangeHistory';
@@ -487,7 +507,13 @@ export function sessionRangeHistory(input: SessionRangeInput): ChartStudyReport<
     'calendar',
     'firstPeriodFromOpen',
     'barIntervalMs',
+    'sessionAlignedBars',
   ]);
+  const sessionAlignedBars = requireBooleanWhenPresent(
+    input.sessionAlignedBars,
+    name,
+    'sessionAlignedBars',
+  );
   const { bars, calendar, firstPeriodFromOpen = false } = input;
   requireBooleanWhenPresent(firstPeriodFromOpen, name, 'firstPeriodFromOpen');
   const barIntervalMs = requireBarInterval(name, input.barIntervalMs);
@@ -517,6 +543,7 @@ export function sessionRangeHistory(input: SessionRangeInput): ChartStudyReport<
       bars,
       calendar,
       ...(barIntervalMs === undefined ? {} : { barIntervalMs }),
+      ...(sessionAlignedBars === undefined ? {} : { sessionAlignedBars }),
     }));
   let id: number | undefined,
     complete = false,
@@ -578,6 +605,7 @@ export function sessionRangeHistory(input: SessionRangeInput): ChartStudyReport<
       firstPeriodFromOpen,
       barIntervalMs: placed.barIntervalMs,
       barsAsSessions: placed.barsAsSessions,
+      sessionAlignedBars: sessionAlignedBars ?? false,
     },
     timeWarnings,
   );

@@ -39,16 +39,19 @@ describe('intraday bars that cross the open', () => {
     expect(delta.assumptions.barIntervalMs).toBeNull();
   });
 
-  it('accepts session-aligned bars, including a last bar cut short at the close', () => {
+  it('needs sessionAlignedBars to trust that the last hourly bar ends at the close', () => {
     const bars = [5, 6].flatMap((day) =>
       Array.from({ length: 7 }, (_, h) => bar(est(day, 9 + h, 30))),
     );
-    const report = ta.sessionRangeHistory({
-      bars,
-      calendar: { type: 'usEquities', venue: NYSE, period: 'day', hours: 'regular' },
-    });
-    expect(report.diagnostics.warnings).toEqual([]);
-    expect(report.value.at(-1)!.previous).toMatchObject({ high: 101, low: 99 });
+    const calendar = { type: 'usEquities', venue: NYSE, period: 'day', hours: 'regular' } as const;
+    // An overnight gap cannot show where 15:30's bar ended, so each day's last bar is flagged.
+    expect(ta.sessionRangeHistory({ bars, calendar }).diagnostics.warnings).toEqual([
+      expect.objectContaining({ message: expect.stringMatching(/2 bar\(s\).*regular close/) }),
+    ]);
+    const declared = ta.sessionRangeHistory({ bars, calendar, sessionAlignedBars: true });
+    expect(declared.diagnostics.warnings).toEqual([]);
+    expect(declared.assumptions.sessionAlignedBars).toBe(true);
+    expect(declared.value.at(-1)!.previous).toMatchObject({ high: 101, low: 99 });
   });
 });
 
@@ -228,5 +231,155 @@ describe('declared whole-session bars', () => {
         barIntervalMs: 7 * 86_400_000,
       }).value,
     ).toHaveLength(1);
+  });
+});
+
+describe('the reviewer reproductions on candles', () => {
+  it('keeps a weekly candle whose midpoint is a holiday', () => {
+    // Monday, November 23, 2026 at New York midnight; Thanksgiving falls on the 26th.
+    const week = {
+      timestampMs: Date.UTC(2026, 10, 23, 5),
+      open: 120,
+      high: 140,
+      low: 110,
+      close: 130,
+      volume: 10,
+      takerBuyVolume: 10,
+    };
+    const calendar = { type: 'usEquities', venue: NYSE, period: 'week', hours: 'regular' } as const;
+    const range = ta.sessionRangeHistory({ bars: [week], calendar, barIntervalMs: 7 * 86_400_000 });
+    expect(range.value[0]!.current).toMatchObject({ high: 140 });
+    const delta = ta.anchoredVolumeDelta({
+      bars: [week],
+      method: 'taker',
+      anchor: calendar,
+      barIntervalMs: 7 * 86_400_000,
+    });
+    expect(delta.value[0]!.cumulativeDelta).toBe(10);
+  });
+
+  it('keeps the close warning when the next day is appended', () => {
+    const candle = (day: number, hh: number, mm: number, high: number, volume: number) => ({
+      timestampMs: est(day, hh, mm),
+      open: 100,
+      high,
+      low: 100,
+      close: high,
+      volume,
+      takerBuyVolume: volume,
+    });
+    const monday = [candle(2, 9, 30, 100, 1), candle(2, 15, 45, 500, 10)];
+    const calendar = { type: 'usEquities', venue: NYSE, period: 'day', hours: 'regular' } as const;
+    for (const bars of [monday, [...monday, candle(3, 9, 30, 100, 1)]]) {
+      expect(
+        ta.sessionRangeHistory({ bars, calendar, barIntervalMs: 1_800_000 }).diagnostics.warnings,
+      ).toHaveLength(1);
+      expect(
+        ta.anchoredVolumeDelta({
+          bars,
+          method: 'taker',
+          anchor: calendar,
+          barIntervalMs: 1_800_000,
+        }).diagnostics.warnings,
+      ).toHaveLength(1);
+    }
+  });
+});
+
+describe('candles either match one-minute results or warn', () => {
+  /** Deterministic trades on March 2–4, 2026 between 04:00 and 20:00 New York time. */
+  function trades(seed: number) {
+    let state = seed >>> 0;
+    const next = () => (state = (Math.imul(state, 1664525) + 1013904223) >>> 0) / 2 ** 32;
+    const out: { t: number; price: number; size: number; buy: boolean }[] = [];
+    for (const day of [2, 3, 4])
+      for (let k = 0; k < 40; k++) {
+        const minute = 4 * 60 + Math.floor(next() * 16 * 60);
+        out.push({
+          t: est(day, 0) + minute * 60_000 + Math.floor(next() * 60) * 1000,
+          price: Math.round(50 + next() * 100),
+          size: 1 + Math.floor(next() * 9),
+          buy: next() < 0.5,
+        });
+      }
+    return out.sort((a, b) => a.t - b.t);
+  }
+  /** OHLCV candles of `minutes` length, starting `offset` minutes after New York midnight. */
+  function candles(list: ReturnType<typeof trades>, minutes: number, offset: number) {
+    const groups = new Map<number, typeof list>();
+    for (const trade of list) {
+      const midnight = est(new Date(trade.t - 5 * 3_600_000).getUTCDate(), 0);
+      const step = minutes * 60_000;
+      const start =
+        midnight +
+        offset * 60_000 +
+        Math.floor((trade.t - midnight - offset * 60_000) / step) * step;
+      (groups.get(start) ?? groups.set(start, []).get(start)!).push(trade);
+    }
+    return [...groups.entries()]
+      .sort(([a], [b]) => a - b)
+      .map(([timestampMs, group]) => ({
+        timestampMs,
+        open: group[0]!.price,
+        high: Math.max(...group.map((g) => g.price)),
+        low: Math.min(...group.map((g) => g.price)),
+        close: group.at(-1)!.price,
+        volume: group.reduce((sum, g) => sum + g.size, 0),
+        takerBuyVolume: group.reduce((sum, g) => sum + (g.buy ? g.size : 0), 0),
+      }));
+  }
+  /** Each session's final range and cumulative delta. */
+  function sessions(bars: ReturnType<typeof candles>, hours: 'regular' | 'extended') {
+    const calendar = { type: 'usEquities', venue: NYSE, period: 'day', hours } as const;
+    const range = ta.sessionRangeHistory({ bars, calendar, firstPeriodFromOpen: true });
+    const delta = ta.anchoredVolumeDelta({
+      bars,
+      method: 'taker',
+      anchor: calendar,
+      firstAnchorFromStart: true,
+    });
+    const byPeriod = new Map<number, unknown>();
+    range.value.forEach((point, i) => {
+      const cumulative = delta.value[i]!.cumulativeDelta;
+      const prior = byPeriod.get(point.periodStartMs) as { cumulative: number | null } | undefined;
+      byPeriod.set(point.periodStartMs, {
+        current: point.current && {
+          open: point.current.open,
+          high: point.current.high,
+          low: point.current.low,
+          close: point.current.close,
+        },
+        cumulative: cumulative ?? prior?.cumulative ?? null,
+      });
+    });
+    return {
+      sessions: JSON.stringify([...byPeriod.entries()]),
+      warned: range.diagnostics.warnings.length + delta.diagnostics.warnings.length > 0,
+    };
+  }
+
+  it('never differs silently across candle sizes, offsets and hours', () => {
+    let compared = 0,
+      differed = 0;
+    for (const seed of [1, 2, 3, 4, 5]) {
+      const list = trades(seed);
+      const minute = candles(list, 1, 0);
+      for (const hours of ['regular', 'extended'] as const) {
+        const reference = sessions(minute, hours);
+        expect(reference.warned, 'one-minute bars never straddle a boundary').toBe(false);
+        for (const size of [5, 15, 30, 45, 60, 90])
+          for (const offset of [0, 30]) {
+            const result = sessions(candles(list, size, offset), hours);
+            compared++;
+            if (result.sessions !== reference.sessions) {
+              differed++;
+              expect(result.warned, `seed ${seed}, ${size}m +${offset}, ${hours}`).toBe(true);
+            }
+          }
+      }
+    }
+    expect(compared).toBe(120);
+    // The property is only meaningful if some aggregations really do straddle a boundary.
+    expect(differed).toBeGreaterThan(10);
   });
 });

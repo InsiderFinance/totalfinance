@@ -79,6 +79,11 @@ export type AnchoredVolumeDeltaInput = VolumeSource & {
    * each bar by its start time. Default: omitted.
    */
   barIntervalMs?: number;
+  /**
+   * Declare that the feed starts and ends every bar at the session's boundaries, as for
+   * `sessionRangeHistory`. Without it, a bar whose length crosses a boundary adds a warning.
+   */
+  sessionAlignedBars?: boolean;
 };
 type VolumeMethod = VolumeSource['method'];
 
@@ -208,6 +213,8 @@ export function anchoredVolumeDelta(input: AnchoredVolumeDeltaInput): ChartStudy
     barIntervalMs: number | null;
     /** True when a declared interval of at least 20 hours read US equities bars as whole sessions. */
     barsAsSessions: boolean;
+    /** True when the caller declared that bars end at the session's boundaries. */
+    sessionAlignedBars: boolean;
   }
 > {
   const name = 'anchoredVolumeDelta';
@@ -216,7 +223,13 @@ export function anchoredVolumeDelta(input: AnchoredVolumeDeltaInput): ChartStudy
     'anchor',
     'firstAnchorFromStart',
     'barIntervalMs',
+    'sessionAlignedBars',
   ]);
+  const sessionAlignedBars = requireBooleanWhenPresent(
+    input.sessionAlignedBars,
+    name,
+    'sessionAlignedBars',
+  );
   const { anchor, firstAnchorFromStart = false } = input;
   requireBooleanWhenPresent(firstAnchorFromStart, name, 'firstAnchorFromStart');
   const barIntervalMs = requireBarInterval(name, input.barIntervalMs);
@@ -245,6 +258,7 @@ export function anchoredVolumeDelta(input: AnchoredVolumeDeltaInput): ChartStudy
       bars,
       calendar: anchor,
       ...(barIntervalMs === undefined ? {} : { barIntervalMs }),
+      ...(sessionAlignedBars === undefined ? {} : { sessionAlignedBars }),
     }));
     anchorName = anchor.type;
     hours = anchor.hours;
@@ -303,6 +317,7 @@ export function anchoredVolumeDelta(input: AnchoredVolumeDeltaInput): ChartStudy
       firstAnchorFromStart,
       barIntervalMs: placed.barIntervalMs,
       barsAsSessions: placed.barsAsSessions,
+      sessionAlignedBars: sessionAlignedBars ?? false,
     },
     timeWarnings,
   );
