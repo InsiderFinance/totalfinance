@@ -83,105 +83,125 @@ export const logReturnsMetadata = {
 } satisfies BuiltinIndicatorMetadata;
 
 export const rollingVolatilityMetadata = {
+  name: 'rollingVolatility',
   inputs: 'series',
   parameters: ['period', 'annualization'],
 } satisfies BuiltinIndicatorMetadata;
 
 export const smaMetadata = {
+  name: 'sma',
   inputs: 'series',
   parameters: ['period'],
 } satisfies BuiltinIndicatorMetadata;
 
 export const emaMetadata = {
+  name: 'ema',
   inputs: 'series',
   parameters: ['period'],
 } satisfies BuiltinIndicatorMetadata;
 
 export const wmaMetadata = {
+  name: 'wma',
   inputs: 'series',
   parameters: ['period'],
 } satisfies BuiltinIndicatorMetadata;
 
 export const rmaMetadata = {
+  name: 'rma',
   inputs: 'series',
   parameters: ['period'],
 } satisfies BuiltinIndicatorMetadata;
 
 export const demaMetadata = {
+  name: 'dema',
   inputs: 'series',
   parameters: ['period'],
 } satisfies BuiltinIndicatorMetadata;
 
 export const temaMetadata = {
+  name: 'tema',
   inputs: 'series',
   parameters: ['period'],
 } satisfies BuiltinIndicatorMetadata;
 
 export const trimaMetadata = {
+  name: 'trima',
   inputs: 'series',
   parameters: ['period'],
 } satisfies BuiltinIndicatorMetadata;
 
 export const t3Metadata = {
+  name: 't3',
   inputs: 'series',
   parameters: ['period', 'volumeFactor'],
   defaults: { volumeFactor: 0.7 },
 } satisfies BuiltinIndicatorMetadata;
 
 export const kamaMetadata = {
+  name: 'kama',
   inputs: 'series',
   parameters: ['period', 'fast', 'slow'],
   defaults: { fast: 2, slow: 30 },
 } satisfies BuiltinIndicatorMetadata;
 
 export const hmaMetadata = {
+  name: 'hma',
   inputs: 'series',
   parameters: ['period'],
 } satisfies BuiltinIndicatorMetadata;
 
 export const zlemaMetadata = {
+  name: 'zlema',
   inputs: 'series',
   parameters: ['period'],
 } satisfies BuiltinIndicatorMetadata;
 
 export const almaMetadata = {
+  name: 'alma',
   inputs: 'series',
   parameters: ['period', 'offset', 'sigma'],
   defaults: { offset: 0.85, sigma: 6 },
 } satisfies BuiltinIndicatorMetadata;
 
 export const vidyaMetadata = {
+  name: 'vidya',
   inputs: 'series',
   parameters: ['period', 'cmoPeriod'],
   defaults: { cmoPeriod: /* @__PURE__ */ sib('period') },
 } satisfies BuiltinIndicatorMetadata;
 
 export const mcginleyMetadata = {
+  name: 'mcginley',
   inputs: 'series',
   parameters: ['period'],
 } satisfies BuiltinIndicatorMetadata;
 
 export const superSmootherMetadata = {
+  name: 'superSmoother',
   inputs: 'series',
   parameters: ['period'],
 } satisfies BuiltinIndicatorMetadata;
 
 export const vwmaMetadata = {
+  name: 'vwma',
   inputs: 'bars',
   parameters: ['period'],
 } satisfies BuiltinIndicatorMetadata;
 
 export const rollingVwapMetadata = {
+  name: 'rollingVwap',
   inputs: 'bars',
   parameters: ['period'],
 } satisfies BuiltinIndicatorMetadata;
 
 export const anchoredVwapMetadata = {
+  name: 'anchoredVwap',
   inputs: 'bars',
   parameters: ['anchor'],
 } satisfies BuiltinIndicatorMetadata;
 
 export const framaMetadata = {
+  name: 'frama',
   inputs: 'bars',
   parameters: ['period'],
 } satisfies BuiltinIndicatorMetadata;
@@ -198,32 +218,38 @@ export const mamaMetadata = {
 } satisfies BuiltinIndicatorMetadata;
 
 export const movingAverageMetadata = {
+  name: 'movingAverage',
   inputs: 'series',
   parameters: ['period', 'movingAverageType'],
   defaults: { movingAverageType: 'sma' },
 } satisfies BuiltinIndicatorMetadata;
 
 export const midpointMetadata = {
+  name: 'midpoint',
   inputs: 'series',
   parameters: ['period'],
 } satisfies BuiltinIndicatorMetadata;
 
 export const midpriceMetadata = {
+  name: 'midprice',
   inputs: 'bars',
   parameters: ['period'],
 } satisfies BuiltinIndicatorMetadata;
 
 export const fwmaMetadata = {
+  name: 'fwma',
   inputs: 'series',
   parameters: ['period'],
 } satisfies BuiltinIndicatorMetadata;
 
 export const sineWmaMetadata = {
+  name: 'sineWma',
   inputs: 'series',
   parameters: ['period'],
 } satisfies BuiltinIndicatorMetadata;
 
 export const pascalWmaMetadata = {
+  name: 'pascalWma',
   inputs: 'series',
   parameters: ['period'],
 } satisfies BuiltinIndicatorMetadata;
@@ -231,6 +257,7 @@ export const pascalWmaMetadata = {
 export const symmetricWmaMetadata = trimaMetadata;
 
 export const jmaMetadata = {
+  name: 'jma',
   inputs: 'series',
   parameters: ['period', 'phase', 'power'],
   defaults: { phase: 0, power: 1 },
@@ -267,6 +294,7 @@ export const vwapBandsMetadata = {
 } satisfies BuiltinIndicatorMetadata;
 
 export const sessionVwapMetadata = {
+  name: 'sessionVwap',
   inputs: 'bars',
   parameters: ['resetEvery'],
 } satisfies BuiltinIndicatorMetadata;
@@ -382,6 +410,7 @@ export const trixMetadata = {
 } satisfies BuiltinIndicatorMetadata;
 
 export const dpoMetadata = {
+  name: 'dpo',
   inputs: 'series',
   parameters: ['period'],
   conventions: {
@@ -795,6 +824,7 @@ export const psarExtMetadata = {
 } satisfies BuiltinIndicatorMetadata;
 
 export const supertrendMetadata = {
+  name: 'supertrend',
   inputs: 'bars',
   parameters: ['period', 'multiplier'],
   defaults: { multiplier: 3 },
@@ -822,32 +852,38 @@ export const donchianTrendMetadata = {
 } satisfies BuiltinIndicatorMetadata;
 
 export const chandelierExitMetadata = {
+  name: 'chandelierExit',
   inputs: 'bars',
   parameters: ['period', 'multiplier'],
   defaults: { multiplier: 3 },
 } satisfies BuiltinIndicatorMetadata;
 
 export const linregMetadata = {
+  name: 'linreg',
   inputs: 'series',
   parameters: ['period'],
 } satisfies BuiltinIndicatorMetadata;
 
 export const linregSlopeMetadata = {
+  name: 'linregSlope',
   inputs: 'series',
   parameters: ['period'],
 } satisfies BuiltinIndicatorMetadata;
 
 export const linregInterceptMetadata = {
+  name: 'linregIntercept',
   inputs: 'series',
   parameters: ['period'],
 } satisfies BuiltinIndicatorMetadata;
 
 export const linregAngleMetadata = {
+  name: 'linregAngle',
   inputs: 'series',
   parameters: ['period'],
 } satisfies BuiltinIndicatorMetadata;
 
 export const tsfMetadata = {
+  name: 'tsf',
   inputs: 'series',
   parameters: ['period'],
 } satisfies BuiltinIndicatorMetadata;
@@ -988,26 +1024,31 @@ export const donchianMetadata = {
 } satisfies BuiltinIndicatorMetadata;
 
 export const parkinsonMetadata = {
+  name: 'parkinson',
   inputs: 'bars',
   parameters: ['period', 'annualization'],
 } satisfies BuiltinIndicatorMetadata;
 
 export const garmanKlassMetadata = {
+  name: 'garmanKlass',
   inputs: 'bars',
   parameters: ['period', 'annualization'],
 } satisfies BuiltinIndicatorMetadata;
 
 export const rogersSatchellMetadata = {
+  name: 'rogersSatchell',
   inputs: 'bars',
   parameters: ['period', 'annualization'],
 } satisfies BuiltinIndicatorMetadata;
 
 export const yangZhangMetadata = {
+  name: 'yangZhang',
   inputs: 'bars',
   parameters: ['period', 'annualization'],
 } satisfies BuiltinIndicatorMetadata;
 
 export const chaikinVolatilityMetadata = {
+  name: 'chaikinVolatility',
   inputs: 'bars',
   parameters: ['period', 'rocPeriod'],
   defaults: { rocPeriod: /* @__PURE__ */ sib('period') },
@@ -1020,6 +1061,7 @@ export const bbandsMetadata = {
 } satisfies BuiltinIndicatorMetadata;
 
 export const bollingerBandWidthMetadata = {
+  name: 'bollingerBandWidth',
   inputs: 'series',
   parameters: ['period', 'standardDeviation', 'unit'],
   defaults: { standardDeviation: 2, unit: 'fraction' },
@@ -1029,29 +1071,34 @@ export const bollingerBandWidthMetadata = {
 } satisfies BuiltinIndicatorMetadata;
 
 export const bollingerPercentBMetadata = {
+  name: 'bollingerPercentB',
   inputs: 'series',
   parameters: ['period', 'standardDeviation'],
   defaults: { standardDeviation: 2 },
 } satisfies BuiltinIndicatorMetadata;
 
 export const standardDeviationMetadata = {
+  name: 'standardDeviation',
   inputs: 'series',
   parameters: ['period', 'sample'],
   defaults: { sample: false },
 } satisfies BuiltinIndicatorMetadata;
 
 export const varianceMetadata = {
+  name: 'variance',
   inputs: 'series',
   parameters: ['period', 'sample'],
   defaults: { sample: false },
 } satisfies BuiltinIndicatorMetadata;
 
 export const historicalVolatilityMetadata = {
+  name: 'historicalVolatility',
   inputs: 'series',
   parameters: ['period', 'annualization'],
 } satisfies BuiltinIndicatorMetadata;
 
 export const realizedVolatilityMetadata = {
+  name: 'realizedVolatility',
   inputs: 'series',
   parameters: ['period', 'annualization'],
 } satisfies BuiltinIndicatorMetadata;
@@ -1182,6 +1229,7 @@ export const pvtMetadata = {
 } satisfies BuiltinIndicatorMetadata;
 
 export const easeOfMovementMetadata = {
+  name: 'easeOfMovement',
   inputs: 'bars',
   parameters: ['period', 'scale'],
   defaults: { scale: 1e8 },
@@ -1216,6 +1264,7 @@ export const vfiMetadata = {
 } satisfies BuiltinIndicatorMetadata;
 
 export const relativeVolumeMetadata = {
+  name: 'relativeVolume',
   inputs: 'bars',
   parameters: ['period'],
 } satisfies BuiltinIndicatorMetadata;
@@ -1321,6 +1370,7 @@ export const htTrendlineMetadata = {
 } satisfies BuiltinIndicatorMetadata;
 
 export const betaMetadata = {
+  name: 'beta',
   inputs: 'pair',
   parameters: ['period'],
   conventions: {
@@ -1330,26 +1380,31 @@ export const betaMetadata = {
 } satisfies BuiltinIndicatorMetadata;
 
 export const correlMetadata = {
+  name: 'correl',
   inputs: 'pair',
   parameters: ['period'],
 } satisfies BuiltinIndicatorMetadata;
 
 export const rollingMinMetadata = {
+  name: 'rollingMin',
   inputs: 'series',
   parameters: ['period'],
 } satisfies BuiltinIndicatorMetadata;
 
 export const rollingMaxMetadata = {
+  name: 'rollingMax',
   inputs: 'series',
   parameters: ['period'],
 } satisfies BuiltinIndicatorMetadata;
 
 export const rollingSumMetadata = {
+  name: 'rollingSum',
   inputs: 'series',
   parameters: ['period'],
 } satisfies BuiltinIndicatorMetadata;
 
 export const rollingMinIndexMetadata = {
+  name: 'rollingMinIndex',
   inputs: 'series',
   parameters: ['period', 'indexBasis'],
   defaults: { indexBasis: 'barsAgo' },
@@ -1359,6 +1414,7 @@ export const rollingMinIndexMetadata = {
 } satisfies BuiltinIndicatorMetadata;
 
 export const rollingMaxIndexMetadata = {
+  name: 'rollingMaxIndex',
   inputs: 'series',
   parameters: ['period', 'indexBasis'],
   defaults: { indexBasis: 'barsAgo' },
@@ -1368,11 +1424,13 @@ export const rollingMaxIndexMetadata = {
 } satisfies BuiltinIndicatorMetadata;
 
 export const rollingMinMaxMetadata = {
+  name: 'rollingMinMax',
   inputs: 'series',
   parameters: ['period'],
 } satisfies BuiltinIndicatorMetadata;
 
 export const rollingMinMaxIndexMetadata = {
+  name: 'rollingMinMaxIndex',
   inputs: 'series',
   parameters: ['period', 'indexBasis'],
   defaults: { indexBasis: 'barsAgo' },
@@ -1518,6 +1576,7 @@ export const valueWhenMetadata = {
 export const rollingMeanMetadata = smaMetadata;
 
 export const rollingBetaMetadata = {
+  name: 'rollingBeta',
   inputs: 'pair',
   parameters: ['period'],
 } satisfies BuiltinIndicatorMetadata;
@@ -1526,12 +1585,14 @@ export const rollingCorrelationMetadata = correlMetadata;
 
 // highestBars and lowestBars share the rolling index facades, so they declare the same parameters.
 export const highestBarsMetadata = {
+  name: 'highestBars',
   inputs: 'series',
   parameters: ['period', 'indexBasis'],
   defaults: { indexBasis: 'barsAgo' },
 } satisfies BuiltinIndicatorMetadata;
 
 export const lowestBarsMetadata = {
+  name: 'lowestBars',
   inputs: 'series',
   parameters: ['period', 'indexBasis'],
   defaults: { indexBasis: 'barsAgo' },

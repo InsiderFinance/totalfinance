@@ -1054,7 +1054,10 @@ function validateSeries<In>(
  */
 interface RuntimeMetadata {
   defaults: Record<string, unknown>;
-  /** Registered name, so a teaching error names the callable study even when `{}` cannot build it. */
+  /**
+   * Leaf-declared name, so a teaching error names the study even when `{}` cannot build it. Only
+   * leaf metadata sets it; registration never does, so importing discovery cannot change an error.
+   */
   name?: string;
   inputs?: IndicatorInputKind;
   /** Declared parameter names — when bound, unknown param keys are rejected (Law 12). */
@@ -1111,8 +1114,7 @@ export function bindIndicatorMetadata(
     return;
   }
   if (metadata.defaults) Object.assign(m.defaults, metadata.defaults);
-  // First registration names the facade: an alias registered later (`stochFast` shares
-  // `stochastic`'s facade) must not rename the errors of the study it aliases.
+  // The first leaf binding names the facade; a shared facade keeps its first name.
   if (metadata.name && m.name === undefined) m.name = metadata.name;
   if (metadata.inputs) m.inputs = metadata.inputs;
   if (metadata.parameters) m.parameters = metadata.parameters;
@@ -1162,9 +1164,9 @@ export function makeIndicator<Params, In, Out>(
   nan: (parameters: Params) => Out,
   defaults?: Record<string, unknown>,
 ): Indicator<Params, In, Out> {
-  // The registered name when one is bound; otherwise the stream kind when `{}` can build the
-  // stream. An indicator with no universal default (e.g. sma) cannot, which used to leave a
-  // teaching error addressed to a generic "indicator".
+  // The leaf-declared name when one is bound; otherwise the stream kind when `{}` can build the
+  // stream. Leaves with no universal default (e.g. sma) declare a name so their errors do not
+  // address a generic "indicator".
   const nameOf = (): string => {
     if (meta.name) return meta.name;
     try {
