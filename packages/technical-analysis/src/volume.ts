@@ -16,3 +16,4 @@ export * from './volume-ext.js';
 export * from './profile-nodes.js';
 
 export * from './candle-volume.js';
+export type { CalendarAnchor, SessionAssignment, SessionCalendar } from './session-history.js';

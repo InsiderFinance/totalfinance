@@ -857,6 +857,7 @@ export {
   sessionRangeHistory,
   type CalendarAnchor,
   type SessionAssignment,
+  type SessionCalendar,
   type SessionRangeInput,
   type SessionRangePoint,
   type ObservedRange,

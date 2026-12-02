@@ -35,4 +35,4 @@ export { mcClellanOscillator, type McClellanOscillatorParameters } from './named
 
 export * from './breadth.js';
 
-export { priceDirectionBalance } from './named-studies.js';
+export { priceDirectionBalance, type PriceDirectionBalanceParameters } from './named-studies.js';

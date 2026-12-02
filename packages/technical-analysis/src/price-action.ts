@@ -37,14 +37,28 @@ function openOf(bar: BarInput): number {
   return bar.open ?? bar.close;
 }
 
-/** The exact `BarInput` fields — single-bar object arguments reject unknown keys (Law 12). */
-const BAR_KEYS = ['open', 'high', 'low', 'close', 'volume'] as const;
+/**
+ * The fields a pivot bar may carry. `timestampMs` is accepted so a chart bar can be passed as-is;
+ * no formula reads it. Other keys are rejected (Law 12).
+ */
+const BAR_KEYS = ['open', 'high', 'low', 'close', 'volume', 'timestampMs'] as const;
 
 // ───────────────────────── pivot points ─────────────────────────
 
-export type PivotMethod = 'classic' | 'fibonacci' | 'woodie' | 'camarilla' | 'demark';
+/**
+ * Pivot formula. `classic` returns the floor-trader R1–R3/S1–S3; `traditional` extends the same
+ * levels to R5/S5 (TradingView "Traditional"). `demark` needs the prior period's actual open.
+ */
+export type PivotMethod =
+  | 'classic'
+  | 'traditional'
+  | 'fibonacci'
+  | 'woodie'
+  | 'camarilla'
+  | 'demark';
 const PIVOT_METHODS: readonly PivotMethod[] = [
   'classic',
+  'traditional',
   'fibonacci',
   'woodie',
   'camarilla',
@@ -53,8 +67,11 @@ const PIVOT_METHODS: readonly PivotMethod[] = [
 
 /** Pivot-level report (Law 2): the levels plus the applied conventions and diagnostics. */
 export interface PivotLevels {
+  /** Central pivot, in price units. */
   pivot: number;
+  /** R1, R2, … in ascending order, in price units. */
   resistance: number[];
+  /** S1, S2, … in descending order, in price units. */
   support: number[];
   /** Applied conventions, echoed (Law 2 report grammar). */
   assumptions: { conventionsVersion: string; method: PivotMethod };
@@ -62,8 +79,14 @@ export interface PivotLevels {
   diagnostics: { warnings: QuantWarning[] };
 }
 
-/** Pivot levels for the next period from a prior period's OHLC. */
-export function pivots(bar: BarInput, method: PivotMethod = 'classic'): PivotLevels {
+/**
+ * Pivot levels for the next period from a prior period's OHLC. A timestamped chart bar can be
+ * passed directly. Only `demark` reads the open, and it refuses a bar without one.
+ */
+export function pivots(
+  bar: BarInput & { timestampMs?: number },
+  method: PivotMethod = 'classic',
+): PivotLevels {
   requireArgumentObject('pivots', 'bar', bar);
   // Law 12: an unknown field (a `hihg` typo) teaches instead of being silently ignored.
   ensureKnownKeys('pivots', 'bar', bar, BAR_KEYS);
@@ -78,10 +101,10 @@ export function pivots(bar: BarInput, method: PivotMethod = 'classic'): PivotLev
   // formula reads: a string volume in a bar is a data bug the caller wants surfaced.
   ensureFiniteWhenPresent((bar as { open?: unknown }).open, 'open', 'pivots');
   ensureFiniteWhenPresent((bar as { volume?: unknown }).volume, 'volume', 'pivots');
+  ensureFiniteWhenPresent((bar as { timestampMs?: unknown }).timestampMs, 'timestampMs', 'pivots');
   const h = bar.high;
   const l = bar.low;
   const c = bar.close;
-  const o = openOf(bar);
   const range = h - l;
   const report = (pivot: number, resistance: number[], support: number[]): PivotLevels => ({
     pivot,
@@ -97,6 +120,14 @@ export function pivots(bar: BarInput, method: PivotMethod = 'classic'): PivotLev
         p,
         [2 * p - l, p + range, h + 2 * (p - l)],
         [2 * p - h, p - range, l - 2 * (h - p)],
+      );
+    }
+    case 'traditional': {
+      const p = (h + l + c) / 3;
+      return report(
+        p,
+        [2 * p - l, p + range, h + 2 * (p - l), 3 * p + (h - 3 * l), 4 * p + (h - 4 * l)],
+        [2 * p - h, p - range, l - 2 * (h - p), 3 * p - (3 * h - l), 4 * p - (4 * h - l)],
       );
     }
     case 'fibonacci': {
@@ -121,6 +152,14 @@ export function pivots(bar: BarInput, method: PivotMethod = 'classic'): PivotLev
       );
     }
     case 'demark': {
+      // DeMark branches on the prior period's close versus its open; a close stand-in would always
+      // take the "close equals open" branch and silently return different levels.
+      if (bar.open === undefined)
+        throw new InputError(
+          "pivots: the demark method needs the prior period's actual open — call pivots({ open, high, low, close }, 'demark').",
+          { code: ErrorCode.InputMissingField, context: { field: 'open', method } },
+        );
+      const o = bar.open;
       let x: number;
       if (c < o) x = h + 2 * l + c;
       else if (c > o) x = 2 * h + l + c;
@@ -957,6 +996,7 @@ export {
   sessionRangeHistory,
   type CalendarAnchor,
   type SessionAssignment,
+  type SessionCalendar,
   type SessionRangeInput,
   type SessionRangePoint,
   type ObservedRange,

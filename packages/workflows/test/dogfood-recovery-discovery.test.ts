@@ -52,7 +52,8 @@ describe('first-failure recovery and discovery', () => {
       id: 'totalfinance.technical_analysis.describe',
       input: { name: 'taapi:smi' },
     });
-    expect(card.structured['warmup']).toBe(13);
+    // period 10 and two 3-bar EMAs give the SMI at bar 13; the 3-bar signal completes the point at 15.
+    expect(card.structured['warmup']).toBe(15);
     const result = r.run({
       id: 'totalfinance.technical_analysis.calculate',
       input: {

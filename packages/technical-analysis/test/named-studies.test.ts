@@ -12,14 +12,19 @@ const bars = [10, 12, 11, 15, 13, 14, 16, 12, 13, 11].map((close) => ({
 
 describe('named study contracts', () => {
   it('matches rational, separately calculated two-stage smoothing and trigger vectors', () => {
+    // A composite point exists only once every field exists: SMI 25 at bar 4 seeds the signal,
+    // and the first point is bar 5 (SMI 800/65, signal (25 + 800/65)/2).
     const smi = ta.stochasticMomentumIndex.explain(bars, { period: 3, smooth: 2, signal: 2 });
-    expect(smi.diagnostics.warmup).toBe(4);
-    expect(smi.value[4]).toEqual({ smi: 25, signal: null });
+    expect(smi.diagnostics.warmup).toBe(5);
+    expect(smi.value[4]).toEqual({ smi: NaN, signal: NaN });
+    expect(smi.value[5]!.smi).toBeCloseTo(800 / 65, 12);
     expect(smi.value[5]!.signal).toBeCloseTo(485 / 26, 12);
     expect(smi.value[9]!.smi).toBeCloseTo(-203600 / 5449, 12);
+    const stream = ta.stochasticMomentumIndex.stream({ period: 3, smooth: 2, signal: 2 });
+    expect(bars.slice(0, 5).map((bar) => stream.next(bar))).toEqual([null, null, null, null, null]);
     const dss = ta.doubleSmoothedStochastics.explain(bars, { period: 3, smooth: 2, trigger: 2 });
-    expect(dss.diagnostics.warmup).toBe(6);
-    expect(dss.value[6]).toEqual({ dss: 50, trigger: null });
+    expect(dss.diagnostics.warmup).toBe(7);
+    expect(dss.value[6]).toEqual({ dss: NaN, trigger: NaN });
     expect(dss.value[9]!.dss).toBeCloseTo(50 / 27, 12);
     expect(dss.value[9]!.trigger).toBeCloseTo(500 / 81, 12);
   });
