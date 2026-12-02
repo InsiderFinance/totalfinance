@@ -1,6 +1,6 @@
 {
   "name": "@totalfinance/strategy",
-  "version": "0.1.8",
+  "version": "0.1.9",
   "description": "TotalFinance options strategy & profit calculator: payoff, breakevens, mark-to-market, Greeks. Browser-safe.",
   "license": "Apache-2.0",
   "keywords": [

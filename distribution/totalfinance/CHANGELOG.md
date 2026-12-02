@@ -1,5 +1,11 @@
 # @insiderfinance/totalfinance
 
+## 0.1.9
+
+### Patch Changes
+
+- Publish both packages through npm trusted publishing. The MCP server now carries a provenance attestation, like the SDK; 0.1.8 was its one-time manual first upload. No API or behaviour changes.
+
 ## 0.1.8
 
 ### Patch Changes
