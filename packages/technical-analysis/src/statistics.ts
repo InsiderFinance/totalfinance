@@ -554,9 +554,9 @@ class RollStream implements IndicatorStream<number, number> {
   private readonly period: number;
   private readonly mode: RollMode;
   private readonly indexBasis: IndexBasis;
-  constructor(parameters: { period: number; mode: RollMode }, indexBasis: IndexBasis = 'barsAgo') {
+  constructor(parameters: { period: number; mode: RollMode; indexBasis?: IndexBasis }) {
     requireStreamParameters('RollStream.constructor#0', 'RollStream', parameters);
-    const { period, mode } = parameters;
+    const { period, mode, indexBasis = 'barsAgo' } = parameters;
     this.period = period;
     this.mode = mode;
     this.indexBasis = indexBasis;
@@ -615,10 +615,11 @@ class RollStream implements IndicatorStream<number, number> {
     return (s: TechnicalAnalysisSnapshot): RollStream => {
       const state = readSnapshot(s, `roll:${mode}`);
       const located = (mode === 'minIndex' || mode === 'maxIndex') && state.has('indexBasis');
-      const x = new RollStream(
-        { period: state.lookback('period'), mode },
-        located ? state.literal<IndexBasis>('indexBasis', INDEX_BASES) : 'barsAgo',
-      );
+      const x = new RollStream({
+        period: state.lookback('period'),
+        mode,
+        indexBasis: located ? state.literal<IndexBasis>('indexBasis', INDEX_BASES) : 'barsAgo',
+      });
       x.buf = state.numbers('buf');
       x.seen = located ? state.integer('seen') : x.buf.length;
       x.value = state.cached<number>('value');
@@ -642,10 +643,11 @@ function rollIndexFacade(mode: 'minIndex' | 'maxIndex') {
   const fnName = mode === 'minIndex' ? 'rollingMinIndex' : 'rollingMaxIndex';
   return makeIndicator<RollingIndexParameters, number, number>(
     (p) =>
-      new RollStream(
-        { period: requirePeriod(p.period, fnName), mode },
-        requireOneOf(p.indexBasis ?? 'barsAgo', INDEX_BASES, fnName, 'indexBasis'),
-      ),
+      new RollStream({
+        period: requirePeriod(p.period, fnName),
+        mode,
+        indexBasis: requireOneOf(p.indexBasis ?? 'barsAgo', INDEX_BASES, fnName, 'indexBasis'),
+      }),
     RollStream.restore(mode),
     nan,
   );
@@ -728,11 +730,14 @@ class MinMaxIndexStream implements IndicatorStream<number, MinMaxIndexPoint> {
   private buf: number[] = [];
   private seen = 0;
   value: MinMaxIndexPoint | null = null;
-  constructor(
-    private readonly period: number,
-    private readonly indexBasis: IndexBasis = 'barsAgo',
-  ) {
-    requirePeriod(period, 'MinMaxIndexStream');
+  private readonly period: number;
+  private readonly indexBasis: IndexBasis;
+  /** A bare period keeps the original bars-ago form; pass `{ period, indexBasis }` for positions. */
+  constructor(parameters: number | { period: number; indexBasis?: IndexBasis }) {
+    const { period, indexBasis = 'barsAgo' } =
+      typeof parameters === 'number' ? { period: parameters } : parameters;
+    this.period = requirePeriod(period, 'MinMaxIndexStream');
+    this.indexBasis = requireOneOf(indexBasis, INDEX_BASES, 'MinMaxIndexStream', 'indexBasis');
   }
   next(value: number): MinMaxIndexPoint | null {
     this.seen++;
@@ -769,10 +774,10 @@ class MinMaxIndexStream implements IndicatorStream<number, MinMaxIndexPoint> {
   static fromJSON(snapshot: TechnicalAnalysisSnapshot): MinMaxIndexStream {
     const state = readSnapshot(snapshot, 'rollingMinMaxIndex');
     const located = state.has('indexBasis');
-    const x = new MinMaxIndexStream(
-      state.lookback('period'),
-      located ? state.literal<IndexBasis>('indexBasis', INDEX_BASES) : 'barsAgo',
-    );
+    const x = new MinMaxIndexStream({
+      period: state.lookback('period'),
+      indexBasis: located ? state.literal<IndexBasis>('indexBasis', INDEX_BASES) : 'barsAgo',
+    });
     x.buf = state.numbers('buf');
     x.seen = located ? state.integer('seen') : x.buf.length;
     x.value = state.cached<MinMaxIndexPoint>('value');
@@ -784,10 +789,15 @@ class MinMaxIndexStream implements IndicatorStream<number, MinMaxIndexPoint> {
 export const rollingMinMaxIndex = withBuiltinMetadata(
   makeIndicator<RollingIndexParameters, number, MinMaxIndexPoint>(
     (p) =>
-      new MinMaxIndexStream(
-        requirePeriod(p.period, 'rollingMinMaxIndex'),
-        requireOneOf(p.indexBasis ?? 'barsAgo', INDEX_BASES, 'rollingMinMaxIndex', 'indexBasis'),
-      ),
+      new MinMaxIndexStream({
+        period: requirePeriod(p.period, 'rollingMinMaxIndex'),
+        indexBasis: requireOneOf(
+          p.indexBasis ?? 'barsAgo',
+          INDEX_BASES,
+          'rollingMinMaxIndex',
+          'indexBasis',
+        ),
+      }),
     MinMaxIndexStream.fromJSON,
     () => ({ minIndex: NaN, maxIndex: NaN }),
   ),

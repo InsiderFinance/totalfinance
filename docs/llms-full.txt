@@ -262890,7 +262890,7 @@ Kind: class; stability: stable-by-law (pre-1.0; not a 1.0 stability guarantee).
 
 ```typescript
 export declare class ApoStream implements IndicatorStream<number, number> {
-  constructor(parameters: { fast: number; slow: number; }, average?: PriceOscillatorAverage);
+  constructor(parameters: { fast: number; slow: number; average?: PriceOscillatorAverage; });
   static fromJSON(snapshot: TechnicalAnalysisSnapshot): ApoStream;
   value: number | null;
   next(value: number): number | null;
@@ -262900,8 +262900,8 @@ export declare class ApoStream implements IndicatorStream<number, number> {
 
 Members/parameters (default = JSDoc only; not declared means no documented default):
 
-- (average)?: PriceOscillatorAverage; default: not declared
-- (parameters): { fast: number; slow: number; }; default: not declared
+- (parameters): { fast: number; slow: number; average?: PriceOscillatorAverage; }; default: not declared
+- (parameters).average?: PriceOscillatorAverage; default: not declared
 - (parameters).fast: number; default: not declared
 - (parameters).slow: number; default: not declared
 - fromJSON: (snapshot: TechnicalAnalysisSnapshot) => ApoStream; default: not declared
@@ -263738,7 +263738,7 @@ Kind: class; stability: stable-by-law (pre-1.0; not a 1.0 stability guarantee).
 
 ```typescript
 export declare class LinregOscStream implements IndicatorStream<number, number> {
-  constructor(parameters: { period: number; kind: string; useForecast: boolean; }, forecastOrigin?: ForecastOrigin);
+  constructor(parameters: { period: number; kind: string; useForecast: boolean; forecastOrigin?: ForecastOrigin; });
   static restore(kind: string, useForecast: boolean): (s: TechnicalAnalysisSnapshot) => LinregOscStream;
   value: number | null;
   next(value: number): number | null;
@@ -263748,8 +263748,8 @@ export declare class LinregOscStream implements IndicatorStream<number, number> 
 
 Members/parameters (default = JSDoc only; not declared means no documented default):
 
-- (forecastOrigin)?: ForecastOrigin; default: not declared
-- (parameters): { period: number; kind: string; useForecast: boolean; }; default: not declared
+- (parameters): { period: number; kind: string; useForecast: boolean; forecastOrigin?: ForecastOrigin; }; default: not declared
+- (parameters).forecastOrigin?: ForecastOrigin; default: not declared
 - (parameters).kind: string; default: not declared
 - (parameters).period: number; default: not declared
 - (parameters).useForecast: boolean; default: not declared
@@ -263919,7 +263919,7 @@ Kind: class; stability: stable-by-law (pre-1.0; not a 1.0 stability guarantee).
 
 ```typescript
 export declare class PpoStream implements IndicatorStream<number, PpoPoint> {
-  constructor(parameters: { fast: number; slow: number; signal: number; }, average?: PriceOscillatorAverage);
+  constructor(parameters: { fast: number; slow: number; signal: number; average?: PriceOscillatorAverage; });
   static fromJSON(snapshot: TechnicalAnalysisSnapshot): PpoStream;
   value: PpoPoint | null;
   next(value: number): PpoPoint | null;
@@ -263929,8 +263929,8 @@ export declare class PpoStream implements IndicatorStream<number, PpoPoint> {
 
 Members/parameters (default = JSDoc only; not declared means no documented default):
 
-- (average)?: PriceOscillatorAverage; default: not declared
-- (parameters): { fast: number; slow: number; signal: number; }; default: not declared
+- (parameters): { fast: number; slow: number; signal: number; average?: PriceOscillatorAverage; }; default: not declared
+- (parameters).average?: PriceOscillatorAverage; default: not declared
 - (parameters).fast: number; default: not declared
 - (parameters).signal: number; default: not declared
 - (parameters).slow: number; default: not declared
@@ -265606,7 +265606,7 @@ Kind: class; stability: stable-by-law (pre-1.0; not a 1.0 stability guarantee).
 
 ```typescript
 export declare class MamaStream implements IndicatorStream<BarInput, MamaPoint> {
-  constructor(parameters: { fastLimit: number; slowLimit: number; }, source?: MamaSource);
+  constructor(parameters: { fastLimit: number; slowLimit: number; source?: MamaSource; });
   static fromJSON(snapshot: TechnicalAnalysisSnapshot): MamaStream;
   value: MamaPoint | null;
   next(bar: BarInput): MamaPoint | null;
@@ -265616,10 +265616,10 @@ export declare class MamaStream implements IndicatorStream<BarInput, MamaPoint> 
 
 Members/parameters (default = JSDoc only; not declared means no documented default):
 
-- (parameters): { fastLimit: number; slowLimit: number; }; default: not declared
+- (parameters): { fastLimit: number; slowLimit: number; source?: MamaSource; }; default: not declared
 - (parameters).fastLimit: number; default: not declared
 - (parameters).slowLimit: number; default: not declared
-- (source)?: MamaSource; default: not declared
+- (parameters).source?: MamaSource; default: not declared
 - fromJSON: (snapshot: TechnicalAnalysisSnapshot) => MamaStream; default: not declared
 - fromJSON().return.next: (bar: BarInput) => MamaPoint | null; default: not declared
 - fromJSON().return.toJSON: () => TechnicalAnalysisSnapshot; default: not declared
@@ -266206,7 +266206,7 @@ Kind: class; stability: stable-by-law (pre-1.0; not a 1.0 stability guarantee).
 
 ```typescript
 export declare class ApoStream implements IndicatorStream<number, number> {
-  constructor(parameters: { fast: number; slow: number; }, average?: PriceOscillatorAverage);
+  constructor(parameters: { fast: number; slow: number; average?: PriceOscillatorAverage; });
   static fromJSON(snapshot: TechnicalAnalysisSnapshot): ApoStream;
   next(value: number): number | null;
   toJSON(): TechnicalAnalysisSnapshot;
@@ -266216,8 +266216,8 @@ export declare class ApoStream implements IndicatorStream<number, number> {
 
 Members/parameters (default = JSDoc only; not declared means no documented default):
 
-- (average)?: PriceOscillatorAverage; default: not declared
-- (parameters): { fast: number; slow: number; }; default: not declared
+- (parameters): { fast: number; slow: number; average?: PriceOscillatorAverage; }; default: not declared
+- (parameters).average?: PriceOscillatorAverage; default: not declared
 - (parameters).fast: number; default: not declared
 - (parameters).slow: number; default: not declared
 - fromJSON: (snapshot: TechnicalAnalysisSnapshot) => ApoStream; default: not declared
@@ -266656,7 +266656,7 @@ Kind: class; stability: stable-by-law (pre-1.0; not a 1.0 stability guarantee).
 
 ```typescript
 export declare class PpoStream implements IndicatorStream<number, PpoPoint> {
-  constructor(parameters: { fast: number; slow: number; signal: number; }, average?: PriceOscillatorAverage);
+  constructor(parameters: { fast: number; slow: number; signal: number; average?: PriceOscillatorAverage; });
   static fromJSON(snapshot: TechnicalAnalysisSnapshot): PpoStream;
   next(value: number): PpoPoint | null;
   toJSON(): TechnicalAnalysisSnapshot;
@@ -266666,8 +266666,8 @@ export declare class PpoStream implements IndicatorStream<number, PpoPoint> {
 
 Members/parameters (default = JSDoc only; not declared means no documented default):
 
-- (average)?: PriceOscillatorAverage; default: not declared
-- (parameters): { fast: number; slow: number; signal: number; }; default: not declared
+- (parameters): { fast: number; slow: number; signal: number; average?: PriceOscillatorAverage; }; default: not declared
+- (parameters).average?: PriceOscillatorAverage; default: not declared
 - (parameters).fast: number; default: not declared
 - (parameters).signal: number; default: not declared
 - (parameters).slow: number; default: not declared
@@ -267509,7 +267509,7 @@ Kind: class; stability: stable-by-law (pre-1.0; not a 1.0 stability guarantee).
 
 ```typescript
 export declare class MamaStream implements IndicatorStream<BarInput, MamaPoint> {
-  constructor(parameters: { fastLimit: number; slowLimit: number; }, source?: MamaSource);
+  constructor(parameters: { fastLimit: number; slowLimit: number; source?: MamaSource; });
   static fromJSON(snapshot: TechnicalAnalysisSnapshot): MamaStream;
   next(bar: BarInput): MamaPoint | null;
   toJSON(): TechnicalAnalysisSnapshot;
@@ -267519,10 +267519,10 @@ export declare class MamaStream implements IndicatorStream<BarInput, MamaPoint> 
 
 Members/parameters (default = JSDoc only; not declared means no documented default):
 
-- (parameters): { fastLimit: number; slowLimit: number; }; default: not declared
+- (parameters): { fastLimit: number; slowLimit: number; source?: MamaSource; }; default: not declared
 - (parameters).fastLimit: number; default: not declared
 - (parameters).slowLimit: number; default: not declared
-- (source)?: MamaSource; default: not declared
+- (parameters).source?: MamaSource; default: not declared
 - fromJSON: (snapshot: TechnicalAnalysisSnapshot) => MamaStream; default: not declared
 - fromJSON().return.next: (bar: BarInput) => MamaPoint | null; default: not declared
 - fromJSON().return.toJSON: () => TechnicalAnalysisSnapshot; default: not declared
@@ -269598,7 +269598,7 @@ Kind: class; stability: stable-by-law (pre-1.0; not a 1.0 stability guarantee).
 
 ```typescript
 export declare class MinMaxIndexStream implements IndicatorStream<number, MinMaxIndexPoint> {
-  constructor(period: number, indexBasis?: IndexBasis);
+  constructor(parameters: number | { period: number; indexBasis?: IndexBasis; });
   static fromJSON(snapshot: TechnicalAnalysisSnapshot): MinMaxIndexStream;
   value: MinMaxIndexPoint | null;
   next(value: number): MinMaxIndexPoint | null;
@@ -269608,8 +269608,9 @@ export declare class MinMaxIndexStream implements IndicatorStream<number, MinMax
 
 Members/parameters (default = JSDoc only; not declared means no documented default):
 
-- (indexBasis)?: IndexBasis; default: not declared
-- (period): number; default: not declared
+- (parameters): number | { period: number; indexBasis?: IndexBasis; }; default: not declared
+- (parameters).indexBasis?: IndexBasis; default: not declared
+- (parameters).period: number; default: not declared
 - fromJSON: (snapshot: TechnicalAnalysisSnapshot) => MinMaxIndexStream; default: not declared
 - fromJSON().return.next: (value: number) => MinMaxIndexPoint | null; default: not declared
 - fromJSON().return.toJSON: () => TechnicalAnalysisSnapshot; default: not declared
@@ -269707,7 +269708,7 @@ Kind: class; stability: stable-by-law (pre-1.0; not a 1.0 stability guarantee).
 
 ```typescript
 export declare class RollStream implements IndicatorStream<number, number> {
-  constructor(parameters: { period: number; mode: RollMode; }, indexBasis?: IndexBasis);
+  constructor(parameters: { period: number; mode: RollMode; indexBasis?: IndexBasis; });
   static restore(mode: RollMode): (s: TechnicalAnalysisSnapshot) => RollStream;
   value: number | null;
   next(value: number): number | null;
@@ -269717,8 +269718,8 @@ export declare class RollStream implements IndicatorStream<number, number> {
 
 Members/parameters (default = JSDoc only; not declared means no documented default):
 
-- (indexBasis)?: IndexBasis; default: not declared
-- (parameters): { period: number; mode: RollMode; }; default: not declared
+- (parameters): { period: number; mode: RollMode; indexBasis?: IndexBasis; }; default: not declared
+- (parameters).indexBasis?: IndexBasis; default: not declared
 - (parameters).mode: RollMode; default: not declared
 - (parameters).period: number; default: not declared
 - next: (value: number) => number | null; default: not declared
@@ -270928,7 +270929,7 @@ Kind: class; stability: stable-by-law (pre-1.0; not a 1.0 stability guarantee).
 
 ```typescript
 export declare class BollingerBandFieldStream implements IndicatorStream<number, number> {
-  constructor(parameters: { period: number; standardDeviation: number; field: 'bandwidth' | 'percentB'; kind: string; }, unit?: BandWidthUnit);
+  constructor(parameters: { period: number; standardDeviation: number; field: 'bandwidth' | 'percentB'; kind: string; unit?: BandWidthUnit; });
   static restore(field: 'bandwidth' | 'percentB', kind: string): (s: TechnicalAnalysisSnapshot) => BollingerBandFieldStream;
   value: number | null;
   next(value: number): number | null;
@@ -270938,12 +270939,12 @@ export declare class BollingerBandFieldStream implements IndicatorStream<number,
 
 Members/parameters (default = JSDoc only; not declared means no documented default):
 
-- (parameters): { period: number; standardDeviation: number; field: 'bandwidth' | 'percentB'; kind: string; }; default: not declared
+- (parameters): { period: number; standardDeviation: number; field: 'bandwidth' | 'percentB'; kind: string; unit?: BandWidthUnit; }; default: not declared
 - (parameters).field: 'bandwidth' | 'percentB'; default: not declared
 - (parameters).kind: string; default: not declared
 - (parameters).period: number; default: not declared
 - (parameters).standardDeviation: number; default: not declared
-- (unit)?: BandWidthUnit; default: not declared
+- (parameters).unit?: BandWidthUnit; default: not declared
 - next: (value: number) => number | null; default: not declared
 - next(value): number; default: not declared
 - restore: (field: 'bandwidth' | 'percentB', kind: string) => (s: TechnicalAnalysisSnapshot) => BollingerBandFieldStream; default: not declared

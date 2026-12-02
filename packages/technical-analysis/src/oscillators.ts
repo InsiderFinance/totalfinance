@@ -298,9 +298,9 @@ class ApoStream implements IndicatorStream<number, number> {
   private slow: PriceAverageStream;
   value: number | null = null;
   private readonly average: PriceOscillatorAverage;
-  constructor(parameters: { fast: number; slow: number }, average: PriceOscillatorAverage = 'ema') {
+  constructor(parameters: { fast: number; slow: number; average?: PriceOscillatorAverage }) {
     requireStreamParameters('ApoStream.constructor#0', 'ApoStream', parameters);
-    const { fast, slow } = parameters;
+    const { fast, slow, average = 'ema' } = parameters;
     this.average = average;
     this.fast = priceAverage(average, fast);
     this.slow = priceAverage(average, slow);
@@ -329,7 +329,7 @@ class ApoStream implements IndicatorStream<number, number> {
     const average = state.has('movingAverageType')
       ? state.literal<PriceOscillatorAverage>('movingAverageType', PRICE_OSCILLATOR_AVERAGES)
       : 'ema';
-    const x = new ApoStream({ fast: 1, slow: 1 }, average);
+    const x = new ApoStream({ fast: 1, slow: 1, average });
     x.fast = restorePriceAverage(average, state.child('fast'));
     x.slow = restorePriceAverage(average, state.child('slow'));
     x.value = state.cached<number>('value');
@@ -340,18 +340,16 @@ class ApoStream implements IndicatorStream<number, number> {
 export const apo = withBuiltinMetadata(
   makeIndicator<ApoParameters, number, number>(
     (p) =>
-      new ApoStream(
-        {
-          fast: requirePeriod(p.fast ?? 12, 'apo', 'fast'),
-          slow: requirePeriod(p.slow ?? 26, 'apo', 'slow'),
-        },
-        requireOneOf(
+      new ApoStream({
+        fast: requirePeriod(p.fast ?? 12, 'apo', 'fast'),
+        slow: requirePeriod(p.slow ?? 26, 'apo', 'slow'),
+        average: requireOneOf(
           p.movingAverageType ?? 'ema',
           PRICE_OSCILLATOR_AVERAGES,
           'apo',
           'movingAverageType',
         ),
-      ),
+      }),
     ApoStream.fromJSON,
     nan,
   ),
@@ -364,12 +362,14 @@ class PpoStream implements IndicatorStream<number, PpoPoint> {
   private signalEma: EmaStream;
   value: PpoPoint | null = null;
   private readonly average: PriceOscillatorAverage;
-  constructor(
-    parameters: { fast: number; slow: number; signal: number },
-    average: PriceOscillatorAverage = 'ema',
-  ) {
+  constructor(parameters: {
+    fast: number;
+    slow: number;
+    signal: number;
+    average?: PriceOscillatorAverage;
+  }) {
     requireStreamParameters('PpoStream.constructor#0', 'PpoStream', parameters);
-    const { fast, slow, signal } = parameters;
+    const { fast, slow, signal, average = 'ema' } = parameters;
     this.average = average;
     this.fast = priceAverage(average, fast);
     this.slow = priceAverage(average, slow);
@@ -405,7 +405,7 @@ class PpoStream implements IndicatorStream<number, PpoPoint> {
     const average = state.has('movingAverageType')
       ? state.literal<PriceOscillatorAverage>('movingAverageType', PRICE_OSCILLATOR_AVERAGES)
       : 'ema';
-    const x = new PpoStream({ fast: 1, slow: 1, signal: 1 }, average);
+    const x = new PpoStream({ fast: 1, slow: 1, signal: 1, average });
     x.fast = restorePriceAverage(average, state.child('fast'));
     x.slow = restorePriceAverage(average, state.child('slow'));
     x.signalEma = EmaStream.fromJSON(state.child('signal'));
@@ -417,19 +417,17 @@ class PpoStream implements IndicatorStream<number, PpoPoint> {
 export const ppo = withBuiltinMetadata(
   makeIndicator<PpoParameters, number, PpoPoint>(
     (p) =>
-      new PpoStream(
-        {
-          fast: requirePeriod(p.fast ?? 12, 'ppo', 'fast'),
-          slow: requirePeriod(p.slow ?? 26, 'ppo', 'slow'),
-          signal: requirePeriod(p.signal ?? 9, 'ppo', 'signal'),
-        },
-        requireOneOf(
+      new PpoStream({
+        fast: requirePeriod(p.fast ?? 12, 'ppo', 'fast'),
+        slow: requirePeriod(p.slow ?? 26, 'ppo', 'slow'),
+        signal: requirePeriod(p.signal ?? 9, 'ppo', 'signal'),
+        average: requireOneOf(
           p.movingAverageType ?? 'ema',
           PRICE_OSCILLATOR_AVERAGES,
           'ppo',
           'movingAverageType',
         ),
-      ),
+      }),
     PpoStream.fromJSON,
     () => ({ ppo: NaN, signal: NaN, histogram: NaN }),
   ),

@@ -372347,14 +372347,22 @@
       "entrypoints": ["./momentum", "./oscillators"],
       "role": "artifact",
       "implementation": "packages/technical-analysis/dist/oscillators.d.ts#ApoStream",
-      "grammar": "natural-positional",
+      "grammar": "object",
       "signatures": [
         {
           "parameters": [
             {
               "name": "parameters",
-              "type": "{ fast: number; slow: number; }",
+              "type": "{ average?: PriceOscillatorAverage; fast: number; slow: number; }",
               "checkerFieldTree": [
+                {
+                  "name": "average",
+                  "type": "PriceOscillatorAverage",
+                  "kind": "enum",
+                  "optional": true,
+                  "nullable": false,
+                  "literals": ["ema", "sma"]
+                },
                 {
                   "name": "fast",
                   "type": "number",
@@ -372373,14 +372381,6 @@
               "optional": false,
               "rest": false,
               "kind": "object"
-            },
-            {
-              "name": "average",
-              "type": "PriceOscillatorAverage | undefined",
-              "literals": ["ema", "sma"],
-              "optional": true,
-              "rest": false,
-              "kind": "primitive"
             }
           ],
           "returns": "ApoStream"
@@ -377954,13 +377954,13 @@
       "entrypoints": ["./volatility"],
       "role": "artifact",
       "implementation": "packages/technical-analysis/dist/volatility.d.ts#BollingerBandFieldStream",
-      "grammar": "natural-positional",
+      "grammar": "object",
       "signatures": [
         {
           "parameters": [
             {
               "name": "parameters",
-              "type": "{ field: 'bandwidth' | 'percentB'; kind: string; period: number; standardDeviation: number; }",
+              "type": "{ field: 'bandwidth' | 'percentB'; kind: string; period: number; standardDeviation: number; unit?: BandWidthUnit; }",
               "checkerFieldTree": [
                 {
                   "name": "field",
@@ -377990,19 +377990,19 @@
                   "kind": "numeric",
                   "optional": false,
                   "nullable": false
+                },
+                {
+                  "name": "unit",
+                  "type": "BandWidthUnit",
+                  "kind": "enum",
+                  "optional": true,
+                  "nullable": false,
+                  "literals": ["fraction", "percent"]
                 }
               ],
               "optional": false,
               "rest": false,
               "kind": "object"
-            },
-            {
-              "name": "unit",
-              "type": "BandWidthUnit | undefined",
-              "literals": ["fraction", "percent"],
-              "optional": true,
-              "rest": false,
-              "kind": "primitive"
             }
           ],
           "returns": "BollingerBandFieldStream"
@@ -432371,14 +432371,22 @@
       "entrypoints": ["./momentum"],
       "role": "artifact",
       "implementation": "packages/technical-analysis/dist/momentum-ext.d.ts#LinregOscStream",
-      "grammar": "natural-positional",
+      "grammar": "object",
       "signatures": [
         {
           "parameters": [
             {
               "name": "parameters",
-              "type": "{ kind: string; period: number; useForecast: boolean; }",
+              "type": "{ forecastOrigin?: ForecastOrigin; kind: string; period: number; useForecast: boolean; }",
               "checkerFieldTree": [
+                {
+                  "name": "forecastOrigin",
+                  "type": "ForecastOrigin",
+                  "kind": "enum",
+                  "optional": true,
+                  "nullable": false,
+                  "literals": ["currentBar", "priorBar"]
+                },
                 {
                   "name": "kind",
                   "type": "string",
@@ -432404,14 +432412,6 @@
               "optional": false,
               "rest": false,
               "kind": "object"
-            },
-            {
-              "name": "forecastOrigin",
-              "type": "ForecastOrigin | undefined",
-              "literals": ["currentBar", "priorBar"],
-              "optional": true,
-              "rest": false,
-              "kind": "primitive"
             }
           ],
           "returns": "LinregOscStream"
@@ -436232,13 +436232,13 @@
       "entrypoints": ["./moving-averages", "./overlap"],
       "role": "artifact",
       "implementation": "packages/technical-analysis/dist/moving-averages.d.ts#MamaStream",
-      "grammar": "natural-positional",
+      "grammar": "object",
       "signatures": [
         {
           "parameters": [
             {
               "name": "parameters",
-              "type": "{ fastLimit: number; slowLimit: number; }",
+              "type": "{ fastLimit: number; slowLimit: number; source?: MamaSource; }",
               "checkerFieldTree": [
                 {
                   "name": "fastLimit",
@@ -436253,19 +436253,19 @@
                   "kind": "numeric",
                   "optional": false,
                   "nullable": false
+                },
+                {
+                  "name": "source",
+                  "type": "MamaSource",
+                  "kind": "enum",
+                  "optional": true,
+                  "nullable": false,
+                  "literals": ["close", "median"]
                 }
               ],
               "optional": false,
               "rest": false,
               "kind": "object"
-            },
-            {
-              "name": "source",
-              "type": "MamaSource | undefined",
-              "literals": ["close", "median"],
-              "optional": true,
-              "rest": false,
-              "kind": "primitive"
             }
           ],
           "returns": "MamaStream"
@@ -439202,24 +439202,45 @@
       "entrypoints": ["./statistics"],
       "role": "artifact",
       "implementation": "packages/technical-analysis/dist/statistics.d.ts#MinMaxIndexStream",
-      "grammar": "natural-positional",
+      "grammar": "single-subject",
       "signatures": [
         {
           "parameters": [
             {
-              "name": "period",
-              "type": "number",
+              "name": "parameters",
+              "type": "number | { indexBasis?: IndexBasis; period: number; }",
+              "branches": [
+                {
+                  "type": "number",
+                  "kind": "numeric",
+                  "nullable": false
+                },
+                {
+                  "type": "{ period: number; indexBasis?: IndexBasis; }",
+                  "kind": "object",
+                  "nullable": false,
+                  "fields": [
+                    {
+                      "name": "indexBasis",
+                      "type": "IndexBasis",
+                      "kind": "enum",
+                      "optional": true,
+                      "nullable": false,
+                      "literals": ["barsAgo", "position"]
+                    },
+                    {
+                      "name": "period",
+                      "type": "number",
+                      "kind": "numeric",
+                      "optional": false,
+                      "nullable": false
+                    }
+                  ]
+                }
+              ],
               "optional": false,
               "rest": false,
-              "kind": "numeric"
-            },
-            {
-              "name": "indexBasis",
-              "type": "IndexBasis | undefined",
-              "literals": ["barsAgo", "position"],
-              "optional": true,
-              "rest": false,
-              "kind": "primitive"
+              "kind": "other"
             }
           ],
           "returns": "MinMaxIndexStream"
@@ -446566,14 +446587,22 @@
       "entrypoints": ["./momentum", "./oscillators"],
       "role": "artifact",
       "implementation": "packages/technical-analysis/dist/oscillators.d.ts#PpoStream",
-      "grammar": "natural-positional",
+      "grammar": "object",
       "signatures": [
         {
           "parameters": [
             {
               "name": "parameters",
-              "type": "{ fast: number; signal: number; slow: number; }",
+              "type": "{ average?: PriceOscillatorAverage; fast: number; signal: number; slow: number; }",
               "checkerFieldTree": [
+                {
+                  "name": "average",
+                  "type": "PriceOscillatorAverage",
+                  "kind": "enum",
+                  "optional": true,
+                  "nullable": false,
+                  "literals": ["ema", "sma"]
+                },
                 {
                   "name": "fast",
                   "type": "number",
@@ -446599,14 +446628,6 @@
               "optional": false,
               "rest": false,
               "kind": "object"
-            },
-            {
-              "name": "average",
-              "type": "PriceOscillatorAverage | undefined",
-              "literals": ["ema", "sma"],
-              "optional": true,
-              "rest": false,
-              "kind": "primitive"
             }
           ],
           "returns": "PpoStream"
@@ -462212,14 +462233,22 @@
       "entrypoints": ["./statistics"],
       "role": "artifact",
       "implementation": "packages/technical-analysis/dist/statistics.d.ts#RollStream",
-      "grammar": "natural-positional",
+      "grammar": "object",
       "signatures": [
         {
           "parameters": [
             {
               "name": "parameters",
-              "type": "{ mode: RollMode; period: number; }",
+              "type": "{ indexBasis?: IndexBasis; mode: RollMode; period: number; }",
               "checkerFieldTree": [
+                {
+                  "name": "indexBasis",
+                  "type": "IndexBasis",
+                  "kind": "enum",
+                  "optional": true,
+                  "nullable": false,
+                  "literals": ["barsAgo", "position"]
+                },
                 {
                   "name": "mode",
                   "type": "RollMode",
@@ -462239,14 +462268,6 @@
               "optional": false,
               "rest": false,
               "kind": "object"
-            },
-            {
-              "name": "indexBasis",
-              "type": "IndexBasis | undefined",
-              "literals": ["barsAgo", "position"],
-              "optional": true,
-              "rest": false,
-              "kind": "primitive"
             }
           ],
           "returns": "RollStream"

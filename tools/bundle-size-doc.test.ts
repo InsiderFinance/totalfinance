@@ -106,7 +106,9 @@ describe('published bundle table (3B.N8-DOCS item 7)', () => {
     // Its reported-partitions successor adds another independent deep-import cap (2026-10-06).
     // Reference-price conversion adds its own isolated compute-entrypoint cap (2026-10-12).
     // C3 adds the independently measured provider-neutral /data entry (approved e2fef6ff).
-    expect(declared.length).toBe(34);
+    // The technical-analysis momentum and price-action subpaths gain independent caps (PR #44
+    // review fixes, 2026-12-02) so neither can start carrying the vendor catalog.
+    expect(declared.length).toBe(36);
   });
 
   it('publishes the budget CI enforces, exactly', () => {

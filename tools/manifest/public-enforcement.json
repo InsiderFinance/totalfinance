@@ -2934,11 +2934,11 @@
     },
     "mutationsExecuted": {
       "unknown-key": 2864,
-      "null-when-nonnullable": 27180,
+      "null-when-nonnullable": 27186,
       "omit-required": 13716,
       "wrong-type": 17437,
       "non-finite": 9642,
-      "optional-wrong-type": 8586,
+      "optional-wrong-type": 8592,
       "invalid-literal": 2030,
       "empty-series": 950,
       "non-finite-element": 878,
@@ -2947,11 +2947,11 @@
     },
     "mutationsCovered": {
       "unknown-key": 6817,
-      "null-when-nonnullable": 68470,
+      "null-when-nonnullable": 68476,
       "omit-required": 34980,
       "wrong-type": 44609,
       "non-finite": 25140,
-      "optional-wrong-type": 20533,
+      "optional-wrong-type": 20539,
       "invalid-literal": 5214,
       "empty-series": 2499,
       "non-finite-element": 2261,
@@ -73859,14 +73859,16 @@
       "guardReachability": "direct",
       "mutationsExecuted": {
         "unknown-key": 1,
-        "null-when-nonnullable": 2,
+        "null-when-nonnullable": 3,
+        "optional-wrong-type": 1,
         "omit-required": 2,
         "wrong-type": 2,
         "non-finite": 2
       },
       "mutationsCovered": {
         "unknown-key": 1,
-        "null-when-nonnullable": 2,
+        "null-when-nonnullable": 3,
+        "optional-wrong-type": 1,
         "omit-required": 2,
         "wrong-type": 2,
         "non-finite": 2
@@ -74088,19 +74090,21 @@
       "guardReachability": "direct",
       "mutationsExecuted": {
         "unknown-key": 1,
-        "null-when-nonnullable": 4,
+        "null-when-nonnullable": 5,
         "omit-required": 4,
         "invalid-literal": 1,
         "wrong-type": 4,
-        "non-finite": 2
+        "non-finite": 2,
+        "optional-wrong-type": 1
       },
       "mutationsCovered": {
         "unknown-key": 1,
-        "null-when-nonnullable": 4,
+        "null-when-nonnullable": 5,
         "omit-required": 4,
         "invalid-literal": 1,
         "wrong-type": 4,
-        "non-finite": 2
+        "non-finite": 2,
+        "optional-wrong-type": 1
       },
       "synthesized": true
     },
@@ -76256,14 +76260,16 @@
       "guardReachability": "direct",
       "mutationsExecuted": {
         "unknown-key": 1,
-        "null-when-nonnullable": 3,
+        "null-when-nonnullable": 4,
+        "optional-wrong-type": 1,
         "omit-required": 3,
         "wrong-type": 3,
         "non-finite": 1
       },
       "mutationsCovered": {
         "unknown-key": 1,
-        "null-when-nonnullable": 3,
+        "null-when-nonnullable": 4,
+        "optional-wrong-type": 1,
         "omit-required": 3,
         "wrong-type": 3,
         "non-finite": 1
@@ -76392,17 +76398,19 @@
       "guardReachability": "direct",
       "mutationsExecuted": {
         "unknown-key": 1,
-        "null-when-nonnullable": 2,
+        "null-when-nonnullable": 3,
         "omit-required": 2,
         "wrong-type": 2,
-        "non-finite": 2
+        "non-finite": 2,
+        "optional-wrong-type": 1
       },
       "mutationsCovered": {
         "unknown-key": 1,
-        "null-when-nonnullable": 2,
+        "null-when-nonnullable": 3,
         "omit-required": 2,
         "wrong-type": 2,
-        "non-finite": 2
+        "non-finite": 2,
+        "optional-wrong-type": 1
       },
       "synthesized": true
     },
@@ -76749,14 +76757,16 @@
       "guardReachability": "direct",
       "mutationsExecuted": {
         "unknown-key": 1,
-        "null-when-nonnullable": 3,
+        "null-when-nonnullable": 4,
+        "optional-wrong-type": 1,
         "omit-required": 3,
         "wrong-type": 3,
         "non-finite": 3
       },
       "mutationsCovered": {
         "unknown-key": 1,
-        "null-when-nonnullable": 3,
+        "null-when-nonnullable": 4,
+        "optional-wrong-type": 1,
         "omit-required": 3,
         "wrong-type": 3,
         "non-finite": 3
@@ -77273,7 +77283,8 @@
       "guardReachability": "direct",
       "mutationsExecuted": {
         "unknown-key": 1,
-        "null-when-nonnullable": 2,
+        "null-when-nonnullable": 3,
+        "optional-wrong-type": 1,
         "omit-required": 2,
         "invalid-literal": 1,
         "wrong-type": 2,
@@ -77281,7 +77292,8 @@
       },
       "mutationsCovered": {
         "unknown-key": 1,
-        "null-when-nonnullable": 2,
+        "null-when-nonnullable": 3,
+        "optional-wrong-type": 1,
         "omit-required": 2,
         "invalid-literal": 1,
         "wrong-type": 2,

@@ -29,6 +29,27 @@ const SPEC_1: ClosedRequestSpecification = {
   ],
 };
 const SPEC_2: ClosedRequestSpecification = {
+  contract: '@totalfinance/technical-analysis:{}#023af0e86e46',
+  fields: [
+    {
+      name: 'average',
+      kind: 'enum',
+      optional: true,
+      literals: ['ema', 'sma'],
+    },
+    {
+      name: 'fast',
+      kind: 'numeric',
+      safeIntegerMaximum: 1000000,
+    },
+    {
+      name: 'slow',
+      kind: 'numeric',
+      safeIntegerMaximum: 1000000,
+    },
+  ],
+};
+const SPEC_3: ClosedRequestSpecification = {
   contract: '@totalfinance/technical-analysis:{}#a1392ecece22',
   fields: [
     {
@@ -43,7 +64,7 @@ const SPEC_2: ClosedRequestSpecification = {
     },
   ],
 };
-const SPEC_3: ClosedRequestSpecification = {
+const SPEC_4: ClosedRequestSpecification = {
   contract: '@totalfinance/technical-analysis:{}#f9cd57334499',
   fields: [
     {
@@ -56,7 +77,7 @@ const SPEC_3: ClosedRequestSpecification = {
     },
   ],
 };
-const SPEC_4: ClosedRequestSpecification = {
+const SPEC_5: ClosedRequestSpecification = {
   contract: '@totalfinance/technical-analysis:{}#20a70642ac94',
   fields: [
     {
@@ -69,8 +90,8 @@ const SPEC_4: ClosedRequestSpecification = {
     },
   ],
 };
-const SPEC_5: ClosedRequestSpecification = {
-  contract: '@totalfinance/technical-analysis:{}#4815996c30e1',
+const SPEC_6: ClosedRequestSpecification = {
+  contract: '@totalfinance/technical-analysis:{}#1688cd69a4ba',
   fields: [
     {
       name: 'field',
@@ -90,9 +111,15 @@ const SPEC_5: ClosedRequestSpecification = {
       name: 'standardDeviation',
       kind: 'numeric',
     },
+    {
+      name: 'unit',
+      kind: 'enum',
+      optional: true,
+      literals: ['fraction', 'percent'],
+    },
   ],
 };
-const SPEC_6: ClosedRequestSpecification = {
+const SPEC_7: ClosedRequestSpecification = {
   contract: '@totalfinance/technical-analysis:{}#6935fa46da90',
   fields: [
     {
@@ -106,7 +133,7 @@ const SPEC_6: ClosedRequestSpecification = {
     },
   ],
 };
-const SPEC_7: ClosedRequestSpecification = {
+const SPEC_8: ClosedRequestSpecification = {
   contract: '@totalfinance/technical-analysis:{}#6101fd0c4556',
   fields: [
     {
@@ -123,7 +150,7 @@ const SPEC_7: ClosedRequestSpecification = {
     },
   ],
 };
-const SPEC_8: ClosedRequestSpecification = {
+const SPEC_9: ClosedRequestSpecification = {
   contract: '@totalfinance/technical-analysis:{}#535ef5d1b82f',
   fields: [
     {
@@ -136,7 +163,7 @@ const SPEC_8: ClosedRequestSpecification = {
     },
   ],
 };
-const SPEC_9: ClosedRequestSpecification = {
+const SPEC_10: ClosedRequestSpecification = {
   contract: '@totalfinance/technical-analysis:{}#9d460f5d8cbf',
   fields: [
     {
@@ -150,7 +177,7 @@ const SPEC_9: ClosedRequestSpecification = {
     },
   ],
 };
-const SPEC_10: ClosedRequestSpecification = {
+const SPEC_11: ClosedRequestSpecification = {
   contract: '@totalfinance/technical-analysis:{}#f49f1abb70a5',
   fields: [
     {
@@ -165,7 +192,7 @@ const SPEC_10: ClosedRequestSpecification = {
     },
   ],
 };
-const SPEC_11: ClosedRequestSpecification = {
+const SPEC_12: ClosedRequestSpecification = {
   contract: '@totalfinance/technical-analysis:{}#ef2ec58ce548',
   fields: [
     {
@@ -179,7 +206,7 @@ const SPEC_11: ClosedRequestSpecification = {
     },
   ],
 };
-const SPEC_12: ClosedRequestSpecification = {
+const SPEC_13: ClosedRequestSpecification = {
   contract: '@totalfinance/technical-analysis:{}#7aa7fd416bcb',
   fields: [
     {
@@ -199,7 +226,7 @@ const SPEC_12: ClosedRequestSpecification = {
     },
   ],
 };
-const SPEC_13: ClosedRequestSpecification = {
+const SPEC_14: ClosedRequestSpecification = {
   contract: '@totalfinance/technical-analysis:{}#98e03ba0658f',
   fields: [
     {
@@ -219,7 +246,7 @@ const SPEC_13: ClosedRequestSpecification = {
     },
   ],
 };
-const SPEC_14: ClosedRequestSpecification = {
+const SPEC_15: ClosedRequestSpecification = {
   contract: '@totalfinance/technical-analysis:{}#2ac7de8801ad',
   fields: [
     {
@@ -234,7 +261,7 @@ const SPEC_14: ClosedRequestSpecification = {
     },
   ],
 };
-const SPEC_15: ClosedRequestSpecification = {
+const SPEC_16: ClosedRequestSpecification = {
   contract: '@totalfinance/technical-analysis:{}#9ac21387e1b0',
   fields: [
     {
@@ -249,7 +276,7 @@ const SPEC_15: ClosedRequestSpecification = {
     },
   ],
 };
-const SPEC_16: ClosedRequestSpecification = {
+const SPEC_17: ClosedRequestSpecification = {
   contract: '@totalfinance/technical-analysis:{}#ceaac636c318',
   fields: [
     {
@@ -263,7 +290,7 @@ const SPEC_16: ClosedRequestSpecification = {
     },
   ],
 };
-const SPEC_17: ClosedRequestSpecification = {
+const SPEC_18: ClosedRequestSpecification = {
   contract: '@totalfinance/technical-analysis:{}#3bfcabffadde',
   fields: [
     {
@@ -276,7 +303,7 @@ const SPEC_17: ClosedRequestSpecification = {
     },
   ],
 };
-const SPEC_18: ClosedRequestSpecification = {
+const SPEC_19: ClosedRequestSpecification = {
   contract: '@totalfinance/technical-analysis:{}#614294ed6a71',
   fields: [
     {
@@ -293,7 +320,7 @@ const SPEC_18: ClosedRequestSpecification = {
     },
   ],
 };
-const SPEC_19: ClosedRequestSpecification = {
+const SPEC_20: ClosedRequestSpecification = {
   contract: '@totalfinance/technical-analysis:{}#7ef5d6b962cd',
   fields: [
     {
@@ -317,7 +344,7 @@ const SPEC_19: ClosedRequestSpecification = {
     },
   ],
 };
-const SPEC_20: ClosedRequestSpecification = {
+const SPEC_21: ClosedRequestSpecification = {
   contract: '@totalfinance/technical-analysis:{}#9a8e32e90a59',
   fields: [
     {
@@ -332,7 +359,7 @@ const SPEC_20: ClosedRequestSpecification = {
     },
   ],
 };
-const SPEC_21: ClosedRequestSpecification = {
+const SPEC_22: ClosedRequestSpecification = {
   contract: '@totalfinance/technical-analysis:{}#12d9c38d7878',
   fields: [
     {
@@ -355,7 +382,7 @@ const SPEC_21: ClosedRequestSpecification = {
     },
   ],
 };
-const SPEC_22: ClosedRequestSpecification = {
+const SPEC_23: ClosedRequestSpecification = {
   contract: '@totalfinance/technical-analysis:{}#d10acc97349c',
   fields: [
     {
@@ -373,7 +400,7 @@ const SPEC_22: ClosedRequestSpecification = {
     },
   ],
 };
-const SPEC_23: ClosedRequestSpecification = {
+const SPEC_24: ClosedRequestSpecification = {
   contract: '@totalfinance/technical-analysis:{}#129033fd5de1',
   fields: [
     {
@@ -393,7 +420,7 @@ const SPEC_23: ClosedRequestSpecification = {
     },
   ],
 };
-const SPEC_24: ClosedRequestSpecification = {
+const SPEC_25: ClosedRequestSpecification = {
   contract: '@totalfinance/technical-analysis:{}#d1eabb2fd7db',
   fields: [
     {
@@ -408,7 +435,7 @@ const SPEC_24: ClosedRequestSpecification = {
     },
   ],
 };
-const SPEC_25: ClosedRequestSpecification = {
+const SPEC_26: ClosedRequestSpecification = {
   contract: '@totalfinance/technical-analysis:{}#10223a75b5dd',
   fields: [
     {
@@ -427,7 +454,7 @@ const SPEC_25: ClosedRequestSpecification = {
     },
   ],
 };
-const SPEC_26: ClosedRequestSpecification = {
+const SPEC_27: ClosedRequestSpecification = {
   contract: '@totalfinance/technical-analysis:{}#eda632de2f15',
   fields: [
     {
@@ -447,7 +474,7 @@ const SPEC_26: ClosedRequestSpecification = {
     },
   ],
 };
-const SPEC_27: ClosedRequestSpecification = {
+const SPEC_28: ClosedRequestSpecification = {
   contract: '@totalfinance/technical-analysis:{}#c5248c617e91',
   fields: [
     {
@@ -467,9 +494,15 @@ const SPEC_27: ClosedRequestSpecification = {
     },
   ],
 };
-const SPEC_28: ClosedRequestSpecification = {
-  contract: '@totalfinance/technical-analysis:{}#7d5a45cfdb50',
+const SPEC_29: ClosedRequestSpecification = {
+  contract: '@totalfinance/technical-analysis:{}#6a843381b4f2',
   fields: [
+    {
+      name: 'forecastOrigin',
+      kind: 'enum',
+      optional: true,
+      literals: ['currentBar', 'priorBar'],
+    },
     {
       name: 'kind',
       kind: 'string',
@@ -485,8 +518,8 @@ const SPEC_28: ClosedRequestSpecification = {
     },
   ],
 };
-const SPEC_29: ClosedRequestSpecification = {
-  contract: '@totalfinance/technical-analysis:{}#0f245d591ae7',
+const SPEC_30: ClosedRequestSpecification = {
+  contract: '@totalfinance/technical-analysis:{}#fb566f41c92d',
   fields: [
     {
       name: 'fastLimit',
@@ -496,9 +529,15 @@ const SPEC_29: ClosedRequestSpecification = {
       name: 'slowLimit',
       kind: 'numeric',
     },
+    {
+      name: 'source',
+      kind: 'enum',
+      optional: true,
+      literals: ['close', 'median'],
+    },
   ],
 };
-const SPEC_30: ClosedRequestSpecification = {
+const SPEC_31: ClosedRequestSpecification = {
   contract: '@totalfinance/technical-analysis:{}#449bae647415',
   fields: [
     {
@@ -511,7 +550,7 @@ const SPEC_30: ClosedRequestSpecification = {
     },
   ],
 };
-const SPEC_31: ClosedRequestSpecification = {
+const SPEC_32: ClosedRequestSpecification = {
   contract: '@totalfinance/technical-analysis:{}#d216e26c21bd',
   fields: [
     {
@@ -534,7 +573,33 @@ const SPEC_31: ClosedRequestSpecification = {
     },
   ],
 };
-const SPEC_32: ClosedRequestSpecification = {
+const SPEC_33: ClosedRequestSpecification = {
+  contract: '@totalfinance/technical-analysis:{}#8ab70c5356bf',
+  fields: [
+    {
+      name: 'average',
+      kind: 'enum',
+      optional: true,
+      literals: ['ema', 'sma'],
+    },
+    {
+      name: 'fast',
+      kind: 'numeric',
+      safeIntegerMaximum: 1000000,
+    },
+    {
+      name: 'signal',
+      kind: 'numeric',
+      safeIntegerMaximum: 1000000,
+    },
+    {
+      name: 'slow',
+      kind: 'numeric',
+      safeIntegerMaximum: 1000000,
+    },
+  ],
+};
+const SPEC_34: ClosedRequestSpecification = {
   contract: '@totalfinance/technical-analysis:{}#342817165d70',
   fields: [
     {
@@ -571,7 +636,7 @@ const SPEC_32: ClosedRequestSpecification = {
     },
   ],
 };
-const SPEC_33: ClosedRequestSpecification = {
+const SPEC_35: ClosedRequestSpecification = {
   contract: '@totalfinance/technical-analysis:{}#5a4ba5314d19',
   fields: [
     {
@@ -584,7 +649,7 @@ const SPEC_33: ClosedRequestSpecification = {
     },
   ],
 };
-const SPEC_34: ClosedRequestSpecification = {
+const SPEC_36: ClosedRequestSpecification = {
   contract: '@totalfinance/technical-analysis:{}#426b23a9bd06',
   fields: [
     {
@@ -603,7 +668,7 @@ const SPEC_34: ClosedRequestSpecification = {
     },
   ],
 };
-const SPEC_35: ClosedRequestSpecification = {
+const SPEC_37: ClosedRequestSpecification = {
   contract: '@totalfinance/technical-analysis:{}#afa4cc00d261',
   fields: [
     {
@@ -618,7 +683,7 @@ const SPEC_35: ClosedRequestSpecification = {
     },
   ],
 };
-const SPEC_36: ClosedRequestSpecification = {
+const SPEC_38: ClosedRequestSpecification = {
   contract: '@totalfinance/technical-analysis:{}#a3bd32500aa6',
   fields: [
     {
@@ -640,7 +705,7 @@ const SPEC_36: ClosedRequestSpecification = {
     },
   ],
 };
-const SPEC_37: ClosedRequestSpecification = {
+const SPEC_39: ClosedRequestSpecification = {
   contract: '@totalfinance/technical-analysis:{}#ded56b61e891',
   fields: [
     {
@@ -655,9 +720,15 @@ const SPEC_37: ClosedRequestSpecification = {
     },
   ],
 };
-const SPEC_38: ClosedRequestSpecification = {
-  contract: '@totalfinance/technical-analysis:{}#c41bf973bde1',
+const SPEC_40: ClosedRequestSpecification = {
+  contract: '@totalfinance/technical-analysis:{}#cdf31fa42f37',
   fields: [
+    {
+      name: 'indexBasis',
+      kind: 'enum',
+      optional: true,
+      literals: ['barsAgo', 'position'],
+    },
     {
       name: 'mode',
       kind: 'enum',
@@ -670,7 +741,7 @@ const SPEC_38: ClosedRequestSpecification = {
     },
   ],
 };
-const SPEC_39: ClosedRequestSpecification = {
+const SPEC_41: ClosedRequestSpecification = {
   contract: '@totalfinance/technical-analysis:{}#20f6dc1ec70c',
   fields: [
     {
@@ -684,7 +755,7 @@ const SPEC_39: ClosedRequestSpecification = {
     },
   ],
 };
-const SPEC_40: ClosedRequestSpecification = {
+const SPEC_42: ClosedRequestSpecification = {
   contract: '@totalfinance/technical-analysis:{}#58af681e7f53',
   fields: [
     {
@@ -699,7 +770,7 @@ const SPEC_40: ClosedRequestSpecification = {
     },
   ],
 };
-const SPEC_41: ClosedRequestSpecification = {
+const SPEC_43: ClosedRequestSpecification = {
   contract: '@totalfinance/technical-analysis:{}#134a6a852508',
   fields: [
     {
@@ -719,7 +790,7 @@ const SPEC_41: ClosedRequestSpecification = {
     },
   ],
 };
-const SPEC_42: ClosedRequestSpecification = {
+const SPEC_44: ClosedRequestSpecification = {
   contract: '@totalfinance/technical-analysis:{}#edb87e73940c',
   fields: [
     {
@@ -732,7 +803,7 @@ const SPEC_42: ClosedRequestSpecification = {
     },
   ],
 };
-const SPEC_43: ClosedRequestSpecification = {
+const SPEC_45: ClosedRequestSpecification = {
   contract: '@totalfinance/technical-analysis:{}#fcd03821f99b',
   fields: [
     {
@@ -752,7 +823,7 @@ const SPEC_43: ClosedRequestSpecification = {
     },
   ],
 };
-const SPEC_44: ClosedRequestSpecification = {
+const SPEC_46: ClosedRequestSpecification = {
   contract: '@totalfinance/technical-analysis:{}#5add3ecb5044',
   fields: [
     {
@@ -771,7 +842,7 @@ const SPEC_44: ClosedRequestSpecification = {
     },
   ],
 };
-const SPEC_45: ClosedRequestSpecification = {
+const SPEC_47: ClosedRequestSpecification = {
   contract: '@totalfinance/technical-analysis:{}#fb5c4bb02de9',
   fields: [
     {
@@ -802,7 +873,7 @@ const SPEC_45: ClosedRequestSpecification = {
     },
   ],
 };
-const SPEC_46: ClosedRequestSpecification = {
+const SPEC_48: ClosedRequestSpecification = {
   contract: '@totalfinance/technical-analysis:{}#af71a70973b6',
   fields: [
     {
@@ -825,7 +896,7 @@ const SPEC_46: ClosedRequestSpecification = {
     },
   ],
 };
-const SPEC_47: ClosedRequestSpecification = {
+const SPEC_49: ClosedRequestSpecification = {
   contract: '@totalfinance/technical-analysis:{}#b13490f98c10',
   fields: [
     {
@@ -850,7 +921,7 @@ const SPEC_47: ClosedRequestSpecification = {
     },
   ],
 };
-const SPEC_48: ClosedRequestSpecification = {
+const SPEC_50: ClosedRequestSpecification = {
   contract: '@totalfinance/technical-analysis:{}#57e73fab2ad4',
   fields: [
     {
@@ -871,7 +942,7 @@ const SPEC_48: ClosedRequestSpecification = {
     },
   ],
 };
-const SPEC_49: ClosedRequestSpecification = {
+const SPEC_51: ClosedRequestSpecification = {
   contract: '@totalfinance/technical-analysis:{}#58a676f7011a',
   fields: [
     {
@@ -885,7 +956,7 @@ const SPEC_49: ClosedRequestSpecification = {
     },
   ],
 };
-const SPEC_50: ClosedRequestSpecification = {
+const SPEC_52: ClosedRequestSpecification = {
   contract: '@totalfinance/technical-analysis:{}#9c4114689201',
   fields: [
     {
@@ -905,7 +976,7 @@ const SPEC_50: ClosedRequestSpecification = {
     },
   ],
 };
-const SPEC_51: ClosedRequestSpecification = {
+const SPEC_53: ClosedRequestSpecification = {
   contract: '@totalfinance/technical-analysis:{}#30463ac9f0a9',
   fields: [
     {
@@ -918,7 +989,7 @@ const SPEC_51: ClosedRequestSpecification = {
     },
   ],
 };
-const SPEC_52: ClosedRequestSpecification = {
+const SPEC_54: ClosedRequestSpecification = {
   contract: '@totalfinance/technical-analysis:{}#0e51fad76c3a',
   fields: [
     {
@@ -941,7 +1012,7 @@ const SPEC_52: ClosedRequestSpecification = {
     },
   ],
 };
-const SPEC_53: ClosedRequestSpecification = {
+const SPEC_55: ClosedRequestSpecification = {
   contract: '@totalfinance/technical-analysis:{}#1905f06692c1',
   fields: [
     {
@@ -956,7 +1027,7 @@ const SPEC_53: ClosedRequestSpecification = {
     },
   ],
 };
-const SPEC_54: ClosedRequestSpecification = {
+const SPEC_56: ClosedRequestSpecification = {
   contract: '@totalfinance/technical-analysis:{}#6796606a1170',
   fields: [
     {
@@ -969,7 +1040,7 @@ const SPEC_54: ClosedRequestSpecification = {
     },
   ],
 };
-const SPEC_55: ClosedRequestSpecification = {
+const SPEC_57: ClosedRequestSpecification = {
   contract: '@totalfinance/technical-analysis:{}#cc0f86a6ef64',
   fields: [
     {
@@ -986,70 +1057,70 @@ const SPEC_55: ClosedRequestSpecification = {
 export const VALIDATION_SPECS: Readonly<Record<string, ClosedRequestSpecification>> = {
   'AlmaStream.constructor#0': SPEC_1,
   'ApoStream.constructor#0': SPEC_2,
-  'AwesomeStream.constructor#0': SPEC_2,
-  'BarAggregator.constructor#0': SPEC_3,
-  'BinaryMathStream.constructor#0': SPEC_4,
-  'BollingerBandFieldStream.constructor#0': SPEC_5,
-  'BollingerStream.constructor#0': SPEC_6,
-  'CandleStream.constructor#0': SPEC_7,
-  'CandleView.constructor#0': SPEC_8,
-  'CandleZStream.constructor#0': SPEC_9,
-  'ChaikinOscStream.constructor#0': SPEC_2,
-  'ChaikinVolatilityStream.constructor#0': SPEC_10,
-  'ChandelierStream.constructor#0': SPEC_11,
-  'ConnorsRsiStream.constructor#0': SPEC_12,
-  'CoppockStream.constructor#0': SPEC_13,
-  'CrossPairStream.constructor#0': SPEC_14,
-  'EbswStream.constructor#0': SPEC_15,
-  'EomStream.constructor#0': SPEC_16,
-  'HistoricalVolatilityStream.constructor#0': SPEC_16,
-  'HtScalarStream.constructor#0': SPEC_17,
-  'HwmaStream.constructor#0': SPEC_18,
-  'IchimokuStream.constructor#0': SPEC_19,
-  'InertiaStream.constructor#0': SPEC_20,
-  'InformationBarAggregator.constructor#0': SPEC_21,
-  'JmaStream.constructor#0': SPEC_22,
-  'KamaStream.constructor#0': SPEC_23,
-  'KdjStream.constructor#0': SPEC_24,
-  'KeltnerStream.constructor#0': SPEC_25,
-  'KlingerStream.constructor#0': SPEC_26,
-  'KstStream.constructor#0': SPEC_27,
-  'LinregOscStream.constructor#0': SPEC_28,
-  'MacdStream.constructor#0': SPEC_26,
-  'MamaStream.constructor#0': SPEC_29,
-  'MapBarStream.constructor#0': SPEC_30,
-  'MomentStream.constructor#0': SPEC_31,
-  'PpoStream.constructor#0': SPEC_26,
-  'PsarExtStream.constructor#0': SPEC_32,
-  'PsarStream.constructor#0': SPEC_33,
-  'PvoStream.constructor#0': SPEC_26,
-  'QqeStream.constructor#0': SPEC_34,
-  'RainbowMovingAverageStream.constructor#0': SPEC_35,
-  'RangeVolatilityStream.constructor#0': SPEC_36,
-  'RealizedVolatilityStream.constructor#0': SPEC_16,
-  'RocStream.constructor#0': SPEC_37,
-  'RollStream.constructor#0': SPEC_38,
-  'RollingAnchoredVwapStream.constructor#0': SPEC_39,
-  'RollingVolatilityStream.constructor#0': SPEC_16,
-  'RviStream.constructor#0': SPEC_40,
-  'SchaffTrendCycleStream.constructor#0': SPEC_41,
-  'SignalContext.constructor#0': SPEC_42,
-  'SmiErgodicStream.constructor#0': SPEC_43,
-  'SqueezeCore.constructor#0': SPEC_44,
-  'SqueezeProStream.constructor#0': SPEC_45,
-  'SqueezeStream.constructor#0': SPEC_46,
-  'StochRsiStream.constructor#0': SPEC_47,
-  'StochasticStream.constructor#0': SPEC_48,
-  'SupertrendStream.constructor#0': SPEC_11,
-  'T3Stream.constructor#0': SPEC_49,
-  'TrixHistogramStream.constructor#0': SPEC_24,
-  'TsiStream.constructor#0': SPEC_43,
-  'UltimateStream.constructor#0': SPEC_50,
-  'UnaryMathStream.constructor#0': SPEC_51,
-  'VfiStream.constructor#0': SPEC_52,
-  'VidyaStream.constructor#0': SPEC_53,
-  'VolumeIndexStream.constructor#0': SPEC_54,
-  'VolumeWeightedMacdStream.constructor#0': SPEC_26,
-  'WeightedMovingAverageStream.constructor#0': SPEC_55,
-  'YangZhangStream.constructor#0': SPEC_16,
+  'AwesomeStream.constructor#0': SPEC_3,
+  'BarAggregator.constructor#0': SPEC_4,
+  'BinaryMathStream.constructor#0': SPEC_5,
+  'BollingerBandFieldStream.constructor#0': SPEC_6,
+  'BollingerStream.constructor#0': SPEC_7,
+  'CandleStream.constructor#0': SPEC_8,
+  'CandleView.constructor#0': SPEC_9,
+  'CandleZStream.constructor#0': SPEC_10,
+  'ChaikinOscStream.constructor#0': SPEC_3,
+  'ChaikinVolatilityStream.constructor#0': SPEC_11,
+  'ChandelierStream.constructor#0': SPEC_12,
+  'ConnorsRsiStream.constructor#0': SPEC_13,
+  'CoppockStream.constructor#0': SPEC_14,
+  'CrossPairStream.constructor#0': SPEC_15,
+  'EbswStream.constructor#0': SPEC_16,
+  'EomStream.constructor#0': SPEC_17,
+  'HistoricalVolatilityStream.constructor#0': SPEC_17,
+  'HtScalarStream.constructor#0': SPEC_18,
+  'HwmaStream.constructor#0': SPEC_19,
+  'IchimokuStream.constructor#0': SPEC_20,
+  'InertiaStream.constructor#0': SPEC_21,
+  'InformationBarAggregator.constructor#0': SPEC_22,
+  'JmaStream.constructor#0': SPEC_23,
+  'KamaStream.constructor#0': SPEC_24,
+  'KdjStream.constructor#0': SPEC_25,
+  'KeltnerStream.constructor#0': SPEC_26,
+  'KlingerStream.constructor#0': SPEC_27,
+  'KstStream.constructor#0': SPEC_28,
+  'LinregOscStream.constructor#0': SPEC_29,
+  'MacdStream.constructor#0': SPEC_27,
+  'MamaStream.constructor#0': SPEC_30,
+  'MapBarStream.constructor#0': SPEC_31,
+  'MomentStream.constructor#0': SPEC_32,
+  'PpoStream.constructor#0': SPEC_33,
+  'PsarExtStream.constructor#0': SPEC_34,
+  'PsarStream.constructor#0': SPEC_35,
+  'PvoStream.constructor#0': SPEC_27,
+  'QqeStream.constructor#0': SPEC_36,
+  'RainbowMovingAverageStream.constructor#0': SPEC_37,
+  'RangeVolatilityStream.constructor#0': SPEC_38,
+  'RealizedVolatilityStream.constructor#0': SPEC_17,
+  'RocStream.constructor#0': SPEC_39,
+  'RollStream.constructor#0': SPEC_40,
+  'RollingAnchoredVwapStream.constructor#0': SPEC_41,
+  'RollingVolatilityStream.constructor#0': SPEC_17,
+  'RviStream.constructor#0': SPEC_42,
+  'SchaffTrendCycleStream.constructor#0': SPEC_43,
+  'SignalContext.constructor#0': SPEC_44,
+  'SmiErgodicStream.constructor#0': SPEC_45,
+  'SqueezeCore.constructor#0': SPEC_46,
+  'SqueezeProStream.constructor#0': SPEC_47,
+  'SqueezeStream.constructor#0': SPEC_48,
+  'StochRsiStream.constructor#0': SPEC_49,
+  'StochasticStream.constructor#0': SPEC_50,
+  'SupertrendStream.constructor#0': SPEC_12,
+  'T3Stream.constructor#0': SPEC_51,
+  'TrixHistogramStream.constructor#0': SPEC_25,
+  'TsiStream.constructor#0': SPEC_45,
+  'UltimateStream.constructor#0': SPEC_52,
+  'UnaryMathStream.constructor#0': SPEC_53,
+  'VfiStream.constructor#0': SPEC_54,
+  'VidyaStream.constructor#0': SPEC_55,
+  'VolumeIndexStream.constructor#0': SPEC_56,
+  'VolumeWeightedMacdStream.constructor#0': SPEC_27,
+  'WeightedMovingAverageStream.constructor#0': SPEC_57,
+  'YangZhangStream.constructor#0': SPEC_17,
 };

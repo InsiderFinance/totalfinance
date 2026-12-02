@@ -104,12 +104,14 @@ class LinregOscStream implements IndicatorStream<number, number> {
   value: number | null = null;
   private readonly kind: string;
   private readonly reference: LinregReference;
-  constructor(
-    parameters: { period: number; kind: string; useForecast: boolean },
-    forecastOrigin: ForecastOrigin = 'currentBar',
-  ) {
+  constructor(parameters: {
+    period: number;
+    kind: string;
+    useForecast: boolean;
+    forecastOrigin?: ForecastOrigin;
+  }) {
     requireStreamParameters('LinregOscStream.constructor#0', 'LinregOscStream', parameters);
-    const { period, kind, useForecast } = parameters;
+    const { period, kind, useForecast, forecastOrigin = 'currentBar' } = parameters;
     this.kind = kind;
     this.reference = useForecast ? forecastOrigin : 'regressionValue';
 
@@ -147,7 +149,7 @@ class LinregOscStream implements IndicatorStream<number, number> {
         useForecast && state.has('forecastOrigin')
           ? state.literal<ForecastOrigin>('forecastOrigin', FORECAST_ORIGINS)
           : 'currentBar';
-      const x = new LinregOscStream({ period: 1, kind, useForecast }, origin);
+      const x = new LinregOscStream({ period: 1, kind, useForecast, forecastOrigin: origin });
       x.lin = LinregStream.fromJSON(state.child('lin'));
       if (x.reference === 'priorBar') x.pendingForecast = state.numberOrNull('pendingForecast');
       x.value = state.cached<number>('value');
@@ -178,19 +180,17 @@ export const cfo = withBuiltinMetadata(
 export const forecastOscillator = withBuiltinMetadata(
   makeIndicator<ForecastOscillatorParameters, number, number>(
     (p) =>
-      new LinregOscStream(
-        {
-          period: requirePeriod(p.period ?? 14, 'forecastOscillator'),
-          kind: 'forecastOscillator',
-          useForecast: true,
-        },
-        requireOneOf(
+      new LinregOscStream({
+        period: requirePeriod(p.period ?? 14, 'forecastOscillator'),
+        kind: 'forecastOscillator',
+        useForecast: true,
+        forecastOrigin: requireOneOf(
           p.forecastOrigin ?? 'currentBar',
           FORECAST_ORIGINS,
           'forecastOscillator',
           'forecastOrigin',
         ),
-      ),
+      }),
     LinregOscStream.restore('forecastOscillator', true),
     nan,
   ),

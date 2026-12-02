@@ -51,7 +51,7 @@
 > measured (R7/R12), and MCP contracts are canonical JSON Schema rather than field names (R8)) — but
 > those were different conditions, and clearing them is not this claim.
 >
-> Measured, from `public-enforcement.json`: **enforced 2,640 · partial 2,800 · defective 0 · unmeasured 186** of 5,626 candidates. Every unmeasured path carries a reason — `baseline-rejected` 56
+> Measured, from `public-enforcement.json`: **enforced 2,641 · partial 2,802 · defective 0 · unmeasured 186** of 5,629 candidates. Every unmeasured path carries a reason — `baseline-rejected` 56
 > `no-input` 48 `external-callback-contract` 52 `callback-input-required` 4
 > `async-result-unobserved` 6 `incomplete-baseline` 20
 > — and each reason is documented with what it
@@ -190,8 +190,8 @@ method bag. An unconstrained callback result such as `Array<any>` gets the one u
 structural baseline, `[]`; this restored direct measurement of `register` instead of hiding a
 process-global defective boundary behind `callback-input-required`.
 
-The generated surface is now **8,177 public paths / 2,769 implementations / 1,664 input contracts /
-2,032 result contracts / 387 validator identities**. The measured population is **5,626** records.
+The generated surface is now **8,177 public paths / 2,770 implementations / 1,664 input contracts /
+2,034 result contracts / 387 validator identities**. The measured population is **5,626** records.
 The exact residual branch list shrank by four: three recursive `register` mismatches disappeared and
 the MCP safe-parse projection stopped masquerading as a caller-selectable branch. Every remaining
 entry is still an exact built-versus-named identity and fails both when a new mismatch appears and
@@ -1149,11 +1149,11 @@ resolved it. `summary.mutationsExecuted` now reports what the harness actually R
 | mutation                | executed | covered |
 | ----------------------- | -------: | ------: |
 | `omit-required`         |   13,716 |  34,980 |
-| `wrong-type`            |   17,428 |  44,576 |
+| `wrong-type`            |   17,437 |  44,609 |
 | `non-finite`            |    9,642 |  25,140 |
-| `invalid-literal`       |    2,022 |   5,184 |
-| `unknown-key`           |    2,862 |   6,814 |
-| `null-when-nonnullable` |   27,152 |  68,390 |
+| `invalid-literal`       |    2,030 |   5,214 |
+| `unknown-key`           |    2,864 |   6,817 |
+| `null-when-nonnullable` |   27,186 |  68,476 |
 
 **EXECUTED and COVERED are different facts, and the table this replaces mixed them.** `executed` is
 what physically ran; `covered` is what a path may claim, directly or attributed from an alias twin.
@@ -1367,13 +1367,13 @@ or a rationale for an API decision.
 
 ### 3B.0 — Post-Wave-6 baseline and inventory design
 
-- [x] Verify Phase 3B.N is closed: 45,335 naming identities, 0 unresolved, gated in CI; the packed
+- [x] Verify Phase 3B.N is closed: 45,590 naming identities, 0 unresolved, gated in CI; the packed
       consumer proves the final package/MCP names and every removed alias has executable evidence.
 - [x] Build every public declaration and regenerate runtime/signature manifests after all Wave 6
       and naming-normalization checkboxes are closed.
 - [x] Generate the initial contract-identity graph and report path, implementation, input-contract,
       result-contract, and validator counts separately — `tools/manifest/contract-inventory.ts` →
-      `public-contracts.json`: 8,177 paths / 2,769 implementations / 1,664 input
+      `public-contracts.json`: 8,184 paths / 2,769 implementations / 1,676 input
       contracts / 2,032 result contracts / 387 validator identities (refreshed for PL6's named
       price-level helpers, after the 2026-08-02
       defect-fix wave, which added validators and two fixed-income deep entrypoints, again after

@@ -1,11 +1,11 @@
 {
   "version": 1,
   "summary": {
-    "identities": 45603,
+    "identities": 45590,
     "unresolved": 0,
     "byDisposition": {
-      "canonical-term": 4175,
-      "explicit": 41266,
+      "canonical-term": 4171,
+      "explicit": 41257,
       "opaque-state": 3,
       "scoped-symbol": 159
     },
@@ -13,13 +13,13 @@
       "code-string": 299,
       "enum-member": 299,
       "export": 7771,
-      "field": 24035,
-      "literal-value": 5260,
+      "field": 24043,
+      "literal-value": 5246,
       "mcp-field": 1564,
       "mcp-tool": 57,
       "method": 1805,
       "package": 25,
-      "parameter": 4293,
+      "parameter": 4286,
       "subpath": 195
     },
     "byPackage": {
@@ -43,7 +43,7 @@
       "@totalfinance/scenarios": 1375,
       "@totalfinance/strategy": 1751,
       "@totalfinance/structure": 1132,
-      "@totalfinance/technical-analysis": 5864,
+      "@totalfinance/technical-analysis": 5851,
       "@totalfinance/valuation": 1492,
       "@totalfinance/volatility": 2866,
       "@totalfinance/workflows": 2717,
@@ -218616,6 +218616,13 @@
       "disposition": "explicit"
     },
     {
+      "id": "@totalfinance/technical-analysis|field|ApoStream.constructor.average",
+      "name": "average",
+      "kind": "field",
+      "position": "request",
+      "disposition": "explicit"
+    },
+    {
       "id": "@totalfinance/technical-analysis|field|ApoStream.constructor.fast",
       "name": "fast",
       "kind": "field",
@@ -219314,6 +219321,13 @@
     {
       "id": "@totalfinance/technical-analysis|field|BollingerBandFieldStream.constructor.standardDeviation",
       "name": "standardDeviation",
+      "kind": "field",
+      "position": "request",
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/technical-analysis|field|BollingerBandFieldStream.constructor.unit",
+      "name": "unit",
       "kind": "field",
       "position": "request",
       "disposition": "explicit"
@@ -225910,6 +225924,13 @@
       "disposition": "explicit"
     },
     {
+      "id": "@totalfinance/technical-analysis|field|LinregOscStream.constructor.forecastOrigin",
+      "name": "forecastOrigin",
+      "kind": "field",
+      "position": "request",
+      "disposition": "explicit"
+    },
+    {
       "id": "@totalfinance/technical-analysis|field|LinregOscStream.constructor.kind",
       "name": "kind",
       "kind": "field",
@@ -226488,6 +226509,13 @@
       "disposition": "explicit"
     },
     {
+      "id": "@totalfinance/technical-analysis|field|MamaStream.constructor.source",
+      "name": "source",
+      "kind": "field",
+      "position": "request",
+      "disposition": "explicit"
+    },
+    {
       "id": "@totalfinance/technical-analysis|field|MamaStream.value",
       "name": "value",
       "kind": "field",
@@ -226780,6 +226808,20 @@
       "name": "minIndex",
       "kind": "field",
       "position": "result",
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/technical-analysis|field|MinMaxIndexStream.constructor.indexBasis",
+      "name": "indexBasis",
+      "kind": "field",
+      "position": "request",
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/technical-analysis|field|MinMaxIndexStream.constructor.period",
+      "name": "period",
+      "kind": "field",
+      "position": "request",
       "disposition": "explicit"
     },
     {
@@ -227833,6 +227875,13 @@
       "name": "signal",
       "kind": "field",
       "position": "result",
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/technical-analysis|field|PpoStream.constructor.average",
+      "name": "average",
+      "kind": "field",
+      "position": "request",
       "disposition": "explicit"
     },
     {
@@ -229888,6 +229937,13 @@
       "name": "value",
       "kind": "field",
       "position": "artifact",
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/technical-analysis|field|RollStream.constructor.indexBasis",
+      "name": "indexBasis",
+      "kind": "field",
+      "position": "request",
       "disposition": "explicit"
     },
     {
@@ -235097,22 +235153,6 @@
       "disposition": "explicit"
     },
     {
-      "id": "@totalfinance/technical-analysis|literal-value|ApoStream.constructor:ema",
-      "name": "ema",
-      "kind": "literal-value",
-      "position": "serialized",
-      "disposition": "canonical-term",
-      "policy": "Dominant indicator identity."
-    },
-    {
-      "id": "@totalfinance/technical-analysis|literal-value|ApoStream.constructor:sma",
-      "name": "sma",
-      "kind": "literal-value",
-      "position": "serialized",
-      "disposition": "canonical-term",
-      "policy": "Dominant indicator identity."
-    },
-    {
       "id": "@totalfinance/technical-analysis|literal-value|Assumptions.expiryConvention:explicit-instant",
       "name": "explicit-instant",
       "kind": "literal-value",
@@ -235135,20 +235175,6 @@
     },
     {
       "id": "@totalfinance/technical-analysis|literal-value|BandWidthUnit:percent",
-      "name": "percent",
-      "kind": "literal-value",
-      "position": "serialized",
-      "disposition": "explicit"
-    },
-    {
-      "id": "@totalfinance/technical-analysis|literal-value|BollingerBandFieldStream.constructor:fraction",
-      "name": "fraction",
-      "kind": "literal-value",
-      "position": "serialized",
-      "disposition": "explicit"
-    },
-    {
-      "id": "@totalfinance/technical-analysis|literal-value|BollingerBandFieldStream.constructor:percent",
       "name": "percent",
       "kind": "literal-value",
       "position": "serialized",
@@ -236550,20 +236576,6 @@
       "policy": "Lower Low — market-structure swing label."
     },
     {
-      "id": "@totalfinance/technical-analysis|literal-value|LinregOscStream.constructor:currentBar",
-      "name": "currentBar",
-      "kind": "literal-value",
-      "position": "serialized",
-      "disposition": "explicit"
-    },
-    {
-      "id": "@totalfinance/technical-analysis|literal-value|LinregOscStream.constructor:priorBar",
-      "name": "priorBar",
-      "kind": "literal-value",
-      "position": "serialized",
-      "disposition": "explicit"
-    },
-    {
       "id": "@totalfinance/technical-analysis|literal-value|listIndicators(category):candlestick",
       "name": "candlestick",
       "kind": "literal-value",
@@ -236664,34 +236676,6 @@
     {
       "id": "@totalfinance/technical-analysis|literal-value|MamaSource:median",
       "name": "median",
-      "kind": "literal-value",
-      "position": "serialized",
-      "disposition": "explicit"
-    },
-    {
-      "id": "@totalfinance/technical-analysis|literal-value|MamaStream.constructor:close",
-      "name": "close",
-      "kind": "literal-value",
-      "position": "serialized",
-      "disposition": "explicit"
-    },
-    {
-      "id": "@totalfinance/technical-analysis|literal-value|MamaStream.constructor:median",
-      "name": "median",
-      "kind": "literal-value",
-      "position": "serialized",
-      "disposition": "explicit"
-    },
-    {
-      "id": "@totalfinance/technical-analysis|literal-value|MinMaxIndexStream.constructor:barsAgo",
-      "name": "barsAgo",
-      "kind": "literal-value",
-      "position": "serialized",
-      "disposition": "explicit"
-    },
-    {
-      "id": "@totalfinance/technical-analysis|literal-value|MinMaxIndexStream.constructor:position",
-      "name": "position",
       "kind": "literal-value",
       "position": "serialized",
       "disposition": "explicit"
@@ -236994,22 +236978,6 @@
       "position": "serialized",
       "disposition": "scoped-symbol",
       "policy": "Point & Figure column notation: an `X` column is rising, an `O` column falling (Cohen). The chart type is these two letters."
-    },
-    {
-      "id": "@totalfinance/technical-analysis|literal-value|PpoStream.constructor:ema",
-      "name": "ema",
-      "kind": "literal-value",
-      "position": "serialized",
-      "disposition": "canonical-term",
-      "policy": "Dominant indicator identity."
-    },
-    {
-      "id": "@totalfinance/technical-analysis|literal-value|PpoStream.constructor:sma",
-      "name": "sma",
-      "kind": "literal-value",
-      "position": "serialized",
-      "disposition": "canonical-term",
-      "policy": "Dominant indicator identity."
     },
     {
       "id": "@totalfinance/technical-analysis|literal-value|priceAction.pivots(method):camarilla",
@@ -237340,20 +237308,6 @@
     {
       "id": "@totalfinance/technical-analysis|literal-value|RollMode:sum",
       "name": "sum",
-      "kind": "literal-value",
-      "position": "serialized",
-      "disposition": "explicit"
-    },
-    {
-      "id": "@totalfinance/technical-analysis|literal-value|RollStream.constructor:barsAgo",
-      "name": "barsAgo",
-      "kind": "literal-value",
-      "position": "serialized",
-      "disposition": "explicit"
-    },
-    {
-      "id": "@totalfinance/technical-analysis|literal-value|RollStream.constructor:position",
-      "name": "position",
       "kind": "literal-value",
       "position": "serialized",
       "disposition": "explicit"
@@ -242988,13 +242942,6 @@
       "disposition": "explicit"
     },
     {
-      "id": "@totalfinance/technical-analysis|parameter|ApoStream.constructor(average)",
-      "name": "average",
-      "kind": "parameter",
-      "position": "signature",
-      "disposition": "explicit"
-    },
-    {
       "id": "@totalfinance/technical-analysis|parameter|ApoStream.constructor(parameters)",
       "name": "parameters",
       "kind": "parameter",
@@ -243545,13 +243492,6 @@
     {
       "id": "@totalfinance/technical-analysis|parameter|BollingerBandFieldStream.constructor(parameters)",
       "name": "parameters",
-      "kind": "parameter",
-      "position": "signature",
-      "disposition": "explicit"
-    },
-    {
-      "id": "@totalfinance/technical-analysis|parameter|BollingerBandFieldStream.constructor(unit)",
-      "name": "unit",
       "kind": "parameter",
       "position": "signature",
       "disposition": "explicit"
@@ -247577,13 +247517,6 @@
       "disposition": "explicit"
     },
     {
-      "id": "@totalfinance/technical-analysis|parameter|LinregOscStream.constructor(forecastOrigin)",
-      "name": "forecastOrigin",
-      "kind": "parameter",
-      "position": "signature",
-      "disposition": "explicit"
-    },
-    {
       "id": "@totalfinance/technical-analysis|parameter|LinregOscStream.constructor(parameters)",
       "name": "parameters",
       "kind": "parameter",
@@ -247956,13 +247889,6 @@
       "disposition": "explicit"
     },
     {
-      "id": "@totalfinance/technical-analysis|parameter|MamaStream.constructor(source)",
-      "name": "source",
-      "kind": "parameter",
-      "position": "signature",
-      "disposition": "explicit"
-    },
-    {
       "id": "@totalfinance/technical-analysis|parameter|MamaStream.fromJSON(snapshot)",
       "name": "snapshot",
       "kind": "parameter",
@@ -248222,15 +248148,8 @@
       "disposition": "explicit"
     },
     {
-      "id": "@totalfinance/technical-analysis|parameter|MinMaxIndexStream.constructor(indexBasis)",
-      "name": "indexBasis",
-      "kind": "parameter",
-      "position": "signature",
-      "disposition": "explicit"
-    },
-    {
-      "id": "@totalfinance/technical-analysis|parameter|MinMaxIndexStream.constructor(period)",
-      "name": "period",
+      "id": "@totalfinance/technical-analysis|parameter|MinMaxIndexStream.constructor(parameters)",
+      "name": "parameters",
       "kind": "parameter",
       "position": "signature",
       "disposition": "explicit"
@@ -248835,13 +248754,6 @@
     {
       "id": "@totalfinance/technical-analysis|parameter|ppo(parameters)",
       "name": "parameters",
-      "kind": "parameter",
-      "position": "signature",
-      "disposition": "explicit"
-    },
-    {
-      "id": "@totalfinance/technical-analysis|parameter|PpoStream.constructor(average)",
-      "name": "average",
       "kind": "parameter",
       "position": "signature",
       "disposition": "explicit"
@@ -250322,13 +250234,6 @@
     {
       "id": "@totalfinance/technical-analysis|parameter|RollingVwapStream.next(bar)",
       "name": "bar",
-      "kind": "parameter",
-      "position": "signature",
-      "disposition": "explicit"
-    },
-    {
-      "id": "@totalfinance/technical-analysis|parameter|RollStream.constructor(indexBasis)",
-      "name": "indexBasis",
       "kind": "parameter",
       "position": "signature",
       "disposition": "explicit"

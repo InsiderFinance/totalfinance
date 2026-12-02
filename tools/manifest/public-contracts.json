@@ -16774,7 +16774,7 @@
     "publicPaths": 8184,
     "implementations": 2770,
     "maxPathsPerImplementation": 658,
-    "inputContracts": 1674,
+    "inputContracts": 1676,
     "resultContracts": 2034,
     "validatorIdentities": 387,
     "helperQuantAnswers": 0,
@@ -435982,7 +435982,7 @@
       "package": "@totalfinance/technical-analysis",
       "implementation": "packages/technical-analysis/dist/oscillators.d.ts#ApoStream",
       "role": "artifact",
-      "grammar": "natural-positional",
+      "grammar": "object",
       "inputShape": "object-request",
       "boundaryKind": "constructor",
       "signatures": [
@@ -435990,12 +435990,20 @@
           "parameters": [
             {
               "name": "parameters",
-              "type": "{ fast: number; slow: number; }",
-              "contract": "@totalfinance/technical-analysis:{}#a1392ecece22",
+              "type": "{ average?: PriceOscillatorAverage; fast: number; slow: number; }",
+              "contract": "@totalfinance/technical-analysis:{}#023af0e86e46",
               "optional": false,
               "rest": false,
               "kind": "object",
               "fieldTree": [
+                {
+                  "name": "average",
+                  "type": "PriceOscillatorAverage",
+                  "kind": "enum",
+                  "optional": true,
+                  "nullable": false,
+                  "literals": ["ema", "sma"]
+                },
                 {
                   "name": "fast",
                   "type": "number",
@@ -436011,26 +436019,22 @@
                   "nullable": false
                 }
               ]
-            },
-            {
-              "name": "average",
-              "type": "PriceOscillatorAverage | undefined",
-              "contract": "@totalfinance/technical-analysis:PriceOscillatorAverage | undefined",
-              "literals": ["ema", "sma"],
-              "optional": true,
-              "rest": false,
-              "kind": "primitive"
             }
           ],
           "returns": "ApoStream",
           "resultContract": "@totalfinance/technical-analysis:ApoStream"
         }
       ],
-      "inputContract": "@totalfinance/technical-analysis:{}#a1392ecece22",
+      "inputContract": "@totalfinance/technical-analysis:{}#023af0e86e46",
       "resultContract": "@totalfinance/technical-analysis:ApoStream",
       "validators": ["requireStreamParameters"],
       "guardReachability": "direct",
-      "fields": ["ApoStream.constructor.fast", "ApoStream.constructor.slow", "ApoStream.value"]
+      "fields": [
+        "ApoStream.constructor.average",
+        "ApoStream.constructor.fast",
+        "ApoStream.constructor.slow",
+        "ApoStream.value"
+      ]
     },
     {
       "id": "@totalfinance/technical-analysis:ApoStream.fromJSON",
@@ -436085,6 +436089,7 @@
       "validators": ["ensureKnownKeys"],
       "guardReachability": "delegated",
       "fields": [
+        "ApoStream.constructor.average",
         "ApoStream.constructor.fast",
         "ApoStream.constructor.slow",
         "ApoStream.value",
@@ -437443,7 +437448,7 @@
       "package": "@totalfinance/technical-analysis",
       "implementation": "packages/technical-analysis/dist/volatility.d.ts#BollingerBandFieldStream",
       "role": "artifact",
-      "grammar": "natural-positional",
+      "grammar": "object",
       "inputShape": "object-request",
       "boundaryKind": "constructor",
       "signatures": [
@@ -437451,8 +437456,8 @@
           "parameters": [
             {
               "name": "parameters",
-              "type": "{ field: 'bandwidth' | 'percentB'; kind: string; period: number; standardDeviation: number; }",
-              "contract": "@totalfinance/technical-analysis:{}#4815996c30e1",
+              "type": "{ field: 'bandwidth' | 'percentB'; kind: string; period: number; standardDeviation: number; unit?: BandWidthUnit; }",
+              "contract": "@totalfinance/technical-analysis:{}#1688cd69a4ba",
               "optional": false,
               "rest": false,
               "kind": "object",
@@ -437485,24 +437490,23 @@
                   "kind": "numeric",
                   "optional": false,
                   "nullable": false
+                },
+                {
+                  "name": "unit",
+                  "type": "BandWidthUnit",
+                  "kind": "enum",
+                  "optional": true,
+                  "nullable": false,
+                  "literals": ["fraction", "percent"]
                 }
               ]
-            },
-            {
-              "name": "unit",
-              "type": "BandWidthUnit | undefined",
-              "contract": "@totalfinance/technical-analysis:BandWidthUnit | undefined",
-              "literals": ["fraction", "percent"],
-              "optional": true,
-              "rest": false,
-              "kind": "primitive"
             }
           ],
           "returns": "BollingerBandFieldStream",
           "resultContract": "@totalfinance/technical-analysis:BollingerBandFieldStream"
         }
       ],
-      "inputContract": "@totalfinance/technical-analysis:{}#4815996c30e1",
+      "inputContract": "@totalfinance/technical-analysis:{}#1688cd69a4ba",
       "resultContract": "@totalfinance/technical-analysis:BollingerBandFieldStream",
       "validators": ["requireStreamParameters"],
       "guardReachability": "direct",
@@ -437511,6 +437515,7 @@
         "BollingerBandFieldStream.constructor.kind",
         "BollingerBandFieldStream.constructor.period",
         "BollingerBandFieldStream.constructor.standardDeviation",
+        "BollingerBandFieldStream.constructor.unit",
         "BollingerBandFieldStream.value"
       ]
     },
@@ -451603,7 +451608,7 @@
       "package": "@totalfinance/technical-analysis",
       "implementation": "packages/technical-analysis/dist/momentum-ext.d.ts#LinregOscStream",
       "role": "artifact",
-      "grammar": "natural-positional",
+      "grammar": "object",
       "inputShape": "object-request",
       "boundaryKind": "constructor",
       "signatures": [
@@ -451611,12 +451616,20 @@
           "parameters": [
             {
               "name": "parameters",
-              "type": "{ kind: string; period: number; useForecast: boolean; }",
-              "contract": "@totalfinance/technical-analysis:{}#7d5a45cfdb50",
+              "type": "{ forecastOrigin?: ForecastOrigin; kind: string; period: number; useForecast: boolean; }",
+              "contract": "@totalfinance/technical-analysis:{}#6a843381b4f2",
               "optional": false,
               "rest": false,
               "kind": "object",
               "fieldTree": [
+                {
+                  "name": "forecastOrigin",
+                  "type": "ForecastOrigin",
+                  "kind": "enum",
+                  "optional": true,
+                  "nullable": false,
+                  "literals": ["currentBar", "priorBar"]
+                },
                 {
                   "name": "kind",
                   "type": "string",
@@ -451639,26 +451652,18 @@
                   "nullable": false
                 }
               ]
-            },
-            {
-              "name": "forecastOrigin",
-              "type": "ForecastOrigin | undefined",
-              "contract": "@totalfinance/technical-analysis:ForecastOrigin | undefined",
-              "literals": ["currentBar", "priorBar"],
-              "optional": true,
-              "rest": false,
-              "kind": "primitive"
             }
           ],
           "returns": "LinregOscStream",
           "resultContract": "@totalfinance/technical-analysis:LinregOscStream"
         }
       ],
-      "inputContract": "@totalfinance/technical-analysis:{}#7d5a45cfdb50",
+      "inputContract": "@totalfinance/technical-analysis:{}#6a843381b4f2",
       "resultContract": "@totalfinance/technical-analysis:LinregOscStream",
       "validators": ["requireStreamParameters"],
       "guardReachability": "direct",
       "fields": [
+        "LinregOscStream.constructor.forecastOrigin",
         "LinregOscStream.constructor.kind",
         "LinregOscStream.constructor.period",
         "LinregOscStream.constructor.useForecast",
@@ -452796,7 +452801,7 @@
       "package": "@totalfinance/technical-analysis",
       "implementation": "packages/technical-analysis/dist/moving-averages.d.ts#MamaStream",
       "role": "artifact",
-      "grammar": "natural-positional",
+      "grammar": "object",
       "inputShape": "object-request",
       "boundaryKind": "constructor",
       "signatures": [
@@ -452804,8 +452809,8 @@
           "parameters": [
             {
               "name": "parameters",
-              "type": "{ fastLimit: number; slowLimit: number; }",
-              "contract": "@totalfinance/technical-analysis:{}#0f245d591ae7",
+              "type": "{ fastLimit: number; slowLimit: number; source?: MamaSource; }",
+              "contract": "@totalfinance/technical-analysis:{}#fb566f41c92d",
               "optional": false,
               "rest": false,
               "kind": "object",
@@ -452823,30 +452828,30 @@
                   "kind": "numeric",
                   "optional": false,
                   "nullable": false
+                },
+                {
+                  "name": "source",
+                  "type": "MamaSource",
+                  "kind": "enum",
+                  "optional": true,
+                  "nullable": false,
+                  "literals": ["close", "median"]
                 }
               ]
-            },
-            {
-              "name": "source",
-              "type": "MamaSource | undefined",
-              "contract": "@totalfinance/technical-analysis:MamaSource | undefined",
-              "literals": ["close", "median"],
-              "optional": true,
-              "rest": false,
-              "kind": "primitive"
             }
           ],
           "returns": "MamaStream",
           "resultContract": "@totalfinance/technical-analysis:MamaStream"
         }
       ],
-      "inputContract": "@totalfinance/technical-analysis:{}#0f245d591ae7",
+      "inputContract": "@totalfinance/technical-analysis:{}#fb566f41c92d",
       "resultContract": "@totalfinance/technical-analysis:MamaStream",
       "validators": ["requireStreamParameters"],
       "guardReachability": "direct",
       "fields": [
         "MamaStream.constructor.fastLimit",
         "MamaStream.constructor.slowLimit",
+        "MamaStream.constructor.source",
         "MamaStream.value",
         "MamaStream.value.fama",
         "MamaStream.value.mama"
@@ -452907,6 +452912,7 @@
       "fields": [
         "MamaStream.constructor.fastLimit",
         "MamaStream.constructor.slowLimit",
+        "MamaStream.constructor.source",
         "MamaStream.value",
         "MamaStream.value.fama",
         "MamaStream.value.mama",
@@ -453808,28 +453814,48 @@
       "package": "@totalfinance/technical-analysis",
       "implementation": "packages/technical-analysis/dist/statistics.d.ts#MinMaxIndexStream",
       "role": "artifact",
-      "grammar": "natural-positional",
+      "grammar": "single-subject",
       "inputShape": "positional-scalars",
       "boundaryKind": "constructor",
       "signatures": [
         {
           "parameters": [
             {
-              "name": "period",
-              "type": "number",
-              "contract": "@totalfinance/technical-analysis:number",
+              "name": "parameters",
+              "type": "number | { indexBasis?: IndexBasis; period: number; }",
+              "contract": "@totalfinance/technical-analysis:number | { indexBasis?: IndexBasis; period: number; }",
               "optional": false,
               "rest": false,
-              "kind": "numeric"
-            },
-            {
-              "name": "indexBasis",
-              "type": "IndexBasis | undefined",
-              "contract": "@totalfinance/technical-analysis:IndexBasis | undefined",
-              "literals": ["barsAgo", "position"],
-              "optional": true,
-              "rest": false,
-              "kind": "primitive"
+              "kind": "other",
+              "branches": [
+                {
+                  "type": "number",
+                  "kind": "numeric",
+                  "nullable": false
+                },
+                {
+                  "type": "{ period: number; indexBasis?: IndexBasis; }",
+                  "kind": "object",
+                  "nullable": false,
+                  "fields": [
+                    {
+                      "name": "indexBasis",
+                      "type": "IndexBasis",
+                      "kind": "enum",
+                      "optional": true,
+                      "nullable": false,
+                      "literals": ["barsAgo", "position"]
+                    },
+                    {
+                      "name": "period",
+                      "type": "number",
+                      "kind": "numeric",
+                      "optional": false,
+                      "nullable": false
+                    }
+                  ]
+                }
+              ]
             }
           ],
           "returns": "MinMaxIndexStream",
@@ -453838,9 +453864,11 @@
       ],
       "inputContract": null,
       "resultContract": "@totalfinance/technical-analysis:MinMaxIndexStream",
-      "validators": ["requirePeriod"],
+      "validators": ["requireOneOf", "requirePeriod"],
       "guardReachability": "direct",
       "fields": [
+        "MinMaxIndexStream.constructor.indexBasis",
+        "MinMaxIndexStream.constructor.period",
         "MinMaxIndexStream.value",
         "MinMaxIndexStream.value.maxIndex",
         "MinMaxIndexStream.value.minIndex"
@@ -453899,6 +453927,8 @@
       "validators": ["ensureKnownKeys"],
       "guardReachability": "delegated",
       "fields": [
+        "MinMaxIndexStream.constructor.indexBasis",
+        "MinMaxIndexStream.constructor.period",
         "MinMaxIndexStream.value",
         "MinMaxIndexStream.value.maxIndex",
         "MinMaxIndexStream.value.minIndex",
@@ -455169,7 +455199,7 @@
       "package": "@totalfinance/technical-analysis",
       "implementation": "packages/technical-analysis/dist/oscillators.d.ts#PpoStream",
       "role": "artifact",
-      "grammar": "natural-positional",
+      "grammar": "object",
       "inputShape": "object-request",
       "boundaryKind": "constructor",
       "signatures": [
@@ -455177,12 +455207,20 @@
           "parameters": [
             {
               "name": "parameters",
-              "type": "{ fast: number; signal: number; slow: number; }",
-              "contract": "@totalfinance/technical-analysis:{}#eda632de2f15",
+              "type": "{ average?: PriceOscillatorAverage; fast: number; signal: number; slow: number; }",
+              "contract": "@totalfinance/technical-analysis:{}#8ab70c5356bf",
               "optional": false,
               "rest": false,
               "kind": "object",
               "fieldTree": [
+                {
+                  "name": "average",
+                  "type": "PriceOscillatorAverage",
+                  "kind": "enum",
+                  "optional": true,
+                  "nullable": false,
+                  "literals": ["ema", "sma"]
+                },
                 {
                   "name": "fast",
                   "type": "number",
@@ -455205,26 +455243,18 @@
                   "nullable": false
                 }
               ]
-            },
-            {
-              "name": "average",
-              "type": "PriceOscillatorAverage | undefined",
-              "contract": "@totalfinance/technical-analysis:PriceOscillatorAverage | undefined",
-              "literals": ["ema", "sma"],
-              "optional": true,
-              "rest": false,
-              "kind": "primitive"
             }
           ],
           "returns": "PpoStream",
           "resultContract": "@totalfinance/technical-analysis:PpoStream"
         }
       ],
-      "inputContract": "@totalfinance/technical-analysis:{}#eda632de2f15",
+      "inputContract": "@totalfinance/technical-analysis:{}#8ab70c5356bf",
       "resultContract": "@totalfinance/technical-analysis:PpoStream",
       "validators": ["requireStreamParameters"],
       "guardReachability": "direct",
       "fields": [
+        "PpoStream.constructor.average",
         "PpoStream.constructor.fast",
         "PpoStream.constructor.signal",
         "PpoStream.constructor.slow",
@@ -455287,6 +455317,7 @@
       "validators": ["ensureKnownKeys"],
       "guardReachability": "delegated",
       "fields": [
+        "PpoStream.constructor.average",
         "PpoStream.constructor.fast",
         "PpoStream.constructor.signal",
         "PpoStream.constructor.slow",
@@ -458144,7 +458175,7 @@
       "package": "@totalfinance/technical-analysis",
       "implementation": "packages/technical-analysis/dist/statistics.d.ts#RollStream",
       "role": "artifact",
-      "grammar": "natural-positional",
+      "grammar": "object",
       "inputShape": "object-request",
       "boundaryKind": "constructor",
       "signatures": [
@@ -458152,12 +458183,20 @@
           "parameters": [
             {
               "name": "parameters",
-              "type": "{ mode: RollMode; period: number; }",
-              "contract": "@totalfinance/technical-analysis:{}#c41bf973bde1",
+              "type": "{ indexBasis?: IndexBasis; mode: RollMode; period: number; }",
+              "contract": "@totalfinance/technical-analysis:{}#cdf31fa42f37",
               "optional": false,
               "rest": false,
               "kind": "object",
               "fieldTree": [
+                {
+                  "name": "indexBasis",
+                  "type": "IndexBasis",
+                  "kind": "enum",
+                  "optional": true,
+                  "nullable": false,
+                  "literals": ["barsAgo", "position"]
+                },
                 {
                   "name": "mode",
                   "type": "RollMode",
@@ -458174,26 +458213,22 @@
                   "nullable": false
                 }
               ]
-            },
-            {
-              "name": "indexBasis",
-              "type": "IndexBasis | undefined",
-              "contract": "@totalfinance/technical-analysis:IndexBasis | undefined",
-              "literals": ["barsAgo", "position"],
-              "optional": true,
-              "rest": false,
-              "kind": "primitive"
             }
           ],
           "returns": "RollStream",
           "resultContract": "@totalfinance/technical-analysis:RollStream"
         }
       ],
-      "inputContract": "@totalfinance/technical-analysis:{}#c41bf973bde1",
+      "inputContract": "@totalfinance/technical-analysis:{}#cdf31fa42f37",
       "resultContract": "@totalfinance/technical-analysis:RollStream",
       "validators": ["requireStreamParameters"],
       "guardReachability": "direct",
-      "fields": ["RollStream.constructor.mode", "RollStream.constructor.period", "RollStream.value"]
+      "fields": [
+        "RollStream.constructor.indexBasis",
+        "RollStream.constructor.mode",
+        "RollStream.constructor.period",
+        "RollStream.value"
+      ]
     },
     {
       "id": "@totalfinance/technical-analysis:RollingAnchoredVwapStream#next",
