@@ -64,16 +64,22 @@ describe('Central Pivot Range', () => {
 });
 
 describe('decay lines', () => {
-  it('linearDecay falls no faster than 1/period and follows price up (closed form)', () => {
-    // step = 1/5 = 0.2
-    expect(ta.linearDecay([10, 5, 5, 20], { period: 5 })).toEqual([10, 9.8, 5, 20]);
+  it('linearDecay falls by 1/period per bar from its own last value and follows price up', () => {
+    // A drop to zero decays 10, 9.8, 9.6, 9.4 rather than collapsing after one bar.
+    const linear = ta.linearDecay([10, 0, 0, 0, 20], { period: 5 });
+    [10, 9.8, 9.6, 9.4, 20].forEach((v, i) => expect(linear[i]!).toBeCloseTo(v, 12));
   });
-  it('exponentialDecay uses an exp(−period) step (decays slowly)', () => {
-    const out = ta.exponentialDecay([10, 5, 5, 20], { period: 5 });
-    expect(out[0]!).toBe(10);
-    expect(out[1]!).toBeCloseTo(10 - Math.exp(-5), 12); // 9.99326…
-    expect(out[2]!).toBe(5);
-    expect(out[3]!).toBe(20);
+  it('exponentialDecay keeps (period − 1)/period of its last value per bar', () => {
+    const exponential = ta.exponentialDecay([10, 0, 0, 0, 20], { period: 5 });
+    [10, 8, 6.4, 5.12, 20].forEach((v, i) => expect(exponential[i]!).toBeCloseTo(v, 12));
+  });
+  it('decay streams resume from a JSON snapshot without changing the line', () => {
+    for (const study of [ta.linearDecay, ta.exponentialDecay]) {
+      const live = study.stream({ period: 4 });
+      for (const x of [10, 0, 3]) live.next(x);
+      const resumed = study.fromJSON(JSON.parse(JSON.stringify(live.toJSON())));
+      for (const x of [0, 0, 12]) expect(resumed.next(x)).toBe(live.next(x));
+    }
   });
 });
 

@@ -26,6 +26,7 @@ import {
   requireAtMost,
   requireInRange,
   requireNonNegativeInt,
+  requireOneOf,
   requirePeriod,
   requirePositive,
 } from './validate.js';
@@ -1045,12 +1046,19 @@ class AnchoredVwapStream implements IndicatorStream<BarInput, number> {
 
 // ───────────────────────── MAMA / FAMA (MESA adaptive, Ehlers) ─────────────────────────
 
+/** The price MAMA adapts to: Ehlers' `(high + low) / 2` median, or the close (TA-Lib, TAAPI). */
+export type MamaSource = 'median' | 'close';
+
 export interface MamaParameters {
   /** Fast adaptation limit. Default 0.5. */
   fastLimit?: number;
   /** Slow adaptation limit. Default 0.05. */
   slowLimit?: number;
+  /** Default `'median'`, Ehlers' original. `'close'` reproduces TA-Lib's and TAAPI's close input. */
+  source?: MamaSource;
 }
+
+const MAMA_SOURCES = ['median', 'close'] as const;
 
 export interface MamaPoint {
   mama: number;
@@ -1087,15 +1095,17 @@ class MamaStream implements IndicatorStream<BarInput, MamaPoint> {
   value: MamaPoint | null = null;
   private readonly fastLimit: number;
   private readonly slowLimit: number;
-  constructor(parameters: { fastLimit: number; slowLimit: number }) {
+  private readonly source: MamaSource;
+  constructor(parameters: { fastLimit: number; slowLimit: number }, source: MamaSource = 'median') {
     requireStreamParameters('MamaStream.constructor#0', 'MamaStream', parameters);
     const { fastLimit, slowLimit } = parameters;
     this.fastLimit = fastLimit;
     this.slowLimit = slowLimit;
+    this.source = source;
   }
 
   next(bar: BarInput): MamaPoint | null {
-    const p = (bar.high + bar.low) / 2;
+    const p = this.source === 'close' ? bar.close : (bar.high + bar.low) / 2;
     pushRing(this.price, p, 8);
     this.count++;
     if (this.count <= 6) {
@@ -1191,6 +1201,7 @@ class MamaStream implements IndicatorStream<BarInput, MamaPoint> {
     return snapshotOf('mama', {
       fastLimit: this.fastLimit,
       slowLimit: this.slowLimit,
+      source: this.source,
       count: this.count,
       price: [...this.price],
       smooth: [...this.smooth],
@@ -1211,10 +1222,10 @@ class MamaStream implements IndicatorStream<BarInput, MamaPoint> {
   }
   static fromJSON(snapshot: TechnicalAnalysisSnapshot): MamaStream {
     const state = readSnapshot(snapshot, 'mama');
-    const x = new MamaStream({
-      fastLimit: state.number('fastLimit'),
-      slowLimit: state.number('slowLimit'),
-    });
+    const x = new MamaStream(
+      { fastLimit: state.number('fastLimit'), slowLimit: state.number('slowLimit') },
+      state.has('source') ? state.literal<MamaSource>('source', MAMA_SOURCES) : 'median',
+    );
     Object.assign(x, {
       count: state.number('count'),
       i2: state.number('i2'),
@@ -1493,7 +1504,8 @@ export const mama = withBuiltinMetadata(
       requireInRange(fastLimit, 'mama', 'fastLimit', 0, 1);
       requireInRange(slowLimit, 'mama', 'slowLimit', 0, 1);
       requireAtMost(slowLimit, fastLimit, 'mama', 'slowLimit', 'fastLimit');
-      return new MamaStream({ fastLimit, slowLimit });
+      const source = requireOneOf(p.source ?? 'median', MAMA_SOURCES, 'mama', 'source');
+      return new MamaStream({ fastLimit, slowLimit }, source);
     },
     MamaStream.fromJSON,
     () => ({ mama: NaN, fama: NaN }),

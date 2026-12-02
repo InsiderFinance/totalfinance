@@ -257,6 +257,7 @@ export function register(entry: RegisteredIndicator): void {
   // allowlist editable from outside.
   bindIndicatorMetadata(stored.indicator, {
     ...(stored.defaults ? { defaults: stored.defaults } : {}),
+    name: stored.name,
     inputs: stored.inputs,
     // Law 12: the declared parameter names become the facade's runtime allowlist.
     ...(stored.parameters ? { parameters: stored.parameters } : {}),
@@ -364,7 +365,6 @@ type Entry = [name: string, indicator: AnyIndicator, metadata: BuiltinIndicatorM
 
 const BUILTINS: Record<IndicatorCategory, Entry[]> = {
   transform: [
-    ['openingMarubozu', studies.openingMarubozu, builtinMetadata.openingMarubozuMetadata],
     ['typicalPrice', transforms.typicalPrice, builtinMetadata.typicalPriceMetadata],
     ['medianPrice', transforms.medianPrice, builtinMetadata.medianPriceMetadata],
     ['weightedClose', transforms.weightedClose, builtinMetadata.weightedCloseMetadata],

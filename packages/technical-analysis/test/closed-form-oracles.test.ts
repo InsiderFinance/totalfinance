@@ -346,11 +346,15 @@ describe('closed-form oracles — moving averages', () => {
     same(ta.vidya(C, { period, cmoPeriod }), oracle, 'vidya');
   });
 
-  it('linearDecay = max(close, previousClose − 1/period); exponentialDecay uses exp(−period)', () => {
-    const ld = C.map((c, i) => (i === 0 ? c : Math.max(c, C[i - 1]! - 1 / 5)));
+  it('linearDecay = max(x, previous − 1/period); exponentialDecay = max(x, previous × (period − 1)/period)', () => {
+    // Tulip's recursion: each value decays from the previous OUTPUT, not the previous input.
+    const ld: number[] = [];
+    const ed: number[] = [];
+    C.forEach((c, i) => {
+      ld.push(i === 0 ? c : Math.max(c, ld[i - 1]! - 1 / 5));
+      ed.push(i === 0 ? c : Math.max(c, ed[i - 1]! * (4 / 5)));
+    });
     same(ta.linearDecay(C, { period: 5 }), ld, 'linearDecay');
-    const step = Math.exp(-5);
-    const ed = C.map((c, i) => (i === 0 ? c : Math.max(c, C[i - 1]! - step)));
     same(ta.exponentialDecay(C, { period: 5 }), ed, 'exponentialDecay');
   });
 });

@@ -1054,6 +1054,8 @@ function validateSeries<In>(
  */
 interface RuntimeMetadata {
   defaults: Record<string, unknown>;
+  /** Registered name, so a teaching error names the callable study even when `{}` cannot build it. */
+  name?: string;
   inputs?: IndicatorInputKind;
   /** Declared parameter names — when bound, unknown param keys are rejected (Law 12). */
   parameters?: readonly string[];
@@ -1084,6 +1086,7 @@ export function bindIndicatorMetadata(
   indicator: unknown,
   metadata: {
     defaults?: Record<string, unknown>;
+    name?: string;
     inputs?: IndicatorInputKind;
     parameters?: readonly string[];
     conventions?: IndicatorConventions;
@@ -1108,6 +1111,9 @@ export function bindIndicatorMetadata(
     return;
   }
   if (metadata.defaults) Object.assign(m.defaults, metadata.defaults);
+  // First registration names the facade: an alias registered later (`stochFast` shares
+  // `stochastic`'s facade) must not rename the errors of the study it aliases.
+  if (metadata.name && m.name === undefined) m.name = metadata.name;
   if (metadata.inputs) m.inputs = metadata.inputs;
   if (metadata.parameters) m.parameters = metadata.parameters;
   // Frozen so a caller who reads `.explain().assumptions.conventions` cannot edit the declaration
@@ -1156,6 +1162,17 @@ export function makeIndicator<Params, In, Out>(
   nan: (parameters: Params) => Out,
   defaults?: Record<string, unknown>,
 ): Indicator<Params, In, Out> {
+  // The registered name when one is bound; otherwise the stream kind when `{}` can build the
+  // stream. An indicator with no universal default (e.g. sma) cannot, which used to leave a
+  // teaching error addressed to a generic "indicator".
+  const nameOf = (): string => {
+    if (meta.name) return meta.name;
+    try {
+      return String(make({} as Params).toJSON().kind);
+    } catch {
+      return 'indicator';
+    }
+  };
   // Single choke point for the first-touch law: a missing parameters object becomes `{}`, so each
   // indicator's own `p.field ?? default` logic engages (industry defaults) or its validator throws a
   // typed `InputError`. A *positional* parameters argument (`rsi(series, 7)`, the TA-Lib/pandas-ta muscle
@@ -1172,15 +1189,9 @@ export function makeIndicator<Params, In, Out>(
       !Array.isArray(parameters) &&
       meta.parameters !== undefined
     ) {
-      let kind = 'indicator';
       for (const key of Object.keys(parameters)) {
         if (!meta.parameters.includes(key)) {
-          try {
-            kind = String(make({} as Params).toJSON().kind);
-          } catch {
-            /* keep the generic name */
-          }
-          ensureKnownKeys(kind, 'parameters', parameters, meta.parameters);
+          ensureKnownKeys(nameOf(), 'parameters', parameters, meta.parameters);
         }
       }
     }
@@ -1200,12 +1211,7 @@ export function makeIndicator<Params, In, Out>(
           (parameters as Record<string, unknown>)[key] === null &&
           meta.defaults?.[key] !== null
         ) {
-          let kind = 'indicator';
-          try {
-            kind = String(make({} as Params).toJSON().kind);
-          } catch {
-            /* keep the generic name */
-          }
+          const kind = nameOf();
           throw new InputError(
             `${kind}: parameters.${key} must not be null — omit the field to use the declared default. Received null.`,
             {
@@ -1222,12 +1228,7 @@ export function makeIndicator<Params, In, Out>(
       parameters !== undefined &&
       (parameters === null || typeof parameters !== 'object' || Array.isArray(parameters))
     ) {
-      let kind = 'indicator';
-      try {
-        kind = String(make({} as Params).toJSON().kind);
-      } catch {
-        // An indicator with no universal default (e.g. sma) can't build with `{}`; keep the generic name.
-      }
+      const kind = nameOf();
       throw new InputError(
         `${kind}: parameters must be an object of named fields — call ${kind.toLowerCase()}(series, { period: 14 }), not positionally like ${kind.toLowerCase()}(series, 14). Received ${parameters === null ? 'null' : Array.isArray(parameters) ? 'an array' : typeof parameters}.`,
         { code: ErrorCode.InputWrongType, context: { parameters } },

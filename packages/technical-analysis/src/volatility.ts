@@ -25,7 +25,7 @@ import {
 import { BollingerStream } from './bands.js';
 import { AtrStream } from './bars.js';
 import { EmaStream, RmaStream } from './moving-averages.js';
-import { requirePeriod, requirePositive, requireAnnualization } from './validate.js';
+import { requireOneOf, requirePeriod, requirePositive, requireAnnualization } from './validate.js';
 import { requireStreamParameters } from './stream-validation.js';
 
 const nanNum = (): number => NaN;
@@ -91,17 +91,29 @@ export interface BollingerParameters {
   standardDeviation?: number;
 }
 
+/** Unit of Bollinger BandWidth: `'fraction'` is (upper − lower) ÷ middle; `'percent'` is 100 times that. */
+export type BandWidthUnit = 'fraction' | 'percent';
+
+export interface BollingerBandWidthParameters extends BollingerParameters {
+  /** Defaults to `'fraction'`, Bollinger's definition. TAAPI and pandas-ta report `'percent'`. */
+  unit?: BandWidthUnit;
+}
+
 class BollingerBandFieldStream implements IndicatorStream<number, number> {
   private inner: BollingerStream;
   value: number | null = null;
   private readonly field: 'bandwidth' | 'percentB';
   private readonly kind: string;
-  constructor(parameters: {
-    period: number;
-    standardDeviation: number;
-    field: 'bandwidth' | 'percentB';
-    kind: string;
-  }) {
+  private readonly unit: BandWidthUnit;
+  constructor(
+    parameters: {
+      period: number;
+      standardDeviation: number;
+      field: 'bandwidth' | 'percentB';
+      kind: string;
+    },
+    unit: BandWidthUnit = 'fraction',
+  ) {
     requireStreamParameters(
       'BollingerBandFieldStream.constructor#0',
       'BollingerBandFieldStream',
@@ -110,26 +122,36 @@ class BollingerBandFieldStream implements IndicatorStream<number, number> {
     const { period, standardDeviation, field, kind } = parameters;
     this.field = field;
     this.kind = kind;
+    this.unit = unit;
 
     this.inner = new BollingerStream({ period, standardDeviation: standardDeviation });
   }
   next(value: number): number | null {
     const r = this.inner.next(value);
-    this.value = r === null ? null : r[this.field];
+    this.value = r === null ? null : this.unit === 'percent' ? 100 * r[this.field] : r[this.field];
     return this.value;
   }
   toJSON(): TechnicalAnalysisSnapshot {
     // `field` is NOT serialized: `BollingerBandFieldStream.restore(field, kind)` binds it, and it is implied by
-    // the kind (`bollingerBandWidth` / `bollingerPercentB`) besides.
+    // the kind (`bollingerBandWidth` / `bollingerPercentB`) besides. The width unit is serialized,
+    // because one kind can report either unit.
     return snapshotOf(this.kind, {
       inner: this.inner.toJSON(),
+      ...(this.field === 'bandwidth' ? { unit: this.unit } : {}),
       value: this.value,
     });
   }
   static restore(field: 'bandwidth' | 'percentB', kind: string) {
     return (s: TechnicalAnalysisSnapshot): BollingerBandFieldStream => {
       const state = readSnapshot(s, kind);
-      const x = new BollingerBandFieldStream({ period: 1, standardDeviation: 2, field, kind });
+      const unit =
+        field === 'bandwidth' && state.has('unit')
+          ? state.literal<BandWidthUnit>('unit', ['fraction', 'percent'])
+          : 'fraction';
+      const x = new BollingerBandFieldStream(
+        { period: 1, standardDeviation: 2, field, kind },
+        unit,
+      );
       x.inner = BollingerStream.fromJSON(state.child('inner'));
       x.value = state.cached<number>('value');
       return x;
@@ -137,19 +159,28 @@ class BollingerBandFieldStream implements IndicatorStream<number, number> {
   }
 }
 
+/** Bollinger BandWidth, (upper − lower) ÷ middle, as a fraction or (with `unit: 'percent'`) a percentage. */
 export const bollingerBandWidth = withBuiltinMetadata(
-  makeIndicator<BollingerParameters, number, number>(
+  makeIndicator<BollingerBandWidthParameters, number, number>(
     (p) =>
-      new BollingerBandFieldStream({
-        period: requirePeriod(p.period, 'bollingerBandWidth'),
-        standardDeviation: requirePositive(
-          p.standardDeviation ?? 2,
+      new BollingerBandFieldStream(
+        {
+          period: requirePeriod(p.period, 'bollingerBandWidth'),
+          standardDeviation: requirePositive(
+            p.standardDeviation ?? 2,
+            'bollingerBandWidth',
+            'standardDeviation',
+          ),
+          field: 'bandwidth',
+          kind: 'bollingerBandWidth',
+        },
+        requireOneOf(
+          p.unit ?? 'fraction',
+          ['fraction', 'percent'] as const,
           'bollingerBandWidth',
-          'standardDeviation',
+          'unit',
         ),
-        field: 'bandwidth',
-        kind: 'bollingerBandWidth',
-      }),
+      ),
     BollingerBandFieldStream.restore('bandwidth', 'bollingerBandWidth'),
     nanNum,
   ),

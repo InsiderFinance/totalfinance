@@ -199,7 +199,13 @@ export {
   TALIB_CANDLE_NAMES,
 } from './candle-talib.js';
 export type { CandleRangeType, CandleSetting, CandleSettingName } from './candle-talib.js';
-export { candlesticks, candlestickNames, detectCandles, CandleView } from './candlesticks.js';
+export {
+  candlesticks,
+  candlestickNames,
+  detectCandles,
+  CandleView,
+  openingMarubozu,
+} from './candlesticks.js';
 export {
   cdlPattern,
   cdlInside,
@@ -477,7 +483,18 @@ export { indicatorWarmup, indicatorWarmups, warmupMarkdown } from './warmup.js';
 export type { WarmupMetadata } from './warmup.js';
 // Targeted discovery (agent-native): one indicator's card + name/alias search with pagination.
 export { describeIndicator, searchIndicators } from './discover.js';
+// Every TAAPI endpoint and the SDK calculation (indicator, chart report or none) that answers it.
+export { VENDOR_ENDPOINTS, resolveVendorEndpoint } from './vendor-catalog.js';
 export type {
+  VendorEndpoint,
+  VendorEvidence,
+  VendorIndicatorEndpoint,
+  VendorReportEndpoint,
+  VendorWithheldEndpoint,
+} from './vendor-catalog.js';
+export type {
+  IndicatorVendorBinding,
+  ReportMatch,
   IndicatorDescription,
   IndicatorRow,
   IndicatorMatchEvidence,
@@ -581,6 +598,7 @@ export type {
   AnchoredVwapParameters,
   FramaParameters,
   MamaParameters,
+  MamaSource,
   MamaPoint,
 } from './moving-averages.js';
 export type { RsiParameters } from './rsi.js';
@@ -599,6 +617,7 @@ export type {
   RocParameters,
   ApoParameters,
   PpoParameters,
+  PriceOscillatorAverage,
   PpoPoint,
   StochRsiParameters,
   StochRsiPoint,
@@ -640,6 +659,8 @@ export type {
   RangeVolatilityParameters,
   ChaikinVolatilityParameters,
   RviParameters,
+  BandWidthUnit,
+  BollingerBandWidthParameters,
 } from './volatility.js';
 export type {
   ChaikinOscParameters,
@@ -689,6 +710,8 @@ export type {
   ProjectionPoint,
   TdSequentialParameters,
   TdSequentialPoint,
+  ForecastOrigin,
+  ForecastOscillatorParameters,
 } from './momentum-ext.js';
 export type {
   JmaParameters,
@@ -731,6 +754,7 @@ export type {
   ArcherObvPoint,
   PriceVolumeParameters,
   VolumeOscillatorParameters,
+  VolumeAverage,
 } from './volume-ext.js';
 export type { DrawdownPoint } from './performance-ext.js';
 export type {
@@ -740,6 +764,8 @@ export type {
   Pair,
   MinMaxPoint,
   MinMaxIndexPoint,
+  IndexBasis,
+  RollingIndexParameters,
 } from './statistics.js';
 export type {
   RenkoParameters,

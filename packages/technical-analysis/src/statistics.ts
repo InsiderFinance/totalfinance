@@ -531,18 +531,44 @@ export function pairs(x: ArrayLike<number>, y: ArrayLike<number>): Pair[] {
 
 type RollMode = 'min' | 'max' | 'sum' | 'minIndex' | 'maxIndex';
 
+/**
+ * How an extreme's location is reported. `'barsAgo'` counts back from the current bar (0 = current,
+ * TradingView `lowestbars`). `'position'` is the zero-based index in the supplied series (TA-Lib
+ * `MININDEX`); a stream counts from its first input.
+ */
+export type IndexBasis = 'barsAgo' | 'position';
+
+export interface RollingIndexParameters {
+  period: number;
+  /** Defaults to `'barsAgo'`. */
+  indexBasis?: IndexBasis;
+}
+
+const INDEX_BASES = ['barsAgo', 'position'] as const;
+
 class RollStream implements IndicatorStream<number, number> {
   private buf: number[] = [];
+  /** Inputs seen since the stream started; a position is `seen - 1 - barsAgo`. */
+  private seen = 0;
   value: number | null = null;
   private readonly period: number;
   private readonly mode: RollMode;
-  constructor(parameters: { period: number; mode: RollMode }) {
+  private readonly indexBasis: IndexBasis;
+  constructor(parameters: { period: number; mode: RollMode }, indexBasis: IndexBasis = 'barsAgo') {
     requireStreamParameters('RollStream.constructor#0', 'RollStream', parameters);
     const { period, mode } = parameters;
     this.period = period;
     this.mode = mode;
+    this.indexBasis = indexBasis;
+  }
+  private located(barsAgo: number): number {
+    return this.indexBasis === 'position' ? this.seen - 1 - barsAgo : barsAgo;
+  }
+  private get locates(): boolean {
+    return this.mode === 'minIndex' || this.mode === 'maxIndex';
   }
   next(value: number): number | null {
+    this.seen++;
     this.buf.push(value);
     if (this.buf.length > this.period) this.buf.shift();
     if (this.buf.length < this.period) {
@@ -565,13 +591,13 @@ class RollStream implements IndicatorStream<number, number> {
       case 'minIndex': {
         let idx = 0;
         for (let i = 1; i < this.period; i++) if (this.buf[i]! < this.buf[idx]!) idx = i;
-        this.value = this.period - 1 - idx; // bars ago (0 = current)
+        this.value = this.located(this.period - 1 - idx); // bars ago (0 = current)
         break;
       }
       case 'maxIndex': {
         let idx = 0;
         for (let i = 1; i < this.period; i++) if (this.buf[i]! > this.buf[idx]!) idx = i;
-        this.value = this.period - 1 - idx;
+        this.value = this.located(this.period - 1 - idx);
         break;
       }
     }
@@ -581,14 +607,20 @@ class RollStream implements IndicatorStream<number, number> {
     return snapshotOf(`roll:${this.mode}`, {
       period: this.period,
       buf: [...this.buf],
+      ...(this.locates ? { indexBasis: this.indexBasis, seen: this.seen } : {}),
       value: this.value,
     });
   }
   static restore(mode: RollMode) {
     return (s: TechnicalAnalysisSnapshot): RollStream => {
       const state = readSnapshot(s, `roll:${mode}`);
-      const x = new RollStream({ period: state.lookback('period'), mode });
+      const located = (mode === 'minIndex' || mode === 'maxIndex') && state.has('indexBasis');
+      const x = new RollStream(
+        { period: state.lookback('period'), mode },
+        located ? state.literal<IndexBasis>('indexBasis', INDEX_BASES) : 'barsAgo',
+      );
       x.buf = state.numbers('buf');
+      x.seen = located ? state.integer('seen') : x.buf.length;
       x.value = state.cached<number>('value');
       return x;
     };
@@ -606,6 +638,19 @@ function rollFacade(mode: RollMode) {
   );
 }
 
+function rollIndexFacade(mode: 'minIndex' | 'maxIndex') {
+  const fnName = mode === 'minIndex' ? 'rollingMinIndex' : 'rollingMaxIndex';
+  return makeIndicator<RollingIndexParameters, number, number>(
+    (p) =>
+      new RollStream(
+        { period: requirePeriod(p.period, fnName), mode },
+        requireOneOf(p.indexBasis ?? 'barsAgo', INDEX_BASES, fnName, 'indexBasis'),
+      ),
+    RollStream.restore(mode),
+    nan,
+  );
+}
+
 export const rollingMin = withBuiltinMetadata(
   rollFacade('min'),
   builtinMetadata.rollingMinMetadata,
@@ -618,14 +663,14 @@ export const rollingSum = withBuiltinMetadata(
   rollFacade('sum'),
   builtinMetadata.rollingSumMetadata,
 );
-/** Bars ago (0 = current bar) of the lowest value in the window. */
+/** Where the window's lowest value sits: bars ago by default, or its zero-based series position. */
 export const rollingMinIndex = withBuiltinMetadata(
-  rollFacade('minIndex'),
+  rollIndexFacade('minIndex'),
   builtinMetadata.rollingMinIndexMetadata,
 );
-/** Bars ago (0 = current bar) of the highest value in the window. */
+/** Where the window's highest value sits: bars ago by default, or its zero-based series position. */
 export const rollingMaxIndex = withBuiltinMetadata(
-  rollFacade('maxIndex'),
+  rollIndexFacade('maxIndex'),
   builtinMetadata.rollingMaxIndexMetadata,
 );
 
@@ -681,11 +726,16 @@ export const rollingMinMax = withBuiltinMetadata(
 
 class MinMaxIndexStream implements IndicatorStream<number, MinMaxIndexPoint> {
   private buf: number[] = [];
+  private seen = 0;
   value: MinMaxIndexPoint | null = null;
-  constructor(private readonly period: number) {
+  constructor(
+    private readonly period: number,
+    private readonly indexBasis: IndexBasis = 'barsAgo',
+  ) {
     requirePeriod(period, 'MinMaxIndexStream');
   }
   next(value: number): MinMaxIndexPoint | null {
+    this.seen++;
     this.buf.push(value);
     if (this.buf.length > this.period) this.buf.shift();
     if (this.buf.length < this.period) {
@@ -698,28 +748,46 @@ class MinMaxIndexStream implements IndicatorStream<number, MinMaxIndexPoint> {
       if (this.buf[i]! < this.buf[lo]!) lo = i;
       if (this.buf[i]! > this.buf[hi]!) hi = i;
     }
-    this.value = { minIndex: this.period - 1 - lo, maxIndex: this.period - 1 - hi };
+    const latest = this.seen - 1;
+    const locate = (barsAgo: number): number =>
+      this.indexBasis === 'position' ? latest - barsAgo : barsAgo;
+    this.value = {
+      minIndex: locate(this.period - 1 - lo),
+      maxIndex: locate(this.period - 1 - hi),
+    };
     return this.value;
   }
   toJSON(): TechnicalAnalysisSnapshot {
     return snapshotOf('rollingMinMaxIndex', {
       period: this.period,
       buf: [...this.buf],
+      indexBasis: this.indexBasis,
+      seen: this.seen,
       value: this.value,
     });
   }
   static fromJSON(snapshot: TechnicalAnalysisSnapshot): MinMaxIndexStream {
     const state = readSnapshot(snapshot, 'rollingMinMaxIndex');
-    const x = new MinMaxIndexStream(state.lookback('period'));
+    const located = state.has('indexBasis');
+    const x = new MinMaxIndexStream(
+      state.lookback('period'),
+      located ? state.literal<IndexBasis>('indexBasis', INDEX_BASES) : 'barsAgo',
+    );
     x.buf = state.numbers('buf');
+    x.seen = located ? state.integer('seen') : x.buf.length;
     x.value = state.cached<MinMaxIndexPoint>('value');
     return x;
   }
 }
 
+/** Where the window's lowest and highest values sit: bars ago by default, or series positions. */
 export const rollingMinMaxIndex = withBuiltinMetadata(
-  makeIndicator<PeriodParameters, number, MinMaxIndexPoint>(
-    (p) => new MinMaxIndexStream(requirePeriod(p.period, 'rollingMinMaxIndex')),
+  makeIndicator<RollingIndexParameters, number, MinMaxIndexPoint>(
+    (p) =>
+      new MinMaxIndexStream(
+        requirePeriod(p.period, 'rollingMinMaxIndex'),
+        requireOneOf(p.indexBasis ?? 'barsAgo', INDEX_BASES, 'rollingMinMaxIndex', 'indexBasis'),
+      ),
     MinMaxIndexStream.fromJSON,
     () => ({ minIndex: NaN, maxIndex: NaN }),
   ),

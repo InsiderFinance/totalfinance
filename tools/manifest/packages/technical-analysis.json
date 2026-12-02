@@ -873,6 +873,13 @@
       "hasStream": true,
       "role": "facade"
     },
+    "candlesticks.openingMarubozu": {
+      "kind": "function",
+      "entrypoints": ["."],
+      "hasExplain": true,
+      "hasStream": true,
+      "role": "facade"
+    },
     "candlesticks.piercing": {
       "kind": "function",
       "entrypoints": ["."],
@@ -2856,7 +2863,7 @@
     },
     "openingMarubozu": {
       "kind": "function",
-      "entrypoints": [".", "./transforms"],
+      "entrypoints": [".", "./candlesticks"],
       "hasExplain": true,
       "hasStream": true,
       "role": "facade"
@@ -3432,6 +3439,12 @@
     "resolveIndicatorName": {
       "kind": "function",
       "entrypoints": [".", "./aliases"],
+      "role": "helper",
+      "note": "registry/discovery/meta"
+    },
+    "resolveVendorEndpoint": {
+      "kind": "function",
+      "entrypoints": ["."],
       "role": "helper",
       "note": "registry/discovery/meta"
     },
@@ -4320,6 +4333,11 @@
       "hasExplain": true,
       "hasStream": true,
       "role": "facade"
+    },
+    "VENDOR_ENDPOINTS": {
+      "kind": "value",
+      "entrypoints": ["."],
+      "role": "constant"
     },
     "verticalHorizontalFilter": {
       "kind": "function",

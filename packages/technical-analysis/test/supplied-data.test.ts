@@ -24,16 +24,21 @@ describe('supplied-data technical studies', () => {
     expect(ta.trunc([-2.7, 2.7], {})).toEqual([-2, 2]);
     expect(ta.degreesToRadians([180], {})).toEqual([Math.PI]);
     expect(ta.radiansToDegrees([Math.PI / 2], {})).toEqual([90]);
-    expect(
-      ta.openingMarubozu(
-        [
-          { open: 1, low: 1, high: 3, close: 2 },
-          { open: 3, high: 3, low: 0, close: 1 },
-          { open: 2, high: 3, low: 1, close: 2 },
-        ],
-        {},
-      ),
-    ).toEqual([100, -100, 0]);
+    // Ten small-bodied bars set the long-body threshold, as for TA-Lib's beltHold.
+    const quiet = Array.from({ length: 10 }, () => ({
+      open: 100,
+      high: 101,
+      low: 99,
+      close: 100.5,
+    }));
+    const marubozu = (bar: { open: number; high: number; low: number; close: number }) =>
+      ta.openingMarubozu([...quiet, bar], {}).at(-1);
+    expect(marubozu({ open: 100, low: 100, high: 105, close: 104 })).toBe(100);
+    expect(marubozu({ open: 105, high: 105, low: 100, close: 101 })).toBe(-100);
+    // An inverted hammer opens at its low but has almost no body: not a marubozu.
+    expect(marubozu({ open: 100, low: 100, high: 105, close: 100.01 })).toBe(0);
+    // A long body with any shadow at the open is a belt hold at most.
+    expect(marubozu({ open: 100, low: 99.9, high: 105, close: 104 })).toBe(0);
   });
   it('distinguishes regression residuals, mean uncertainty, signed deviation and direction', () => {
     const ramp = [1, 2, 3, 4];

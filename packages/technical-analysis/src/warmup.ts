@@ -17,6 +17,7 @@ import { ErrorCode, InputError } from '@totalfinance/core';
 import * as builtinMetadata from './builtin-metadata.js';
 import type { BarInput, Indicator } from './framework.js';
 import { resolveIndicator } from './aliases.js';
+import { parameterBindingOf } from './vendor-bindings.js';
 import {
   listIndicators,
   type IndicatorCategory,
@@ -37,6 +38,7 @@ const CANONICAL: Readonly<Record<string, unknown>> = {
   anchor: 'high',
   annualization: 252,
   atrPeriod: 14,
+  average: 'ema',
   bars: 10,
   base: 26,
   bollingerBandPeriod: 20,
@@ -51,10 +53,12 @@ const CANONICAL: Readonly<Record<string, unknown>> = {
   displacement: 26,
   drift: 1,
   factor: 4.236,
+  forecastOrigin: 'currentBar',
   fast: 12,
   fastLimit: 0.5,
   fastMovingAverageType: 'ema',
   gamma: 0.5,
+  indexBasis: 'barsAgo',
   narrowKeltnerChannelMultiplier: 1,
   kPeriod: 14,
   keltnerChannelMultiplier: 1.5,
@@ -107,6 +111,7 @@ const CANONICAL: Readonly<Record<string, unknown>> = {
   smaPeriods: [10, 10, 10, 15],
   smooth: 5,
   smoothK: 1,
+  source: 'median',
   spanB: 52,
   startValue: 0,
   standardDeviation: 2,
@@ -120,6 +125,7 @@ const CANONICAL: Readonly<Record<string, unknown>> = {
   swing: { left: 5, right: 5 },
   talib: false,
   tolerance: 0.001,
+  unit: 'fraction',
   upper: 0.95,
   volumeCutoff: 2.5,
   volumeFactor: 0.7,
@@ -222,7 +228,8 @@ function measureWarmup(
   e: RegisteredIndicator,
   probes: { series: number[]; bars: BarInput[]; pair: Pair[] },
 ): WarmupMetadata {
-  const parameters = buildParams(e.name, e.parameters);
+  // An external name's bound parameters (`taapi:stoch` → slow smoothing) replace the canonical probe values.
+  const parameters = { ...buildParams(e.name, e.parameters), ...parameterBindingOf(e) };
   const input =
     e.inputs === 'series' ? probes.series : e.inputs === 'bars' ? probes.bars : probes.pair;
   const ind = e.indicator as Indicator<Record<string, unknown>, unknown, unknown>;

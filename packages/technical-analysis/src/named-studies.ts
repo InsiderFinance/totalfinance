@@ -501,21 +501,3 @@ export const priceDirectionBalance = /* @__PURE__ */ composedStudy<
     };
   },
 );
-/** Strict single-candle opening Marubozu. Requires an observed open. */
-export const openingMarubozu = /* @__PURE__ */ composedStudy<
-  Record<string, never>,
-  BarInput & { open: number },
-  number
->(
-  'openingMarubozu',
-  metadata.openingMarubozuMetadata,
-  () => NaN,
-  () => (bar) => {
-    const open = requireFinite(bar.open, 'openingMarubozu', 'open');
-    return bar.close > open && bar.low === open
-      ? 100
-      : bar.close < open && bar.high === open
-        ? -100
-        : 0;
-  },
-);
