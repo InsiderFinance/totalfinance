@@ -2176,7 +2176,11 @@
         "properties": {
           "name": {
             "type": "string",
-            "description": "Canonical indicator name"
+            "description": "The name to pass to calculate: the canonical name, or the described external name when it binds defaults or units (e.g. taapi:bbw)"
+          },
+          "registeredName": {
+            "type": "string",
+            "description": "The canonical registered indicator behind name"
           },
           "category": {
             "type": "string"
@@ -2241,7 +2245,7 @@
         "required": ["name", "category", "inputs", "parameters", "defaults", "required", "warmup"]
       },
       "inputSchemaHash": "e402431321146503",
-      "outputSchemaHash": "f7137bf4d7bbde85",
+      "outputSchemaHash": "d1b504d288c128e5",
       "inputFields": ["name"],
       "requiredInputFields": ["name"],
       "outputFields": [
@@ -2252,6 +2256,7 @@
         "inputs",
         "name",
         "parameters",
+        "registeredName",
         "required",
         "vendor",
         "warmup"
@@ -2980,11 +2985,11 @@
     },
     "mutationsExecuted": {
       "unknown-key": 2864,
-      "null-when-nonnullable": 27192,
+      "null-when-nonnullable": 27194,
       "omit-required": 13716,
       "wrong-type": 17437,
       "non-finite": 9642,
-      "optional-wrong-type": 8598,
+      "optional-wrong-type": 8600,
       "invalid-literal": 2030,
       "empty-series": 950,
       "non-finite-element": 878,
@@ -2993,11 +2998,11 @@
     },
     "mutationsCovered": {
       "unknown-key": 6817,
-      "null-when-nonnullable": 68494,
+      "null-when-nonnullable": 68500,
       "omit-required": 34980,
       "wrong-type": 44609,
       "non-finite": 25140,
-      "optional-wrong-type": 20557,
+      "optional-wrong-type": 20563,
       "invalid-literal": 5214,
       "empty-series": 2499,
       "non-finite-element": 2261,
@@ -80154,18 +80159,18 @@
       "guardReachability": "direct",
       "mutationsExecuted": {
         "unknown-key": 1,
-        "null-when-nonnullable": 4,
+        "null-when-nonnullable": 5,
         "omit-required": 3,
         "wrong-type": 3,
-        "optional-wrong-type": 1,
+        "optional-wrong-type": 2,
         "invalid-literal": 1
       },
       "mutationsCovered": {
         "unknown-key": 1,
-        "null-when-nonnullable": 4,
+        "null-when-nonnullable": 5,
         "omit-required": 3,
         "wrong-type": 3,
-        "optional-wrong-type": 1,
+        "optional-wrong-type": 2,
         "invalid-literal": 1
       },
       "undecided": [
@@ -107285,19 +107290,19 @@
       "guardReachability": "direct",
       "mutationsExecuted": {
         "unknown-key": 1,
-        "null-when-nonnullable": 5,
+        "null-when-nonnullable": 6,
+        "optional-wrong-type": 2,
         "omit-required": 3,
         "wrong-type": 4,
-        "invalid-literal": 2,
-        "optional-wrong-type": 1
+        "invalid-literal": 2
       },
       "mutationsCovered": {
         "unknown-key": 1,
-        "null-when-nonnullable": 5,
+        "null-when-nonnullable": 6,
+        "optional-wrong-type": 2,
         "omit-required": 3,
         "wrong-type": 4,
-        "invalid-literal": 2,
-        "optional-wrong-type": 1
+        "invalid-literal": 2
       },
       "undecided": [
         "alternative arg0.calendar:hours=extended,type=exchange (unmeasured: baseline-rejected)",
@@ -128825,10 +128830,10 @@
       ],
       "mutationsCovered": {
         "unknown-key": 1,
-        "null-when-nonnullable": 4,
+        "null-when-nonnullable": 5,
         "omit-required": 3,
         "wrong-type": 3,
-        "optional-wrong-type": 1,
+        "optional-wrong-type": 2,
         "invalid-literal": 1
       },
       "alternatives": [
@@ -223642,11 +223647,11 @@
       ],
       "mutationsCovered": {
         "unknown-key": 1,
-        "null-when-nonnullable": 5,
+        "null-when-nonnullable": 6,
+        "optional-wrong-type": 2,
         "omit-required": 3,
         "wrong-type": 4,
-        "invalid-literal": 2,
-        "optional-wrong-type": 1
+        "invalid-literal": 2
       },
       "alternatives": [
         {
@@ -239269,10 +239274,10 @@
       ],
       "mutationsCovered": {
         "unknown-key": 1,
-        "null-when-nonnullable": 4,
+        "null-when-nonnullable": 5,
         "omit-required": 3,
         "wrong-type": 3,
-        "optional-wrong-type": 1,
+        "optional-wrong-type": 2,
         "invalid-literal": 1
       },
       "alternatives": [
@@ -259918,11 +259923,11 @@
       ],
       "mutationsCovered": {
         "unknown-key": 1,
-        "null-when-nonnullable": 5,
+        "null-when-nonnullable": 6,
+        "optional-wrong-type": 2,
         "omit-required": 3,
         "wrong-type": 4,
-        "invalid-literal": 2,
-        "optional-wrong-type": 1
+        "invalid-literal": 2
       },
       "alternatives": [
         {

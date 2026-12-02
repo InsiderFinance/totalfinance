@@ -33247,7 +33247,11 @@
         "properties": {
           "name": {
             "type": "string",
-            "description": "Canonical indicator name"
+            "description": "The name to pass to calculate: the canonical name, or the described external name when it binds defaults or units (e.g. taapi:bbw)"
+          },
+          "registeredName": {
+            "type": "string",
+            "description": "The canonical registered indicator behind name"
           },
           "category": {
             "type": "string"

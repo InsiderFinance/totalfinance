@@ -370053,6 +370053,13 @@
                   ]
                 },
                 {
+                  "name": "barIntervalMs",
+                  "type": "number",
+                  "kind": "numeric",
+                  "optional": true,
+                  "nullable": false
+                },
+                {
                   "name": "bars",
                   "type": "ReadonlyArray<TimeBar & { volume: number; } & { takerBuyVolume: number; }> | ReadonlyArray<VolumeBar> | ReadonlyArray<TimeBar & { volume: number; } & { buyVolume: number; sellVolume: number; }>",
                   "kind": "array",
@@ -370326,7 +370333,7 @@
               ],
               "branches": [
                 {
-                  "type": "{ method: 'taker'; bars: ReadonlyArray<TimeBar & { volume: number; } & { takerBuyVolume: number; }>; } & { anchor: 'none' | SessionCalendar | CalendarAnchor; firstAnchorFromStart?: boolean; }",
+                  "type": "{ method: 'taker'; bars: ReadonlyArray<TimeBar & { volume: number; } & { takerBuyVolume: number; }>; } & { anchor: 'none' | SessionCalendar | CalendarAnchor; firstAnchorFromStart?: boolean; barIntervalMs?: number; }",
                   "kind": "object",
                   "nullable": false,
                   "fields": [
@@ -370701,6 +370708,13 @@
                           "literals": ["month"]
                         }
                       ]
+                    },
+                    {
+                      "name": "barIntervalMs",
+                      "type": "number",
+                      "kind": "numeric",
+                      "optional": true,
+                      "nullable": false
                     },
                     {
                       "name": "bars",
@@ -370785,7 +370799,7 @@
                   ]
                 },
                 {
-                  "type": "{ method: 'closeLocation'; bars: ReadonlyArray<VolumeBar>; } & { anchor: 'none' | SessionCalendar | CalendarAnchor; firstAnchorFromStart?: boolean; }",
+                  "type": "{ method: 'closeLocation'; bars: ReadonlyArray<VolumeBar>; } & { anchor: 'none' | SessionCalendar | CalendarAnchor; firstAnchorFromStart?: boolean; barIntervalMs?: number; }",
                   "kind": "object",
                   "nullable": false,
                   "fields": [
@@ -371160,6 +371174,13 @@
                           "literals": ["month"]
                         }
                       ]
+                    },
+                    {
+                      "name": "barIntervalMs",
+                      "type": "number",
+                      "kind": "numeric",
+                      "optional": true,
+                      "nullable": false
                     },
                     {
                       "name": "bars",
@@ -371237,7 +371258,7 @@
                   ]
                 },
                 {
-                  "type": "{ method: 'classified'; bars: ReadonlyArray<TimeBar & { volume: number; } & { buyVolume: number; sellVolume: number; }>; } & { anchor: 'none' | SessionCalendar | CalendarAnchor; firstAnchorFromStart?: boolean; }",
+                  "type": "{ method: 'classified'; bars: ReadonlyArray<TimeBar & { volume: number; } & { buyVolume: number; sellVolume: number; }>; } & { anchor: 'none' | SessionCalendar | CalendarAnchor; firstAnchorFromStart?: boolean; barIntervalMs?: number; }",
                   "kind": "object",
                   "nullable": false,
                   "fields": [
@@ -371612,6 +371633,13 @@
                           "literals": ["month"]
                         }
                       ]
+                    },
+                    {
+                      "name": "barIntervalMs",
+                      "type": "number",
+                      "kind": "numeric",
+                      "optional": true,
+                      "nullable": false
                     },
                     {
                       "name": "bars",
@@ -465190,6 +465218,13 @@
               "typeDeclaration": "packages/technical-analysis/dist/session-history.d.ts#SessionRangeInput",
               "checkerFieldTree": [
                 {
+                  "name": "barIntervalMs",
+                  "type": "number",
+                  "kind": "numeric",
+                  "optional": true,
+                  "nullable": false
+                },
+                {
                   "name": "bars",
                   "type": "ReadonlyArray<TimeBar>",
                   "kind": "array",
@@ -542055,6 +542090,13 @@
                   ]
                 },
                 {
+                  "name": "barIntervalMs",
+                  "type": "number",
+                  "kind": "numeric",
+                  "optional": true,
+                  "nullable": false
+                },
+                {
                   "name": "bars",
                   "type": "ReadonlyArray<TimeBar & { volume: number; } & { takerBuyVolume: number; }> | ReadonlyArray<VolumeBar> | ReadonlyArray<TimeBar & { volume: number; } & { buyVolume: number; sellVolume: number; }>",
                   "kind": "array",
@@ -542328,7 +542370,7 @@
               ],
               "branches": [
                 {
-                  "type": "{ method: 'taker'; bars: ReadonlyArray<TimeBar & { volume: number; } & { takerBuyVolume: number; }>; } & { anchor: 'none' | SessionCalendar | CalendarAnchor; firstAnchorFromStart?: boolean; }",
+                  "type": "{ method: 'taker'; bars: ReadonlyArray<TimeBar & { volume: number; } & { takerBuyVolume: number; }>; } & { anchor: 'none' | SessionCalendar | CalendarAnchor; firstAnchorFromStart?: boolean; barIntervalMs?: number; }",
                   "kind": "object",
                   "nullable": false,
                   "fields": [
@@ -542703,6 +542745,13 @@
                           "literals": ["month"]
                         }
                       ]
+                    },
+                    {
+                      "name": "barIntervalMs",
+                      "type": "number",
+                      "kind": "numeric",
+                      "optional": true,
+                      "nullable": false
                     },
                     {
                       "name": "bars",
@@ -542787,7 +542836,7 @@
                   ]
                 },
                 {
-                  "type": "{ method: 'closeLocation'; bars: ReadonlyArray<VolumeBar>; } & { anchor: 'none' | SessionCalendar | CalendarAnchor; firstAnchorFromStart?: boolean; }",
+                  "type": "{ method: 'closeLocation'; bars: ReadonlyArray<VolumeBar>; } & { anchor: 'none' | SessionCalendar | CalendarAnchor; firstAnchorFromStart?: boolean; barIntervalMs?: number; }",
                   "kind": "object",
                   "nullable": false,
                   "fields": [
@@ -543162,6 +543211,13 @@
                           "literals": ["month"]
                         }
                       ]
+                    },
+                    {
+                      "name": "barIntervalMs",
+                      "type": "number",
+                      "kind": "numeric",
+                      "optional": true,
+                      "nullable": false
                     },
                     {
                       "name": "bars",
@@ -543239,7 +543295,7 @@
                   ]
                 },
                 {
-                  "type": "{ method: 'classified'; bars: ReadonlyArray<TimeBar & { volume: number; } & { buyVolume: number; sellVolume: number; }>; } & { anchor: 'none' | SessionCalendar | CalendarAnchor; firstAnchorFromStart?: boolean; }",
+                  "type": "{ method: 'classified'; bars: ReadonlyArray<TimeBar & { volume: number; } & { buyVolume: number; sellVolume: number; }>; } & { anchor: 'none' | SessionCalendar | CalendarAnchor; firstAnchorFromStart?: boolean; barIntervalMs?: number; }",
                   "kind": "object",
                   "nullable": false,
                   "fields": [
@@ -543614,6 +543670,13 @@
                           "literals": ["month"]
                         }
                       ]
+                    },
+                    {
+                      "name": "barIntervalMs",
+                      "type": "number",
+                      "kind": "numeric",
+                      "optional": true,
+                      "nullable": false
                     },
                     {
                       "name": "bars",
@@ -1019112,6 +1019175,13 @@
               "typeDeclaration": "packages/technical-analysis/dist/session-history.d.ts#SessionRangeInput",
               "checkerFieldTree": [
                 {
+                  "name": "barIntervalMs",
+                  "type": "number",
+                  "kind": "numeric",
+                  "optional": true,
+                  "nullable": false
+                },
+                {
                   "name": "bars",
                   "type": "ReadonlyArray<TimeBar>",
                   "kind": "array",
@@ -1077539,6 +1077609,13 @@
                   ]
                 },
                 {
+                  "name": "barIntervalMs",
+                  "type": "number",
+                  "kind": "numeric",
+                  "optional": true,
+                  "nullable": false
+                },
+                {
                   "name": "bars",
                   "type": "ReadonlyArray<TimeBar & { volume: number; } & { takerBuyVolume: number; }> | ReadonlyArray<VolumeBar> | ReadonlyArray<TimeBar & { volume: number; } & { buyVolume: number; sellVolume: number; }>",
                   "kind": "array",
@@ -1077812,7 +1077889,7 @@
               ],
               "branches": [
                 {
-                  "type": "{ method: 'taker'; bars: ReadonlyArray<TimeBar & { volume: number; } & { takerBuyVolume: number; }>; } & { anchor: 'none' | SessionCalendar | CalendarAnchor; firstAnchorFromStart?: boolean; }",
+                  "type": "{ method: 'taker'; bars: ReadonlyArray<TimeBar & { volume: number; } & { takerBuyVolume: number; }>; } & { anchor: 'none' | SessionCalendar | CalendarAnchor; firstAnchorFromStart?: boolean; barIntervalMs?: number; }",
                   "kind": "object",
                   "nullable": false,
                   "fields": [
@@ -1078187,6 +1078264,13 @@
                           "literals": ["month"]
                         }
                       ]
+                    },
+                    {
+                      "name": "barIntervalMs",
+                      "type": "number",
+                      "kind": "numeric",
+                      "optional": true,
+                      "nullable": false
                     },
                     {
                       "name": "bars",
@@ -1078271,7 +1078355,7 @@
                   ]
                 },
                 {
-                  "type": "{ method: 'closeLocation'; bars: ReadonlyArray<VolumeBar>; } & { anchor: 'none' | SessionCalendar | CalendarAnchor; firstAnchorFromStart?: boolean; }",
+                  "type": "{ method: 'closeLocation'; bars: ReadonlyArray<VolumeBar>; } & { anchor: 'none' | SessionCalendar | CalendarAnchor; firstAnchorFromStart?: boolean; barIntervalMs?: number; }",
                   "kind": "object",
                   "nullable": false,
                   "fields": [
@@ -1078646,6 +1078730,13 @@
                           "literals": ["month"]
                         }
                       ]
+                    },
+                    {
+                      "name": "barIntervalMs",
+                      "type": "number",
+                      "kind": "numeric",
+                      "optional": true,
+                      "nullable": false
                     },
                     {
                       "name": "bars",
@@ -1078723,7 +1078814,7 @@
                   ]
                 },
                 {
-                  "type": "{ method: 'classified'; bars: ReadonlyArray<TimeBar & { volume: number; } & { buyVolume: number; sellVolume: number; }>; } & { anchor: 'none' | SessionCalendar | CalendarAnchor; firstAnchorFromStart?: boolean; }",
+                  "type": "{ method: 'classified'; bars: ReadonlyArray<TimeBar & { volume: number; } & { buyVolume: number; sellVolume: number; }>; } & { anchor: 'none' | SessionCalendar | CalendarAnchor; firstAnchorFromStart?: boolean; barIntervalMs?: number; }",
                   "kind": "object",
                   "nullable": false,
                   "fields": [
@@ -1079098,6 +1079189,13 @@
                           "literals": ["month"]
                         }
                       ]
+                    },
+                    {
+                      "name": "barIntervalMs",
+                      "type": "number",
+                      "kind": "numeric",
+                      "optional": true,
+                      "nullable": false
                     },
                     {
                       "name": "bars",
@@ -1137394,6 +1137492,13 @@
               "type": "SessionRangeInput",
               "typeDeclaration": "packages/technical-analysis/dist/session-history.d.ts#SessionRangeInput",
               "checkerFieldTree": [
+                {
+                  "name": "barIntervalMs",
+                  "type": "number",
+                  "kind": "numeric",
+                  "optional": true,
+                  "nullable": false
+                },
                 {
                   "name": "bars",
                   "type": "ReadonlyArray<TimeBar>",

@@ -20562,7 +20562,11 @@ Output JSON Schema:
   "properties": {
     "name": {
       "type": "string",
-      "description": "Canonical indicator name"
+      "description": "The name to pass to calculate: the canonical name, or the described external name when it binds defaults or units (e.g. taapi:bbw)"
+    },
+    "registeredName": {
+      "type": "string",
+      "description": "The canonical registered indicator behind name"
     },
     "category": {
       "type": "string"
@@ -69992,7 +69996,7 @@ TA-Lib candle-average thresholds. `i` is an offset back from the current bar (0 
 1 = previous, …); the pattern spans offsets `0 … len − 1`.
 - CandleView().return.black: (index: number) => boolean; default: not declared
 - CandleView().return.body: (index: number) => number; default: not declared
-- CandleView().return.bodyAverage: number; default: not declared
+- CandleView().return.bodyAverage: number; default: not declared — Mean real body of the 10 bars before the pattern (TA-Lib BodyLong/BodyShort reference).
 - CandleView().return.bodyGapDown: (barIndex: number, priorBarIndex: number) => boolean; default: not declared
 - CandleView().return.bodyGapUp: (barIndex: number, priorBarIndex: number) => boolean; default: not declared — Real bodies of the two bars do not overlap, `barIndex` gapping up over `priorBarIndex`.
 - CandleView().return.bodyHigh: (index: number) => number; default: not declared
@@ -70014,7 +70018,9 @@ TA-Lib candle-average thresholds. `i` is an offset back from the current bar (0 
 - CandleView().return.range: (index: number) => number; default: not declared
 - CandleView().return.rangeAverage10: number; default: not declared
 - CandleView().return.rangeAverage5: number; default: not declared
-- CandleView().return.shadowAverage: number; default: not declared
+- CandleView().return.readMissingOpen: boolean; default: not declared — True once the pattern has read an open that a bar did not supply: the current bodies or the
+body and shadow averages. Such a pattern reports no signal. Range-only rules never set it.
+- CandleView().return.shadowAverage: number; default: not declared — Mean total shadow of the 10 bars before the pattern (TA-Lib ShadowShort reference).
 - CandleView().return.shortBody: (index: number) => boolean; default: not declared
 - CandleView().return.shortLower: (index: number) => boolean; default: not declared
 - CandleView().return.shortUpper: (index: number) => boolean; default: not declared
@@ -71034,8 +71040,8 @@ with an O(1) form later.
 - anchoredVolumeDelta: (input: import('@insiderfinance/totalfinance/technical-analysis').AnchoredVolumeDeltaInput) => import('@insiderfinance/totalfinance/technical-analysis').ChartStudyReport<import('@insiderfinance/totalfinance/technical-analysis').CandleDeltaPoint[], { method: 'taker' | 'closeLocation' | 'classified'; anchor: import('@insiderfinance/totalfinance/technical-analysis').CalendarAnchor | 'none' | 'usEquities' | 'exchange'; hours: 'regular' | 'extended' | 'continuous'; firstAnchorFromStart: boolean; barIntervalMs: number | null; barsAsSessions: boolean; }>; default: not declared — Cumulative signed volume across UTC periods or exchange sessions. The initial partial anchor is explicit.
 - anchoredVolumeDelta().return.assumptions: { method: 'taker' | 'closeLocation' | 'classified'; anchor: import('@insiderfinance/totalfinance/technical-analysis').CalendarAnchor | 'none' | 'usEquities' | 'exchange'; hours: 'regular' | 'extended' | 'continuous'; firstAnchorFromStart: boolean; barIntervalMs: number | null; barsAsSessions: boolean; } & { conventionsVersion: string; }; default: not declared
 - anchoredVolumeDelta().return.assumptions.anchor: 'none' | import('@insiderfinance/totalfinance/technical-analysis').CalendarAnchor | 'usEquities' | 'exchange'; default: not declared
-- anchoredVolumeDelta().return.assumptions.barIntervalMs: number | null; default: not declared — Smallest positive spacing between bars, or null for fewer than two bars.
-- anchoredVolumeDelta().return.assumptions.barsAsSessions: boolean; default: not declared — True when US equities bars at least 20 hours apart were read as whole sessions.
+- anchoredVolumeDelta().return.assumptions.barIntervalMs: number | null; default: not declared — The declared bar interval, or null when none was declared.
+- anchoredVolumeDelta().return.assumptions.barsAsSessions: boolean; default: not declared — True when a declared interval of at least 20 hours read US equities bars as whole sessions.
 - anchoredVolumeDelta().return.assumptions.conventionsVersion: string; default: not declared
 - anchoredVolumeDelta().return.assumptions.firstAnchorFromStart: boolean; default: not declared
 - anchoredVolumeDelta().return.assumptions.hours: 'continuous' | 'regular' | 'extended'; default: not declared
@@ -75038,9 +75044,11 @@ exists. This is the field that answers "why does your RSI disagree with my other
 without leaving the tool schema.
 - describeIndicator().return.defaults: Record<string, unknown>; default: not declared — Declared default per optional parameter; a derived default is a resolver function.
 - describeIndicator().return.inputs: import('@insiderfinance/totalfinance/technical-analysis').IndicatorInputs; default: not declared — Input kind expected by the indicator.
-- describeIndicator().return.name: string; default: not declared — Canonical registered name.
+- describeIndicator().return.name: string; default: not declared — The name to calculate with: the canonical registered name, or the described external name when
+it binds defaults or units (`taapi:bbw`), so calculating with this name reproduces the card.
 - describeIndicator().return.output: import('@insiderfinance/totalfinance/technical-analysis').IndicatorOutputMetadata; default: not declared — The output metadata — recursive value schema + optional visualization (Wave 6 §4).
 - describeIndicator().return.parameters: string[]; default: not declared — All parameter names (including defaulted ones the caller may omit).
+- describeIndicator().return.registeredName: string; default: not declared — The canonical registered indicator behind `name`.
 - describeIndicator().return.required: string[]; default: not declared — Parameters with no default — the caller must supply these.
 - describeIndicator().return.vendor?: import('@insiderfinance/totalfinance/technical-analysis').IndicatorVendorBinding; default: not declared — Present when `name` is an external name that binds parameters (`taapi:bbw`, `MININDEX`) or a
 catalogued vendor endpoint: the bound parameters, which `defaults` and `warmup` already reflect,
@@ -82074,7 +82082,8 @@ is performed before identity/time are projected away.
 - ohlcvFromBars(bars): readonly import('@insiderfinance/totalfinance/core').Bar[]; default: not declared
 - openingMarubozu: import('@insiderfinance/totalfinance/technical-analysis').Indicator<{}, import('@insiderfinance/totalfinance/technical-analysis').BarInput & { open: number; }, number>; default: not declared — Opening marubozu: a long body (TA-Lib's adaptive BodyLong rule, as in `beltHold`) that opens
 exactly at its low (bullish, +100) or high (bearish, −100). Like every catalog pattern, it reads
-as no pattern when any bar in its window, including the averaging bars, has no open.
+as no pattern when it needs an open that a bar did not supply, including the bars behind its
+long-body average.
 - openingMarubozu(input): ArrayLike<import('@insiderfinance/totalfinance/technical-analysis').BarInput & { open: number; }>; default: not declared
 - openingMarubozu(parameters)?: {} | undefined; default: not declared
 - openingMarubozu.explain: (input: ArrayLike<import('@insiderfinance/totalfinance/technical-analysis').BarInput & { open: number; }>, parameters?: {} | undefined) => import('@insiderfinance/totalfinance/technical-analysis').TechnicalAnalysisExplain<number>; default: not declared
@@ -86949,8 +86958,8 @@ See `docs/specs/wave6-quant-moats.md` §4.
 - searchIndicators(options).query?: string; default: not declared — Case-insensitive substring/fuzzy match of the canonical name OR any alias.
 - sessionRangeHistory: (input: import('@insiderfinance/totalfinance/technical-analysis').SessionRangeInput) => import('@insiderfinance/totalfinance/technical-analysis').ChartStudyReport<import('@insiderfinance/totalfinance/technical-analysis').SessionRangePoint[], { calendar: 'utc' | 'exchange' | 'usEquities'; period: 'day' | 'week' | 'supplied'; hours: 'regular' | 'extended' | 'continuous'; firstPeriodFromOpen: boolean; barIntervalMs: number | null; barsAsSessions: boolean; }>; default: not declared — Prior completed and developing OHLC with cumulative breaks and premarket extremes.
 - sessionRangeHistory().return.assumptions: { calendar: 'utc' | 'exchange' | 'usEquities'; period: 'day' | 'week' | 'supplied'; hours: 'regular' | 'extended' | 'continuous'; firstPeriodFromOpen: boolean; barIntervalMs: number | null; barsAsSessions: boolean; } & { conventionsVersion: string; }; default: not declared
-- sessionRangeHistory().return.assumptions.barIntervalMs: number | null; default: not declared — Smallest positive spacing between bars, or null for fewer than two bars.
-- sessionRangeHistory().return.assumptions.barsAsSessions: boolean; default: not declared — True when US equities bars at least 20 hours apart were read as whole sessions.
+- sessionRangeHistory().return.assumptions.barIntervalMs: number | null; default: not declared — The declared bar interval, or null when none was declared.
+- sessionRangeHistory().return.assumptions.barsAsSessions: boolean; default: not declared — True when a declared interval of at least 20 hours read US equities bars as whole sessions.
 - sessionRangeHistory().return.assumptions.calendar: 'usEquities' | 'exchange' | 'utc'; default: not declared
 - sessionRangeHistory().return.assumptions.conventionsVersion: string; default: not declared
 - sessionRangeHistory().return.assumptions.firstPeriodFromOpen: boolean; default: not declared
@@ -86960,6 +86969,9 @@ See `docs/specs/wave6-quant-moats.md` §4.
 - sessionRangeHistory().return.diagnostics.warnings: import('@insiderfinance/totalfinance/core').QuantWarning[]; default: not declared
 - sessionRangeHistory().return.value: import('@insiderfinance/totalfinance/technical-analysis').SessionRangePoint[]; default: not declared
 - sessionRangeHistory(input): import('@insiderfinance/totalfinance/technical-analysis').SessionRangeInput; default: not declared
+- sessionRangeHistory(input).barIntervalMs?: number; default: not declared — Declared bar length in milliseconds, for `usEquities`. At least 20 hours (such as 86_400_000)
+reads each bar as a whole session on its New York date; shorter or omitted places each bar by
+its start time. Placement never depends on later bars. Default: omitted.
 - sessionRangeHistory(input).bars: readonly import('@insiderfinance/totalfinance/technical-analysis').TimeBar[]; default: not declared — Closed bars in strictly increasing `timestampMs` (each bar's start time, Unix milliseconds).
 - sessionRangeHistory(input).calendar: { type: 'utc'; period: 'day' | 'week'; } | import('@insiderfinance/totalfinance/technical-analysis').SessionCalendar; default: not declared — UTC days or weeks (weeks start on Monday), or an exchange session calendar.
 - sessionRangeHistory(input).calendar.assignments: readonly import('@insiderfinance/totalfinance/technical-analysis').SessionAssignment[]; default: not declared
@@ -226334,6 +226346,12 @@ export type AnchoredVolumeDeltaInput = VolumeSource & {
      * (the same rule as `sessionRangeHistory`'s `firstPeriodFromOpen`).
      */
     firstAnchorFromStart?: boolean;
+    /**
+     * Declared bar length in milliseconds, for a `usEquities` anchor. At least 20 hours (such as
+     * 86_400_000) reads each bar as a whole session on its New York date; shorter or omitted places
+     * each bar by its start time. Default: omitted.
+     */
+    barIntervalMs?: number;
 };
 ```
 
@@ -226899,7 +226917,7 @@ Members/parameters (default = JSDoc only; not declared means no documented defau
 - (view): CandleView; default: not declared
 - (view).black: (index: number) => boolean; default: not declared
 - (view).body: (index: number) => number; default: not declared
-- (view).bodyAverage: number; default: not declared
+- (view).bodyAverage: number; default: not declared — Mean real body of the 10 bars before the pattern (TA-Lib BodyLong/BodyShort reference).
 - (view).bodyGapDown: (barIndex: number, priorBarIndex: number) => boolean; default: not declared
 - (view).bodyGapUp: (barIndex: number, priorBarIndex: number) => boolean; default: not declared — Real bodies of the two bars do not overlap, `barIndex` gapping up over `priorBarIndex`.
 - (view).bodyHigh: (index: number) => number; default: not declared
@@ -226921,7 +226939,9 @@ Members/parameters (default = JSDoc only; not declared means no documented defau
 - (view).range: (index: number) => number; default: not declared
 - (view).rangeAverage10: number; default: not declared
 - (view).rangeAverage5: number; default: not declared
-- (view).shadowAverage: number; default: not declared
+- (view).readMissingOpen: boolean; default: not declared — True once the pattern has read an open that a bar did not supply: the current bodies or the
+body and shadow averages. Such a pattern reports no signal. Range-only rules never set it.
+- (view).shadowAverage: number; default: not declared — Mean total shadow of the 10 bars before the pattern (TA-Lib ShadowShort reference).
 - (view).shortBody: (index: number) => boolean; default: not declared
 - (view).shortLower: (index: number) => boolean; default: not declared
 - (view).shortUpper: (index: number) => boolean; default: not declared
@@ -226997,7 +227017,7 @@ export declare class CandleView {
   constructor(parameters: { history: BarInput[]; length: number; });
   black(index: number): boolean;
   body(index: number): number;
-  readonly bodyAverage: number;
+  bodyAverage: number;
   bodyGapDown(barIndex: number, priorBarIndex: number): boolean;
   bodyGapUp(barIndex: number, priorBarIndex: number): boolean;
   bodyHigh(index: number): number;
@@ -227019,7 +227039,8 @@ export declare class CandleView {
   range(index: number): number;
   readonly rangeAverage10: number;
   readonly rangeAverage5: number;
-  readonly shadowAverage: number;
+  readMissingOpen: boolean;
+  shadowAverage: number;
   shortBody(index: number): boolean;
   shortLower(index: number): boolean;
   shortUpper(index: number): boolean;
@@ -227042,7 +227063,7 @@ Members/parameters (default = JSDoc only; not declared means no documented defau
 - black(index): number; default: not declared
 - body: (index: number) => number; default: not declared
 - body(index): number; default: not declared
-- bodyAverage: number; default: not declared
+- bodyAverage: number; default: not declared — Mean real body of the 10 bars before the pattern (TA-Lib BodyLong/BodyShort reference).
 - bodyGapDown: (barIndex: number, priorBarIndex: number) => boolean; default: not declared
 - bodyGapDown(barIndex): number; default: not declared
 - bodyGapDown(priorBarIndex): number; default: not declared
@@ -227090,9 +227111,11 @@ Members/parameters (default = JSDoc only; not declared means no documented defau
 - range(index): number; default: not declared
 - rangeAverage10: number; default: not declared
 - rangeAverage5: number; default: not declared
+- readMissingOpen: boolean; default: not declared — True once the pattern has read an open that a bar did not supply: the current bodies or the
+body and shadow averages. Such a pattern reports no signal. Range-only rules never set it.
 - return.black: (index: number) => boolean; default: not declared
 - return.body: (index: number) => number; default: not declared
-- return.bodyAverage: number; default: not declared
+- return.bodyAverage: number; default: not declared — Mean real body of the 10 bars before the pattern (TA-Lib BodyLong/BodyShort reference).
 - return.bodyGapDown: (barIndex: number, priorBarIndex: number) => boolean; default: not declared
 - return.bodyGapUp: (barIndex: number, priorBarIndex: number) => boolean; default: not declared — Real bodies of the two bars do not overlap, `barIndex` gapping up over `priorBarIndex`.
 - return.bodyHigh: (index: number) => number; default: not declared
@@ -227114,7 +227137,9 @@ Members/parameters (default = JSDoc only; not declared means no documented defau
 - return.range: (index: number) => number; default: not declared
 - return.rangeAverage10: number; default: not declared
 - return.rangeAverage5: number; default: not declared
-- return.shadowAverage: number; default: not declared
+- return.readMissingOpen: boolean; default: not declared — True once the pattern has read an open that a bar did not supply: the current bodies or the
+body and shadow averages. Such a pattern reports no signal. Range-only rules never set it.
+- return.shadowAverage: number; default: not declared — Mean total shadow of the 10 bars before the pattern (TA-Lib ShadowShort reference).
 - return.shortBody: (index: number) => boolean; default: not declared
 - return.shortLower: (index: number) => boolean; default: not declared
 - return.shortUpper: (index: number) => boolean; default: not declared
@@ -227125,7 +227150,7 @@ Members/parameters (default = JSDoc only; not declared means no documented defau
 - return.veryShortLower: (index: number) => boolean; default: not declared
 - return.veryShortUpper: (index: number) => boolean; default: not declared
 - return.white: (index: number) => boolean; default: not declared
-- shadowAverage: number; default: not declared
+- shadowAverage: number; default: not declared — Mean total shadow of the 10 bars before the pattern (TA-Lib ShadowShort reference).
 - shortBody: (index: number) => boolean; default: not declared
 - shortBody(index): number; default: not declared
 - shortLower: (index: number) => boolean; default: not declared
@@ -229205,8 +229230,13 @@ One indicator's full metadata card.
 ```typescript
 /** One indicator's full metadata card. */
 export interface IndicatorDescription {
-    /** Canonical registered name. */
+    /**
+     * The name to calculate with: the canonical registered name, or the described external name when
+     * it binds defaults or units (`taapi:bbw`), so calculating with this name reproduces the card.
+     */
     name: string;
+    /** The canonical registered indicator behind `name`. */
+    registeredName: string;
     category: IndicatorCategory;
     /** Input kind expected by the indicator. */
     inputs: IndicatorInputs;
@@ -229252,7 +229282,8 @@ exists. This is the field that answers "why does your RSI disagree with my other
 without leaving the tool schema.
 - defaults: Record<string, unknown>; default: not declared — Declared default per optional parameter; a derived default is a resolver function.
 - inputs: IndicatorInputs; default: not declared — Input kind expected by the indicator.
-- name: string; default: not declared — Canonical registered name.
+- name: string; default: not declared — The name to calculate with: the canonical registered name, or the described external name when
+it binds defaults or units (`taapi:bbw`), so calculating with this name reproduces the card.
 - output: IndicatorOutputMetadata; default: not declared — The output metadata — recursive value schema + optional visualization (Wave 6 §4).
 - output.value: import('@insiderfinance/totalfinance/technical-analysis').IndicatorOutputValue; default: not declared
 - output.value.bounds?: readonly [number, number]; default: not declared
@@ -229271,6 +229302,7 @@ without leaving the tool schema.
 - output.visualization.plots?: readonly { path: string; role?: string; }[]; default: not declared
 - output.visualization.referenceLevels?: readonly number[]; default: not declared
 - parameters: string[]; default: not declared — All parameter names (including defaulted ones the caller may omit).
+- registeredName: string; default: not declared — The canonical registered indicator behind `name`.
 - required: string[]; default: not declared — Parameters with no default — the caller must supply these.
 - vendor?: IndicatorVendorBinding; default: not declared — Present when `name` is an external name that binds parameters (`taapi:bbw`, `MININDEX`) or a
 catalogued vendor endpoint: the bound parameters, which `defaults` and `warmup` already reflect,
@@ -232112,11 +232144,20 @@ export interface SessionRangeInput {
      * assignments. A partial first period never becomes a `previous` range.
      */
     firstPeriodFromOpen?: boolean;
+    /**
+     * Declared bar length in milliseconds, for `usEquities`. At least 20 hours (such as 86_400_000)
+     * reads each bar as a whole session on its New York date; shorter or omitted places each bar by
+     * its start time. Placement never depends on later bars. Default: omitted.
+     */
+    barIntervalMs?: number;
 }
 ```
 
 Members/parameters (default = JSDoc only; not declared means no documented default):
 
+- barIntervalMs?: number; default: not declared — Declared bar length in milliseconds, for `usEquities`. At least 20 hours (such as 86_400_000)
+reads each bar as a whole session on its New York date; shorter or omitted places each bar by
+its start time. Placement never depends on later bars. Default: omitted.
 - bars: readonly TimeBar[]; default: not declared — Closed bars in strictly increasing `timestampMs` (each bar's start time, Unix milliseconds).
 - calendar: { period: 'day' | 'week'; type: 'utc'; } | SessionCalendar; default: not declared — UTC days or weeks (weeks start on Monday), or an exchange session calendar.
 - calendar.assignments: readonly SessionAssignment[]; default: not declared
@@ -235576,8 +235617,8 @@ Members/parameters (default = JSDoc only; not declared means no documented defau
 - (input): AnchoredVolumeDeltaInput; default: not declared
 - return.assumptions: { anchor: CalendarAnchor | 'none' | 'usEquities' | 'exchange'; barIntervalMs: number | null; barsAsSessions: boolean; firstAnchorFromStart: boolean; hours: 'regular' | 'extended' | 'continuous'; method: VolumeMethod; } & { conventionsVersion: string; }; default: not declared
 - return.assumptions.anchor: 'none' | CalendarAnchor | 'usEquities' | 'exchange'; default: not declared
-- return.assumptions.barIntervalMs: number | null; default: not declared — Smallest positive spacing between bars, or null for fewer than two bars.
-- return.assumptions.barsAsSessions: boolean; default: not declared — True when US equities bars at least 20 hours apart were read as whole sessions.
+- return.assumptions.barIntervalMs: number | null; default: not declared — The declared bar interval, or null when none was declared.
+- return.assumptions.barsAsSessions: boolean; default: not declared — True when a declared interval of at least 20 hours read US equities bars as whole sessions.
 - return.assumptions.conventionsVersion: string; default: not declared
 - return.assumptions.firstAnchorFromStart: boolean; default: not declared
 - return.assumptions.hours: 'continuous' | 'regular' | 'extended'; default: not declared
@@ -240475,9 +240516,11 @@ exists. This is the field that answers "why does your RSI disagree with my other
 without leaving the tool schema.
 - return.defaults: Record<string, unknown>; default: not declared — Declared default per optional parameter; a derived default is a resolver function.
 - return.inputs: IndicatorInputs; default: not declared — Input kind expected by the indicator.
-- return.name: string; default: not declared — Canonical registered name.
+- return.name: string; default: not declared — The name to calculate with: the canonical registered name, or the described external name when
+it binds defaults or units (`taapi:bbw`), so calculating with this name reproduces the card.
 - return.output: IndicatorOutputMetadata; default: not declared — The output metadata — recursive value schema + optional visualization (Wave 6 §4).
 - return.parameters: string[]; default: not declared — All parameter names (including defaulted ones the caller may omit).
+- return.registeredName: string; default: not declared — The canonical registered indicator behind `name`.
 - return.required: string[]; default: not declared — Parameters with no default — the caller must supply these.
 - return.vendor?: IndicatorVendorBinding; default: not declared — Present when `name` is an external name that binds parameters (`taapi:bbw`, `MININDEX`) or a
 catalogued vendor endpoint: the bound parameters, which `defaults` and `warmup` already reflect,
@@ -248965,7 +249008,8 @@ Kind: function; stability: stable-by-law (pre-1.0; not a 1.0 stability guarantee
 
 Opening marubozu: a long body (TA-Lib's adaptive BodyLong rule, as in `beltHold`) that opens
 exactly at its low (bullish, +100) or high (bearish, −100). Like every catalog pattern, it reads
-as no pattern when any bar in its window, including the averaging bars, has no open.
+as no pattern when it needs an open that a bar did not supply, including the bars behind its
+long-body average.
 
 ```typescript
 export declare const openingMarubozu: Indicator<Empty, BarInput & { open: number; }, number>;
@@ -254802,6 +254846,9 @@ export declare function sessionRangeHistory(input: SessionRangeInput): ChartStud
 Members/parameters (default = JSDoc only; not declared means no documented default):
 
 - (input): SessionRangeInput; default: not declared
+- (input).barIntervalMs?: number; default: not declared — Declared bar length in milliseconds, for `usEquities`. At least 20 hours (such as 86_400_000)
+reads each bar as a whole session on its New York date; shorter or omitted places each bar by
+its start time. Placement never depends on later bars. Default: omitted.
 - (input).bars: readonly TimeBar[]; default: not declared — Closed bars in strictly increasing `timestampMs` (each bar's start time, Unix milliseconds).
 - (input).calendar: { period: 'day' | 'week'; type: 'utc'; } | SessionCalendar; default: not declared — UTC days or weeks (weeks start on Monday), or an exchange session calendar.
 - (input).calendar.assignments: readonly SessionAssignment[]; default: not declared
@@ -254815,8 +254862,8 @@ UTC boundary; a bar at or before the venue open (regular hours) or 04:00 New Yor
 hours) on the period's first business day; or a bar at `periodStartMs` for exchange
 assignments. A partial first period never becomes a `previous` range.
 - return.assumptions: { barIntervalMs: number | null; barsAsSessions: boolean; calendar: 'utc' | 'exchange' | 'usEquities'; firstPeriodFromOpen: boolean; hours: 'regular' | 'extended' | 'continuous'; period: 'day' | 'week' | 'supplied'; } & { conventionsVersion: string; }; default: not declared
-- return.assumptions.barIntervalMs: number | null; default: not declared — Smallest positive spacing between bars, or null for fewer than two bars.
-- return.assumptions.barsAsSessions: boolean; default: not declared — True when US equities bars at least 20 hours apart were read as whole sessions.
+- return.assumptions.barIntervalMs: number | null; default: not declared — The declared bar interval, or null when none was declared.
+- return.assumptions.barsAsSessions: boolean; default: not declared — True when a declared interval of at least 20 hours read US equities bars as whole sessions.
 - return.assumptions.calendar: 'usEquities' | 'exchange' | 'utc'; default: not declared
 - return.assumptions.conventionsVersion: string; default: not declared
 - return.assumptions.firstPeriodFromOpen: boolean; default: not declared

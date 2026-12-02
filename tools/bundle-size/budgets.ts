@@ -338,7 +338,7 @@ export const BUNDLE_BUDGETS: readonly BundleBudget[] = [
   {
     specifier: '@insiderfinance/totalfinance/technical-analysis/price-action',
     entry: 'packages/technical-analysis/src/price-action.ts',
-    budgetKB: 47.75,
+    budgetKB: 48.375,
     intent:
       'swings, pivots, chart patterns, level evidence, gap and session histories, trendlines and zigzag structure',
     forbidden: [
@@ -348,7 +348,7 @@ export const BUNDLE_BUDGETS: readonly BundleBudget[] = [
       },
     ],
     rationale:
-      'Initial ceiling (PR #44 review fixes, 2026-12-02): measured 47,901 B gzip on Node 22.23.2 / esbuild 0.25.12 for the whole entrypoint, with pivots validation for every SDK candle field. 47.125 → 47.75 KiB: session placement now infers the bar interval, reads daily bars as whole sessions and warns on bars that straddle the open (48,620 B, leaving 276 B).',
+      'Initial ceiling (PR #44 review fixes, 2026-12-02): measured 47,901 B gzip on Node 22.23.2 / esbuild 0.25.12 for the whole entrypoint, with pivots validation for every SDK candle field. 47.125 → 47.75 KiB: session placement now infers the bar interval, reads daily bars as whole sessions and warns on bars that straddle the open (48,620 B, leaving 276 B). 47.75 → 48.375 KiB: a declared bar interval, close-straddle checks and seconds warnings on every chart report (49,202 B, leaving 334 B).',
   },
   {
     specifier: '@insiderfinance/totalfinance/fixed-income/lattice',
@@ -731,11 +731,11 @@ export const BUNDLE_BUDGETS: readonly BundleBudget[] = [
   {
     specifier: '@insiderfinance/totalfinance',
     entry: 'packages/totalfinance/src/index.ts',
-    budgetKB: 740,
+    budgetKB: 740.625,
     intent: 'the deliberately-everything umbrella import; tree-shakes or use totalfinance/<domain>',
     timeoutMs: 120_000,
     rationale:
-      'PR #44 review fixes (2026-12-02): 731.5 → 740 KiB from 757,404 B gzip on Node 22.23.2 / esbuild 0.25.12. The TAAPI catalog in code, vendor parameter bindings, session-anchored volume delta and point-in-time chart evidence join the whole-surface umbrella; no calculation is duplicated. ' +
+      'PR #44 review fixes (2026-12-02): 731.5 → 740.625 KiB from 758,032 B gzip on Node 22.23.2 / esbuild 0.25.12. The TAAPI catalog in code, vendor parameter bindings, session-anchored volume delta and point-in-time chart evidence join the whole-surface umbrella; no calculation is duplicated. ' +
       'Named TA studies and chart evidence (2026-12-01): the full SDK includes chart patterns, session, gap and volume histories, swing evidence and catalog discovery. Node 22.23.2 / esbuild 0.25.12 measured 748,870 B gzip. The 731.5 KiB ceiling applies to this whole-entrypoint import. ' +
       'Central stencils kept for reference-policy engines (issue #37 third review, 2026-11-24): measured 734,275 → 734,314 B gzip (+39 B) on Node 22.23.2/esbuild 0.25.12. The one-sided exercise-branch stencil now runs only for the scale-aware closed forms. A separate central-difference helper measured +72 B, so the switch is a required field on the existing helper. The unchanged 717.125 KiB ceiling leaves 22 B; workflows measured unchanged at 521,814 B. ' +
       'Finite-difference bump policy per owner (issue #37 second review, 2026-11-24): measured 734,105 → 734,275 B gzip (+170 B) on Node 22.23.2/esbuild 0.25.12, one change at a time: +104 B for the SABR and Heston extended-Greek bump helpers that pin the reference steps and disclose exactly the bumps used, +66 B for the per-engine bump policy that keeps the reference steps for lattice and PDE engines while the closed forms use the scale-aware steps. Documentation-only source edits measured +0 B. Together with the entries below, 732,903 → 734,275 B (+1,372 B). The 717.125 KiB ceiling leaves 61 B; every other cap is unchanged. ' +

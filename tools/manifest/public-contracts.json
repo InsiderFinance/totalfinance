@@ -7739,6 +7739,7 @@
       "name",
       "output",
       "parameters",
+      "registeredName",
       "required",
       "warmup"
     ],
@@ -12651,6 +12652,7 @@
       "name",
       "output",
       "parameters",
+      "registeredName",
       "required",
       "warmup"
     ],
@@ -16778,7 +16780,7 @@
     "maxPathsPerImplementation": 658,
     "inputContracts": 1676,
     "resultContracts": 2034,
-    "validatorIdentities": 387,
+    "validatorIdentities": 388,
     "helperQuantAnswers": 0,
     "highLevelPositionalPairs": 34,
     "byInputShape": {
@@ -439310,6 +439312,7 @@
         "CandleView.constructor.length",
         "CandleView.rangeAverage10",
         "CandleView.rangeAverage5",
+        "CandleView.readMissingOpen",
         "CandleView.shadowAverage"
       ]
     },
@@ -473973,7 +473976,7 @@
               "kind": "object",
               "branches": [
                 {
-                  "type": "{ method: 'taker'; bars: ReadonlyArray<TimeBar & { volume: number; } & { takerBuyVolume: number; }>; } & { anchor: 'none' | SessionCalendar | CalendarAnchor; firstAnchorFromStart?: boolean; }",
+                  "type": "{ method: 'taker'; bars: ReadonlyArray<TimeBar & { volume: number; } & { takerBuyVolume: number; }>; } & { anchor: 'none' | SessionCalendar | CalendarAnchor; firstAnchorFromStart?: boolean; barIntervalMs?: number; }",
                   "kind": "object",
                   "nullable": false,
                   "fields": [
@@ -474348,6 +474351,13 @@
                           "literals": ["month"]
                         }
                       ]
+                    },
+                    {
+                      "name": "barIntervalMs",
+                      "type": "number",
+                      "kind": "numeric",
+                      "optional": true,
+                      "nullable": false
                     },
                     {
                       "name": "bars",
@@ -474432,7 +474442,7 @@
                   ]
                 },
                 {
-                  "type": "{ method: 'closeLocation'; bars: ReadonlyArray<VolumeBar>; } & { anchor: 'none' | SessionCalendar | CalendarAnchor; firstAnchorFromStart?: boolean; }",
+                  "type": "{ method: 'closeLocation'; bars: ReadonlyArray<VolumeBar>; } & { anchor: 'none' | SessionCalendar | CalendarAnchor; firstAnchorFromStart?: boolean; barIntervalMs?: number; }",
                   "kind": "object",
                   "nullable": false,
                   "fields": [
@@ -474807,6 +474817,13 @@
                           "literals": ["month"]
                         }
                       ]
+                    },
+                    {
+                      "name": "barIntervalMs",
+                      "type": "number",
+                      "kind": "numeric",
+                      "optional": true,
+                      "nullable": false
                     },
                     {
                       "name": "bars",
@@ -474884,7 +474901,7 @@
                   ]
                 },
                 {
-                  "type": "{ method: 'classified'; bars: ReadonlyArray<TimeBar & { volume: number; } & { buyVolume: number; sellVolume: number; }>; } & { anchor: 'none' | SessionCalendar | CalendarAnchor; firstAnchorFromStart?: boolean; }",
+                  "type": "{ method: 'classified'; bars: ReadonlyArray<TimeBar & { volume: number; } & { buyVolume: number; sellVolume: number; }>; } & { anchor: 'none' | SessionCalendar | CalendarAnchor; firstAnchorFromStart?: boolean; barIntervalMs?: number; }",
                   "kind": "object",
                   "nullable": false,
                   "fields": [
@@ -475259,6 +475276,13 @@
                           "literals": ["month"]
                         }
                       ]
+                    },
+                    {
+                      "name": "barIntervalMs",
+                      "type": "number",
+                      "kind": "numeric",
+                      "optional": true,
+                      "nullable": false
                     },
                     {
                       "name": "bars",
@@ -475724,6 +475748,13 @@
                   ]
                 },
                 {
+                  "name": "barIntervalMs",
+                  "type": "number",
+                  "kind": "numeric",
+                  "optional": true,
+                  "nullable": false
+                },
+                {
                   "name": "bars",
                   "type": "ReadonlyArray<TimeBar & { volume: number; } & { takerBuyVolume: number; }> | ReadonlyArray<VolumeBar> | ReadonlyArray<TimeBar & { volume: number; } & { buyVolume: number; sellVolume: number; }>",
                   "kind": "array",
@@ -476003,7 +476034,7 @@
       ],
       "inputContract": "@totalfinance/technical-analysis:AnchoredVolumeDeltaInput",
       "resultContract": "@totalfinance/technical-analysis:ChartStudyReport#75e5cad73e90",
-      "validators": ["requireBooleanWhenPresent", "requireOneOf"],
+      "validators": ["requireBarInterval", "requireBooleanWhenPresent", "requireOneOf"],
       "guardReachability": "direct",
       "fields": [
         "AnchoredVolumeDeltaInput.anchor",
@@ -476012,6 +476043,7 @@
         "AnchoredVolumeDeltaInput.anchor.period",
         "AnchoredVolumeDeltaInput.anchor.type",
         "AnchoredVolumeDeltaInput.anchor.venue",
+        "AnchoredVolumeDeltaInput.barIntervalMs",
         "AnchoredVolumeDeltaInput.bars",
         "AnchoredVolumeDeltaInput.bars.buyVolume",
         "AnchoredVolumeDeltaInput.bars.close",
@@ -521594,6 +521626,7 @@
         "IndicatorDescription.name",
         "IndicatorDescription.output",
         "IndicatorDescription.parameters",
+        "IndicatorDescription.registeredName",
         "IndicatorDescription.required",
         "IndicatorDescription.vendor",
         "IndicatorDescription.warmup"
@@ -580869,6 +580902,13 @@
               "kind": "object",
               "fieldTree": [
                 {
+                  "name": "barIntervalMs",
+                  "type": "number",
+                  "kind": "numeric",
+                  "optional": true,
+                  "nullable": false
+                },
+                {
                   "name": "bars",
                   "type": "ReadonlyArray<TimeBar>",
                   "kind": "array",
@@ -581353,6 +581393,7 @@
       "validators": [
         "ensureKnownKeys",
         "requireArgumentObject",
+        "requireBarInterval",
         "requireBooleanWhenPresent",
         "requireOneOf"
       ],
@@ -581427,6 +581468,7 @@
         "ChartStudyReport.value.support.touches.price",
         "ChartStudyReport.value.support.touches.timestampMs",
         "ChartStudyReport.value.totalVolume",
+        "SessionRangeInput.barIntervalMs",
         "SessionRangeInput.bars",
         "SessionRangeInput.calendar",
         "SessionRangeInput.calendar.assignments",
@@ -673576,7 +673618,7 @@
               "kind": "object",
               "branches": [
                 {
-                  "type": "{ method: 'taker'; bars: ReadonlyArray<TimeBar & { volume: number; } & { takerBuyVolume: number; }>; } & { anchor: 'none' | SessionCalendar | CalendarAnchor; firstAnchorFromStart?: boolean; }",
+                  "type": "{ method: 'taker'; bars: ReadonlyArray<TimeBar & { volume: number; } & { takerBuyVolume: number; }>; } & { anchor: 'none' | SessionCalendar | CalendarAnchor; firstAnchorFromStart?: boolean; barIntervalMs?: number; }",
                   "kind": "object",
                   "nullable": false,
                   "fields": [
@@ -673951,6 +673993,13 @@
                           "literals": ["month"]
                         }
                       ]
+                    },
+                    {
+                      "name": "barIntervalMs",
+                      "type": "number",
+                      "kind": "numeric",
+                      "optional": true,
+                      "nullable": false
                     },
                     {
                       "name": "bars",
@@ -674035,7 +674084,7 @@
                   ]
                 },
                 {
-                  "type": "{ method: 'closeLocation'; bars: ReadonlyArray<VolumeBar>; } & { anchor: 'none' | SessionCalendar | CalendarAnchor; firstAnchorFromStart?: boolean; }",
+                  "type": "{ method: 'closeLocation'; bars: ReadonlyArray<VolumeBar>; } & { anchor: 'none' | SessionCalendar | CalendarAnchor; firstAnchorFromStart?: boolean; barIntervalMs?: number; }",
                   "kind": "object",
                   "nullable": false,
                   "fields": [
@@ -674410,6 +674459,13 @@
                           "literals": ["month"]
                         }
                       ]
+                    },
+                    {
+                      "name": "barIntervalMs",
+                      "type": "number",
+                      "kind": "numeric",
+                      "optional": true,
+                      "nullable": false
                     },
                     {
                       "name": "bars",
@@ -674487,7 +674543,7 @@
                   ]
                 },
                 {
-                  "type": "{ method: 'classified'; bars: ReadonlyArray<TimeBar & { volume: number; } & { buyVolume: number; sellVolume: number; }>; } & { anchor: 'none' | SessionCalendar | CalendarAnchor; firstAnchorFromStart?: boolean; }",
+                  "type": "{ method: 'classified'; bars: ReadonlyArray<TimeBar & { volume: number; } & { buyVolume: number; sellVolume: number; }>; } & { anchor: 'none' | SessionCalendar | CalendarAnchor; firstAnchorFromStart?: boolean; barIntervalMs?: number; }",
                   "kind": "object",
                   "nullable": false,
                   "fields": [
@@ -674862,6 +674918,13 @@
                           "literals": ["month"]
                         }
                       ]
+                    },
+                    {
+                      "name": "barIntervalMs",
+                      "type": "number",
+                      "kind": "numeric",
+                      "optional": true,
+                      "nullable": false
                     },
                     {
                       "name": "bars",
@@ -675327,6 +675390,13 @@
                   ]
                 },
                 {
+                  "name": "barIntervalMs",
+                  "type": "number",
+                  "kind": "numeric",
+                  "optional": true,
+                  "nullable": false
+                },
+                {
                   "name": "bars",
                   "type": "ReadonlyArray<TimeBar & { volume: number; } & { takerBuyVolume: number; }> | ReadonlyArray<VolumeBar> | ReadonlyArray<TimeBar & { volume: number; } & { buyVolume: number; sellVolume: number; }>",
                   "kind": "array",
@@ -675606,7 +675676,7 @@
       ],
       "inputContract": "totalfinance:AnchoredVolumeDeltaInput",
       "resultContract": "totalfinance:ChartStudyReport#75e5cad73e90",
-      "validators": ["requireBooleanWhenPresent", "requireOneOf"],
+      "validators": ["requireBarInterval", "requireBooleanWhenPresent", "requireOneOf"],
       "guardReachability": "direct",
       "fields": [
         "AnchoredVolumeDeltaInput.anchor",
@@ -675615,6 +675685,7 @@
         "AnchoredVolumeDeltaInput.anchor.period",
         "AnchoredVolumeDeltaInput.anchor.type",
         "AnchoredVolumeDeltaInput.anchor.venue",
+        "AnchoredVolumeDeltaInput.barIntervalMs",
         "AnchoredVolumeDeltaInput.bars",
         "AnchoredVolumeDeltaInput.bars.buyVolume",
         "AnchoredVolumeDeltaInput.bars.close",
@@ -798015,6 +798086,7 @@
         "IndicatorDescription.name",
         "IndicatorDescription.output",
         "IndicatorDescription.parameters",
+        "IndicatorDescription.registeredName",
         "IndicatorDescription.required",
         "IndicatorDescription.vendor",
         "IndicatorDescription.warmup"
@@ -1204427,6 +1204499,13 @@
               "kind": "object",
               "fieldTree": [
                 {
+                  "name": "barIntervalMs",
+                  "type": "number",
+                  "kind": "numeric",
+                  "optional": true,
+                  "nullable": false
+                },
+                {
                   "name": "bars",
                   "type": "ReadonlyArray<TimeBar>",
                   "kind": "array",
@@ -1204911,6 +1204990,7 @@
       "validators": [
         "ensureKnownKeys",
         "requireArgumentObject",
+        "requireBarInterval",
         "requireBooleanWhenPresent",
         "requireOneOf"
       ],
@@ -1204985,6 +1205065,7 @@
         "ChartStudyReport.value.support.touches.price",
         "ChartStudyReport.value.support.touches.timestampMs",
         "ChartStudyReport.value.totalVolume",
+        "SessionRangeInput.barIntervalMs",
         "SessionRangeInput.bars",
         "SessionRangeInput.calendar",
         "SessionRangeInput.calendar.assignments",
@@ -1271033,7 +1271114,7 @@
               "kind": "object",
               "branches": [
                 {
-                  "type": "{ method: 'taker'; bars: ReadonlyArray<TimeBar & { volume: number; } & { takerBuyVolume: number; }>; } & { anchor: 'none' | SessionCalendar | CalendarAnchor; firstAnchorFromStart?: boolean; }",
+                  "type": "{ method: 'taker'; bars: ReadonlyArray<TimeBar & { volume: number; } & { takerBuyVolume: number; }>; } & { anchor: 'none' | SessionCalendar | CalendarAnchor; firstAnchorFromStart?: boolean; barIntervalMs?: number; }",
                   "kind": "object",
                   "nullable": false,
                   "fields": [
@@ -1271408,6 +1271489,13 @@
                           "literals": ["month"]
                         }
                       ]
+                    },
+                    {
+                      "name": "barIntervalMs",
+                      "type": "number",
+                      "kind": "numeric",
+                      "optional": true,
+                      "nullable": false
                     },
                     {
                       "name": "bars",
@@ -1271492,7 +1271580,7 @@
                   ]
                 },
                 {
-                  "type": "{ method: 'closeLocation'; bars: ReadonlyArray<VolumeBar>; } & { anchor: 'none' | SessionCalendar | CalendarAnchor; firstAnchorFromStart?: boolean; }",
+                  "type": "{ method: 'closeLocation'; bars: ReadonlyArray<VolumeBar>; } & { anchor: 'none' | SessionCalendar | CalendarAnchor; firstAnchorFromStart?: boolean; barIntervalMs?: number; }",
                   "kind": "object",
                   "nullable": false,
                   "fields": [
@@ -1271867,6 +1271955,13 @@
                           "literals": ["month"]
                         }
                       ]
+                    },
+                    {
+                      "name": "barIntervalMs",
+                      "type": "number",
+                      "kind": "numeric",
+                      "optional": true,
+                      "nullable": false
                     },
                     {
                       "name": "bars",
@@ -1271944,7 +1272039,7 @@
                   ]
                 },
                 {
-                  "type": "{ method: 'classified'; bars: ReadonlyArray<TimeBar & { volume: number; } & { buyVolume: number; sellVolume: number; }>; } & { anchor: 'none' | SessionCalendar | CalendarAnchor; firstAnchorFromStart?: boolean; }",
+                  "type": "{ method: 'classified'; bars: ReadonlyArray<TimeBar & { volume: number; } & { buyVolume: number; sellVolume: number; }>; } & { anchor: 'none' | SessionCalendar | CalendarAnchor; firstAnchorFromStart?: boolean; barIntervalMs?: number; }",
                   "kind": "object",
                   "nullable": false,
                   "fields": [
@@ -1272319,6 +1272414,13 @@
                           "literals": ["month"]
                         }
                       ]
+                    },
+                    {
+                      "name": "barIntervalMs",
+                      "type": "number",
+                      "kind": "numeric",
+                      "optional": true,
+                      "nullable": false
                     },
                     {
                       "name": "bars",
@@ -1272784,6 +1272886,13 @@
                   ]
                 },
                 {
+                  "name": "barIntervalMs",
+                  "type": "number",
+                  "kind": "numeric",
+                  "optional": true,
+                  "nullable": false
+                },
+                {
                   "name": "bars",
                   "type": "ReadonlyArray<TimeBar & { volume: number; } & { takerBuyVolume: number; }> | ReadonlyArray<VolumeBar> | ReadonlyArray<TimeBar & { volume: number; } & { buyVolume: number; sellVolume: number; }>",
                   "kind": "array",
@@ -1273063,7 +1273172,7 @@
       ],
       "inputContract": "totalfinance:AnchoredVolumeDeltaInput",
       "resultContract": "totalfinance:ChartStudyReport#75e5cad73e90",
-      "validators": ["requireBooleanWhenPresent", "requireOneOf"],
+      "validators": ["requireBarInterval", "requireBooleanWhenPresent", "requireOneOf"],
       "guardReachability": "direct",
       "fields": [
         "AnchoredVolumeDeltaInput.anchor",
@@ -1273072,6 +1273181,7 @@
         "AnchoredVolumeDeltaInput.anchor.period",
         "AnchoredVolumeDeltaInput.anchor.type",
         "AnchoredVolumeDeltaInput.anchor.venue",
+        "AnchoredVolumeDeltaInput.barIntervalMs",
         "AnchoredVolumeDeltaInput.bars",
         "AnchoredVolumeDeltaInput.bars.buyVolume",
         "AnchoredVolumeDeltaInput.bars.close",
@@ -1296333,6 +1296443,7 @@
         "IndicatorDescription.name",
         "IndicatorDescription.output",
         "IndicatorDescription.parameters",
+        "IndicatorDescription.registeredName",
         "IndicatorDescription.required",
         "IndicatorDescription.vendor",
         "IndicatorDescription.warmup"
@@ -1355382,6 +1355493,13 @@
               "kind": "object",
               "fieldTree": [
                 {
+                  "name": "barIntervalMs",
+                  "type": "number",
+                  "kind": "numeric",
+                  "optional": true,
+                  "nullable": false
+                },
+                {
                   "name": "bars",
                   "type": "ReadonlyArray<TimeBar>",
                   "kind": "array",
@@ -1355866,6 +1355984,7 @@
       "validators": [
         "ensureKnownKeys",
         "requireArgumentObject",
+        "requireBarInterval",
         "requireBooleanWhenPresent",
         "requireOneOf"
       ],
@@ -1355940,6 +1356059,7 @@
         "ChartStudyReport.value.support.touches.price",
         "ChartStudyReport.value.support.touches.timestampMs",
         "ChartStudyReport.value.totalVolume",
+        "SessionRangeInput.barIntervalMs",
         "SessionRangeInput.bars",
         "SessionRangeInput.calendar",
         "SessionRangeInput.calendar.assignments",

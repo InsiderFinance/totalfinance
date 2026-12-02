@@ -4580,6 +4580,7 @@ Each named object type is expanded once; a `→ Type` domain above refers here. 
 | `AlignToBarsInput` | `lowerBars[].volume` | numeric |  | yes |  | unitless by name |
 | `AlignToBarsInput` | `options` | object | → AlignOptions | yes |  |  |
 | `AnchoredVolumeDeltaInput` | `anchor` | other |  |  |  |  |
+| `AnchoredVolumeDeltaInput` | `barIntervalMs` | numeric |  | yes |  | milliseconds |
 | `AnchoredVolumeDeltaInput` | `bars` | array | array of object |  |  |  |
 | `AnchoredVolumeDeltaInput` | `bars[].close` | numeric |  |  |  | unitless by name |
 | `AnchoredVolumeDeltaInput` | `bars[].high` | numeric |  |  |  | unitless by name |
@@ -4754,6 +4755,7 @@ Each named object type is expanded once; a `→ Type` domain above refers here. 
 | `Rule` | `terms[].condition` | function | callback |  |  |  |
 | `Rule` | `terms[].condition.refs` | array | array |  |  |  |
 | `Rule` | `terms[].operator` | enum | "and" \\| "or" |  |  |  |
+| `SessionRangeInput` | `barIntervalMs` | numeric |  | yes |  | milliseconds |
 | `SessionRangeInput` | `bars` | array | array of object |  |  |  |
 | `SessionRangeInput` | `bars[].close` | numeric |  |  |  | unitless by name |
 | `SessionRangeInput` | `bars[].high` | numeric |  |  |  | unitless by name |

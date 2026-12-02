@@ -1,11 +1,11 @@
 {
   "version": 1,
   "summary": {
-    "identities": 45594,
+    "identities": 45599,
     "unresolved": 0,
     "byDisposition": {
-      "canonical-term": 4172,
-      "explicit": 41260,
+      "canonical-term": 4174,
+      "explicit": 41263,
       "opaque-state": 3,
       "scoped-symbol": 159
     },
@@ -13,9 +13,9 @@
       "code-string": 299,
       "enum-member": 299,
       "export": 7773,
-      "field": 24045,
+      "field": 24049,
       "literal-value": 5246,
-      "mcp-field": 1564,
+      "mcp-field": 1565,
       "mcp-tool": 57,
       "method": 1805,
       "package": 25,
@@ -43,10 +43,10 @@
       "@totalfinance/scenarios": 1375,
       "@totalfinance/strategy": 1751,
       "@totalfinance/structure": 1132,
-      "@totalfinance/technical-analysis": 5854,
+      "@totalfinance/technical-analysis": 5858,
       "@totalfinance/valuation": 1492,
       "@totalfinance/volatility": 2866,
-      "@totalfinance/workflows": 2717,
+      "@totalfinance/workflows": 2718,
       "totalfinance": 3365
     },
     "byForbiddenToken": {},
@@ -218461,6 +218461,14 @@
       "disposition": "explicit"
     },
     {
+      "id": "@totalfinance/technical-analysis|field|AnchoredVolumeDeltaInput.barIntervalMs",
+      "name": "barIntervalMs",
+      "kind": "field",
+      "position": "request",
+      "disposition": "canonical-term",
+      "policy": "Milliseconds - the unit suffix this library uses throughout."
+    },
+    {
       "id": "@totalfinance/technical-analysis|field|AnchoredVolumeDeltaInput.bars",
       "name": "bars",
       "kind": "field",
@@ -220186,6 +220194,13 @@
     {
       "id": "@totalfinance/technical-analysis|field|CandleView.rangeAverage5",
       "name": "rangeAverage5",
+      "kind": "field",
+      "position": "artifact",
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/technical-analysis|field|CandleView.readMissingOpen",
+      "name": "readMissingOpen",
       "kind": "field",
       "position": "artifact",
       "disposition": "explicit"
@@ -224675,6 +224690,13 @@
     {
       "id": "@totalfinance/technical-analysis|field|IndicatorDescription.parameters",
       "name": "parameters",
+      "kind": "field",
+      "position": "result",
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/technical-analysis|field|IndicatorDescription.registeredName",
+      "name": "registeredName",
       "kind": "field",
       "position": "result",
       "disposition": "explicit"
@@ -230568,6 +230590,14 @@
       "kind": "field",
       "position": "result",
       "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/technical-analysis|field|SessionRangeInput.barIntervalMs",
+      "name": "barIntervalMs",
+      "kind": "field",
+      "position": "request",
+      "disposition": "canonical-term",
+      "policy": "Milliseconds - the unit suffix this library uses throughout."
     },
     {
       "id": "@totalfinance/technical-analysis|field|SessionRangeInput.bars",
@@ -299719,6 +299749,13 @@
     {
       "id": "@totalfinance/workflows|mcp-field|TA_DESCRIBE_OUTPUT.parameters",
       "name": "parameters",
+      "kind": "mcp-field",
+      "position": "serialized",
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/workflows|mcp-field|TA_DESCRIBE_OUTPUT.registeredName",
+      "name": "registeredName",
       "kind": "mcp-field",
       "position": "serialized",
       "disposition": "explicit"
