@@ -1,5 +1,5 @@
 ---
-'@insiderfinance/totalfinance': minor
+'@insiderfinance/totalfinance': patch
 ---
 
 Add seven streaming technical studies, including classic Stochastic Momentum Index and McClellan breadth. A composite study emits a point only once every field exists, like MACD, and SMI and its signal are bounded to ±100. Detect ten named chart patterns with timestamped confirmation and measured targets, inspect support/resistance and momentum intervals, and extract high-volume nodes from bars or trades. Add `openingMarubozu` to the candlestick catalog with the adaptive long-body rule. Qualified TAAPI study names preserve the existing bare SMI Ergodic alias.
