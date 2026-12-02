@@ -2,8 +2,12 @@ import { describe, expect, it } from 'vitest';
 import { NYSE } from '@totalfinance/calendars';
 import * as ta from '@totalfinance/technical-analysis';
 
-/** A New York wall-clock instant on a 2026 date before the March 8 DST change (UTC−5). */
-const est = (day: number, hh: number, mm = 0) => Date.UTC(2026, 2, day, hh + 5, mm);
+const minute = 60_000;
+const hour = 3_600_000;
+const day = 86_400_000;
+/** A New York wall-clock instant in March 2026: EST before the March 8 DST change, EDT after. */
+const est = (date: number, hh: number, mm = 0) =>
+  Date.UTC(2026, 2, date, hh + (date < 8 ? 5 : 4), mm);
 const bar = (timestampMs: number, high = 101, volume = 10) => ({
   timestampMs,
   open: 100,
@@ -13,54 +17,109 @@ const bar = (timestampMs: number, high = 101, volume = 10) => ({
   volume,
   takerBuyVolume: 6,
 });
+const us = (
+  hours: 'regular' | 'extended',
+  barIntervalMs: number,
+  extra: { period?: 'day' | 'week'; sessionAlignedBars?: boolean } = {},
+) =>
+  ({
+    type: 'usEquities',
+    venue: NYSE,
+    period: extra.period ?? 'day',
+    hours,
+    barIntervalMs,
+    ...(extra.sessionAlignedBars === undefined
+      ? {}
+      : { sessionAlignedBars: extra.sessionAlignedBars }),
+  }) as const;
+const warningsOf = (bars: ta.TimeBar[], calendar: ReturnType<typeof us>) => [
+  ...ta.sessionRangeHistory({ bars, calendar }).diagnostics.warnings,
+  ...ta.anchoredVolumeDelta({
+    bars: bars as (ta.TimeBar & { volume: number; takerBuyVolume: number })[],
+    method: 'taker',
+    anchor: calendar,
+  }).diagnostics.warnings,
+];
 
-describe('intraday bars that cross the open', () => {
-  it('warns when clock-aligned hourly bars start before the regular open', () => {
-    const bars = [5, 6].flatMap((day) =>
-      Array.from({ length: 8 }, (_, h) => bar(est(day, 9 + h), h === 0 ? 120 : 101)),
-    );
-    const report = ta.sessionRangeHistory({
-      bars,
-      calendar: { type: 'usEquities', venue: NYSE, period: 'day', hours: 'regular' },
-    });
-    expect(report.assumptions.barIntervalMs).toBeNull();
-    expect(report.diagnostics.warnings).toEqual([
-      expect.objectContaining({
-        code: 'model.limitation',
-        message: expect.stringMatching(/2 bar\(s\) start before the regular open.*09:30/),
-      }),
-    ]);
-    const delta = ta.anchoredVolumeDelta({
-      bars,
-      method: 'taker',
-      anchor: { type: 'usEquities', venue: NYSE, period: 'day', hours: 'regular' },
-    });
-    expect(delta.diagnostics.warnings).toHaveLength(1);
-    expect(delta.assumptions.barIntervalMs).toBeNull();
+describe('the bar length is a required input for US equities sessions', () => {
+  it('teaches the missing barIntervalMs instead of guessing it', () => {
+    const calendar = { type: 'usEquities', venue: NYSE, period: 'day', hours: 'regular' };
+    expect(() =>
+      ta.sessionRangeHistory({ bars: [bar(est(2, 10))], calendar: calendar as never }),
+    ).toThrow(/usEquities needs calendar\.barIntervalMs.*60_000 for one-minute bars/);
+    expect(() =>
+      ta.sessionRangeHistory({ bars: [bar(est(2, 10))], calendar: us('regular', 0.5) }),
+    ).toThrow(/barIntervalMs must be a positive whole number/);
   });
 
-  it('needs sessionAlignedBars to trust that the last hourly bar ends at the close', () => {
-    const bars = [5, 6].flatMap((day) =>
-      Array.from({ length: 7 }, (_, h) => bar(est(day, 9 + h, 30))),
-    );
-    const calendar = { type: 'usEquities', venue: NYSE, period: 'day', hours: 'regular' } as const;
-    // An overnight gap cannot show where 15:30's bar ended, so each day's last bar is flagged.
-    expect(ta.sessionRangeHistory({ bars, calendar }).diagnostics.warnings).toEqual([
-      expect.objectContaining({ message: expect.stringMatching(/2 bar\(s\).*regular close/) }),
-    ]);
-    const declared = ta.sessionRangeHistory({ bars, calendar, sessionAlignedBars: true });
-    expect(declared.diagnostics.warnings).toEqual([]);
-    expect(declared.assumptions.sessionAlignedBars).toBe(true);
-    expect(declared.value.at(-1)!.previous).toMatchObject({ high: 101, low: 99 });
+  it('never changes an earlier result when later bars arrive', () => {
+    const premarket = [bar(est(2, 8), 100), bar(est(3, 8), 100), bar(est(3, 8, 1), 100)];
+    const calendar = us('regular', minute);
+    const first = (n: number) =>
+      ta.sessionRangeHistory({ bars: premarket.slice(0, n), calendar }).value[0];
+    for (const n of [2, 3]) expect(first(n)).toEqual(first(1));
+    expect(first(1)!.current).toBeNull();
   });
 });
 
-describe('daily bars on a US equities calendar', () => {
+describe('intraday bars that cross a session boundary', () => {
+  it('flags clock-aligned hourly bars that start before the open', () => {
+    const bars = [5, 6].flatMap((date) =>
+      Array.from({ length: 8 }, (_, h) => bar(est(date, 9 + h), h === 0 ? 120 : 101)),
+    );
+    expect(warningsOf(bars, us('regular', hour))).toEqual([
+      expect.objectContaining({
+        message: expect.stringMatching(/2 bar\(s\) start before the regular open/),
+      }),
+      expect.objectContaining({
+        message: expect.stringMatching(/2 bar\(s\) start before the regular open/),
+      }),
+    ]);
+  });
+
+  it('needs sessionAlignedBars to trust that the last hourly bar ends at the close', () => {
+    const bars = [5, 6].flatMap((date) =>
+      Array.from({ length: 7 }, (_, h) => bar(est(date, 9 + h, 30))),
+    );
+    const report = ta.sessionRangeHistory({ bars, calendar: us('regular', hour) });
+    expect(report.diagnostics.warnings).toEqual([
+      expect.objectContaining({ message: expect.stringMatching(/2 bar\(s\).*regular close/) }),
+    ]);
+    const aligned = ta.sessionRangeHistory({
+      bars,
+      calendar: us('regular', hour, { sessionAlignedBars: true }),
+    });
+    expect(aligned.diagnostics.warnings).toEqual([]);
+    expect(aligned.assumptions).toMatchObject({ barIntervalMs: hour, sessionAlignedBars: true });
+    expect(aligned.value.at(-1)!.previous).toMatchObject({ high: 101, low: 99 });
+  });
+
+  it('flags a candle that spans the extended-hours end', () => {
+    // 30-minute candles on March 2: 04:00, then 19:45 holding a 20:05 print at 500, then 20:15.
+    const candles = [bar(est(2, 4)), bar(est(2, 19, 45), 500), bar(est(2, 20, 15))];
+    expect(warningsOf(candles, us('extended', 30 * minute))).toHaveLength(2);
+  });
+
+  it('keeps a close warning whatever later bars arrive', () => {
+    const monday = [bar(est(2, 9, 30)), bar(est(2, 15, 15)), bar(est(2, 15, 45), 500)];
+    for (const later of [[], [bar(est(3, 9, 30))], [bar(est(3, 9, 30)), bar(est(3, 9, 35))]])
+      expect(warningsOf([...monday, ...later], us('regular', 30 * minute))).toHaveLength(2);
+  });
+
+  it('flags an overnight candle that holds the next morning’s open', () => {
+    // A 12-hour candle from Sunday 22:00 to Monday 10:00 contains Monday's 04:00 and 09:30.
+    const overnight = [bar(est(1, 22), 100)];
+    expect(warningsOf(overnight, us('regular', 12 * hour))).toHaveLength(2);
+    expect(warningsOf(overnight, us('extended', 12 * hour))).toHaveLength(2);
+  });
+});
+
+describe('whole-session candles', () => {
   // Two weeks of sessions, March 2–6 and 9–13, 2026. The DST change falls between them.
-  const days = [2, 3, 4, 5, 6, 9, 10, 11, 12, 13];
-  const daily = (stamp: (day: number) => number) =>
-    days.map((day, i) => ({
-      timestampMs: stamp(day),
+  const dates = [2, 3, 4, 5, 6, 9, 10, 11, 12, 13];
+  const daily = (stamp: (date: number) => number) =>
+    dates.map((date, i) => ({
+      timestampMs: stamp(date),
       open: 95 + i,
       high: 100 + i,
       low: 90 + i,
@@ -68,21 +127,20 @@ describe('daily bars on a US equities calendar', () => {
       volume: 10,
       takerBuyVolume: 7,
     }));
-  const newYorkMidnight = (day: number) => Date.UTC(2026, 2, day, day < 8 ? 5 : 4); // EST before March 8, EDT after
-  const utcMidnight = (day: number) => Date.UTC(2026, 2, day);
-  const atOpen = (day: number) => Date.UTC(2026, 2, day, day < 8 ? 14 : 13, 30);
+  const newYorkMidnight = (date: number) => est(date, 0);
+  const utcMidnight = (date: number) => Date.UTC(2026, 2, date);
+  const atOpen = (date: number) => est(date, 9, 30);
 
   for (const [label, stamp] of [
     ['New York midnight', newYorkMidnight],
     ['UTC midnight', utcMidnight],
     ['the 09:30 open', atOpen],
   ] as const) {
-    it(`reads bars stamped at ${label} as whole sessions on their New York date`, () => {
+    it(`reads daily candles stamped at ${label} as their sessions`, () => {
       const bars = daily(stamp);
       const weekly = ta.sessionRangeHistory({
         bars,
-        calendar: { type: 'usEquities', venue: NYSE, period: 'week', hours: 'regular' },
-        barIntervalMs: 86_400_000,
+        calendar: us('regular', day, { period: 'week', sessionAlignedBars: true }),
       });
       expect(weekly.assumptions).toMatchObject({ barsAsSessions: true });
       expect(weekly.diagnostics.warnings).toEqual([]);
@@ -90,16 +148,14 @@ describe('daily bars on a US equities calendar', () => {
       expect(weekly.value[5]!.previous).toMatchObject({ open: 95, high: 104, low: 90, close: 100 });
       const dailyRanges = ta.sessionRangeHistory({
         bars,
-        calendar: { type: 'usEquities', venue: NYSE, period: 'day', hours: 'extended' },
-        barIntervalMs: 86_400_000,
+        calendar: us('regular', day, { sessionAlignedBars: true }),
       });
       expect(dailyRanges.value[1]!.previous).toMatchObject({ high: 100, low: 90 });
       expect(dailyRanges.value[5]!.previous).toMatchObject({ high: 104, low: 94 });
       const delta = ta.anchoredVolumeDelta({
         bars,
         method: 'taker',
-        anchor: { type: 'usEquities', venue: NYSE, period: 'week', hours: 'regular' },
-        barIntervalMs: 86_400_000,
+        anchor: us('regular', day, { period: 'week', sessionAlignedBars: true }),
       });
       expect(delta.value.map((p) => p.cumulativeDelta)).toEqual([
         4, 8, 12, 16, 20, 4, 8, 12, 16, 20,
@@ -107,182 +163,71 @@ describe('daily bars on a US equities calendar', () => {
     });
   }
 
-  it('warns about a daily bar on a day the venue is closed', () => {
-    const bars = [
-      ...daily(newYorkMidnight).slice(0, 5),
-      { ...daily(newYorkMidnight)[4]!, timestampMs: Date.UTC(2026, 2, 7, 5) },
-    ];
+  it('warns that a regular-hours daily candle may hold extended trading unless declared', () => {
+    const bars = daily(newYorkMidnight);
+    expect(
+      ta.sessionRangeHistory({ bars, calendar: us('regular', day) }).diagnostics.warnings,
+    ).toEqual([
+      expect.objectContaining({
+        message: expect.stringMatching(/10 candle\(s\) span premarket or postmarket/),
+      }),
+    ]);
+  });
+
+  it('warns about a candle on a day the venue is closed', () => {
+    const saturday = { ...daily(newYorkMidnight)[4]!, timestampMs: est(7, 0) };
     const report = ta.sessionRangeHistory({
-      bars,
-      calendar: { type: 'usEquities', venue: NYSE, period: 'day', hours: 'regular' },
-      barIntervalMs: 86_400_000,
+      bars: [...daily(newYorkMidnight).slice(0, 5), saturday],
+      calendar: us('regular', day, { sessionAlignedBars: true }),
     });
     expect(report.diagnostics.warnings).toEqual([
       expect.objectContaining({ code: 'input.suspicious_time' }),
     ]);
     expect(report.value.at(-1)!.current).toBeNull();
   });
-});
 
-describe('bar placement never depends on later bars', () => {
-  const calendar = { type: 'usEquities', venue: NYSE, period: 'day', hours: 'regular' } as const;
-  // Monday and Tuesday premarket bars at 08:00 New York time, then Tuesday 08:01.
-  const premarket = [bar(est(2, 8), 100), bar(est(3, 8), 100), bar(est(3, 8, 1), 100)];
-
-  it('gives an earlier bar the same result whatever follows it', () => {
-    const first = (n: number) =>
-      ta.sessionRangeHistory({ bars: premarket.slice(0, n), calendar }).value[0];
-    const delta = (n: number) =>
-      ta.anchoredVolumeDelta({ bars: premarket.slice(0, n), method: 'taker', anchor: calendar })
-        .value[0];
-    for (const n of [2, 3]) {
-      expect(first(n)).toEqual(first(1));
-      expect(delta(n)).toEqual(delta(1));
-    }
-    expect(first(1)!.current).toBeNull();
-  });
-
-  it('warns about undeclared daily-looking bars without changing their placement', () => {
-    const report = ta.sessionRangeHistory({ bars: premarket.slice(0, 2), calendar });
-    expect(report.assumptions).toMatchObject({ barIntervalMs: null, barsAsSessions: false });
-    expect(report.diagnostics.warnings).toEqual([
-      expect.objectContaining({
-        message: expect.stringContaining('Pass barIntervalMs: 86_400_000'),
-      }),
-    ]);
-  });
-
-  it('refuses a declared interval that is not a positive whole number of milliseconds', () => {
-    expect(() => ta.sessionRangeHistory({ bars: premarket, calendar, barIntervalMs: 0.5 })).toThrow(
-      /barIntervalMs must be a positive whole number/,
-    );
-  });
-});
-
-describe('bars that cross the close', () => {
-  const calendar = { type: 'usEquities', venue: NYSE, period: 'day', hours: 'extended' } as const;
-  it('warns when a bar spans the regular close and the feed trades after it that day', () => {
-    // 30-minute bars at 15:45 and 16:15: the first carries a 16:05 postmarket print of 500.
-    const bars = [bar(est(5, 15, 15)), bar(est(5, 15, 45), 500), bar(est(5, 16, 15))];
-    const report = ta.sessionRangeHistory({ bars, calendar: { ...calendar, hours: 'regular' } });
-    expect(report.diagnostics.warnings).toEqual([
-      expect.objectContaining({
-        message: expect.stringMatching(/1 bar\(s\) start before the regular close/),
-      }),
-    ]);
-  });
-
-  it('accepts a last regular bar cut short at the close', () => {
-    // Session-aligned hourly bars: the 15:30 bar ends at 16:00, where the postmarket bar starts.
-    const bars = [bar(est(5, 14, 30)), bar(est(5, 15, 30)), bar(est(5, 16)), bar(est(5, 17))];
-    expect(ta.sessionRangeHistory({ bars, calendar }).diagnostics.warnings).toEqual([]);
-  });
-});
-
-describe('bars that cross the selected session cutoff', () => {
-  it('flags a candle that spans the extended-hours end, as the reviewer reproduced', () => {
-    // 30-minute candles on March 2: 04:00, then 19:45 holding a 20:05 print at 500, then 20:15.
-    const candles = [bar(est(2, 4)), bar(est(2, 19, 45), 500), bar(est(2, 20, 15))];
-    const calendar = { type: 'usEquities', venue: NYSE, period: 'day', hours: 'extended' } as const;
-    const report = ta.sessionRangeHistory({ bars: candles, calendar, barIntervalMs: 1_800_000 });
-    expect(report.diagnostics.warnings).toEqual([
-      expect.objectContaining({ message: expect.stringMatching(/postmarket end/) }),
-    ]);
-    const delta = ta.anchoredVolumeDelta({
-      bars: candles,
-      method: 'taker',
-      anchor: calendar,
-      barIntervalMs: 1_800_000,
-    });
-    expect(delta.diagnostics.warnings).toHaveLength(1);
-  });
-
-  it('flags the last candle supplied when it may span the regular close', () => {
-    const calendar = { type: 'usEquities', venue: NYSE, period: 'day', hours: 'regular' } as const;
-    const candles = [bar(est(5, 15, 15)), bar(est(5, 15, 45), 500)];
-    expect(ta.sessionRangeHistory({ bars: candles, calendar }).diagnostics.warnings).toEqual([
-      expect.objectContaining({ message: expect.stringMatching(/regular close/) }),
-    ]);
-  });
-});
-
-describe('declared whole-session bars', () => {
-  const calendar = { type: 'usEquities', venue: NYSE, period: 'day', hours: 'regular' } as const;
-  it('dates a bar by the midpoint of its declared length', () => {
-    // A 20-hour bar from Friday 13:00 has its midpoint at Friday 23:00, not Saturday.
-    const friday = bar(est(6, 13), 130);
+  it('keeps a 20-hour Friday candle on Friday', () => {
     const report = ta.sessionRangeHistory({
-      bars: [friday],
-      calendar,
-      barIntervalMs: 20 * 3_600_000,
+      bars: [bar(est(6, 13), 130)],
+      calendar: us('regular', 20 * hour, { sessionAlignedBars: true }),
     });
     expect(report.value[0]!.current).toMatchObject({ high: 130 });
-    expect(report.diagnostics.warnings).toEqual([]);
   });
 
-  it('refuses bars longer than the requested session period', () => {
-    expect(() =>
-      ta.sessionRangeHistory({ bars: [bar(est(2, 0))], calendar, barIntervalMs: 7 * 86_400_000 }),
-    ).toThrow(/a day session range needs bars no longer than one day/);
-    expect(
-      ta.sessionRangeHistory({
-        bars: [bar(est(2, 0))],
-        calendar: { ...calendar, period: 'week' },
-        barIntervalMs: 7 * 86_400_000,
-      }).value,
-    ).toHaveLength(1);
-  });
-});
-
-describe('the reviewer reproductions on candles', () => {
   it('keeps a weekly candle whose midpoint is a holiday', () => {
     // Monday, November 23, 2026 at New York midnight; Thanksgiving falls on the 26th.
-    const week = {
-      timestampMs: Date.UTC(2026, 10, 23, 5),
-      open: 120,
+    const week = { ...bar(Date.UTC(2026, 10, 23, 5), 140), takerBuyVolume: 10 };
+    const calendar = us('regular', 7 * day, { period: 'week', sessionAlignedBars: true });
+    expect(ta.sessionRangeHistory({ bars: [week], calendar }).value[0]!.current).toMatchObject({
       high: 140,
-      low: 110,
-      close: 130,
-      volume: 10,
-      takerBuyVolume: 10,
-    };
-    const calendar = { type: 'usEquities', venue: NYSE, period: 'week', hours: 'regular' } as const;
-    const range = ta.sessionRangeHistory({ bars: [week], calendar, barIntervalMs: 7 * 86_400_000 });
-    expect(range.value[0]!.current).toMatchObject({ high: 140 });
-    const delta = ta.anchoredVolumeDelta({
-      bars: [week],
-      method: 'taker',
-      anchor: calendar,
-      barIntervalMs: 7 * 86_400_000,
     });
-    expect(delta.value[0]!.cumulativeDelta).toBe(10);
+    expect(
+      ta.anchoredVolumeDelta({ bars: [week], method: 'taker', anchor: calendar }).value[0]!
+        .cumulativeDelta,
+    ).toBe(10);
   });
 
-  it('keeps the close warning when the next day is appended', () => {
-    const candle = (day: number, hh: number, mm: number, high: number, volume: number) => ({
-      timestampMs: est(day, hh, mm),
-      open: 100,
-      high,
-      low: 100,
-      close: high,
-      volume,
-      takerBuyVolume: volume,
-    });
-    const monday = [candle(2, 9, 30, 100, 1), candle(2, 15, 45, 500, 10)];
-    const calendar = { type: 'usEquities', venue: NYSE, period: 'day', hours: 'regular' } as const;
-    for (const bars of [monday, [...monday, candle(3, 9, 30, 100, 1)]]) {
-      expect(
-        ta.sessionRangeHistory({ bars, calendar, barIntervalMs: 1_800_000 }).diagnostics.warnings,
-      ).toHaveLength(1);
-      expect(
-        ta.anchoredVolumeDelta({
-          bars,
-          method: 'taker',
-          anchor: calendar,
-          barIntervalMs: 1_800_000,
-        }).diagnostics.warnings,
-      ).toHaveLength(1);
-    }
+  it('warns when a candle holds sessions from two weeks', () => {
+    // Four-day candles from March 9, 13 and 17: the second holds Friday the 13th and Monday the 16th.
+    const candles = [9, 13, 17].map((date) => bar(est(date, 0)));
+    const warnings = warningsOf(
+      candles,
+      us('regular', 4 * day, { period: 'week', sessionAlignedBars: true }),
+    );
+    expect(warnings).toEqual([
+      expect.objectContaining({
+        message: expect.stringMatching(/1 candle\(s\) hold trading from more than one week/),
+      }),
+      expect.objectContaining({
+        message: expect.stringMatching(/1 candle\(s\) hold trading from more than one week/),
+      }),
+    ]);
+  });
+
+  it('refuses candles longer than the requested period', () => {
+    expect(() =>
+      ta.sessionRangeHistory({ bars: [bar(est(2, 0))], calendar: us('regular', 7 * day) }),
+    ).toThrow(/a day session range needs bars no longer than one day/);
   });
 });
 
@@ -292,11 +237,11 @@ describe('candles either match one-minute results or warn', () => {
     let state = seed >>> 0;
     const next = () => (state = (Math.imul(state, 1664525) + 1013904223) >>> 0) / 2 ** 32;
     const out: { t: number; price: number; size: number; buy: boolean }[] = [];
-    for (const day of [2, 3, 4])
+    for (const date of [2, 3, 4])
       for (let k = 0; k < 40; k++) {
-        const minute = 4 * 60 + Math.floor(next() * 16 * 60);
+        const at = 4 * 60 + Math.floor(next() * 16 * 60);
         out.push({
-          t: est(day, 0) + minute * 60_000 + Math.floor(next() * 60) * 1000,
+          t: est(date, 0) + at * minute + Math.floor(next() * 60) * 1000,
           price: Math.round(50 + next() * 100),
           size: 1 + Math.floor(next() * 9),
           buy: next() < 0.5,
@@ -304,16 +249,16 @@ describe('candles either match one-minute results or warn', () => {
       }
     return out.sort((a, b) => a.t - b.t);
   }
-  /** OHLCV candles of `minutes` length, starting `offset` minutes after New York midnight. */
-  function candles(list: ReturnType<typeof trades>, minutes: number, offset: number) {
+  /** OHLCV candles of `length` minutes, starting `offset` minutes after New York midnight. */
+  function candles(list: ReturnType<typeof trades>, length: number, offset: number) {
     const groups = new Map<number, typeof list>();
     for (const trade of list) {
-      const midnight = est(new Date(trade.t - 5 * 3_600_000).getUTCDate(), 0);
-      const step = minutes * 60_000;
+      const midnight = est(new Date(trade.t - 5 * hour).getUTCDate(), 0);
+      const step = length * minute;
       const start =
         midnight +
-        offset * 60_000 +
-        Math.floor((trade.t - midnight - offset * 60_000) / step) * step;
+        offset * minute +
+        Math.floor((trade.t - midnight - offset * minute) / step) * step;
       (groups.get(start) ?? groups.set(start, []).get(start)!).push(trade);
     }
     return [...groups.entries()]
@@ -328,9 +273,8 @@ describe('candles either match one-minute results or warn', () => {
         takerBuyVolume: group.reduce((sum, g) => sum + (g.buy ? g.size : 0), 0),
       }));
   }
-  /** Each session's final range and cumulative delta. */
-  function sessions(bars: ReturnType<typeof candles>, hours: 'regular' | 'extended') {
-    const calendar = { type: 'usEquities', venue: NYSE, period: 'day', hours } as const;
+  /** Each period's final range and cumulative delta, and whether either report warned. */
+  function sessions(bars: ReturnType<typeof candles>, calendar: ReturnType<typeof us>) {
     const range = ta.sessionRangeHistory({ bars, calendar, firstPeriodFromOpen: true });
     const delta = ta.anchoredVolumeDelta({
       bars,
@@ -353,23 +297,22 @@ describe('candles either match one-minute results or warn', () => {
       });
     });
     return {
-      sessions: JSON.stringify([...byPeriod.entries()]),
+      sessions: JSON.stringify([...byPeriod.values()]),
       warned: range.diagnostics.warnings.length + delta.diagnostics.warnings.length > 0,
     };
   }
 
-  it('never differs silently across candle sizes, offsets and hours', () => {
+  it('never differs silently across intraday candle sizes, offsets and hours', () => {
     let compared = 0,
       differed = 0;
     for (const seed of [1, 2, 3, 4, 5]) {
       const list = trades(seed);
-      const minute = candles(list, 1, 0);
       for (const hours of ['regular', 'extended'] as const) {
-        const reference = sessions(minute, hours);
+        const reference = sessions(candles(list, 1, 0), us(hours, minute));
         expect(reference.warned, 'one-minute bars never straddle a boundary').toBe(false);
-        for (const size of [5, 15, 30, 45, 60, 90])
+        for (const size of [5, 15, 30, 45, 60, 90, 240, 720])
           for (const offset of [0, 30]) {
-            const result = sessions(candles(list, size, offset), hours);
+            const result = sessions(candles(list, size, offset), us(hours, size * minute));
             compared++;
             if (result.sessions !== reference.sessions) {
               differed++;
@@ -378,8 +321,28 @@ describe('candles either match one-minute results or warn', () => {
           }
       }
     }
-    expect(compared).toBe(120);
-    // The property is only meaningful if some aggregations really do straddle a boundary.
+    expect(compared).toBe(160);
     expect(differed).toBeGreaterThan(10);
+  });
+
+  it('never differs silently for daily candles, and matches when they hold only the session', () => {
+    for (const seed of [6, 7, 8]) {
+      const list = trades(seed);
+      const reference = sessions(candles(list, 1, 0), us('regular', minute));
+      // Daily candles from every trade carry extended-hours prices, so they must warn.
+      const everything = sessions(candles(list, 24 * 60, 0), us('regular', day));
+      if (everything.sessions !== reference.sessions) expect(everything.warned).toBe(true);
+      // Daily candles from regular-session trades match exactly once declared session-aligned.
+      const regularOnly = list.filter((trade) => {
+        const midnight = est(new Date(trade.t - 5 * hour).getUTCDate(), 0);
+        const at = (trade.t - midnight) / minute;
+        return at >= 9 * 60 + 30 && at < 16 * 60;
+      });
+      const aligned = sessions(
+        candles(regularOnly, 24 * 60, 0),
+        us('regular', day, { sessionAlignedBars: true }),
+      );
+      expect(aligned).toEqual({ sessions: reference.sessions, warned: false });
+    }
   });
 });

@@ -148,7 +148,13 @@ describe('supplied-data technical studies', () => {
     }));
     const run = ta.sessionRangeHistory({
       bars,
-      calendar: { type: 'usEquities', venue: NYSE, period: 'day', hours: 'regular' },
+      calendar: {
+        type: 'usEquities',
+        venue: NYSE,
+        period: 'day',
+        hours: 'regular',
+        barIntervalMs: 60_000,
+      },
       firstPeriodFromOpen: true,
     }).value;
     expect(run[3]).toMatchObject({
@@ -165,7 +171,13 @@ describe('supplied-data technical studies', () => {
     expect(
       ta.sessionRangeHistory({
         bars: summer,
-        calendar: { type: 'usEquities', venue: NYSE, period: 'week', hours: 'regular' },
+        calendar: {
+          type: 'usEquities',
+          venue: NYSE,
+          period: 'week',
+          hours: 'regular',
+          barIntervalMs: 60_000,
+        },
       }).value[0],
     ).toMatchObject({ periodStartMs: Date.parse('2026-07-06T04:00:00Z'), current: { open: 10 } });
   });

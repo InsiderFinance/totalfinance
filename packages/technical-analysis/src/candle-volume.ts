@@ -8,7 +8,6 @@ import {
 } from './chart-data.js';
 import {
   placeSessionBars,
-  requireBarInterval,
   utcPeriodStart,
   type CalendarAnchor,
   type SessionCalendar,
@@ -73,17 +72,6 @@ export type AnchoredVolumeDeltaInput = VolumeSource & {
    * (the same rule as `sessionRangeHistory`'s `firstPeriodFromOpen`).
    */
   firstAnchorFromStart?: boolean;
-  /**
-   * Declared bar length in milliseconds, for a `usEquities` anchor. At least 20 hours (such as
-   * 86_400_000) reads each bar as a whole session on its New York date; shorter or omitted places
-   * each bar by its start time. Default: omitted.
-   */
-  barIntervalMs?: number;
-  /**
-   * Declare that the feed starts and ends every bar at the session's boundaries, as for
-   * `sessionRangeHistory`. Without it, a bar whose length crosses a boundary adds a warning.
-   */
-  sessionAlignedBars?: boolean;
 };
 type VolumeMethod = VolumeSource['method'];
 
@@ -209,11 +197,11 @@ export function anchoredVolumeDelta(input: AnchoredVolumeDeltaInput): ChartStudy
     anchor: CalendarAnchor | 'none' | 'usEquities' | 'exchange';
     hours: 'regular' | 'extended' | 'continuous';
     firstAnchorFromStart: boolean;
-    /** The declared bar interval, or null when none was declared. */
+    /** The calendar's declared bar length, or null for calendars that do not need one. */
     barIntervalMs: number | null;
     /** True when a declared interval of at least 20 hours read US equities bars as whole sessions. */
     barsAsSessions: boolean;
-    /** True when the caller declared that bars end at the session's boundaries. */
+    /** True when the calendar declared that bars end at the session's boundaries. */
     sessionAlignedBars: boolean;
   }
 > {
@@ -222,17 +210,9 @@ export function anchoredVolumeDelta(input: AnchoredVolumeDeltaInput): ChartStudy
     'method',
     'anchor',
     'firstAnchorFromStart',
-    'barIntervalMs',
-    'sessionAlignedBars',
   ]);
-  const sessionAlignedBars = requireBooleanWhenPresent(
-    input.sessionAlignedBars,
-    name,
-    'sessionAlignedBars',
-  );
   const { anchor, firstAnchorFromStart = false } = input;
   requireBooleanWhenPresent(firstAnchorFromStart, name, 'firstAnchorFromStart');
-  const barIntervalMs = requireBarInterval(name, input.barIntervalMs);
   const bars = input.bars as readonly TimeBar[];
   let placements: readonly {
     periodStartMs: number | null;
@@ -242,8 +222,9 @@ export function anchoredVolumeDelta(input: AnchoredVolumeDeltaInput): ChartStudy
   let anchorName: CalendarAnchor | 'none' | 'usEquities' | 'exchange';
   let hours: 'regular' | 'extended' | 'continuous' = 'continuous';
   let placed: Omit<SessionPlacements, 'placements'> = {
-    barIntervalMs: barIntervalMs ?? null,
+    barIntervalMs: null,
     barsAsSessions: false,
+    sessionAlignedBars: false,
     warnings: [],
   };
   if (typeof anchor === 'object' && anchor !== null) {
@@ -257,8 +238,6 @@ export function anchoredVolumeDelta(input: AnchoredVolumeDeltaInput): ChartStudy
       name,
       bars,
       calendar: anchor,
-      ...(barIntervalMs === undefined ? {} : { barIntervalMs }),
-      ...(sessionAlignedBars === undefined ? {} : { sessionAlignedBars }),
     }));
     anchorName = anchor.type;
     hours = anchor.hours;
@@ -317,7 +296,7 @@ export function anchoredVolumeDelta(input: AnchoredVolumeDeltaInput): ChartStudy
       firstAnchorFromStart,
       barIntervalMs: placed.barIntervalMs,
       barsAsSessions: placed.barsAsSessions,
-      sessionAlignedBars: sessionAlignedBars ?? false,
+      sessionAlignedBars: placed.sessionAlignedBars,
     },
     timeWarnings,
   );

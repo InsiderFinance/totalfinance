@@ -122,7 +122,13 @@ describe('session-anchored cumulative delta', () => {
   const wednesday = sessionBars(25, 4 * 60, 20 * 60);
   const friday = sessionBars(27, 4 * 60, 17 * 60);
   const bars = [...wednesday, ...friday];
-  const regular = { type: 'usEquities', venue: NYSE, period: 'day', hours: 'regular' } as const;
+  const regular = {
+    type: 'usEquities',
+    venue: NYSE,
+    period: 'day',
+    hours: 'regular',
+    barIntervalMs: 1_800_000,
+  } as const;
   it('accumulates regular-hours delta only and restarts at each New York session', () => {
     const value = ta.anchoredVolumeDelta({ bars, method: 'taker', anchor: regular }).value;
     const at = (day: number, hour: number, minute = 0) =>
@@ -189,7 +195,13 @@ describe('New York session completeness and early-close extended hours', () => {
     ];
     const value = ta.sessionRangeHistory({
       bars,
-      calendar: { type: 'usEquities', venue: NYSE, period: 'day', hours: 'extended' },
+      calendar: {
+        type: 'usEquities',
+        venue: NYSE,
+        period: 'day',
+        hours: 'extended',
+        barIntervalMs: 60_000,
+      },
       firstPeriodFromOpen: true,
     }).value;
     expect(value.at(-1)!.current!.high).toBe(105);
@@ -200,7 +212,13 @@ describe('New York session completeness and early-close extended hours', () => {
       high: bar.high + i,
     }));
     const friday = sessionBars(27, 4 * 60, 17 * 60, 90);
-    const regular = { type: 'usEquities', venue: NYSE, period: 'day', hours: 'regular' } as const;
+    const regular = {
+      type: 'usEquities',
+      venue: NYSE,
+      period: 'day',
+      hours: 'regular',
+      barIntervalMs: 1_800_000,
+    } as const;
     const value = ta.sessionRangeHistory({
       bars: [...wednesday, ...friday],
       calendar: regular,
@@ -216,7 +234,13 @@ describe('New York session completeness and early-close extended hours', () => {
     ).toBeNull();
   });
   it('requires a weekly feed to start on the week’s first business day', () => {
-    const regular = { type: 'usEquities', venue: NYSE, period: 'week', hours: 'regular' } as const;
+    const regular = {
+      type: 'usEquities',
+      venue: NYSE,
+      period: 'week',
+      hours: 'regular',
+      barIntervalMs: 1_800_000,
+    } as const;
     const monday = Array.from({ length: 5 }, (_, i) => 23 + i).flatMap((day) =>
       day === 26 ? [] : sessionBars(day, 9 * 60 + 30, 16 * 60),
     );
