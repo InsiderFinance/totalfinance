@@ -2,7 +2,6 @@ import { describe, expect, it } from 'vitest';
 import { NYSE } from '@totalfinance/calendars';
 import * as ta from '@totalfinance/technical-analysis';
 
-const hour = 3_600_000;
 /** A New York wall-clock instant on a 2026 date before the March 8 DST change (UTC−5). */
 const est = (day: number, hh: number, mm = 0) => Date.UTC(2026, 2, day, hh + 5, mm);
 const bar = (timestampMs: number, high = 101, volume = 10) => ({
