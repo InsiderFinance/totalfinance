@@ -1409,7 +1409,7 @@ export const rollingMinIndexMetadata = {
   parameters: ['period', 'indexBasis'],
   defaults: { indexBasis: 'barsAgo' },
   conventions: {
-    form: 'barsAgo counts back from the current bar (TradingView lowestbars, 0 = current); position is the zero-based series index (TA-Lib MININDEX)',
+    form: 'barsAgo counts back from the current bar (TradingView lowestbars, 0 = current); position is the zero-based series index (TA-Lib MININDEX); barsAgo keeps the oldest of equal extremes, position the newest, as TA-Lib 0.8.3 does',
   },
 } satisfies BuiltinIndicatorMetadata;
 
@@ -1419,7 +1419,7 @@ export const rollingMaxIndexMetadata = {
   parameters: ['period', 'indexBasis'],
   defaults: { indexBasis: 'barsAgo' },
   conventions: {
-    form: 'barsAgo counts back from the current bar (TradingView highestbars, 0 = current); position is the zero-based series index (TA-Lib MAXINDEX)',
+    form: 'barsAgo counts back from the current bar (TradingView highestbars, 0 = current); position is the zero-based series index (TA-Lib MAXINDEX); barsAgo keeps the oldest of equal extremes, position the newest, as TA-Lib 0.8.3 does',
   },
 } satisfies BuiltinIndicatorMetadata;
 
@@ -1435,7 +1435,7 @@ export const rollingMinMaxIndexMetadata = {
   parameters: ['period', 'indexBasis'],
   defaults: { indexBasis: 'barsAgo' },
   conventions: {
-    form: 'barsAgo counts back from the current bar (TradingView); position is the zero-based series index (TA-Lib MINMAXINDEX)',
+    form: 'barsAgo counts back from the current bar (TradingView); position is the zero-based series index (TA-Lib MINMAXINDEX); barsAgo keeps the oldest of equal extremes, position the newest, as TA-Lib 0.8.3 does',
   },
 } satisfies BuiltinIndicatorMetadata;
 

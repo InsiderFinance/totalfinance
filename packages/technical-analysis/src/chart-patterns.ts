@@ -251,7 +251,7 @@ export function chartPatterns(input: ChartPatternsInput): ChartPatternReport {
   requireArgumentObject(name, 'input', input);
   ensureKnownKeys(name, 'input', input, ['bars', 'patterns', 'strength', 'toleranceFraction']);
   const { bars, patterns = names, strength = 2, toleranceFraction = 0.01 } = input;
-  requireChartBars(bars, name);
+  const timeWarnings = requireChartBars(bars, name);
   requirePeriod(strength, name, 'strength');
   requireInRange(toleranceFraction, name, 'toleranceFraction', 0, 1);
   requireArgumentArray(name, 'patterns', patterns);
@@ -296,7 +296,7 @@ export function chartPatterns(input: ChartPatternsInput): ChartPatternReport {
       patterns: [...selected],
       breakoutBasis: 'close',
     },
-    diagnostics: swing.diagnostics,
+    diagnostics: { warnings: [...timeWarnings, ...swing.diagnostics.warnings] },
   };
   assertFiniteValue(name, result);
   return result;

@@ -30,18 +30,23 @@ describe('TA-Lib extreme positions follow its tie rule', () => {
     (ta.resolveIndicator(name)!.indicator as (v: number[], p: object) => unknown[])(values, {
       period: 2,
     });
-  it('moves to a later equal extreme while the tracked one is still in the window', () => {
+  it('names the newest of equal extremes, as TA-Lib 0.8.3 does', () => {
+    expect(positions('MAXINDEX', [5, 5])).toEqual([NaN, 1]);
+    expect(positions('MININDEX', [5, 5])).toEqual([NaN, 1]);
+    expect(positions('MINMAXINDEX', [5, 5])).toEqual([
+      { minIndex: NaN, maxIndex: NaN },
+      { minIndex: 1, maxIndex: 1 },
+    ]);
     expect(positions('MAXINDEX', [1, 2, 2])).toEqual([NaN, 1, 2]);
     expect(positions('taapi:minindex', [3, 2, 2])).toEqual([NaN, 1, 2]);
     expect(positions('MINMAXINDEX', [3, 2, 2])).toEqual([
       { minIndex: NaN, maxIndex: NaN },
       { minIndex: 1, maxIndex: 0 },
-      // The high at position 0 leaves the window, so TA-Lib rescans and keeps the first 2.
-      { minIndex: 2, maxIndex: 1 },
+      { minIndex: 2, maxIndex: 2 },
     ]);
   });
-  it('rescans with the first extreme winning once the tracked one leaves the window', () => {
-    expect(positions('MAXINDEX', [2, 2, 1])).toEqual([NaN, 0, 1]);
+  it('keeps naming the newest tie after the earlier extreme leaves the window', () => {
+    expect(positions('MAXINDEX', [2, 2, 1])).toEqual([NaN, 1, 1]);
     expect(positions('MAXINDEX', [5, 1, 5, 1])).toEqual([NaN, 0, 2, 2]);
   });
   it('keeps the earliest equal extreme for the bars-ago default', () => {
@@ -104,14 +109,35 @@ describe('high-volume nodes on a narrow high-priced range', () => {
   });
 });
 
-describe('the seconds guard gives every prefix the same answer', () => {
-  it('decides from the first timestamp only', () => {
+describe('the seconds check never refuses valid milliseconds', () => {
+  it('computes early-1970 milliseconds and only warns about the ambiguity', () => {
     const january = { timestampMs: Date.UTC(1970, 0, 5), open: 1, high: 1, low: 1, close: 1 };
+    const report = ta.fairValueGapHistory({ bars: [january] });
+    expect(report.value).toHaveLength(1);
+    expect(report.diagnostics.warnings[0]?.message).toMatch(
+      /if they really are early-1970 milliseconds, ignore/,
+    );
     const may = { ...january, timestampMs: Date.UTC(1970, 4, 1) };
-    expect(() => ta.fairValueGapHistory({ bars: [january] })).toThrow(/Unix seconds/);
-    expect(() => ta.fairValueGapHistory({ bars: [january, may] })).toThrow(/Unix seconds/);
-    const december = { ...january, timestampMs: Date.UTC(1969, 11, 31) };
-    expect(ta.fairValueGapHistory({ bars: [december, january] }).value).toHaveLength(2);
+    expect(ta.fairValueGapHistory({ bars: [january, may] }).diagnostics.warnings).toEqual([]);
+  });
+});
+
+describe('patterns that never read a missing open still report', () => {
+  it('keeps a doji whose baseline uses only ranges', () => {
+    const bars = Array.from({ length: 11 }, () => ({ open: 100, high: 101, low: 99, close: 100 }));
+    expect(ta.candlesticks['doji']!(bars, {}).at(-1)).toBe(100);
+    const { open: _missing, ...noOpen } = bars[0]!;
+    expect(
+      ta.candlesticks['doji']!([noOpen as (typeof bars)[number], ...bars.slice(1)], {}).at(-1),
+    ).toBe(100);
+    // The current candle's own open is still required.
+    const { open: _current, ...currentNoOpen } = bars[10]!;
+    expect(
+      ta.candlesticks['doji']!(
+        [...bars.slice(0, 10), currentNoOpen as (typeof bars)[number]],
+        {},
+      ).at(-1),
+    ).toBe(0);
   });
 });
 

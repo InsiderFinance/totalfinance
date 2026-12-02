@@ -7,6 +7,8 @@ import {
   ErrorCode,
   InputError,
   requireFiniteFields,
+  warning,
+  WarningCode,
 } from '@totalfinance/core';
 import type { TimeBar } from './resample.js';
 import { requireBars } from './validate.js';
@@ -25,21 +27,31 @@ const SECONDS_LIKE_MIN = 1e8;
 const SECONDS_LIKE_MAX = 1e10;
 
 /**
- * Refuse a time column that starts with a value that looks like Unix seconds rather than
- * milliseconds. Only the first time decides, so every prefix of a series gets the same answer and a
- * bar-by-bar replay never flips between accepted and refused. A millisecond series starting between
- * January 2 and April 26, 1970 is therefore refused too.
+ * A warning when every time in a column looks like Unix seconds rather than milliseconds. Valid
+ * milliseconds from January to April 1970 look the same, so this never refuses the input.
  */
-export function refuseUnixSeconds(name: string, field: string, times: readonly number[]): void {
-  const first = times[0];
-  if (first === undefined || first < SECONDS_LIKE_MIN || first >= SECONDS_LIKE_MAX) return;
-  throw new InputError(
-    `${name}: ${field} look like Unix seconds (the first is ${times[0]}, which as milliseconds is ${new Date(times[0]!).toISOString()}). Times are Unix milliseconds — multiply seconds by 1000.`,
-    { code: ErrorCode.InputOutOfRange, context: { field, first: times[0], unit: 'milliseconds' } },
-  );
+export function unixSecondsWarnings(
+  name: string,
+  field: string,
+  times: readonly number[],
+): QuantWarning[] {
+  if (times.length === 0 || !times.every((t) => t >= SECONDS_LIKE_MIN && t < SECONDS_LIKE_MAX))
+    return [];
+  return [
+    warning(
+      WarningCode.SuspiciousTime,
+      `${name}: every ${field} falls between January 2 and April 26, 1970 as Unix milliseconds, which is what Unix seconds look like. If they are seconds, multiply them by 1000; if they really are early-1970 milliseconds, ignore this warning.`,
+      'warn',
+      { field, first: times[0]! },
+    ),
+  ];
 }
 
-export function requireChartBars(bars: readonly TimeBar[], name: string): void {
+/**
+ * Validate chart bars: finite fields and strictly increasing integer millisecond times. Returns a
+ * warning when the times look like Unix seconds.
+ */
+export function requireChartBars(bars: readonly TimeBar[], name: string): QuantWarning[] {
   requireBars(bars, name);
   for (let index = 0; index < bars.length; index++) {
     const bar = bars[index]!;
@@ -56,7 +68,7 @@ export function requireChartBars(bars: readonly TimeBar[], name: string): void {
         { code: ErrorCode.InputOutOfRange, context: { index } },
       );
   }
-  refuseUnixSeconds(
+  return unixSecondsWarnings(
     name,
     'bars[].timestampMs',
     Array.from(bars, (bar) => bar.timestampMs),
@@ -68,10 +80,10 @@ export function validateChartInput(
   name: string,
   input: { bars: readonly TimeBar[] },
   keys: readonly string[],
-): void {
+): QuantWarning[] {
   requireArgumentObject(name, 'input', input);
   ensureKnownKeys(name, 'input', input, ['bars', ...keys]);
-  requireChartBars(input.bars, name);
+  return requireChartBars(input.bars, name);
 }
 
 export interface ChartStudyReport<Value, Assumptions> {
@@ -83,11 +95,12 @@ export function chartStudyReport<V, A extends object>(
   name: string,
   value: V,
   assumptions: A,
+  warnings: readonly QuantWarning[] = [],
 ): ChartStudyReport<V, A> {
   const result = {
     value,
     assumptions: { ...assumptions, conventionsVersion: CONVENTIONS_VERSION },
-    diagnostics: { warnings: [] },
+    diagnostics: { warnings: [...warnings] },
   };
   assertFiniteValue(name, result);
   return result;

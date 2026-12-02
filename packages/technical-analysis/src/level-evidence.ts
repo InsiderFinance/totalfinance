@@ -61,7 +61,7 @@ export function supportResistanceEvidence(
   requireArgumentObject(name, 'input', input);
   ensureKnownKeys(name, 'input', input, ['bars', 'strength', 'toleranceFraction']);
   const { bars, strength = 2, toleranceFraction = 0.005 } = input;
-  requireChartBars(bars, name);
+  const timeWarnings = requireChartBars(bars, name);
   requirePeriod(strength, name, 'strength');
   requireInRange(toleranceFraction, name, 'toleranceFraction', 0, 1);
   const swing = swings(bars, { strength });
@@ -119,7 +119,7 @@ export function supportResistanceEvidence(
       toleranceFraction,
       breakBasis: 'closeOutsideBand',
     },
-    diagnostics: swing.diagnostics,
+    diagnostics: { warnings: [...timeWarnings, ...swing.diagnostics.warnings] },
   };
   assertFiniteValue(name, result);
   return result;
@@ -181,7 +181,7 @@ export function momentumLevelSegments(input: MomentumLevelSegmentsInput): Moment
     ...(input.method === 'thresholds' ? ['cmoPeriod'] : ['strength', 'minimumLength']),
   ]);
   const { bars, rsiPeriod = 9 } = input;
-  requireChartBars(bars, name);
+  const timeWarnings = requireChartBars(bars, name);
   requirePeriod(rsiPeriod, name, 'rsiPeriod');
   const closes = bars.map((b) => b.close);
   const momentum = rsi(closes, { period: rsiPeriod });
@@ -209,7 +209,11 @@ export function momentumLevelSegments(input: MomentumLevelSegmentsInput): Moment
       if (momentum[i]! < 25 && chande[i]! > 50) add('support', i, i);
       if (momentum[i]! > 75 && chande[i]! < -50) add('resistance', i, i);
     }
-    return { segments, assumptions: { ...base, cmoPeriod }, diagnostics: { warnings: [] } };
+    return {
+      segments,
+      assumptions: { ...base, cmoPeriod },
+      diagnostics: { warnings: [...timeWarnings] },
+    };
   }
   const { strength = 2, minimumLength = 3 } = input;
   requirePeriod(strength, name, 'strength');
@@ -238,6 +242,6 @@ export function momentumLevelSegments(input: MomentumLevelSegmentsInput): Moment
   return {
     segments: qualified,
     assumptions: { ...base, strength, minimumLength },
-    diagnostics: pivots.diagnostics,
+    diagnostics: { warnings: [...timeWarnings, ...pivots.diagnostics.warnings] },
   };
 }

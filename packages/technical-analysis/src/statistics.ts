@@ -547,24 +547,19 @@ export interface RollingIndexParameters {
 const INDEX_BASES = ['barsAgo', 'position'] as const;
 
 /**
- * TA-Lib's MININDEX/MAXINDEX selection, as a position in the series. While the tracked extreme stays
- * in the window, a new value equal to it takes over (`>=`/`<=`); when it leaves, the window is
- * rescanned and the first extreme wins. `beyond(a, b)` is the strict comparison for the side.
+ * TA-Lib's MININDEX/MAXINDEX selection as a position in the series. Since TA-Lib 0.8.3 a tie names
+ * the newest bar from any start, so the window's last extreme wins. `beyond(a, b)` is the strict
+ * comparison for the side.
  */
 function talibExtremePosition(parameters: {
   window: readonly number[];
   latest: number;
-  tracked: number | null;
   beyond: (a: number, b: number) => boolean;
 }): number {
-  const { window, latest, tracked, beyond } = parameters;
-  const trailing = latest - window.length + 1;
-  if (tracked === null || tracked < trailing) {
-    let index = 0;
-    for (let i = 1; i < window.length; i++) if (beyond(window[i]!, window[index]!)) index = i;
-    return trailing + index;
-  }
-  return beyond(window[tracked - trailing]!, window[window.length - 1]!) ? tracked : latest;
+  const { window, latest, beyond } = parameters;
+  let index = window.length - 1;
+  for (let i = window.length - 2; i >= 0; i--) if (beyond(window[i]!, window[index]!)) index = i;
+  return latest - (window.length - 1 - index);
 }
 const above = (a: number, b: number): boolean => a > b;
 const below = (a: number, b: number): boolean => a < b;
@@ -573,8 +568,6 @@ class RollStream implements IndicatorStream<number, number> {
   private buf: number[] = [];
   /** Inputs seen since the stream started; a position is `seen - 1 - barsAgo`. */
   private seen = 0;
-  /** Position of the tracked extreme, for TA-Lib's tie rule in `position` mode. */
-  private extremeAt: number | null = null;
   value: number | null = null;
   private readonly period: number;
   private readonly mode: RollMode;
@@ -617,13 +610,7 @@ class RollStream implements IndicatorStream<number, number> {
       case 'maxIndex': {
         const beyond = this.mode === 'minIndex' ? below : above;
         if (this.indexBasis === 'position') {
-          this.extremeAt = talibExtremePosition({
-            window: this.buf,
-            latest: this.seen - 1,
-            tracked: this.extremeAt,
-            beyond,
-          });
-          this.value = this.extremeAt;
+          this.value = talibExtremePosition({ window: this.buf, latest: this.seen - 1, beyond });
           break;
         }
         // Bars ago (0 = current); equal extremes keep the earliest bar.
@@ -643,7 +630,6 @@ class RollStream implements IndicatorStream<number, number> {
         ? {
             indexBasis: this.indexBasis,
             seen: this.seen,
-            ...(this.indexBasis === 'position' ? { extremeAt: this.extremeAt } : {}),
           }
         : {}),
       value: this.value,
@@ -660,7 +646,6 @@ class RollStream implements IndicatorStream<number, number> {
       });
       x.buf = state.numbers('buf');
       x.seen = located ? state.integer('seen') : x.buf.length;
-      if (located && state.has('extremeAt')) x.extremeAt = state.numberOrNull('extremeAt');
       x.value = state.cached<number>('value');
       return x;
     };
@@ -768,9 +753,6 @@ export const rollingMinMax = withBuiltinMetadata(
 class MinMaxIndexStream implements IndicatorStream<number, MinMaxIndexPoint> {
   private buf: number[] = [];
   private seen = 0;
-  /** Positions of the tracked extremes, for TA-Lib's tie rule in `position` mode. */
-  private lowAt: number | null = null;
-  private highAt: number | null = null;
   value: MinMaxIndexPoint | null = null;
   private readonly period: number;
   private readonly indexBasis: IndexBasis;
@@ -791,19 +773,10 @@ class MinMaxIndexStream implements IndicatorStream<number, MinMaxIndexPoint> {
     }
     const latest = this.seen - 1;
     if (this.indexBasis === 'position') {
-      this.lowAt = talibExtremePosition({
-        window: this.buf,
-        latest,
-        tracked: this.lowAt,
-        beyond: below,
-      });
-      this.highAt = talibExtremePosition({
-        window: this.buf,
-        latest,
-        tracked: this.highAt,
-        beyond: above,
-      });
-      this.value = { minIndex: this.lowAt, maxIndex: this.highAt };
+      this.value = {
+        minIndex: talibExtremePosition({ window: this.buf, latest, beyond: below }),
+        maxIndex: talibExtremePosition({ window: this.buf, latest, beyond: above }),
+      };
       return this.value;
     }
     // Bars ago (0 = current); equal extremes keep the earliest bar.
@@ -822,7 +795,6 @@ class MinMaxIndexStream implements IndicatorStream<number, MinMaxIndexPoint> {
       buf: [...this.buf],
       indexBasis: this.indexBasis,
       seen: this.seen,
-      ...(this.indexBasis === 'position' ? { lowAt: this.lowAt, highAt: this.highAt } : {}),
       value: this.value,
     });
   }
@@ -835,8 +807,6 @@ class MinMaxIndexStream implements IndicatorStream<number, MinMaxIndexPoint> {
     });
     x.buf = state.numbers('buf');
     x.seen = located ? state.integer('seen') : x.buf.length;
-    if (state.has('lowAt')) x.lowAt = state.numberOrNull('lowAt');
-    if (state.has('highAt')) x.highAt = state.numberOrNull('highAt');
     x.value = state.cached<MinMaxIndexPoint>('value');
     return x;
   }

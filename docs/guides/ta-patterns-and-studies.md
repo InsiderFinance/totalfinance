@@ -1,6 +1,6 @@
 # Detect a chart pattern and read the evidence
 
-Use the technical-analysis subpath with your own closed candles in chronological order. Each `timestampMs` is the bar's start time in integer Unix milliseconds. A series whose every timestamp looks like Unix seconds is refused. This six-bar example produces a double top.
+Use the technical-analysis subpath with your own closed candles in chronological order. Each `timestampMs` is the bar's start time in integer Unix milliseconds. A series whose every timestamp looks like Unix seconds still computes, with a warning in its diagnostics. This six-bar example produces a double top.
 
 ```ts
 import { chartPatterns } from '@insiderfinance/totalfinance/technical-analysis';

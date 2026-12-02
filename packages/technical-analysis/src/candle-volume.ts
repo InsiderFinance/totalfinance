@@ -7,8 +7,8 @@ import {
   type ChartStudyReport,
 } from './chart-data.js';
 import {
-  barIntervalOf,
   placeSessionBars,
+  requireBarInterval,
   utcPeriodStart,
   type CalendarAnchor,
   type SessionCalendar,
@@ -73,6 +73,12 @@ export type AnchoredVolumeDeltaInput = VolumeSource & {
    * (the same rule as `sessionRangeHistory`'s `firstPeriodFromOpen`).
    */
   firstAnchorFromStart?: boolean;
+  /**
+   * Declared bar length in milliseconds, for a `usEquities` anchor. At least 20 hours (such as
+   * 86_400_000) reads each bar as a whole session on its New York date; shorter or omitted places
+   * each bar by its start time. Default: omitted.
+   */
+  barIntervalMs?: number;
 };
 type VolumeMethod = VolumeSource['method'];
 
@@ -126,7 +132,7 @@ export function candleVolumeSplit(
   { method: VolumeMethod; window: VolumeWindow | null }
 > {
   const name = 'candleVolumeSplit';
-  validateChartInput(name, input, ['method', 'window']);
+  const timeWarnings = validateChartInput(name, input, ['method', 'window']);
   const { window } = input;
   if (window !== undefined) {
     requireArgumentObject(name, 'window', window);
@@ -136,7 +142,12 @@ export function candleVolumeSplit(
   }
   const rows = sides(input, name);
   if (!window)
-    return chartStudyReport(name, rows.map(proportions), { method: input.method, window: null });
+    return chartStudyReport(
+      name,
+      rows.map(proportions),
+      { method: input.method, window: null },
+      timeWarnings,
+    );
   const { period, aggregation } = window;
   const divisor = aggregation === 'mean' ? period : 1;
   let prefixBuy = 0;
@@ -164,7 +175,12 @@ export function candleVolumeSplit(
       sellVolume: sell / divisor,
     });
   });
-  return chartStudyReport(name, points, { method: input.method, window: { ...window } });
+  return chartStudyReport(
+    name,
+    points,
+    { method: input.method, window: { ...window } },
+    timeWarnings,
+  );
 }
 export interface CandleDeltaPoint extends SideVolumes {
   at: ChartInstant;
@@ -188,16 +204,22 @@ export function anchoredVolumeDelta(input: AnchoredVolumeDeltaInput): ChartStudy
     anchor: CalendarAnchor | 'none' | 'usEquities' | 'exchange';
     hours: 'regular' | 'extended' | 'continuous';
     firstAnchorFromStart: boolean;
-    /** Smallest positive spacing between bars, or null for fewer than two bars. */
+    /** The declared bar interval, or null when none was declared. */
     barIntervalMs: number | null;
-    /** True when US equities bars at least 20 hours apart were read as whole sessions. */
+    /** True when a declared interval of at least 20 hours read US equities bars as whole sessions. */
     barsAsSessions: boolean;
   }
 > {
   const name = 'anchoredVolumeDelta';
-  validateChartInput(name, input, ['method', 'anchor', 'firstAnchorFromStart']);
+  const timeWarnings = validateChartInput(name, input, [
+    'method',
+    'anchor',
+    'firstAnchorFromStart',
+    'barIntervalMs',
+  ]);
   const { anchor, firstAnchorFromStart = false } = input;
   requireBooleanWhenPresent(firstAnchorFromStart, name, 'firstAnchorFromStart');
+  const barIntervalMs = requireBarInterval(name, input.barIntervalMs);
   const bars = input.bars as readonly TimeBar[];
   let placements: readonly {
     periodStartMs: number | null;
@@ -207,7 +229,7 @@ export function anchoredVolumeDelta(input: AnchoredVolumeDeltaInput): ChartStudy
   let anchorName: CalendarAnchor | 'none' | 'usEquities' | 'exchange';
   let hours: 'regular' | 'extended' | 'continuous' = 'continuous';
   let placed: Omit<SessionPlacements, 'placements'> = {
-    barIntervalMs: barIntervalOf(bars),
+    barIntervalMs: barIntervalMs ?? null,
     barsAsSessions: false,
     warnings: [],
   };
@@ -218,7 +240,12 @@ export function anchoredVolumeDelta(input: AnchoredVolumeDeltaInput): ChartStudy
       name,
       'anchor.type',
     );
-    ({ placements, ...placed } = placeSessionBars(name, bars, anchor));
+    ({ placements, ...placed } = placeSessionBars({
+      name,
+      bars,
+      calendar: anchor,
+      ...(barIntervalMs === undefined ? {} : { barIntervalMs }),
+    }));
     anchorName = anchor.type;
     hours = anchor.hours;
   } else {
@@ -266,14 +293,19 @@ export function anchoredVolumeDelta(input: AnchoredVolumeDeltaInput): ChartStudy
       anchorStartMs: periodStartMs,
     };
   });
-  const report = chartStudyReport(name, points, {
-    method: input.method,
-    anchor: anchorName,
-    hours,
-    firstAnchorFromStart,
-    barIntervalMs: placed.barIntervalMs,
-    barsAsSessions: placed.barsAsSessions,
-  });
+  const report = chartStudyReport(
+    name,
+    points,
+    {
+      method: input.method,
+      anchor: anchorName,
+      hours,
+      firstAnchorFromStart,
+      barIntervalMs: placed.barIntervalMs,
+      barsAsSessions: placed.barsAsSessions,
+    },
+    timeWarnings,
+  );
   report.diagnostics.warnings.push(...placed.warnings);
   return report;
 }

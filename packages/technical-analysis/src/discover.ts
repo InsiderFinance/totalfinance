@@ -26,8 +26,13 @@ import {
 
 /** One indicator's full metadata card. */
 export interface IndicatorDescription {
-  /** Canonical registered name. */
+  /**
+   * The name to calculate with: the canonical registered name, or the described external name when
+   * it binds defaults or units (`taapi:bbw`), so calculating with this name reproduces the card.
+   */
   name: string;
+  /** The canonical registered indicator behind `name`. */
+  registeredName: string;
   category: IndicatorCategory;
   /** Input kind expected by the indicator. */
   inputs: IndicatorInputs;
@@ -194,8 +199,10 @@ export function describeIndicator(name: string, probeLength = 512): IndicatorDes
   };
   const hasAliases = Object.keys(aliases).length > 0;
   const vendor = vendorBinding(name, entry);
+  const bound = parameterBindingOf(entry) !== undefined;
   return {
-    name: entry.name,
+    name: bound && vendor ? vendor.name : entry.name,
+    registeredName: entry.name,
     category: entry.category,
     inputs: entry.inputs,
     parameters: entry.parameters,

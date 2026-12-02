@@ -232,7 +232,7 @@ describe('New York session completeness and early-close extended hours', () => {
 });
 
 describe('chart timestamps and pivot bars', () => {
-  it('refuses timestamps that look like Unix seconds', () => {
+  it('warns when timestamps look like Unix seconds', () => {
     const bars = [1, 2, 3].map((close, i) => ({
       timestampMs: 1_794_218_400 + i * 3600,
       open: close,
@@ -240,11 +240,14 @@ describe('chart timestamps and pivot bars', () => {
       low: close,
       close,
     }));
-    const error = thrown(() => ta.fairValueGapHistory({ bars }));
-    expect(error.code).toBe(ErrorCode.InputOutOfRange);
-    expect(error.message).toContain('multiply seconds by 1000');
+    expect(ta.fairValueGapHistory({ bars }).diagnostics.warnings).toEqual([
+      expect.objectContaining({
+        code: 'input.suspicious_time',
+        message: expect.stringContaining('multiply them by 1000'),
+      }),
+    ]);
     const millis = bars.map((bar) => ({ ...bar, timestampMs: bar.timestampMs * 1000 }));
-    expect(ta.fairValueGapHistory({ bars: millis }).value).toHaveLength(3);
+    expect(ta.fairValueGapHistory({ bars: millis }).diagnostics.warnings).toEqual([]);
     const early = bars.map((bar, i) => ({ ...bar, timestampMs: i * 60_000 }));
     expect(ta.fairValueGapHistory({ bars: early }).value).toHaveLength(3);
   });

@@ -8,7 +8,7 @@ import {
   requireFiniteFields,
   type QuantWarning,
 } from '@totalfinance/core';
-import { refuseUnixSeconds, requireChartBars } from './chart-data.js';
+import { requireChartBars, unixSecondsWarnings } from './chart-data.js';
 import { tickVolumeProfile, type Trade } from './microstructure.js';
 import type { TimeBar } from './resample.js';
 import { requireInRange, requireOneOf, requirePeriod } from './validate.js';
@@ -62,7 +62,7 @@ export function highVolumeNodes(input: HighVolumeNodesInput): HighVolumeNodeRepo
   requireInRange(minimumPeakFraction, name, 'minimumPeakFraction', 0, 1);
   function buildProfile() {
     if (input.source === 'bars') {
-      requireChartBars(input.bars, name);
+      const timeWarnings = requireChartBars(input.bars, name);
       for (const bar of input.bars)
         requireFiniteFields(name, bar, ['volume'], {
           exampleCall: "highVolumeNodes({ source: 'bars', bars })",
@@ -71,6 +71,7 @@ export function highVolumeNodes(input: HighVolumeNodesInput): HighVolumeNodeRepo
         ? input.bars[0]?.low
         : undefined;
       return {
+        timeWarnings,
         singlePrice,
         profile: volumeProfile(input.bars, { bins }),
         window: {
@@ -94,7 +95,7 @@ export function highVolumeNodes(input: HighVolumeNodesInput): HighVolumeNodeRepo
           { code: ErrorCode.InputOutOfRange, context: { index } },
         );
     }
-    refuseUnixSeconds(
+    const timeWarnings = unixSecondsWarnings(
       name,
       'trades[].time',
       input.trades.map((trade) => trade.time),
@@ -103,6 +104,7 @@ export function highVolumeNodes(input: HighVolumeNodesInput): HighVolumeNodeRepo
       ? input.trades[0]?.price
       : undefined;
     return {
+      timeWarnings,
       singlePrice,
       profile,
       window: {
@@ -112,7 +114,7 @@ export function highVolumeNodes(input: HighVolumeNodesInput): HighVolumeNodeRepo
       },
     };
   }
-  const { singlePrice, profile, window } = buildProfile();
+  const { timeWarnings, singlePrice, profile, window } = buildProfile();
   const buckets = profile.bins;
   const largest = buckets.reduce((peak, b) => Math.max(peak, b.volume), 0);
   // Bin volumes come from floating-point overlap fractions. Treat volumes within a relative 1e-9 of
@@ -149,7 +151,7 @@ export function highVolumeNodes(input: HighVolumeNodesInput): HighVolumeNodeRepo
       bins,
       minimumPeakFraction,
     },
-    diagnostics: profile.diagnostics,
+    diagnostics: { warnings: [...timeWarnings, ...profile.diagnostics.warnings] },
   };
   assertFiniteValue(name, result);
   return result;

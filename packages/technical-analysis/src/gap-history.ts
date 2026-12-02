@@ -40,7 +40,7 @@ export function fairValueGapHistory(input: {
   minimumGapPercent?: number;
 }): ChartStudyReport<FairValueGapHistoryPoint[], GapRules> {
   const name = 'fairValueGapHistory';
-  validateChartInput(name, input, ['fillMode', 'minimumGapPercent']);
+  const timeWarnings = validateChartInput(name, input, ['fillMode', 'minimumGapPercent']);
   const { bars, fillMode = 'wick', minimumGapPercent = 0 } = input;
   requireOneOf(fillMode, ['wick', 'close'], name, 'fillMode');
   requireInRange(minimumGapPercent, name, 'minimumGapPercent', 0, 100);
@@ -108,5 +108,5 @@ export function fairValueGapHistory(input: {
       latestBearish: bearish.at(-1) ?? null,
     };
   });
-  return chartStudyReport(name, points, { fillMode, minimumGapPercent });
+  return chartStudyReport(name, points, { fillMode, minimumGapPercent }, timeWarnings);
 }

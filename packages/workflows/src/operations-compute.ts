@@ -713,7 +713,15 @@ const TaDescribeInputSchema = schema.object({
 const TA_DESCRIBE_OUTPUT: JSONSchema = {
   type: 'object',
   properties: {
-    name: { type: 'string', description: 'Canonical indicator name' },
+    name: {
+      type: 'string',
+      description:
+        'The name to pass to calculate: the canonical name, or the described external name when it binds defaults or units (e.g. taapi:bbw)',
+    },
+    registeredName: {
+      type: 'string',
+      description: 'The canonical registered indicator behind name',
+    },
     category: { type: 'string' },
     inputs: { type: 'string', enum: ['series', 'bars', 'pair'] },
     parameters: { type: 'array', items: { type: 'string' } },
@@ -779,6 +787,7 @@ const taDescribe = defineOperation({
       summary: `${d.name} (${d.category}, ${d.inputs}) — ${warmupText}`,
       structured: {
         name: d.name,
+        registeredName: d.registeredName,
         category: d.category,
         inputs: d.inputs,
         parameters: d.parameters,

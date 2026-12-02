@@ -101,7 +101,7 @@ export function rsiPivotDivergences(
   input: RsiPivotDivergenceInput,
 ): ChartStudyReport<RsiPivotEvent[], RsiPivotRules> {
   const name = 'rsiPivotDivergences';
-  validateChartInput(name, input, [
+  const timeWarnings = validateChartInput(name, input, [
     'source',
     'period',
     'left',
@@ -151,14 +151,19 @@ export function rsiPivotDivergences(
     }
   }
   events.sort((a, b) => a.confirmedAt.index - b.confirmedAt.index);
-  return chartStudyReport(name, events, {
-    ...window,
-    period,
-    minimumSpacing,
-    maximumSpacing,
-    source,
-    kinds: [...kinds],
-  });
+  return chartStudyReport(
+    name,
+    events,
+    {
+      ...window,
+      period,
+      minimumSpacing,
+      maximumSpacing,
+      source,
+      kinds: [...kinds],
+    },
+    timeWarnings,
+  );
 }
 
 export interface FibonacciSwingInput {
@@ -188,7 +193,7 @@ export function fibonacciSwingRetracement(
   { lookback: number; direction: 'auto' | 'up' | 'down'; levels: readonly number[] }
 > {
   const name = 'fibonacciSwingRetracement';
-  validateChartInput(name, input, ['lookback', 'direction', 'levels']);
+  const timeWarnings = validateChartInput(name, input, ['lookback', 'direction', 'levels']);
   const {
     bars,
     lookback = 50,
@@ -225,7 +230,12 @@ export function fibonacciSwingRetracement(
   }
   if (selected)
     selected.levels = fibRetracement(selected.start.price, selected.end.price, [...levels]);
-  return chartStudyReport(name, selected, { lookback, direction, levels: [...levels] });
+  return chartStudyReport(
+    name,
+    selected,
+    { lookback, direction, levels: [...levels] },
+    timeWarnings,
+  );
 }
 
 /** Touch distance: a multiple of Wilder ATR at each bar, or a fixed distance in price units. */
@@ -278,7 +288,7 @@ export function trendlineEvidence(
   input: TrendlineEvidenceInput,
 ): ChartStudyReport<TouchedTrendline[], TrendlineRules> {
   const name = 'trendlineEvidence';
-  validateChartInput(name, input, [
+  const timeWarnings = validateChartInput(name, input, [
     'windowBars',
     'left',
     'right',
@@ -382,14 +392,19 @@ export function trendlineEvidence(
       }
     }
   }
-  return chartStudyReport(name, lines, {
-    ...window,
-    windowBars,
-    minimumTouches,
-    maximumLines,
-    source,
-    tolerance: { ...tolerance },
-  });
+  return chartStudyReport(
+    name,
+    lines,
+    {
+      ...window,
+      windowBars,
+      minimumTouches,
+      maximumLines,
+      source,
+      tolerance: { ...tolerance },
+    },
+    timeWarnings,
+  );
 }
 
 export interface ZigZagStructurePivot extends ChartInstant {
@@ -417,7 +432,7 @@ export function zigzagStructure(input: {
   deviation: number;
 }): ChartStudyReport<ZigZagStructurePivot[], { deviation: number }> {
   const name = 'zigzagStructure';
-  validateChartInput(name, input, ['deviation']);
+  const timeWarnings = validateChartInput(name, input, ['deviation']);
   const { deviation } = input;
   if (typeof deviation !== 'number' || !Number.isFinite(deviation) || deviation <= 0)
     throw new InputError(
@@ -457,8 +472,8 @@ export function zigzagStructure(input: {
     };
   });
   return {
-    ...chartStudyReport(name, value, { deviation }),
-    diagnostics: report.diagnostics,
+    ...chartStudyReport(name, value, { deviation }, timeWarnings),
+    diagnostics: { warnings: [...timeWarnings, ...report.diagnostics.warnings] },
   };
 }
 
@@ -472,7 +487,7 @@ export function priorSwingLevels(input: {
   right?: number;
 }) {
   const name = 'priorSwingLevels';
-  validateChartInput(name, input, ['left', 'right']);
+  const timeWarnings = validateChartInput(name, input, ['left', 'right']);
   const window = pivotWindow(input, name, 5);
   const { bars } = input;
   function last(side: 'high' | 'low') {
@@ -490,7 +505,7 @@ export function priorSwingLevels(input: {
         }
       : null;
   }
-  return chartStudyReport(name, { high: last('high'), low: last('low') }, window);
+  return chartStudyReport(name, { high: last('high'), low: last('low') }, window, timeWarnings);
 }
 /**
  * Find the most frequently retested lower and upper candle-body bands, with 10–100 bars between
@@ -507,7 +522,7 @@ export function clusteredPriceLines(input: {
   windowBars?: number;
 }) {
   const name = 'clusteredPriceLines';
-  validateChartInput(name, input, ['toleranceFraction', 'windowBars']);
+  const timeWarnings = validateChartInput(name, input, ['toleranceFraction', 'windowBars']);
   const { bars, toleranceFraction = 0.02, windowBars } = input;
   requireInRange(toleranceFraction, name, 'toleranceFraction', 0, 1);
   if (windowBars !== undefined) requirePeriod(windowBars, name, 'windowBars');
@@ -566,5 +581,6 @@ export function clusteredPriceLines(input: {
     name,
     { support: line('low'), resistance: line('high') },
     { toleranceFraction, windowBars: windowBars ?? null },
+    timeWarnings,
   );
 }

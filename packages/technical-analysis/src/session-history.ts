@@ -89,20 +89,24 @@ const clockOf = (minutes: number): string =>
 // Exchange holidays and shortened sessions come from the supplied calendar. Intl converts bar instants to venue wall time.
 interface NewYorkPlacement extends SessionAssignment {
   coversOpen: boolean;
-  /** The bar's interval strictly contains a session boundary its phase depends on. */
-  straddles: boolean;
   /** A whole-session bar dated on a day the venue is closed. */
   closedDay: boolean;
+  /** New York date of the bar's start (or midpoint, for whole sessions). */
+  date: string;
+  /** New York wall-clock minute of the bar's start, with seconds as a fraction. */
+  minute: number;
+  /** The day's regular open and close in minutes, or null when the venue is closed. */
+  openMinute: number | null;
+  closeMinute: number | null;
 }
 function newYorkSession(parameters: {
   venue: Calendar;
   period: 'day' | 'week';
   hours: 'regular' | 'extended';
   name: string;
-  barIntervalMs: number | null;
+  wholeSessions: boolean;
 }): (timestampMs: number) => NewYorkPlacement {
-  const { venue, period, hours, name, barIntervalMs } = parameters;
-  const wholeSessions = barIntervalMs !== null && barIntervalMs >= WHOLE_SESSION_MS;
+  const { venue, period, hours, name, wholeSessions } = parameters;
   const local = new Intl.DateTimeFormat('en-CA', {
     timeZone: 'America/New_York',
     year: 'numeric',
@@ -157,15 +161,22 @@ function newYorkSession(parameters: {
       periodStartMs = civil - hoursOffset * 3_600_000;
       previousDate = date;
     }
+    const time = parts['hour'] + ':' + parts['minute'];
+    const minute = minutesOf(time) + (((timestampMs % 60_000) + 60_000) % 60_000) / 60_000;
+    const day = {
+      date,
+      minute,
+      openMinute: open ? minutesOf(open) : null,
+      closeMinute: open ? minutesOf(close) : null,
+    };
     if (wholeSessions)
       return {
         periodStartMs,
         phase: open ? 'regular' : 'closed',
         coversOpen: firstBusinessDayOfPeriod && open !== '',
-        straddles: false,
         closedDay: !open,
+        ...day,
       };
-    const time = parts['hour'] + ':' + parts['minute'];
     const phase =
       !open || time < '04:00' || time >= postmarketClose
         ? 'closed'
@@ -181,45 +192,50 @@ function newYorkSession(parameters: {
       firstBusinessDayOfPeriod &&
       eligibleOpen !== '' &&
       (time < eligibleOpen || (time === eligibleOpen && timestampMs % 60_000 === 0));
-    // A bar is assigned by its start time. Flag one whose interval crosses the start of a phase it
-    // feeds: the regular open, plus 04:00 for extended hours. Closes are not checked: clock-aligned
-    // bars end on them, and a session-aligned feed's last bar is cut short at the close, which an
-    // inferred interval cannot see.
-    let straddles = false;
-    if (open && barIntervalMs !== null) {
-      const startMs = minutesOf(time) * 60_000 + (((timestampMs % 60_000) + 60_000) % 60_000);
-      const boundaries = hours === 'regular' ? [open] : ['04:00', open];
-      straddles = boundaries.some((boundary) => {
-        const at = minutesOf(boundary) * 60_000;
-        return startMs < at && at < startMs + barIntervalMs;
-      });
-    }
-    return { periodStartMs, phase, coversOpen, straddles, closedDay: false };
+    return { periodStartMs, phase, coversOpen, closedDay: false, ...day };
   };
 }
 
 /** Session placements plus what a report must disclose about them. */
 export interface SessionPlacements {
   placements: SessionPlacement[];
-  /** Smallest positive spacing between bars, or null for fewer than two bars. */
+  /** The declared bar interval, or null when the caller did not declare one. */
   barIntervalMs: number | null;
-  /** US equities bars at least 20 hours apart are treated as whole sessions on their New York date. */
+  /** True when a declared interval of at least 20 hours reads US equities bars as whole sessions. */
   barsAsSessions: boolean;
   warnings: QuantWarning[];
+}
+
+/** Refuse a declared bar interval that is not a positive whole number of milliseconds. */
+export function requireBarInterval(name: string, value: unknown): number | undefined {
+  if (value === undefined) return undefined;
+  if (typeof value !== 'number' || !Number.isSafeInteger(value) || value <= 0)
+    throw new InputError(
+      `${name}: barIntervalMs must be a positive whole number of milliseconds, such as 3_600_000 for hourly bars or 86_400_000 for daily bars. Received ${value === null ? 'null' : String(value)}.`,
+      { code: ErrorCode.InputOutOfRange, context: { field: 'barIntervalMs', value } },
+    );
+  return value;
 }
 
 /**
  * Validate a session calendar and place every bar. Exchange assignments must be ordered and at or
  * before their bar. A supplied period counts as starting at its open only when the bar time equals
- * `periodStartMs`, because the assignments do not carry the venue's open time. US equities bars at
- * least 20 hours apart are whole sessions; intraday bars are placed by their start time, with a
- * warning when a bar's inferred interval crosses the regular open (or 04:00 for extended hours).
+ * `periodStartMs`, because the assignments do not carry the venue's open time.
+ *
+ * US equities bars are placed by their start time unless the caller declares `barIntervalMs` of at
+ * least 20 hours, which reads each bar as a whole session on its New York date. Placement never
+ * depends on later bars. The bar spacing only informs warnings: a bar that crosses the regular open
+ * (or 04:00 for extended hours), a bar that crosses the close while the feed trades after the close
+ * that day, and undeclared bars that look daily. A bar ends at its declared interval, or at the
+ * smallest spacing in the feed, or at the next bar's start if that comes first.
  */
-export function placeSessionBars(
-  name: string,
-  bars: readonly TimeBar[],
-  calendar: SessionCalendar,
-): SessionPlacements {
+export function placeSessionBars(parameters: {
+  name: string;
+  bars: readonly TimeBar[];
+  calendar: SessionCalendar;
+  barIntervalMs?: number;
+}): SessionPlacements {
+  const { name, bars, calendar, barIntervalMs } = parameters;
   if (calendar.type === 'usEquities') {
     ensureKnownKeys(name, 'calendar', calendar, ['type', 'venue', 'period', 'hours']);
     requireOneOf(calendar.period, ['day', 'week'], name, 'calendar.period');
@@ -245,9 +261,10 @@ export function placeSessionBars(
         context: { bars: bars.length, assignments: calendar.assignments.length },
       });
   }
-  const barIntervalMs = barIntervalOf(bars);
   const barsAsSessions =
-    calendar.type === 'usEquities' && barIntervalMs !== null && barIntervalMs >= WHOLE_SESSION_MS;
+    calendar.type === 'usEquities' &&
+    barIntervalMs !== undefined &&
+    barIntervalMs >= WHOLE_SESSION_MS;
   const usSession =
     calendar.type === 'usEquities'
       ? newYorkSession({
@@ -255,20 +272,20 @@ export function placeSessionBars(
           period: calendar.period,
           hours: calendar.hours,
           name,
-          barIntervalMs,
+          wholeSessions: barsAsSessions,
         })
       : null;
   let previousStart: number | undefined;
-  let straddling = 0,
-    closedDays = 0;
+  let closedDays = 0;
+  const local: NewYorkPlacement[] = [];
   const placements = bars.map((bar, index) => {
     let assignment: SessionAssignment;
     let coversOpen: boolean;
     if (usSession) {
       const placed = usSession(bar.timestampMs);
+      local.push(placed);
       assignment = placed;
       coversOpen = placed.coversOpen;
-      if (placed.straddles) straddling++;
       if (placed.closedDay) closedDays++;
     } else {
       assignment = (calendar as { assignments: readonly SessionAssignment[] }).assignments[index]!;
@@ -303,15 +320,58 @@ export function placeSessionBars(
     };
   });
   const warnings: QuantWarning[] = [];
-  if (straddling > 0)
-    warnings.push(
-      warning(
-        WarningCode.ModelLimitation,
-        `${name}: ${straddling} bar(s) start before the regular open${calendar.hours === 'extended' ? ' or 04:00' : ''} and end after it. Each bar is assigned to the phase at its start time, so the opening trading inside it counts in the earlier phase. Use session-aligned bars, such as 30-minute bars or hourly bars that start at 09:30.`,
-        'warn',
-        { bars: straddling, barIntervalMs },
-      ),
-    );
+  const spacing = barIntervalOf(bars);
+  if (calendar.type === 'usEquities' && !barsAsSessions) {
+    const interval = barIntervalMs ?? spacing;
+    let crossOpen = 0,
+      crossClose = 0;
+    if (interval !== null && interval < WHOLE_SESSION_MS)
+      for (let i = 0; i < local.length; i++) {
+        const bar = local[i]!;
+        if (bar.openMinute === null || bar.closeMinute === null) continue;
+        const next = local[i + 1];
+        const gap = next === undefined ? interval : bars[i + 1]!.timestampMs - bars[i]!.timestampMs;
+        const end = bar.minute + Math.min(interval, gap) / 60_000;
+        const crosses = (minute: number) => bar.minute < minute && minute < end;
+        const opens = calendar.hours === 'regular' ? [bar.openMinute] : [240, bar.openMinute];
+        if (opens.some(crosses)) crossOpen++;
+        // Only a feed that trades after the close that day can put postmarket prints in this bar.
+        if (
+          crosses(bar.closeMinute) &&
+          next !== undefined &&
+          next.date === bar.date &&
+          next.minute >= bar.closeMinute
+        )
+          crossClose++;
+      }
+    if (crossOpen > 0)
+      warnings.push(
+        warning(
+          WarningCode.ModelLimitation,
+          `${name}: ${crossOpen} bar(s) start before the regular open${calendar.hours === 'extended' ? ' or 04:00' : ''} and end after it. Each bar is assigned to the phase at its start time, so the opening trading inside it counts in the earlier phase. Use session-aligned bars, such as 30-minute bars or hourly bars that start at 09:30.`,
+          'warn',
+          { bars: crossOpen, barIntervalMs: interval },
+        ),
+      );
+    if (crossClose > 0)
+      warnings.push(
+        warning(
+          WarningCode.ModelLimitation,
+          `${name}: ${crossClose} bar(s) start before the regular close and end after it while later bars that day trade after the close. Each bar is assigned to the phase at its start time, so postmarket trading inside it counts as regular. Use bars that end at the close.`,
+          'warn',
+          { bars: crossClose, barIntervalMs: interval },
+        ),
+      );
+    if (barIntervalMs === undefined && spacing !== null && spacing >= WHOLE_SESSION_MS)
+      warnings.push(
+        warning(
+          WarningCode.ModelLimitation,
+          `${name}: bars are at least 20 hours apart, so they look like daily bars, but each one is placed by its start time. Pass barIntervalMs: 86_400_000 to read each bar as a whole session on its New York date.`,
+          'warn',
+          { smallestSpacingMs: spacing },
+        ),
+      );
+  }
   if (closedDays > 0)
     warnings.push(
       warning(
@@ -321,7 +381,7 @@ export function placeSessionBars(
         { bars: closedDays },
       ),
     );
-  return { placements, barIntervalMs, barsAsSessions, warnings };
+  return { placements, barIntervalMs: barIntervalMs ?? null, barsAsSessions, warnings };
 }
 
 export interface SessionRangeInput {
@@ -337,6 +397,12 @@ export interface SessionRangeInput {
    * assignments. A partial first period never becomes a `previous` range.
    */
   firstPeriodFromOpen?: boolean;
+  /**
+   * Declared bar length in milliseconds, for `usEquities`. At least 20 hours (such as 86_400_000)
+   * reads each bar as a whole session on its New York date; shorter or omitted places each bar by
+   * its start time. Placement never depends on later bars. Default: omitted.
+   */
+  barIntervalMs?: number;
 }
 export interface ObservedRange {
   start: ChartInstant;
@@ -377,21 +443,26 @@ export function sessionRangeHistory(input: SessionRangeInput): ChartStudyReport<
     period: 'day' | 'week' | 'supplied';
     hours: 'regular' | 'extended' | 'continuous';
     firstPeriodFromOpen: boolean;
-    /** Smallest positive spacing between bars, or null for fewer than two bars. */
+    /** The declared bar interval, or null when none was declared. */
     barIntervalMs: number | null;
-    /** True when US equities bars at least 20 hours apart were read as whole sessions. */
+    /** True when a declared interval of at least 20 hours read US equities bars as whole sessions. */
     barsAsSessions: boolean;
   }
 > {
   const name = 'sessionRangeHistory';
-  validateChartInput(name, input, ['calendar', 'firstPeriodFromOpen']);
+  const timeWarnings = validateChartInput(name, input, [
+    'calendar',
+    'firstPeriodFromOpen',
+    'barIntervalMs',
+  ]);
   const { bars, calendar, firstPeriodFromOpen = false } = input;
   requireBooleanWhenPresent(firstPeriodFromOpen, name, 'firstPeriodFromOpen');
+  const barIntervalMs = requireBarInterval(name, input.barIntervalMs);
   requireArgumentObject(name, 'calendar', calendar);
   requireOneOf(calendar.type, ['utc', 'exchange', 'usEquities'], name, 'calendar.type');
   let placements: readonly SessionPlacement[];
   let placed: Omit<SessionPlacements, 'placements'> = {
-    barIntervalMs: barIntervalOf(bars),
+    barIntervalMs: barIntervalMs ?? null,
     barsAsSessions: false,
     warnings: [],
   };
@@ -407,7 +478,13 @@ export function sessionRangeHistory(input: SessionRangeInput): ChartStudyReport<
         coversOpen: periodStartMs === bar.timestampMs,
       };
     });
-  } else ({ placements, ...placed } = placeSessionBars(name, bars, calendar));
+  } else
+    ({ placements, ...placed } = placeSessionBars({
+      name,
+      bars,
+      calendar,
+      ...(barIntervalMs === undefined ? {} : { barIntervalMs }),
+    }));
   let id: number | undefined,
     complete = false,
     previous: ObservedRange | null = null,
@@ -458,14 +535,19 @@ export function sessionRangeHistory(input: SessionRangeInput): ChartStudyReport<
       brokeLow,
     };
   });
-  const report = chartStudyReport(name, points, {
-    calendar: calendar.type,
-    period: calendar.type === 'exchange' ? ('supplied' as const) : calendar.period,
-    hours: calendar.type === 'utc' ? ('continuous' as const) : calendar.hours,
-    firstPeriodFromOpen,
-    barIntervalMs: placed.barIntervalMs,
-    barsAsSessions: placed.barsAsSessions,
-  });
+  const report = chartStudyReport(
+    name,
+    points,
+    {
+      calendar: calendar.type,
+      period: calendar.type === 'exchange' ? ('supplied' as const) : calendar.period,
+      hours: calendar.type === 'utc' ? ('continuous' as const) : calendar.hours,
+      firstPeriodFromOpen,
+      barIntervalMs: placed.barIntervalMs,
+      barsAsSessions: placed.barsAsSessions,
+    },
+    timeWarnings,
+  );
   report.diagnostics.warnings.push(...placed.warnings);
   return report;
 }

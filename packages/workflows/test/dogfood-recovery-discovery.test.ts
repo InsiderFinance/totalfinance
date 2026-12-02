@@ -94,6 +94,25 @@ describe('first-failure recovery and discovery', () => {
     // Bands 9 and 11 around 10: a width of 20 percent, as TAAPI reports it.
     expect(result.structured['value']).toEqual([null, 20]);
     expect(result.structured['indicator']).toBe('taapi:bbw');
+    // Describing first must not lose the binding: the card names what to calculate with.
+    const card = r.run({
+      id: 'totalfinance.technical_analysis.describe',
+      input: { name: row!.name },
+    });
+    expect(card.structured).toMatchObject({
+      name: 'taapi:bbw',
+      registeredName: 'bollingerBandWidth',
+      defaults: { unit: 'percent' },
+    });
+    const viaCard = r.run({
+      id: 'totalfinance.technical_analysis.calculate',
+      input: {
+        indicator: card.structured['name'],
+        closes: [9, 11],
+        parameters: { standardDeviation: 1, period: 2 },
+      },
+    });
+    expect(viaCard.structured['value']).toEqual([null, 20]);
   });
   it('bounds repeated row errors and preserves counts and indexed field teaching', () => {
     const r = registry();

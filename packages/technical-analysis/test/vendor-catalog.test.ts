@@ -124,7 +124,8 @@ describe('qualified vendor names compute the vendor quantity', () => {
 describe('discovering vendor names', () => {
   it('describes a bound name with its own defaults, warmup and vendor evidence', () => {
     const card = ta.describeIndicator('taapi:stoch');
-    expect(card.name).toBe('stochastic');
+    expect(card.name).toBe('taapi:stoch');
+    expect(card.registeredName).toBe('stochastic');
     expect(card.defaults).toMatchObject({ kPeriod: 14, dPeriod: 3, smoothK: 3 });
     expect(card.warmup!).toBeGreaterThan(ta.describeIndicator('stochastic').warmup!);
     expect(card.vendor).toMatchObject({

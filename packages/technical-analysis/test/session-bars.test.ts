@@ -24,7 +24,7 @@ describe('intraday bars that cross the open', () => {
       bars,
       calendar: { type: 'usEquities', venue: NYSE, period: 'day', hours: 'regular' },
     });
-    expect(report.assumptions.barIntervalMs).toBe(hour);
+    expect(report.assumptions.barIntervalMs).toBeNull();
     expect(report.diagnostics.warnings).toEqual([
       expect.objectContaining({
         code: 'model.limitation',
@@ -37,7 +37,7 @@ describe('intraday bars that cross the open', () => {
       anchor: { type: 'usEquities', venue: NYSE, period: 'day', hours: 'regular' },
     });
     expect(delta.diagnostics.warnings).toHaveLength(1);
-    expect(delta.assumptions.barIntervalMs).toBe(hour);
+    expect(delta.assumptions.barIntervalMs).toBeNull();
   });
 
   it('accepts session-aligned bars, including a last bar cut short at the close', () => {
@@ -80,6 +80,7 @@ describe('daily bars on a US equities calendar', () => {
       const weekly = ta.sessionRangeHistory({
         bars,
         calendar: { type: 'usEquities', venue: NYSE, period: 'week', hours: 'regular' },
+        barIntervalMs: 86_400_000,
       });
       expect(weekly.assumptions).toMatchObject({ barsAsSessions: true });
       expect(weekly.diagnostics.warnings).toEqual([]);
@@ -88,6 +89,7 @@ describe('daily bars on a US equities calendar', () => {
       const dailyRanges = ta.sessionRangeHistory({
         bars,
         calendar: { type: 'usEquities', venue: NYSE, period: 'day', hours: 'extended' },
+        barIntervalMs: 86_400_000,
       });
       expect(dailyRanges.value[1]!.previous).toMatchObject({ high: 100, low: 90 });
       expect(dailyRanges.value[5]!.previous).toMatchObject({ high: 104, low: 94 });
@@ -95,6 +97,7 @@ describe('daily bars on a US equities calendar', () => {
         bars,
         method: 'taker',
         anchor: { type: 'usEquities', venue: NYSE, period: 'week', hours: 'regular' },
+        barIntervalMs: 86_400_000,
       });
       expect(delta.value.map((p) => p.cumulativeDelta)).toEqual([
         4, 8, 12, 16, 20, 4, 8, 12, 16, 20,
@@ -110,10 +113,66 @@ describe('daily bars on a US equities calendar', () => {
     const report = ta.sessionRangeHistory({
       bars,
       calendar: { type: 'usEquities', venue: NYSE, period: 'day', hours: 'regular' },
+      barIntervalMs: 86_400_000,
     });
     expect(report.diagnostics.warnings).toEqual([
       expect.objectContaining({ code: 'input.suspicious_time' }),
     ]);
     expect(report.value.at(-1)!.current).toBeNull();
+  });
+});
+
+describe('bar placement never depends on later bars', () => {
+  const calendar = { type: 'usEquities', venue: NYSE, period: 'day', hours: 'regular' } as const;
+  // Monday and Tuesday premarket bars at 08:00 New York time, then Tuesday 08:01.
+  const premarket = [bar(est(2, 8), 100), bar(est(3, 8), 100), bar(est(3, 8, 1), 100)];
+
+  it('gives an earlier bar the same result whatever follows it', () => {
+    const first = (n: number) =>
+      ta.sessionRangeHistory({ bars: premarket.slice(0, n), calendar }).value[0];
+    const delta = (n: number) =>
+      ta.anchoredVolumeDelta({ bars: premarket.slice(0, n), method: 'taker', anchor: calendar })
+        .value[0];
+    for (const n of [2, 3]) {
+      expect(first(n)).toEqual(first(1));
+      expect(delta(n)).toEqual(delta(1));
+    }
+    expect(first(1)!.current).toBeNull();
+  });
+
+  it('warns about undeclared daily-looking bars without changing their placement', () => {
+    const report = ta.sessionRangeHistory({ bars: premarket.slice(0, 2), calendar });
+    expect(report.assumptions).toMatchObject({ barIntervalMs: null, barsAsSessions: false });
+    expect(report.diagnostics.warnings).toEqual([
+      expect.objectContaining({
+        message: expect.stringContaining('Pass barIntervalMs: 86_400_000'),
+      }),
+    ]);
+  });
+
+  it('refuses a declared interval that is not a positive whole number of milliseconds', () => {
+    expect(() => ta.sessionRangeHistory({ bars: premarket, calendar, barIntervalMs: 0.5 })).toThrow(
+      /barIntervalMs must be a positive whole number/,
+    );
+  });
+});
+
+describe('bars that cross the close', () => {
+  const calendar = { type: 'usEquities', venue: NYSE, period: 'day', hours: 'extended' } as const;
+  it('warns when a bar spans the close and the feed trades after it that day', () => {
+    // 30-minute bars at 15:45 and 16:15: the first carries a 16:05 postmarket print of 500.
+    const bars = [bar(est(5, 15, 15)), bar(est(5, 15, 45), 500), bar(est(5, 16, 15))];
+    const report = ta.sessionRangeHistory({ bars, calendar });
+    expect(report.diagnostics.warnings).toEqual([
+      expect.objectContaining({
+        message: expect.stringMatching(/1 bar\(s\) start before the regular close/),
+      }),
+    ]);
+  });
+
+  it('accepts a last regular bar cut short at the close', () => {
+    // Session-aligned hourly bars: the 15:30 bar ends at 16:00, where the postmarket bar starts.
+    const bars = [bar(est(5, 14, 30)), bar(est(5, 15, 30)), bar(est(5, 16)), bar(est(5, 17))];
+    expect(ta.sessionRangeHistory({ bars, calendar }).diagnostics.warnings).toEqual([]);
   });
 });
