@@ -11,14 +11,14 @@ should not. Those are exactly the reports we want.
 
 ## Supported versions
 
-| Version                                  | Supported                                                                |
-| ---------------------------------------- | ------------------------------------------------------------------------ |
-| `0.1.7`                                  | yes — SDK fixes ship in patch releases; optional MCP remains source-only |
-| earlier development or preview artifacts | no — use the current supported release                                   |
+| Version                                  | Supported                                             |
+| ---------------------------------------- | ----------------------------------------------------- |
+| `0.1.8`                                  | yes — SDK and MCP server fixes ship in patch releases |
+| earlier development or preview artifacts | no — use the current supported release                |
 
 This policy covers `@insiderfinance/totalfinance` and `@insiderfinance/totalfinance-mcp`.
-Version 0.1.7 remains pre-1.0 software, with preview workflow and transport components.
-Optional MCP metadata follows the SDK for local builds; this SDK-only release does not publish it.
+Version 0.1.8 remains pre-1.0 software, with preview workflow and transport components.
+The SDK and the optional MCP server are published together, at the same version.
 The version in a source checkout does not establish that a public npm release exists.
 
 ## Reporting a vulnerability
@@ -42,8 +42,11 @@ best report.
 
 ## Scope notes
 
-- Authorized releases must carry `provenance` attestations; verify a tarball against
-  `RELEASE_HASHES.json` on the release before trusting it.
+- Authorized releases must carry `provenance` attestations, with one exception: the MCP server's
+  first npm version. npm trusted publishing needs an existing package, so the release owner uploads
+  that version once, by hand and without provenance, from the release run's approved tarball after
+  matching its SHA-256 to the run's approved hash manifest. Verify any tarball, and that one
+  especially, against `RELEASE_HASHES.json` on its GitHub Release before trusting it.
 - The `totalfinance` CLI's default store lives under `~/.totalfinance/store`; a report that a store can be
   made to read or write outside its directory is in scope.
 - Findings in the private InsiderFinance application that hosts this monorepo are out of scope

@@ -1,6 +1,6 @@
 # Stability
 
-TotalFinance `0.1.7` is **pre-1.0 software**, not a 1.0 stability guarantee. Two public packages
+TotalFinance `0.1.8` is **pre-1.0 software**, not a 1.0 stability guarantee. Two public packages
 move together: `@insiderfinance/totalfinance` and optional `@insiderfinance/totalfinance-mcp`.
 This file ships in both artifacts. A local build or version number is not evidence of npm publication.
 
@@ -24,5 +24,5 @@ stability promise begins at 1.0, not at this first release.
 
 SDK 0.1.5 includes the provider-neutral preview research protocol. Independent providers supply
 their own availability and access; the InsiderFinance provider/API integration remains private and
-not publicly launched. This SDK-only release does not publish the optional MCP package; its server
-can be run from a source checkout.
+not publicly launched. The optional MCP server is published alongside the SDK at the same version
+(`npx -y @insiderfinance/totalfinance-mcp`).

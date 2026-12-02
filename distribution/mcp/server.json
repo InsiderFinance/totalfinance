@@ -9,12 +9,12 @@
     "subfolder": "distribution/mcp"
   },
   "websiteUrl": "https://www.totalfinance.io/docs/totalfinance/agents",
-  "version": "0.1.7",
+  "version": "0.1.8",
   "packages": [
     {
       "registryType": "npm",
       "identifier": "@insiderfinance/totalfinance-mcp",
-      "version": "0.1.7",
+      "version": "0.1.8",
       "transport": {
         "type": "stdio"
       }
