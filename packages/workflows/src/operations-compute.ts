@@ -350,8 +350,21 @@ const impliedVolatilityTool = defineOperation({
  * Every registered indicator is dispatchable: both the `indicator` enum and the runtime dispatch
  * come from the `@insiderfinance/totalfinance/technical-analysis` registry, so `technical_analysis.calculate` covers the full ~300-indicator surface
  * (spec DX5.1) instead of a hardcoded handful. Discover names + input kinds with `totalfinance.technical_analysis.list`.
+ * The enum also holds every external name that binds parameters (`taapi:bbw` reports percent):
+ * those compute something other than the canonical default, so `list` returns them and `calculate`
+ * accepts them.
  */
-const INDICATOR_NAMES: readonly string[] = ta.listIndicators().map((i) => i.name);
+const INDICATOR_NAMES: readonly string[] = [
+  ...ta.listIndicators().map((i) => i.name),
+  ...ta.ALIAS_TABLE.flatMap((row) =>
+    [
+      ...[row.taapi ?? []].flat().map((name) => 'taapi:' + name),
+      ...[row.talib ?? []].flat(),
+      ...[row.pandas ?? []].flat(),
+      ...(row.tradingview === undefined ? [] : [row.tradingview]),
+    ].filter((name) => ta.resolveIndicator(name) !== ta.getIndicator(row.totalfinance)),
+  ),
+];
 const INDICATOR_CATEGORIES: readonly string[] = ta.indicatorCategories();
 
 const numberArray = () => schema.array(schema.number());
@@ -489,7 +502,8 @@ function runTa(input: TaInput): {
   def: RegisteredIndicator;
   result: TechnicalAnalysisExplain<unknown>;
 } {
-  const def = ta.getIndicator(input.indicator);
+  // A bound external name (`taapi:bbw`) resolves to its vendor defaults and units.
+  const def = ta.resolveIndicator(input.indicator);
   if (!def) {
     throw new InputError(`technical_analysis.calculate: unknown indicator "${input.indicator}".`, {
       code: ErrorCode.InputInvalidEnum,
@@ -521,9 +535,10 @@ const taCalculate = defineOperation({
   run: (input) => {
     const { def, result } = runTa(input);
     return {
-      summary: `${def.name}: ${result.value.length} points (warmup ${result.diagnostics.warmup})`,
+      summary: `${input.indicator}: ${result.value.length} points (warmup ${result.diagnostics.warmup})`,
       structured: {
-        indicator: def.name,
+        // The requested name: a bound external name (`taapi:bbw`) must round-trip with its units.
+        indicator: input.indicator,
         category: def.category,
         inputs: def.inputs,
         value: result.value,
@@ -542,7 +557,7 @@ const TaListInputSchema = schema.object({
     .string()
     .optional()
     .describe(
-      'Case-insensitive substring of an indicator name OR a TA-Lib/pandas/TradingView alias',
+      'Case-insensitive substring of an indicator name or alias, including qualified TAAPI names such as taapi:smi',
     ),
   category: schema
     .enum(INDICATOR_CATEGORIES)
@@ -598,6 +613,23 @@ const TA_LIST_OUTPUT: JSONSchema = {
         required: ['name', 'category', 'inputs', 'parameters', 'defaults', 'required'],
       },
     },
+    reports: {
+      type: 'array',
+      description:
+        'Chart-report functions (not streaming indicators) that answer a matching vendor name or ' +
+        'keyword, e.g. taapi:fvg → fairValueGapHistory. Present only when the search matches one; ' +
+        'call them through the SDK, not technical_analysis.calculate.',
+      items: {
+        type: 'object',
+        properties: {
+          vendorName: { type: 'string' },
+          functionName: { type: 'string' },
+          importPath: { type: 'string' },
+          usage: { type: 'string' },
+        },
+        required: ['vendorName', 'functionName', 'importPath', 'usage'],
+      },
+    },
   },
   required: ['count', 'indicators'],
 };
@@ -608,8 +640,8 @@ const taList = defineOperation({
   description:
     'Discover the technical indicators available to `totalfinance.technical_analysis.calculate`. Returns each ' +
     'indicator’s name, category, input kind (series | bars | pair), parameters, defaults, and which ' +
-    'parameters are required. Narrow the ~335-indicator catalog with `search` (matches a name or a ' +
-    'TA-Lib/pandas/TradingView alias) and/or `category`, and page it with `limit` (default 50) / `offset` ' +
+    'parameters are required. Narrow the indicator catalog with `search` (matches a name or a ' +
+    'TA-Lib, pandas, TradingView, or qualified TAAPI alias) and/or `category`, and page it with `limit` (default 50) / `offset` ' +
     '(`total` is the full match count). For one indicator’s full card (including its warmup), use ' +
     '`totalfinance.technical_analysis.describe`. To browse momentum, use { category: "momentum" }, rather than searching the name momentum. Then pass a name to `totalfinance.technical_analysis.calculate`.',
   inputSchema: TaListInputSchema,
@@ -631,12 +663,19 @@ const taList = defineOperation({
       res.indicators.length < res.total
         ? ` (showing ${res.indicators.length} of ${res.total})`
         : '';
+    const reportCount = res.reports?.length ?? 0;
+    // `total` counts indicators. A report-only match must not read as "nothing found".
+    const reportNote =
+      reportCount > 0
+        ? `, plus ${reportCount} chart report${reportCount === 1 ? '' : 's'} (see \`reports\`; call them through the SDK)`
+        : '';
     return {
       summary: `${res.total} indicator${res.total === 1 ? '' : 's'}${
         filters ? ` ${filters}` : ''
-      }${paged}`,
+      }${paged}${reportNote}`,
       structured: {
-        // `count` is the rows returned; `total` the full match count (equal when unpaged).
+        // `count` is the rows returned; `total` the full indicator match count (equal when
+        // unpaged). Matching chart reports are listed separately under `reports`.
         count: res.indicators.length,
         total: res.total,
         offset: res.offset,
@@ -650,6 +689,16 @@ const taList = defineOperation({
           defaults: jsonSafeDefaults(i.defaults),
           required: i.required,
         })),
+        ...(res.reports !== undefined
+          ? {
+              reports: res.reports.map((r) => ({
+                vendorName: r.name,
+                functionName: r.functionName,
+                importPath: r.importPath,
+                usage: r.usage,
+              })),
+            }
+          : {}),
       },
     };
   },
@@ -658,13 +707,21 @@ const taList = defineOperation({
 const TaDescribeInputSchema = schema.object({
   name: schema
     .string()
-    .describe('Indicator name or a TA-Lib/pandas/TradingView alias (e.g. "rsi", "RSI", "STOCH")'),
+    .describe('Indicator name or cross-library alias, e.g. "rsi", "STOCH", or "taapi:smi"'),
 });
 
 const TA_DESCRIBE_OUTPUT: JSONSchema = {
   type: 'object',
   properties: {
-    name: { type: 'string', description: 'Canonical indicator name' },
+    name: {
+      type: 'string',
+      description:
+        'The name to pass to calculate: the canonical name, or the described external name when it binds defaults or units (e.g. taapi:bbw)',
+    },
+    registeredName: {
+      type: 'string',
+      description: 'The canonical registered indicator behind name',
+    },
     category: { type: 'string' },
     inputs: { type: 'string', enum: ['series', 'bars', 'pair'] },
     parameters: { type: 'array', items: { type: 'string' } },
@@ -689,7 +746,25 @@ const TA_DESCRIBE_OUTPUT: JSONSchema = {
     },
     aliases: {
       type: 'object',
-      description: 'Cross-library names (TA-Lib / pandas-ta / TradingView), when known',
+      description: 'Cross-library names (TA-Lib, pandas-ta, TradingView, TAAPI), when known',
+    },
+    vendor: {
+      type: 'object',
+      description:
+        'Present when the name is a vendor or library name that binds parameters (taapi:bbw → ' +
+        'percent units). Pass `parameters` to technical_analysis.calculate with the canonical name ' +
+        'to reproduce that vendor; `defaults` and `warmup` above already include them.',
+      properties: {
+        name: { type: 'string' },
+        parameters: { type: 'object' },
+        parameterNames: {
+          type: 'object',
+          description: 'Vendor parameter name → SDK parameter name, where they differ',
+        },
+        evidence: { type: 'string', enum: ['vendorSample', 'definition'] },
+        note: { type: 'string' },
+      },
+      required: ['name', 'parameters'],
     },
   },
   required: ['name', 'category', 'inputs', 'parameters', 'defaults', 'required', 'warmup'],
@@ -701,7 +776,7 @@ const taDescribe = defineOperation({
   description:
     'Return the full card for a single indicator (alias-aware): category, input kind, parameters, ' +
     'defaults, which parameters are required, its warmup (leading bars before the first real value), and ' +
-    'its cross-library aliases. The token-lean way to learn one indicator without listing all ~335. ' +
+    'its cross-library aliases. The token-lean way to learn one indicator without listing the entire catalog. ' +
     'Discover names with `totalfinance.technical_analysis.list`; compute with `totalfinance.technical_analysis.calculate`.',
   inputSchema: TaDescribeInputSchema,
   outputSchema: TA_DESCRIBE_OUTPUT,
@@ -712,6 +787,7 @@ const taDescribe = defineOperation({
       summary: `${d.name} (${d.category}, ${d.inputs}) — ${warmupText}`,
       structured: {
         name: d.name,
+        registeredName: d.registeredName,
         category: d.category,
         inputs: d.inputs,
         parameters: d.parameters,
@@ -723,6 +799,9 @@ const taDescribe = defineOperation({
         // this question, and without it the only answer lives in a doc it cannot read from here.
         ...(d.conventions !== undefined ? { conventions: d.conventions } : {}),
         ...(d.aliases !== undefined ? { aliases: d.aliases } : {}),
+        ...(d.vendor !== undefined
+          ? { vendor: { ...d.vendor, parameters: jsonSafeDefaults(d.vendor.parameters) } }
+          : {}),
       },
     };
   },

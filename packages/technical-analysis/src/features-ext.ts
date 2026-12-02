@@ -199,6 +199,27 @@ class RollingStatStream implements IndicatorStream<number, number> {
         for (const x of buf) a += Math.abs(x - mean);
         return a / n;
       }
+      case 'priceDeviationFromMean':
+        return buf.reduce((sum, y) => sum + (v - y) / n, 0);
+      case 'regressionStandardError': {
+        // Center prices at the first observation before fitting. Small residuals survive large price levels.
+        const origin = buf[0]!,
+          center = (n - 1) / 2;
+        let centeredMean = 0,
+          cross = 0;
+        for (let i = 0; i < n; i++) {
+          const y = buf[i]! - origin;
+          centeredMean += y / n;
+          cross += (i - center) * y;
+        }
+        const slope = cross / ((n * (n * n - 1)) / 12);
+        let squared = 0;
+        for (let i = 0; i < n; i++) {
+          const residual = buf[i]! - origin - centeredMean - slope * (i - center);
+          squared += residual * residual;
+        }
+        return Math.sqrt(squared / (n - 2));
+      }
       case 'standardError': {
         let a = 0;
         for (const x of buf) a += (x - mean) ** 2;
@@ -308,6 +329,8 @@ const ROLLING_STAT_KINDS = [
   'normalize',
   'rollingMedian',
   'mad',
+  'regressionStandardError',
+  'priceDeviationFromMean',
   'standardError',
   'rollingRank',
   'percentRank',
@@ -870,3 +893,15 @@ export const rollingCorrelation = correl;
 export const highestBars = rollingMaxIndex;
 /** Bars-ago of the rolling window low (alias of `rollingMinIndex`). */
 export const lowestBars = rollingMinIndex;
+
+/** Square root of OLS residual sum of squares divided by period minus two. */
+export const regressionStandardError = withBuiltinMetadata(
+  rollingFacade('regressionStandardError', 'regressionStandardError', 3, 14),
+  builtinMetadata.regressionStandardErrorMetadata,
+);
+
+/** Latest value minus the arithmetic window mean, in input units. */
+export const priceDeviationFromMean = withBuiltinMetadata(
+  rollingFacade('priceDeviationFromMean', 'priceDeviationFromMean', 1, 5),
+  builtinMetadata.priceDeviationFromMeanMetadata,
+);

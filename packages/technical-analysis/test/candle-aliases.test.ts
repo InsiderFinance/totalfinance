@@ -40,9 +40,12 @@ describe('cdlPattern + TA-Lib aliases', () => {
     expect(() => cdlPattern(lead(), 'CDLNOTREAL')).toThrowError(/name/);
     expect(() => cdlPattern(lead(), 'bogus')).toThrowError(/name/);
   });
-  it('the CDL alias map covers every catalog pattern (except the helper aliases)', () => {
+  it('the CDL alias map covers every catalog pattern TA-Lib defines', () => {
     const mapped = new Set(Object.values(CDL_ALIASES));
+    // TA-Lib has no opening marubozu; beltHold is its nearest CDL function.
+    const notInTaLib = new Set(['openingMarubozu']);
     for (const name of candlestickNames) {
+      if (notInTaLib.has(name)) continue;
       expect(mapped.has(name), `missing TA-Lib alias for ${name}`).toBe(true);
     }
   });

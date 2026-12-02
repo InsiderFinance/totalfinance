@@ -39,6 +39,92 @@ const data = () =>
   }));
 
 describe('first-failure recovery and discovery', () => {
+  it('finds classic SMI by qualified name and calculates the discovered canonical study', () => {
+    const r = registry();
+    const listed = r.run({
+      id: 'totalfinance.technical_analysis.list',
+      input: { search: 'taapi:smi' },
+    });
+    expect(listed.structured['indicators']).toEqual([
+      expect.objectContaining({ name: 'stochasticMomentumIndex', inputs: 'bars' }),
+    ]);
+    const card = r.run({
+      id: 'totalfinance.technical_analysis.describe',
+      input: { name: 'taapi:smi' },
+    });
+    // period 10 and two 3-bar EMAs give the SMI at bar 13; the 3-bar signal completes the point at 15.
+    expect(card.structured['warmup']).toBe(15);
+    const result = r.run({
+      id: 'totalfinance.technical_analysis.calculate',
+      input: {
+        indicator: card.structured['name'],
+        bars: [{ high: 12, low: 8, close: 11 }],
+        parameters: { period: 1, smooth: 1, signal: 1 },
+      },
+    });
+    expect(result.structured['value']).toEqual([{ smi: 50, signal: 50 }]);
+  });
+  it('mentions matching chart reports when no indicator matches', () => {
+    const listed = registry().run({
+      id: 'totalfinance.technical_analysis.list',
+      input: { search: 'cumulative volume delta' },
+    });
+    expect(listed.structured['total']).toBe(0);
+    expect(listed.summary).toMatch(/plus \d+ chart reports? \(see `reports`/);
+    expect(listed.structured['reports']).toEqual(
+      expect.arrayContaining([expect.objectContaining({ functionName: 'anchoredVolumeDelta' })]),
+    );
+  });
+  it('keeps a vendor binding from search through calculation', () => {
+    const r = registry();
+    const listed = r.run({
+      id: 'totalfinance.technical_analysis.list',
+      input: { search: 'taapi:bbw' },
+    });
+    const [row] = listed.structured['indicators'] as { name: string; defaults: object }[];
+    expect(row).toMatchObject({ name: 'taapi:bbw', defaults: { unit: 'percent' } });
+    const result = r.run({
+      id: 'totalfinance.technical_analysis.calculate',
+      input: {
+        indicator: row!.name,
+        closes: [9, 11],
+        parameters: { standardDeviation: 1, period: 2 },
+      },
+    });
+    // Bands 9 and 11 around 10: a width of 20 percent, as TAAPI reports it.
+    expect(result.structured['value']).toEqual([null, 20]);
+    expect(result.structured['indicator']).toBe('taapi:bbw');
+    // Describing first must not lose the binding: the card names what to calculate with.
+    const card = r.run({
+      id: 'totalfinance.technical_analysis.describe',
+      input: { name: row!.name },
+    });
+    expect(card.structured).toMatchObject({
+      name: 'taapi:bbw',
+      registeredName: 'bollingerBandWidth',
+      defaults: { unit: 'percent' },
+    });
+    const viaCard = r.run({
+      id: 'totalfinance.technical_analysis.calculate',
+      input: {
+        indicator: card.structured['name'],
+        closes: [9, 11],
+        parameters: { standardDeviation: 1, period: 2 },
+      },
+    });
+    expect(viaCard.structured['value']).toEqual([null, 20]);
+    // A lowercase TA-Lib name comes back in the spelling calculate accepts.
+    const index = r.run({
+      id: 'totalfinance.technical_analysis.describe',
+      input: { name: 'maxindex' },
+    });
+    expect(index.structured['name']).toBe('MAXINDEX');
+    const position = r.run({
+      id: 'totalfinance.technical_analysis.calculate',
+      input: { indicator: index.structured['name'], closes: [5, 5], parameters: { period: 2 } },
+    });
+    expect(position.structured['value']).toEqual([null, 1]);
+  });
   it('bounds repeated row errors and preserves counts and indexed field teaching', () => {
     const r = registry();
     const op = r.require('totalfinance.technical_analysis.calculate');

@@ -190,7 +190,8 @@ describe('hand-written fixtures satisfy the declarations they are measured again
     // C3 connect/window restoration add two independently valid public fixtures (1336 → 1338).
     // Integrated main adds the three real ohlcvFromBars public spellings (1338 → 1341).
     // C5 checkpoint access and the closed safe error declaration add two genuine fixtures (1341 → 1343).
-    expect(matched, 'the fixture/contract join moved — update this number deliberately').toBe(1343);
+    // Supplied-data technical studies and chart reports add 31 fixture-to-contract matches.
+    expect(matched, 'the fixture/contract join moved — update this number deliberately').toBe(1374);
   });
 
   it('every matched fixture can be BUILT', () => {

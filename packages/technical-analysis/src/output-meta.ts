@@ -10,6 +10,8 @@ import { ErrorCode, InputError } from '@totalfinance/core';
 
 /** A numeric output leaf, optionally with a semantic role, unit, and inclusive value bounds. */
 export interface IndicatorNumberOutput {
+  /** A component may be unavailable after the primary study has warmed up. */
+  nullable?: boolean;
   type: 'number';
   role?: string;
   unit?: string;
@@ -250,6 +252,60 @@ export const OUTPUT_META: Readonly<Record<string, IndicatorOutputMetadata>> = {
   rollingRegression: {
     value: { type: 'record', fields: { intercept: num, rSquared: num, slope: num } },
   },
+  stochasticMomentumIndex: {
+    value: {
+      type: 'record',
+      fields: {
+        smi: { type: 'number', bounds: [-100, 100] },
+        signal: { type: 'number', nullable: true, bounds: [-100, 100] },
+      },
+    },
+    visualization: { kind: 'oscillator' },
+  },
+  doubleSmoothedStochastics: {
+    value: {
+      type: 'record',
+      fields: {
+        dss: { type: 'number', bounds: [0, 100] },
+        trigger: { type: 'number', nullable: true, bounds: [0, 100] },
+      },
+    },
+    visualization: { kind: 'oscillator' },
+  },
+  intradayMomentumIndex: {
+    value: { type: 'number', role: 'oscillator', bounds: [0, 100] },
+    visualization: { kind: 'oscillator' },
+  },
+  acceleratorOscillator: {
+    value: { type: 'number', unit: 'price' },
+    visualization: { kind: 'histogram' },
+  },
+  mcClellanOscillator: {
+    value: { type: 'number', role: 'oscillator' },
+    visualization: { kind: 'oscillator' },
+  },
+  averageDailyRange: {
+    value: {
+      type: 'record',
+      fields: {
+        averageRange: { type: 'number', unit: 'price' },
+        averageRangePercent: { type: 'number', nullable: true, unit: 'percent' },
+        currentRange: { type: 'number', unit: 'price' },
+        rangeUsedPercent: { type: 'number', nullable: true, unit: 'percent' },
+      },
+    },
+  },
+  williamsAlligator: {
+    value: {
+      type: 'record',
+      fields: {
+        jaw: { type: 'number', nullable: true },
+        teeth: { type: 'number', nullable: true },
+        lips: { type: 'number', nullable: true },
+      },
+    },
+    visualization: { kind: 'multi' },
+  },
   smiErgodic: { value: { type: 'record', fields: { oscillator: num, signal: num, smi: num } } },
   squeeze: { value: { type: 'record', fields: { momentum: num, on: num } } },
   squeezePro: {
@@ -385,7 +441,17 @@ function validateOutputValue(value: unknown, functionName: string, path: string)
   // The descriptive members are DISCLOSED (describeIndicator, MCP schemas, charting) — junk
   // here would be served to consumers as truth, so each runs a when-present ladder. Null is a
   // wrong-typed value, not omission.
-  const described = value as { role?: unknown; unit?: unknown; bounds?: unknown; values?: unknown };
+  const described = value as {
+    nullable?: unknown;
+    role?: unknown;
+    unit?: unknown;
+    bounds?: unknown;
+    values?: unknown;
+  };
+  if (described.nullable !== undefined && typeof described.nullable !== 'boolean')
+    throw new InputError(functionName + ': ' + path + '.nullable must be boolean.', {
+      code: ErrorCode.InputWrongType,
+    });
   for (const member of ['role', 'unit'] as const) {
     const v = described[member];
     if (v !== undefined && typeof v !== 'string') {

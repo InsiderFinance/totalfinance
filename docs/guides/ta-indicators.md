@@ -1,6 +1,6 @@
 # TotalFinance indicator registry
 
-Auto-generated from `@insiderfinance/totalfinance/technical-analysis` — 335 registered indicators.
+Auto-generated from `@insiderfinance/totalfinance/technical-analysis` — 351 registered indicators.
 
 ## transform (14)
 
@@ -36,7 +36,7 @@ Auto-generated from `@insiderfinance/totalfinance/technical-analysis` — 335 re
 | `holtWinterMovingAverage` | series | `levelSmoothing`, `trendSmoothing`, `accelerationSmoothing` | number                      |
 | `jma`                     | series | `period`, `phase`, `power`                                  | number                      |
 | `kama`                    | series | `period`, `fast`, `slow`                                    | number                      |
-| `mama`                    | bars   | `fastLimit`, `slowLimit`                                    | record{fama, mama}          |
+| `mama`                    | bars   | `fastLimit`, `slowLimit`, `source`                          | record{fama, mama}          |
 | `mcginley`                | series | `period`                                                    | number                      |
 | `midpoint`                | series | `period`                                                    | number                      |
 | `midprice`                | bars   | `period`                                                    | number                      |
@@ -61,66 +61,72 @@ Auto-generated from `@insiderfinance/totalfinance/technical-analysis` — 335 re
 | `wma`                     | series | `period`                                                    | number                      |
 | `zlema`                   | series | `period`                                                    | number                      |
 
-## momentum (54)
+## momentum (60)
 
-| Indicator              | Inputs | Parameters                                                                                                                                                                       | Output                                                               |
-| ---------------------- | ------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------- |
-| `apo`                  | series | `fast`, `slow`                                                                                                                                                                   | number                                                               |
-| `awesomeOscillator`    | bars   | `fast`, `slow`                                                                                                                                                                   | number                                                               |
-| `bias`                 | series | `period`                                                                                                                                                                         | number                                                               |
-| `bop`                  | bars   | —                                                                                                                                                                                | number                                                               |
-| `brar`                 | bars   | `period`                                                                                                                                                                         | record{popularityIndex, willingnessIndex}                            |
-| `cci`                  | bars   | `period`                                                                                                                                                                         | number                                                               |
-| `centerOfGravity`      | series | `period`                                                                                                                                                                         | number                                                               |
-| `cfo`                  | series | `period`                                                                                                                                                                         | number                                                               |
-| `cmo`                  | series | `period`, `talib`                                                                                                                                                                | number                                                               |
-| `connorsRsi`           | series | `rsiPeriod`, `streakPeriod`, `rankPeriod`                                                                                                                                        | number                                                               |
-| `coppock`              | series | `longRoc`, `shortRoc`, `wma`                                                                                                                                                     | number                                                               |
-| `cti`                  | series | `period`                                                                                                                                                                         | number                                                               |
-| `dpo`                  | series | `period`                                                                                                                                                                         | number                                                               |
-| `efficiencyRatio`      | series | `period`                                                                                                                                                                         | number                                                               |
-| `elderRay`             | bars   | `period`                                                                                                                                                                         | record{bear, bull}                                                   |
-| `fisherTransform`      | bars   | `period`                                                                                                                                                                         | record{fisher, trigger}                                              |
-| `forecastOscillator`   | series | `period`                                                                                                                                                                         | number                                                               |
-| `inertia`              | series | `period`, `rviPeriod`                                                                                                                                                            | number                                                               |
-| `kdj`                  | bars   | `period`, `signal`                                                                                                                                                               | record{d, j, k}                                                      |
-| `kst`                  | series | `rocPeriods`, `smaPeriods`, `signal`                                                                                                                                             | record{kst, signal}                                                  |
-| `laguerreRsi`          | series | `gamma`                                                                                                                                                                          | number                                                               |
-| `macd`                 | series | `fast`, `slow`, `signal`                                                                                                                                                         | record{histogram, macd, signal}                                      |
-| `macdExt`              | series | `fast`, `slow`, `signal`, `fastMovingAverageType`, `slowMovingAverageType`, `signalMovingAverageType`                                                                            | record{histogram, macd, signal}                                      |
-| `macdFix`              | series | `signal`                                                                                                                                                                         | record{histogram, macd, signal}                                      |
-| `momentum`             | series | `period`                                                                                                                                                                         | number                                                               |
-| `pgo`                  | bars   | `period`                                                                                                                                                                         | number                                                               |
-| `ppo`                  | series | `fast`, `slow`, `signal`                                                                                                                                                         | record{histogram, ppo, signal}                                       |
-| `projectionOscillator` | bars   | `period`                                                                                                                                                                         | record{lower, po, upper}                                             |
-| `psychologicalLine`    | series | `period`                                                                                                                                                                         | number                                                               |
-| `pvo`                  | bars   | `fast`, `slow`, `signal`                                                                                                                                                         | record{histogram, pvo, signal}                                       |
-| `qqe`                  | series | `rsiPeriod`, `smooth`, `factor`                                                                                                                                                  | record{longBand, rsiMovingAverage, shortBand}                        |
-| `relativeVigorIndex`   | bars   | `period`                                                                                                                                                                         | record{rvi, signal}                                                  |
-| `roc`                  | series | `period`                                                                                                                                                                         | number                                                               |
-| `rocp`                 | series | `period`                                                                                                                                                                         | number                                                               |
-| `rocr`                 | series | `period`                                                                                                                                                                         | number                                                               |
-| `rocr100`              | series | `period`                                                                                                                                                                         | number                                                               |
-| `rsi`                  | series | `period`                                                                                                                                                                         | number                                                               |
-| `rsx`                  | series | `period`                                                                                                                                                                         | number                                                               |
-| `schaffTrendCycle`     | series | `fast`, `slow`, `cycle`                                                                                                                                                          | number                                                               |
-| `slope`                | series | `period`                                                                                                                                                                         | number                                                               |
-| `smcSweep`             | bars   | `period`, `wickMultiplier`                                                                                                                                                       | number                                                               |
-| `smiErgodic`           | series | `long`, `short`, `signal`                                                                                                                                                        | record{oscillator, signal, smi}                                      |
-| `squeeze`              | bars   | `bollingerBandPeriod`, `bollingerStandardDeviations`, `keltnerChannelPeriod`, `keltnerChannelMultiplier`                                                                         | record{momentum, on}                                                 |
-| `squeezePro`           | bars   | `bollingerBandPeriod`, `bollingerStandardDeviations`, `keltnerChannelPeriod`, `wideKeltnerChannelMultiplier`, `normalKeltnerChannelMultiplier`, `narrowKeltnerChannelMultiplier` | record{highCompression, lowCompression, momentum, normalCompression} |
-| `stochastic`           | bars   | `kPeriod`, `dPeriod`, `smoothK`                                                                                                                                                  | record{d, k}                                                         |
-| `stochFast`            | bars   | `kPeriod`, `dPeriod`, `smoothK`                                                                                                                                                  | record{d, k}                                                         |
-| `stochRsi`             | series | `rsiPeriod`, `stochPeriod`, `kPeriod`, `dPeriod`                                                                                                                                 | record{d, k}                                                         |
-| `tdSequential`         | bars   | `lookback`                                                                                                                                                                       | record{countdown, direction, setup}                                  |
-| `trix`                 | series | `period`                                                                                                                                                                         | number                                                               |
-| `trixHistogram`        | series | `period`, `signal`                                                                                                                                                               | record{histogram, signal, trix}                                      |
-| `tsi`                  | series | `long`, `short`, `signal`                                                                                                                                                        | record{signal, tsi}                                                  |
-| `ultimateOscillator`   | bars   | `short`, `medium`, `long`                                                                                                                                                        | number                                                               |
-| `volumeWeightedMacd`   | bars   | `fast`, `slow`, `signal`                                                                                                                                                         | record{histogram, macd, signal}                                      |
-| `williamsR`            | bars   | `period`                                                                                                                                                                         | number                                                               |
+| Indicator                   | Inputs | Parameters                                                                                                                                                                       | Output                                                               |
+| --------------------------- | ------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------- |
+| `acceleratorOscillator`     | bars   | `fast`, `slow`, `signal`                                                                                                                                                         | number                                                               |
+| `apo`                       | series | `fast`, `slow`, `movingAverageType`                                                                                                                                              | number                                                               |
+| `awesomeOscillator`         | bars   | `fast`, `slow`                                                                                                                                                                   | number                                                               |
+| `bias`                      | series | `period`                                                                                                                                                                         | number                                                               |
+| `bop`                       | bars   | —                                                                                                                                                                                | number                                                               |
+| `brar`                      | bars   | `period`                                                                                                                                                                         | record{popularityIndex, willingnessIndex}                            |
+| `cci`                       | bars   | `period`                                                                                                                                                                         | number                                                               |
+| `centerOfGravity`           | series | `period`                                                                                                                                                                         | number                                                               |
+| `cfo`                       | series | `period`                                                                                                                                                                         | number                                                               |
+| `cmo`                       | series | `period`, `talib`                                                                                                                                                                | number                                                               |
+| `connorsRsi`                | series | `rsiPeriod`, `streakPeriod`, `rankPeriod`                                                                                                                                        | number                                                               |
+| `coppock`                   | series | `longRoc`, `shortRoc`, `wma`                                                                                                                                                     | number                                                               |
+| `cti`                       | series | `period`                                                                                                                                                                         | number                                                               |
+| `doubleSmoothedStochastics` | bars   | `period`, `smooth`, `trigger`                                                                                                                                                    | record{dss, trigger}                                                 |
+| `dpo`                       | series | `period`                                                                                                                                                                         | number                                                               |
+| `efficiencyRatio`           | series | `period`                                                                                                                                                                         | number                                                               |
+| `elderRay`                  | bars   | `period`                                                                                                                                                                         | record{bear, bull}                                                   |
+| `fisherTransform`           | bars   | `period`                                                                                                                                                                         | record{fisher, trigger}                                              |
+| `forecastOscillator`        | series | `period`, `forecastOrigin`                                                                                                                                                       | number                                                               |
+| `inertia`                   | series | `period`, `rviPeriod`                                                                                                                                                            | number                                                               |
+| `intradayMomentumIndex`     | bars   | `period`                                                                                                                                                                         | number                                                               |
+| `kdj`                       | bars   | `period`, `signal`                                                                                                                                                               | record{d, j, k}                                                      |
+| `kst`                       | series | `rocPeriods`, `smaPeriods`, `signal`                                                                                                                                             | record{kst, signal}                                                  |
+| `laguerreRsi`               | series | `gamma`                                                                                                                                                                          | number                                                               |
+| `macd`                      | series | `fast`, `slow`, `signal`                                                                                                                                                         | record{histogram, macd, signal}                                      |
+| `macdExt`                   | series | `fast`, `slow`, `signal`, `fastMovingAverageType`, `slowMovingAverageType`, `signalMovingAverageType`                                                                            | record{histogram, macd, signal}                                      |
+| `macdFix`                   | series | `signal`                                                                                                                                                                         | record{histogram, macd, signal}                                      |
+| `mcClellanOscillator`       | series | `fast`, `slow`                                                                                                                                                                   | number                                                               |
+| `momentum`                  | series | `period`                                                                                                                                                                         | number                                                               |
+| `pgo`                       | bars   | `period`                                                                                                                                                                         | number                                                               |
+| `ppo`                       | series | `fast`, `slow`, `signal`, `movingAverageType`                                                                                                                                    | record{histogram, ppo, signal}                                       |
+| `priceDirectionBalance`     | series | `period`                                                                                                                                                                         | number                                                               |
+| `projectionOscillator`      | bars   | `period`                                                                                                                                                                         | record{lower, po, upper}                                             |
+| `psychologicalLine`         | series | `period`                                                                                                                                                                         | number                                                               |
+| `pvo`                       | bars   | `fast`, `slow`, `signal`                                                                                                                                                         | record{histogram, pvo, signal}                                       |
+| `qqe`                       | series | `rsiPeriod`, `smooth`, `factor`                                                                                                                                                  | record{longBand, rsiMovingAverage, shortBand}                        |
+| `relativeVigorIndex`        | bars   | `period`                                                                                                                                                                         | record{rvi, signal}                                                  |
+| `roc`                       | series | `period`                                                                                                                                                                         | number                                                               |
+| `rocp`                      | series | `period`                                                                                                                                                                         | number                                                               |
+| `rocr`                      | series | `period`                                                                                                                                                                         | number                                                               |
+| `rocr100`                   | series | `period`                                                                                                                                                                         | number                                                               |
+| `rsi`                       | series | `period`                                                                                                                                                                         | number                                                               |
+| `rsx`                       | series | `period`                                                                                                                                                                         | number                                                               |
+| `schaffTrendCycle`          | series | `fast`, `slow`, `cycle`                                                                                                                                                          | number                                                               |
+| `slope`                     | series | `period`                                                                                                                                                                         | number                                                               |
+| `smcSweep`                  | bars   | `period`, `wickMultiplier`                                                                                                                                                       | number                                                               |
+| `smiErgodic`                | series | `long`, `short`, `signal`                                                                                                                                                        | record{oscillator, signal, smi}                                      |
+| `squeeze`                   | bars   | `bollingerBandPeriod`, `bollingerStandardDeviations`, `keltnerChannelPeriod`, `keltnerChannelMultiplier`                                                                         | record{momentum, on}                                                 |
+| `squeezePro`                | bars   | `bollingerBandPeriod`, `bollingerStandardDeviations`, `keltnerChannelPeriod`, `wideKeltnerChannelMultiplier`, `normalKeltnerChannelMultiplier`, `narrowKeltnerChannelMultiplier` | record{highCompression, lowCompression, momentum, normalCompression} |
+| `stochastic`                | bars   | `kPeriod`, `dPeriod`, `smoothK`                                                                                                                                                  | record{d, k}                                                         |
+| `stochasticMomentumIndex`   | bars   | `period`, `smooth`, `signal`                                                                                                                                                     | record{signal, smi}                                                  |
+| `stochFast`                 | bars   | `kPeriod`, `dPeriod`, `smoothK`                                                                                                                                                  | record{d, k}                                                         |
+| `stochRsi`                  | series | `rsiPeriod`, `stochPeriod`, `kPeriod`, `dPeriod`                                                                                                                                 | record{d, k}                                                         |
+| `tdSequential`              | bars   | `lookback`                                                                                                                                                                       | record{countdown, direction, setup}                                  |
+| `trix`                      | series | `period`                                                                                                                                                                         | number                                                               |
+| `trixHistogram`             | series | `period`, `signal`                                                                                                                                                               | record{histogram, signal, trix}                                      |
+| `tsi`                       | series | `long`, `short`, `signal`                                                                                                                                                        | record{signal, tsi}                                                  |
+| `ultimateOscillator`        | bars   | `short`, `medium`, `long`                                                                                                                                                        | number                                                               |
+| `volumeWeightedMacd`        | bars   | `fast`, `slow`, `signal`                                                                                                                                                         | record{histogram, macd, signal}                                      |
+| `williamsR`                 | bars   | `period`                                                                                                                                                                         | number                                                               |
 
-## trend (38)
+## trend (39)
 
 | Indicator                  | Inputs | Parameters                                                                                                                     | Output                                                        |
 | -------------------------- | ------ | ------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------- |
@@ -162,38 +168,40 @@ Auto-generated from `@insiderfinance/totalfinance/technical-analysis` — 335 re
 | `ttmTrend`                 | bars   | `period`                                                                                                                       | number                                                        |
 | `verticalHorizontalFilter` | series | `period`                                                                                                                       | number                                                        |
 | `vortex`                   | bars   | `period`                                                                                                                       | record{viMinus, viPlus}                                       |
+| `williamsAlligator`        | bars   | `jawPeriod`, `teethPeriod`, `lipsPeriod`, `jawOffset`, `teethOffset`, `lipsOffset`                                             | record{jaw, lips, teeth}                                      |
 
-## volatility (27)
+## volatility (28)
 
-| Indicator                 | Inputs | Parameters                                                                                 | Output                                            |
-| ------------------------- | ------ | ------------------------------------------------------------------------------------------ | ------------------------------------------------- |
-| `aberration`              | bars   | `period`, `atrPeriod`                                                                      | record{atr, lowerBand, upperBand, zeroLine}       |
-| `accelerationBands`       | bars   | `period`, `multiplier`                                                                     | record{lower, middle, upper}                      |
-| `atr`                     | bars   | `period`                                                                                   | number                                            |
-| `atrBands`                | bars   | `period`, `multiplier`                                                                     | record{lower, middle, upper}                      |
-| `bbands`                  | series | `period`, `standardDeviation`                                                              | record{bandwidth, lower, middle, percentB, upper} |
-| `bollingerBandWidth`      | series | `period`, `standardDeviation`                                                              | number                                            |
-| `bollingerPercentB`       | series | `period`, `standardDeviation`                                                              | number                                            |
-| `chaikinVolatility`       | bars   | `period`, `rocPeriod`                                                                      | number                                            |
-| `donchian`                | bars   | `period`                                                                                   | record{lower, middle, upper}                      |
-| `elderThermometer`        | bars   | `period`, `long`, `short`                                                                  | record{long, movingAverage, short, thermo}        |
-| `garmanKlass`             | bars   | `period`, `annualization`                                                                  | number                                            |
-| `historicalVolatility`    | series | `period`, `annualization`                                                                  | number                                            |
-| `holtWinterChannel`       | series | `levelSmoothing`, `trendSmoothing`, `accelerationSmoothing`, `varianceSmoothing`, `scalar` | record{lower, middle, upper}                      |
-| `keltner`                 | bars   | `period`, `atrPeriod`, `multiplier`                                                        | record{lower, middle, upper}                      |
-| `massIndex`               | bars   | `fast`, `slow`                                                                             | number                                            |
-| `natr`                    | bars   | `period`                                                                                   | number                                            |
-| `parkinson`               | bars   | `period`, `annualization`                                                                  | number                                            |
-| `percentAtr`              | bars   | `period`                                                                                   | number                                            |
-| `priceDistance`           | bars   | `drift`                                                                                    | number                                            |
-| `realizedVolatility`      | series | `period`, `annualization`                                                                  | number                                            |
-| `relativeVolatilityIndex` | series | `period`, `stdevPeriod`                                                                    | number                                            |
-| `rogersSatchell`          | bars   | `period`, `annualization`                                                                  | number                                            |
-| `standardDeviation`       | series | `period`, `sample`                                                                         | number                                            |
-| `ulcerIndex`              | series | `period`                                                                                   | number                                            |
-| `variance`                | series | `period`, `sample`                                                                         | number                                            |
-| `volatilityStop`          | bars   | `period`, `multiplier`                                                                     | record{stop, trend}                               |
-| `yangZhang`               | bars   | `period`, `annualization`                                                                  | number                                            |
+| Indicator                 | Inputs | Parameters                                                                                 | Output                                                                    |
+| ------------------------- | ------ | ------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------- |
+| `aberration`              | bars   | `period`, `atrPeriod`                                                                      | record{atr, lowerBand, upperBand, zeroLine}                               |
+| `accelerationBands`       | bars   | `period`, `multiplier`                                                                     | record{lower, middle, upper}                                              |
+| `atr`                     | bars   | `period`                                                                                   | number                                                                    |
+| `atrBands`                | bars   | `period`, `multiplier`                                                                     | record{lower, middle, upper}                                              |
+| `averageDailyRange`       | bars   | `period`                                                                                   | record{averageRange, averageRangePercent, currentRange, rangeUsedPercent} |
+| `bbands`                  | series | `period`, `standardDeviation`                                                              | record{bandwidth, lower, middle, percentB, upper}                         |
+| `bollingerBandWidth`      | series | `period`, `standardDeviation`, `unit`                                                      | number                                                                    |
+| `bollingerPercentB`       | series | `period`, `standardDeviation`                                                              | number                                                                    |
+| `chaikinVolatility`       | bars   | `period`, `rocPeriod`                                                                      | number                                                                    |
+| `donchian`                | bars   | `period`                                                                                   | record{lower, middle, upper}                                              |
+| `elderThermometer`        | bars   | `period`, `long`, `short`                                                                  | record{long, movingAverage, short, thermo}                                |
+| `garmanKlass`             | bars   | `period`, `annualization`                                                                  | number                                                                    |
+| `historicalVolatility`    | series | `period`, `annualization`                                                                  | number                                                                    |
+| `holtWinterChannel`       | series | `levelSmoothing`, `trendSmoothing`, `accelerationSmoothing`, `varianceSmoothing`, `scalar` | record{lower, middle, upper}                                              |
+| `keltner`                 | bars   | `period`, `atrPeriod`, `multiplier`                                                        | record{lower, middle, upper}                                              |
+| `massIndex`               | bars   | `fast`, `slow`                                                                             | number                                                                    |
+| `natr`                    | bars   | `period`                                                                                   | number                                                                    |
+| `parkinson`               | bars   | `period`, `annualization`                                                                  | number                                                                    |
+| `percentAtr`              | bars   | `period`                                                                                   | number                                                                    |
+| `priceDistance`           | bars   | `drift`                                                                                    | number                                                                    |
+| `realizedVolatility`      | series | `period`, `annualization`                                                                  | number                                                                    |
+| `relativeVolatilityIndex` | series | `period`, `stdevPeriod`                                                                    | number                                                                    |
+| `rogersSatchell`          | bars   | `period`, `annualization`                                                                  | number                                                                    |
+| `standardDeviation`       | series | `period`, `sample`                                                                         | number                                                                    |
+| `ulcerIndex`              | series | `period`                                                                                   | number                                                                    |
+| `variance`                | series | `period`, `sample`                                                                         | number                                                                    |
+| `volatilityStop`          | bars   | `period`, `multiplier`                                                                     | record{stop, trend}                                                       |
+| `yangZhang`               | bars   | `period`, `annualization`                                                                  | number                                                                    |
 
 The volatility estimators (`garmanKlass`, `historicalVolatility`, `parkinson`, `realizedVolatility`, `rogersSatchell`, `yangZhang`) require `annualization` — the bars per year that scales the
 per-bar σ: `252` for daily bars, `52` weekly, `12` monthly, or `1` to read the per-bar σ. There is no
@@ -225,7 +233,7 @@ wrong by √252.
 | `pvt`                     | bars   | —                                                 | number                               |
 | `relativeVolume`          | bars   | `period`                                          | number                               |
 | `vfi`                     | bars   | `period`, `coefficient`, `volumeCutoff`, `smooth` | number                               |
-| `volumeOscillator`        | bars   | `fast`, `slow`                                    | number                               |
+| `volumeOscillator`        | bars   | `fast`, `slow`, `average`                         | number                               |
 | `vwap`                    | bars   | —                                                 | number                               |
 | `williamsAd`              | bars   | —                                                 | number                               |
 
@@ -243,31 +251,36 @@ wrong by √252.
 | `htTrendMode` | series | —                | number                      |
 | `msw`         | series | `period`         | record{lead, sine}          |
 
-## math (21)
+## math (26)
 
-| Indicator   | Inputs | Parameters | Output |
-| ----------- | ------ | ---------- | ------ |
-| `acos`      | series | —          | number |
-| `add`       | pair   | —          | number |
-| `asin`      | series | —          | number |
-| `atan`      | series | —          | number |
-| `ceil`      | series | —          | number |
-| `cos`       | series | —          | number |
-| `cosh`      | series | —          | number |
-| `crossany`  | pair   | —          | number |
-| `crossover` | pair   | —          | number |
-| `div`       | pair   | —          | number |
-| `exp`       | series | —          | number |
-| `floor`     | series | —          | number |
-| `ln`        | series | —          | number |
-| `log10`     | series | —          | number |
-| `mult`      | pair   | —          | number |
-| `sin`       | series | —          | number |
-| `sinh`      | series | —          | number |
-| `sqrt`      | series | —          | number |
-| `sub`       | pair   | —          | number |
-| `tan`       | series | —          | number |
-| `tanh`      | series | —          | number |
+| Indicator          | Inputs | Parameters | Output |
+| ------------------ | ------ | ---------- | ------ |
+| `abs`              | series | —          | number |
+| `acos`             | series | —          | number |
+| `add`              | pair   | —          | number |
+| `asin`             | series | —          | number |
+| `atan`             | series | —          | number |
+| `ceil`             | series | —          | number |
+| `cos`              | series | —          | number |
+| `cosh`             | series | —          | number |
+| `crossany`         | pair   | —          | number |
+| `crossover`        | pair   | —          | number |
+| `degreesToRadians` | series | —          | number |
+| `div`              | pair   | —          | number |
+| `exp`              | series | —          | number |
+| `floor`            | series | —          | number |
+| `ln`               | series | —          | number |
+| `log10`            | series | —          | number |
+| `mult`             | pair   | —          | number |
+| `radiansToDegrees` | series | —          | number |
+| `round`            | series | —          | number |
+| `sin`              | series | —          | number |
+| `sinh`             | series | —          | number |
+| `sqrt`             | series | —          | number |
+| `sub`              | pair   | —          | number |
+| `tan`              | series | —          | number |
+| `tanh`             | series | —          | number |
+| `trunc`            | series | —          | number |
 
 ## performance (1)
 
@@ -275,51 +288,53 @@ wrong by √252.
 | ---------- | ------ | ---------- | ------------------------------ |
 | `drawdown` | series | —          | record{drawdown, log, percent} |
 
-## statistic (39)
+## statistic (41)
 
-| Indicator            | Inputs | Parameters                 | Output                             |
-| -------------------- | ------ | -------------------------- | ---------------------------------- |
-| `barSince`           | series | —                          | number                             |
-| `beta`               | pair   | `period`                   | number                             |
-| `change`             | series | `period`                   | number                             |
-| `correl`             | pair   | `period`                   | number                             |
-| `covariance`         | pair   | `period`, `sample`         | number                             |
-| `cum`                | series | —                          | number                             |
-| `diff`               | series | `period`                   | number                             |
-| `entropy`            | series | `period`                   | number                             |
-| `fractionalChange`   | series | `period`                   | number                             |
-| `highestBars`        | series | `period`                   | number                             |
-| `kurtosis`           | series | `period`                   | number                             |
-| `lag`                | series | `period`                   | number                             |
-| `lowestBars`         | series | `period`                   | number                             |
-| `mad`                | series | `period`                   | number                             |
-| `normalize`          | series | `period`                   | number                             |
-| `percentRank`        | series | `period`                   | number                             |
-| `rescale`            | series | `period`, `min`, `max`     | number                             |
-| `rollingBeta`        | pair   | `period`                   | number                             |
-| `rollingCorrelation` | pair   | `period`                   | number                             |
-| `rollingMax`         | series | `period`                   | number                             |
-| `rollingMaxIndex`    | series | `period`                   | number                             |
-| `rollingMean`        | series | `period`                   | number                             |
-| `rollingMedian`      | series | `period`                   | number                             |
-| `rollingMin`         | series | `period`                   | number                             |
-| `rollingMinIndex`    | series | `period`                   | number                             |
-| `rollingMinMax`      | series | `period`                   | record{max, min}                   |
-| `rollingMinMaxIndex` | series | `period`                   | record{maxIndex, minIndex}         |
-| `rollingQuantile`    | series | `period`, `quantile`       | number                             |
-| `rollingRank`        | series | `period`                   | number                             |
-| `rollingRegression`  | pair   | `period`                   | record{intercept, rSquared, slope} |
-| `rollingSum`         | series | `period`                   | number                             |
-| `rSquared`           | pair   | `period`                   | number                             |
-| `shift`              | series | `period`                   | number                             |
-| `skew`               | series | `period`                   | number                             |
-| `standardError`      | series | `period`                   | number                             |
-| `tosStdevAll`        | series | `period`, `stds`, `ddof`   | record{line, lower, upper}         |
-| `valueWhen`          | pair   | `occurrence`               | number                             |
-| `winsorize`          | series | `period`, `lower`, `upper` | number                             |
-| `zScore`             | series | `period`                   | number                             |
+| Indicator                 | Inputs | Parameters                 | Output                             |
+| ------------------------- | ------ | -------------------------- | ---------------------------------- |
+| `barSince`                | series | —                          | number                             |
+| `beta`                    | pair   | `period`                   | number                             |
+| `change`                  | series | `period`                   | number                             |
+| `correl`                  | pair   | `period`                   | number                             |
+| `covariance`              | pair   | `period`, `sample`         | number                             |
+| `cum`                     | series | —                          | number                             |
+| `diff`                    | series | `period`                   | number                             |
+| `entropy`                 | series | `period`                   | number                             |
+| `fractionalChange`        | series | `period`                   | number                             |
+| `highestBars`             | series | `period`, `indexBasis`     | number                             |
+| `kurtosis`                | series | `period`                   | number                             |
+| `lag`                     | series | `period`                   | number                             |
+| `lowestBars`              | series | `period`, `indexBasis`     | number                             |
+| `mad`                     | series | `period`                   | number                             |
+| `normalize`               | series | `period`                   | number                             |
+| `percentRank`             | series | `period`                   | number                             |
+| `priceDeviationFromMean`  | series | `period`                   | number                             |
+| `regressionStandardError` | series | `period`                   | number                             |
+| `rescale`                 | series | `period`, `min`, `max`     | number                             |
+| `rollingBeta`             | pair   | `period`                   | number                             |
+| `rollingCorrelation`      | pair   | `period`                   | number                             |
+| `rollingMax`              | series | `period`                   | number                             |
+| `rollingMaxIndex`         | series | `period`, `indexBasis`     | number                             |
+| `rollingMean`             | series | `period`                   | number                             |
+| `rollingMedian`           | series | `period`                   | number                             |
+| `rollingMin`              | series | `period`                   | number                             |
+| `rollingMinIndex`         | series | `period`, `indexBasis`     | number                             |
+| `rollingMinMax`           | series | `period`                   | record{max, min}                   |
+| `rollingMinMaxIndex`      | series | `period`, `indexBasis`     | record{maxIndex, minIndex}         |
+| `rollingQuantile`         | series | `period`, `quantile`       | number                             |
+| `rollingRank`             | series | `period`                   | number                             |
+| `rollingRegression`       | pair   | `period`                   | record{intercept, rSquared, slope} |
+| `rollingSum`              | series | `period`                   | number                             |
+| `rSquared`                | pair   | `period`                   | number                             |
+| `shift`                   | series | `period`                   | number                             |
+| `skew`                    | series | `period`                   | number                             |
+| `standardError`           | series | `period`                   | number                             |
+| `tosStdevAll`             | series | `period`, `stds`, `ddof`   | record{line, lower, upper}         |
+| `valueWhen`               | pair   | `occurrence`               | number                             |
+| `winsorize`               | series | `period`, `lower`, `upper` | number                             |
+| `zScore`                  | series | `period`                   | number                             |
 
-## candlestick (65)
+## candlestick (66)
 
 | Indicator              | Inputs | Parameters       | Output                         |
 | ---------------------- | ------ | ---------------- | ------------------------------ |
@@ -365,6 +380,7 @@ wrong by √252.
 | `morningDojiStar`      | bars   | —                | number                         |
 | `morningStar`          | bars   | —                | number                         |
 | `onNeck`               | bars   | —                | number                         |
+| `openingMarubozu`      | bars   | —                | number                         |
 | `piercing`             | bars   | —                | number                         |
 | `rickshawMan`          | bars   | —                | number                         |
 | `riseFallThreeMethods` | bars   | —                | number                         |

@@ -1,12 +1,12 @@
 /**
- * Targeted TA discovery (spec: `docs/specs/ta-discovery.md`, roadmap Tier 3, agent-native). The registry
- * is ~335 indicators, so `listIndicators()` is a large payload; these give the *narrow* paths an agent
- * actually needs — one indicator's full card (`describeIndicator`) and a name/alias search with
- * pagination (`searchIndicators`) — so discovery costs a fraction of the tokens.
+ * Targeted TA discovery. Use `describeIndicator` for one indicator's card and
+ * `searchIndicators` for a paginated name or alias search. See `docs/specs/ta-discovery.md`.
  */
 
 import { ErrorCode, InputError, ensureKnownKeys } from '@totalfinance/core';
-import { type IndicatorAliasRow, aliasesOf, resolveIndicator } from './aliases.js';
+import { externalNames } from './alias-names.js';
+import { ALIAS_TABLE, type IndicatorAliasRow, aliasesOf, resolveIndicator } from './aliases.js';
+import { parameterBindingOf } from './vendor-bindings.js';
 import { bestSimilarity, type NormalizedName, normalizeName } from './fuzzy.js';
 import type { IndicatorConventions } from './framework.js';
 import type { IndicatorOutputMetadata } from './output-meta.js';
@@ -17,11 +17,22 @@ import {
   type RegisteredIndicator,
 } from './registry.js';
 import { indicatorWarmup } from './warmup.js';
+import {
+  resolveVendorEndpoint,
+  VENDOR_ENDPOINTS,
+  type VendorEvidence,
+  type VendorReportEndpoint,
+} from './vendor-catalog.js';
 
 /** One indicator's full metadata card. */
 export interface IndicatorDescription {
-  /** Canonical registered name. */
+  /**
+   * The name to calculate with: the canonical registered name, or the described external name when
+   * it binds defaults or units (`taapi:bbw`), so calculating with this name reproduces the card.
+   */
   name: string;
+  /** The canonical registered indicator behind `name`. */
+  registeredName: string;
   category: IndicatorCategory;
   /** Input kind expected by the indicator. */
   inputs: IndicatorInputs;
@@ -42,8 +53,26 @@ export interface IndicatorDescription {
    * without leaving the tool schema.
    */
   conventions?: IndicatorConventions;
-  /** Cross-library aliases (TA-Lib / pandas-ta / TradingView), when known. */
+  /** Cross-library names, including TAAPI endpoint ids when known. */
   aliases?: Omit<IndicatorAliasRow, 'totalfinance'>;
+  /**
+   * Present when `name` is an external name that binds parameters (`taapi:bbw`, `MININDEX`) or a
+   * catalogued vendor endpoint: the bound parameters, which `defaults` and `warmup` already reflect,
+   * and for a vendor endpoint its parameter names, evidence and note.
+   */
+  vendor?: IndicatorVendorBinding;
+}
+
+/** How a vendor or library name maps onto this indicator. */
+export interface IndicatorVendorBinding {
+  /** The name that was described, such as `taapi:stoch`. */
+  name: string;
+  /** Parameters bound under the caller's to reproduce that library's defaults and units. */
+  parameters: Readonly<Record<string, unknown>>;
+  /** Vendor parameter name → SDK parameter name, where they differ. */
+  parameterNames?: Readonly<Record<string, string>>;
+  evidence?: VendorEvidence;
+  note?: string;
 }
 
 /** Inspectable evidence for why a queried row matched — its match class, score, and the name that hit. */
@@ -57,6 +86,11 @@ export interface IndicatorMatchEvidence {
 
 /** The bulk-list row shape (no warmup — that is a per-`describe` measurement). */
 export interface IndicatorRow {
+  /**
+   * The name to calculate with. Usually the canonical name; when a search matched an external name
+   * that binds the vendor's defaults or units (such as `taapi:bbw`), that name, with `defaults`
+   * showing the binding.
+   */
   name: string;
   category: IndicatorCategory;
   inputs: IndicatorInputs;
@@ -99,16 +133,39 @@ const SEARCH_INDICATORS_OPTIONS_KEYS = [
 
 /** Result of {@link searchIndicators}. */
 export interface SearchIndicatorsResult {
-  /** Matches before pagination. */
+  /** Indicator matches before pagination. Chart reports are counted separately, in `reports`. */
   total: number;
   offset: number;
   /** The applied page size (`null` = unbounded). */
   limit: number | null;
   indicators: IndicatorRow[];
+  /**
+   * Chart-report functions whose vendor name, function name or keywords match the query
+   * (`fvg` → `fairValueGapHistory`). Present only for a query with at least one such match.
+   */
+  reports?: ReportMatch[];
+}
+
+/** A chart report matched by a search, with the vendor endpoint it answers. */
+export interface ReportMatch extends VendorReportEndpoint {
+  match: IndicatorMatchEvidence;
 }
 
 function requiredParams(entry: RegisteredIndicator): string[] {
   return entry.parameters.filter((p) => !(entry.defaults && p in entry.defaults));
+}
+
+/**
+ * A search row for a match. An alias that binds parameters returns its own name and bound defaults,
+ * so calculating with the row's name reproduces what was searched for, not the SDK default.
+ */
+function callableRow(entry: RegisteredIndicator, evidence: IndicatorMatchEvidence): IndicatorRow {
+  if (evidence.matchedOn.source === 'alias') {
+    const bound = resolveIndicator(evidence.matchedOn.value);
+    if (bound !== undefined && parameterBindingOf(bound) !== undefined)
+      return { ...toRow(bound), name: evidence.matchedOn.value };
+  }
+  return toRow(entry);
 }
 
 function toRow(entry: RegisteredIndicator): IndicatorRow {
@@ -136,42 +193,90 @@ export function describeIndicator(name: string, probeLength = 512): IndicatorDes
     });
   }
   const entry = resolveIndicator(name);
-  if (entry === undefined) {
-    throw new InputError(`${functionName}: unknown indicator "${name}".`, {
-      code: ErrorCode.InputInvalidEnum,
-      context: { name },
-    });
-  }
+  if (entry === undefined) throw unknownIndicator(functionName, name);
   const { totalfinance: _canonical, ...aliases } = aliasesOf(entry.name) ?? {
     totalfinance: entry.name,
   };
   const hasAliases = Object.keys(aliases).length > 0;
+  const vendor = vendorBinding(name, entry);
+  const bound = parameterBindingOf(entry) !== undefined;
   return {
-    name: entry.name,
+    name: bound ? callableSpelling(name) : entry.name,
+    registeredName: entry.name,
     category: entry.category,
     inputs: entry.inputs,
     parameters: entry.parameters,
     defaults: entry.defaults ?? {},
     required: requiredParams(entry),
-    warmup: indicatorWarmup(entry.name, probeLength).warmup,
+    // Measured through the described name, so a bound vendor name reports its own warmup.
+    warmup: indicatorWarmup(name, probeLength).warmup,
     output: entry.output,
     ...(entry.conventions ? { conventions: entry.conventions } : {}),
     ...(hasAliases ? { aliases } : {}),
+    ...(vendor ? { vendor } : {}),
   };
 }
 
-/** Flatten an alias row's cross-library names to a searchable string list. */
-function aliasStrings(row: IndicatorAliasRow | undefined): string[] {
-  if (row === undefined) return [];
-  const out: string[] = [];
-  const add = (v: string | string[] | undefined): void => {
-    if (typeof v === 'string') out.push(v);
-    else if (Array.isArray(v)) out.push(...v);
-  };
-  add(row.talib);
-  add(row.pandas);
-  add(row.tradingview);
-  return out;
+/** The alias table's own spelling of an external name (`maxindex` → `MAXINDEX`), which calculate accepts. */
+function callableSpelling(name: string): string {
+  const key = name.toLowerCase();
+  for (const row of ALIAS_TABLE)
+    for (const external of externalNames(row)) if (external.toLowerCase() === key) return external;
+  return name;
+}
+
+function vendorBinding(
+  name: string,
+  entry: RegisteredIndicator,
+): IndicatorVendorBinding | undefined {
+  const endpoint = resolveVendorEndpoint(name);
+  if (endpoint?.kind === 'indicator')
+    return {
+      name: endpoint.name,
+      parameters: endpoint.parameters,
+      ...(Object.keys(endpoint.parameterNames).length > 0
+        ? { parameterNames: endpoint.parameterNames }
+        : {}),
+      evidence: endpoint.evidence,
+      ...(endpoint.note === undefined ? {} : { note: endpoint.note }),
+    };
+  const binding = parameterBindingOf(entry);
+  return binding === undefined ? undefined : { name, parameters: binding };
+}
+
+/**
+ * The refusal for a name with no registered indicator. A vendor name answered by a chart report,
+ * or deliberately withheld, says which function to call or why there is none.
+ */
+function unknownIndicator(functionName: string, name: string): InputError {
+  const endpoint =
+    resolveVendorEndpoint(name) ??
+    (name.includes(':') ? undefined : resolveVendorEndpoint('taapi:' + name));
+  if (endpoint?.kind === 'report')
+    return new InputError(
+      `${functionName}: "${name}" is answered by a chart report, not a registered indicator. Call ${endpoint.functionName} from '${endpoint.importPath}'. ${endpoint.usage}`,
+      {
+        code: ErrorCode.InputInvalidEnum,
+        context: {
+          name,
+          vendorEndpoint: endpoint.name,
+          functionName: endpoint.functionName,
+          importPath: endpoint.importPath,
+        },
+      },
+    );
+  if (endpoint?.kind === 'withheld')
+    return new InputError(
+      `${functionName}: "${name}" has no SDK calculation that matches the vendor. ${endpoint.reason} Consider: ${endpoint.alternatives.join(', ')}.`,
+      {
+        code: ErrorCode.InputInvalidEnum,
+        context: { name, vendorEndpoint: endpoint.name, alternatives: [...endpoint.alternatives] },
+      },
+    );
+  return new InputError(`${functionName}: unknown indicator "${name}".`, {
+    code: ErrorCode.InputInvalidEnum,
+    context: { name },
+  });
 }
 
 /** Match-class ordering: exact beats substring beats fuzzy; canonical beats alias within a tier. */
@@ -193,6 +298,7 @@ function computeMatch(
   canonicalRaw: string,
   candidates: ReadonlyArray<{ source: 'canonical' | 'alias'; raw: string; norm: NormalizedName }>,
   minScore: number,
+  qualified: boolean,
 ): { structural?: IndicatorMatchEvidence; fuzzy?: IndicatorMatchEvidence } {
   let structural: IndicatorMatchEvidence | undefined;
   let fuzzy: IndicatorMatchEvidence | undefined;
@@ -222,7 +328,9 @@ function computeMatch(
       };
       if (betterStructural(ev, structural)) structural = ev;
     }
-    if (queryFull.length >= 3) {
+    // A qualified vendor name is an identifier, not prose: fuzzy edit distance against the shared
+    // `taapi:` prefix made `taapi:pd` look like `taapi:ad`.
+    if (queryFull.length >= 3 && !qualified && !c.raw.includes(':')) {
       const { score } = bestSimilarity(queryFull, c.norm);
       if (score >= minScore && (fuzzy === undefined || score > fuzzy.score)) {
         fuzzy = { kind: 'fuzzy', score, matchedOn: { source: c.source, value: c.raw } };
@@ -237,8 +345,8 @@ function computeMatch(
 }
 
 /**
- * Filter the registry by a name/alias search and category, then paginate — the token-lean alternative to
- * pulling all ~335 indicators. `query` matches the canonical name or any TA-Lib/pandas/TradingView alias.
+ * Filter the registry by name or alias and category, then paginate the matches. A query can use
+ * a canonical name, a TA-Lib, pandas or TradingView alias, or a qualified TAAPI name such as `taapi:smi`.
  * `match: 'auto'` (default) uses exact/substring hits when any exist and falls back to a deterministic
  * Damerau–Levenshtein fuzzy match only when they do not; queried rows carry inspectable `match` evidence.
  * See `docs/specs/wave6-quant-moats.md` §4.
@@ -337,18 +445,19 @@ export function searchIndicators(options: SearchIndicatorsOptions = {}): SearchI
   }
 
   const queryFull = normalizeName(query).full;
+  const qualified = query.includes(':');
   const threshold = minScore ?? 0.7;
   const scored = entries.map((entry) => {
     const candidates: Array<{ source: 'canonical' | 'alias'; raw: string; norm: NormalizedName }> =
       [
         { source: 'canonical', raw: entry.name, norm: normalizeName(entry.name) },
-        ...aliasStrings(aliasesOf(entry.name)).map((a) => ({
+        ...externalNames(aliasesOf(entry.name)).map((a) => ({
           source: 'alias' as const,
           raw: a,
           norm: normalizeName(a),
         })),
       ];
-    return { entry, ...computeMatch(queryFull, entry.name, candidates, threshold) };
+    return { entry, ...computeMatch(queryFull, entry.name, candidates, threshold, qualified) };
   });
 
   const structuralHits = scored.filter((s) => s.structural);
@@ -381,10 +490,77 @@ export function searchIndicators(options: SearchIndicatorsOptions = {}): SearchI
 
   const total = matched.length;
   const page = limit === undefined ? matched.slice(offset) : matched.slice(offset, offset + limit);
+  const reports = matchReports(normalizeName(query), category);
   return {
     total,
     offset,
     limit: limit ?? null,
-    indicators: page.map((m) => ({ ...toRow(m.entry), match: m.evidence })),
+    indicators: page.map((m) => ({ ...callableRow(m.entry, m.evidence), match: m.evidence })),
+    ...(reports.length > 0 ? { reports } : {}),
   };
+}
+
+/**
+ * Chart reports matching a normalized query by function name (canonical evidence), or by vendor
+ * name or keyword (alias evidence). Exact or substring matches rank first, ranked like indicator
+ * matches. A query of two or more words also matches a report whose keywords, function name and
+ * vendor name together contain every word, so "cumulative volume delta" finds `anchoredVolumeDelta`.
+ */
+function matchReports(
+  query: NormalizedName,
+  category: IndicatorCategory | undefined,
+): ReportMatch[] {
+  const queryFull = query.full;
+  if (queryFull.length === 0) return [];
+  const found: ReportMatch[] = [];
+  for (const endpoint of VENDOR_ENDPOINTS) {
+    if (endpoint.kind !== 'report') continue;
+    if (category !== undefined && endpoint.category !== category) continue;
+    let best: IndicatorMatchEvidence | undefined;
+    const candidates: Array<{ source: 'canonical' | 'alias'; raw: string }> = [
+      { source: 'canonical', raw: endpoint.functionName },
+      { source: 'alias', raw: endpoint.name },
+      { source: 'alias', raw: endpoint.endpoint },
+      ...endpoint.keywords.map((raw) => ({ source: 'alias' as const, raw })),
+    ];
+    for (const { source, raw } of candidates) {
+      const full = normalizeName(raw).full;
+      let evidence: IndicatorMatchEvidence | undefined;
+      if (full === queryFull)
+        evidence = {
+          kind: source === 'canonical' ? 'canonical-exact' : 'alias-exact',
+          score: 1,
+          matchedOn: { source, value: raw },
+        };
+      else if (full.includes(queryFull))
+        evidence = {
+          kind: source === 'canonical' ? 'canonical-substring' : 'alias-substring',
+          score: queryFull.length / full.length,
+          matchedOn: { source, value: raw },
+        };
+      if (
+        evidence !== undefined &&
+        (best === undefined ||
+          CLASS_RANK[evidence.kind] < CLASS_RANK[best.kind] ||
+          (CLASS_RANK[evidence.kind] === CLASS_RANK[best.kind] && evidence.score > best.score))
+      )
+        best = evidence;
+    }
+    if (best === undefined && query.tokens.length >= 2) {
+      const vocabulary = new Set(candidates.flatMap(({ raw }) => normalizeName(raw).tokens));
+      if (query.tokens.every((token) => vocabulary.has(token)))
+        best = {
+          kind: 'alias-substring',
+          score: 0.25,
+          matchedOn: { source: 'alias', value: query.tokens.join(' ') },
+        };
+    }
+    if (best !== undefined) found.push({ ...endpoint, match: best });
+  }
+  return found.sort(
+    (a, b) =>
+      CLASS_RANK[a.match.kind] - CLASS_RANK[b.match.kind] ||
+      b.match.score - a.match.score ||
+      (a.name < b.name ? -1 : a.name > b.name ? 1 : 0),
+  );
 }

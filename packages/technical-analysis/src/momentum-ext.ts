@@ -31,7 +31,7 @@ import { RsiStream } from './rsi.js';
 import { LinregStream } from './trend.js';
 import { RviStream } from './volatility.js';
 import { dirtyRows, dirtySamples, isDirtySample } from './nan-policy.js';
-import { requireInRange, requirePeriod, requirePositive } from './validate.js';
+import { requireInRange, requireOneOf, requirePeriod, requirePositive } from './validate.js';
 import { requireStreamParameters } from './stream-validation.js';
 
 const nan = (): number => NaN;
@@ -77,42 +77,81 @@ export const bias = withBuiltinMetadata(
 
 // ───────────────────────── CFO / forecast oscillator ─────────────────────────
 
+/**
+ * Which bar's regression supplies the forecast a forecast oscillator compares with the close.
+ * `'currentBar'` uses the forecast for the NEXT bar made on this bar (pandas-ta `cfo`).
+ * `'priorBar'` uses the forecast for THIS bar made one bar earlier (Chande, Tulip, TAAPI `fosc`),
+ * so a perfectly linear series reads zero.
+ */
+export type ForecastOrigin = 'currentBar' | 'priorBar';
+
+export interface ForecastOscillatorParameters {
+  /** Regression lookback. Default 14. */
+  period?: number;
+  /** Default `'currentBar'`. */
+  forecastOrigin?: ForecastOrigin;
+}
+
+const FORECAST_ORIGINS = ['currentBar', 'priorBar'] as const;
+
+/** `regressionValue` compares with this bar's fitted value; the other two with a one-bar forecast. */
+type LinregReference = 'regressionValue' | ForecastOrigin;
+
 class LinregOscStream implements IndicatorStream<number, number> {
   private lin: LinregStream;
+  /** The forecast for the current bar, made on the previous bar (`priorBar` only). */
+  private pendingForecast: number | null = null;
   value: number | null = null;
   private readonly kind: string;
-  private readonly useForecast: boolean;
-  constructor(parameters: { period: number; kind: string; useForecast: boolean }) {
+  private readonly reference: LinregReference;
+  constructor(parameters: {
+    period: number;
+    kind: string;
+    useForecast: boolean;
+    forecastOrigin?: ForecastOrigin;
+  }) {
     requireStreamParameters('LinregOscStream.constructor#0', 'LinregOscStream', parameters);
-    const { period, kind, useForecast } = parameters;
+    const { period, kind, useForecast, forecastOrigin = 'currentBar' } = parameters;
     this.kind = kind;
-    this.useForecast = useForecast;
+    this.reference = useForecast ? forecastOrigin : 'regressionValue';
 
     this.lin = new LinregStream(period);
   }
   next(value: number): number | null {
     const r = this.lin.next(value);
-    if (r === null) {
+    let compared: number | null;
+    if (this.reference === 'priorBar') {
+      compared = this.pendingForecast;
+      this.pendingForecast = r === null ? null : r.forecast;
+    } else compared = r === null ? null : this.reference === 'currentBar' ? r.forecast : r.value;
+    if (compared === null) {
       this.value = null;
       return null;
     }
-    const ref = this.useForecast ? r.forecast : r.value;
-    this.value = value === 0 ? NaN : ((value - ref) / value) * 100;
+    this.value = value === 0 ? NaN : ((value - compared) / value) * 100;
     return this.value;
   }
   toJSON(): TechnicalAnalysisSnapshot {
-    // `useForecast` is NOT serialized: `LinregOscStream.restore(kind, useForecast)` is bound to it,
-    // so a stored copy would be a field nothing reads — change it and the restore ignores you.
+    // The forecast oscillator's origin is serialized because one kind can use either origin.
+    // `cfo` always compares with the regression value, which its restore binds.
     return snapshotOf(this.kind, {
       lin: this.lin.toJSON(),
+      ...(this.reference === 'regressionValue'
+        ? {}
+        : { forecastOrigin: this.reference, pendingForecast: this.pendingForecast }),
       value: this.value,
     });
   }
   static restore(kind: string, useForecast: boolean) {
     return (s: TechnicalAnalysisSnapshot): LinregOscStream => {
       const state = readSnapshot(s, kind);
-      const x = new LinregOscStream({ period: 1, kind, useForecast });
+      const origin =
+        useForecast && state.has('forecastOrigin')
+          ? state.literal<ForecastOrigin>('forecastOrigin', FORECAST_ORIGINS)
+          : 'currentBar';
+      const x = new LinregOscStream({ period: 1, kind, useForecast, forecastOrigin: origin });
       x.lin = LinregStream.fromJSON(state.child('lin'));
+      if (x.reference === 'priorBar') x.pendingForecast = state.numberOrNull('pendingForecast');
       x.value = state.cached<number>('value');
       return x;
     };
@@ -133,14 +172,24 @@ export const cfo = withBuiltinMetadata(
   ),
   builtinMetadata.cfoMetadata,
 );
-/** Forecast Oscillator: % distance of price from its time-series forecast (one bar ahead). */
+/**
+ * Forecast Oscillator: percentage distance of the close from a one-bar linear-regression forecast.
+ * By default the forecast is the one made on this bar for the next (pandas-ta `cfo`);
+ * `forecastOrigin: 'priorBar'` compares with the forecast made for this bar (Chande, TAAPI `fosc`).
+ */
 export const forecastOscillator = withBuiltinMetadata(
-  makeIndicator<{ period?: number }, number, number>(
+  makeIndicator<ForecastOscillatorParameters, number, number>(
     (p) =>
       new LinregOscStream({
         period: requirePeriod(p.period ?? 14, 'forecastOscillator'),
         kind: 'forecastOscillator',
         useForecast: true,
+        forecastOrigin: requireOneOf(
+          p.forecastOrigin ?? 'currentBar',
+          FORECAST_ORIGINS,
+          'forecastOscillator',
+          'forecastOrigin',
+        ),
       }),
     LinregOscStream.restore('forecastOscillator', true),
     nan,

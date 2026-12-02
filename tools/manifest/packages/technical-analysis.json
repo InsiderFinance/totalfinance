@@ -10,9 +10,23 @@
       "hasStream": true,
       "role": "facade"
     },
+    "abs": {
+      "kind": "function",
+      "entrypoints": [".", "./math"],
+      "hasExplain": true,
+      "hasStream": true,
+      "role": "facade"
+    },
     "accelerationBands": {
       "kind": "function",
       "entrypoints": [".", "./volatility"],
+      "hasExplain": true,
+      "hasStream": true,
+      "role": "facade"
+    },
+    "acceleratorOscillator": {
+      "kind": "function",
+      "entrypoints": [".", "./momentum"],
       "hasExplain": true,
       "hasStream": true,
       "role": "facade"
@@ -172,6 +186,12 @@
       "hasStream": true,
       "role": "facade"
     },
+    "anchoredVolumeDelta": {
+      "kind": "function",
+      "entrypoints": [".", "./volume"],
+      "role": "analysis",
+      "shape": "envelope"
+    },
     "anchoredVwap": {
       "kind": "function",
       "entrypoints": [".", "./moving-averages", "./overlap"],
@@ -262,6 +282,13 @@
     "atrTrailingStop": {
       "kind": "function",
       "entrypoints": [".", "./price-action"],
+      "hasExplain": true,
+      "hasStream": true,
+      "role": "facade"
+    },
+    "averageDailyRange": {
+      "kind": "function",
+      "entrypoints": [".", "./volatility"],
       "hasExplain": true,
       "hasStream": true,
       "role": "facade"
@@ -846,6 +873,13 @@
       "hasStream": true,
       "role": "facade"
     },
+    "candlesticks.openingMarubozu": {
+      "kind": "function",
+      "entrypoints": ["."],
+      "hasExplain": true,
+      "hasStream": true,
+      "role": "facade"
+    },
     "candlesticks.piercing": {
       "kind": "function",
       "entrypoints": ["."],
@@ -1017,6 +1051,12 @@
       "entrypoints": [".", "./candlesticks"],
       "role": "artifact"
     },
+    "candleVolumeSplit": {
+      "kind": "function",
+      "entrypoints": [".", "./volume"],
+      "role": "analysis",
+      "shape": "envelope"
+    },
     "CandleZStream": {
       "kind": "class",
       "entrypoints": ["./candle-aliases"],
@@ -1187,6 +1227,12 @@
       "shape": "report",
       "note": "Law 2 report: payload fields + assumptions + diagnostics inline (E5 conversion)"
     },
+    "chartPatterns": {
+      "kind": "function",
+      "entrypoints": [".", "./price-action"],
+      "role": "analysis",
+      "shape": "report"
+    },
     "charts": {
       "kind": "object",
       "entrypoints": ["."],
@@ -1294,6 +1340,12 @@
       "entrypoints": ["./framework"],
       "role": "helper",
       "note": "bar/series transform"
+    },
+    "clusteredPriceLines": {
+      "kind": "function",
+      "entrypoints": [".", "./price-action"],
+      "role": "analysis",
+      "shape": "envelope"
     },
     "CmfStream": {
       "kind": "class",
@@ -1508,6 +1560,13 @@
       "role": "helper",
       "note": "registry/discovery/meta"
     },
+    "degreesToRadians": {
+      "kind": "function",
+      "entrypoints": [".", "./math"],
+      "hasExplain": true,
+      "hasStream": true,
+      "role": "facade"
+    },
     "dema": {
       "kind": "function",
       "entrypoints": [".", "./moving-averages", "./overlap"],
@@ -1617,6 +1676,13 @@
       "entrypoints": ["./trend"],
       "hasStream": true,
       "role": "artifact"
+    },
+    "doubleSmoothedStochastics": {
+      "kind": "function",
+      "entrypoints": [".", "./momentum"],
+      "hasExplain": true,
+      "hasStream": true,
+      "role": "facade"
     },
     "dpo": {
       "kind": "function",
@@ -1785,6 +1851,12 @@
       "hasStream": true,
       "role": "facade"
     },
+    "fairValueGapHistory": {
+      "kind": "function",
+      "entrypoints": [".", "./price-action"],
+      "role": "analysis",
+      "shape": "envelope"
+    },
     "fairValueGaps": {
       "kind": "function",
       "entrypoints": [".", "./price-action"],
@@ -1824,6 +1896,12 @@
       "entrypoints": [".", "./price-action"],
       "role": "helper",
       "note": "H14 ratified plain (2026-08-19): deterministic geometric FibLevel[]"
+    },
+    "fibonacciSwingRetracement": {
+      "kind": "function",
+      "entrypoints": [".", "./price-action"],
+      "role": "analysis",
+      "shape": "envelope"
     },
     "fibRetracement": {
       "kind": "function",
@@ -2002,6 +2080,12 @@
       "hasExplain": true,
       "hasStream": true,
       "role": "facade"
+    },
+    "highVolumeNodes": {
+      "kind": "function",
+      "entrypoints": [".", "./volume"],
+      "role": "analysis",
+      "shape": "report"
     },
     "HilbertCore": {
       "kind": "class",
@@ -2196,6 +2280,13 @@
       "entrypoints": [".", "./chart-types"],
       "hasStream": true,
       "role": "artifact"
+    },
+    "intradayMomentumIndex": {
+      "kind": "function",
+      "entrypoints": [".", "./momentum"],
+      "hasExplain": true,
+      "hasStream": true,
+      "role": "facade"
     },
     "jma": {
       "kind": "function",
@@ -2540,6 +2631,13 @@
       "role": "helper",
       "note": "registry/discovery/meta"
     },
+    "mcClellanOscillator": {
+      "kind": "function",
+      "entrypoints": [".", "./momentum"],
+      "hasExplain": true,
+      "hasStream": true,
+      "role": "facade"
+    },
     "mcginley": {
       "kind": "function",
       "entrypoints": [".", "./moving-averages", "./overlap"],
@@ -2648,6 +2746,12 @@
       "hasStream": true,
       "role": "facade"
     },
+    "momentumLevelSegments": {
+      "kind": "function",
+      "entrypoints": [".", "./price-action"],
+      "role": "analysis",
+      "shape": "report"
+    },
     "MOVING_AVERAGE_NAMES": {
       "kind": "value",
       "entrypoints": ["./statistics"],
@@ -2711,6 +2815,12 @@
       "hasStream": true,
       "role": "artifact"
     },
+    "netAdvances": {
+      "kind": "function",
+      "entrypoints": [".", "./momentum"],
+      "role": "helper",
+      "note": "Stateless breadth-count transform."
+    },
     "normalize": {
       "kind": "function",
       "entrypoints": [".", "./features"],
@@ -2747,6 +2857,13 @@
     "ohlc4": {
       "kind": "function",
       "entrypoints": [".", "./overlap"],
+      "hasExplain": true,
+      "hasStream": true,
+      "role": "facade"
+    },
+    "openingMarubozu": {
+      "kind": "function",
+      "entrypoints": [".", "./candlesticks"],
       "hasExplain": true,
       "hasStream": true,
       "role": "facade"
@@ -2907,6 +3024,12 @@
       "shape": "report",
       "note": "Law 2 report: payload fields + assumptions + diagnostics inline (E5 conversion)"
     },
+    "priceAction.chartPatterns": {
+      "kind": "function",
+      "entrypoints": ["."],
+      "role": "analysis",
+      "shape": "report"
+    },
     "priceAction.fibExtension": {
       "kind": "function",
       "entrypoints": ["."],
@@ -2956,6 +3079,12 @@
       "shape": "report",
       "note": "Law 2 report: payload fields + assumptions + diagnostics inline (E5 conversion)"
     },
+    "priceAction.momentumLevelSegments": {
+      "kind": "function",
+      "entrypoints": ["."],
+      "role": "analysis",
+      "shape": "report"
+    },
     "priceAction.openingRange": {
       "kind": "function",
       "entrypoints": ["."],
@@ -3001,6 +3130,12 @@
       "shape": "report",
       "note": "Law 2 report: payload fields + assumptions + diagnostics inline (E5 conversion)"
     },
+    "priceAction.supportResistanceEvidence": {
+      "kind": "function",
+      "entrypoints": ["."],
+      "role": "analysis",
+      "shape": "report"
+    },
     "priceAction.swings": {
       "kind": "function",
       "entrypoints": ["."],
@@ -3014,6 +3149,20 @@
       "role": "analysis",
       "shape": "report",
       "note": "Law 2 report: payload fields + assumptions + diagnostics inline (E5 conversion)"
+    },
+    "priceDeviationFromMean": {
+      "kind": "function",
+      "entrypoints": [".", "./features"],
+      "hasExplain": true,
+      "hasStream": true,
+      "role": "facade"
+    },
+    "priceDirectionBalance": {
+      "kind": "function",
+      "entrypoints": [".", "./momentum"],
+      "hasExplain": true,
+      "hasStream": true,
+      "role": "facade"
     },
     "priceDistance": {
       "kind": "function",
@@ -3035,6 +3184,12 @@
       "hasExplain": true,
       "hasStream": true,
       "role": "facade"
+    },
+    "priorSwingLevels": {
+      "kind": "function",
+      "entrypoints": [".", "./price-action"],
+      "role": "analysis",
+      "shape": "envelope"
     },
     "projectionOscillator": {
       "kind": "function",
@@ -3141,6 +3296,13 @@
       "hasStream": true,
       "role": "facade"
     },
+    "radiansToDegrees": {
+      "kind": "function",
+      "entrypoints": [".", "./math"],
+      "hasExplain": true,
+      "hasStream": true,
+      "role": "facade"
+    },
     "rainbowMovingAverage": {
       "kind": "function",
       "entrypoints": [".", "./overlap"],
@@ -3169,7 +3331,7 @@
       "kind": "function",
       "entrypoints": [".", "./framework"],
       "role": "helper",
-      "note": "snapshot envelope boundary; the ONE door into a stored snapshot \u2014 validates the closed envelope, the schema version and the indicator identity, decodes the non-finite encoding and refuses a raw one anywhere in state, then returns a SnapshotState (type-only export: a caller names it, never constructs it) whose accessors check each field. Replaced `snapshotState`, which validated the envelope and then handed back the raw state for unchecked casting (3B.1)."
+      "note": "snapshot envelope boundary; the ONE door into a stored snapshot — validates the closed envelope, the schema version and the indicator identity, decodes the non-finite encoding and refuses a raw one anywhere in state, then returns a SnapshotState (type-only export: a caller names it, never constructs it) whose accessors check each field. Replaced `snapshotState`, which validated the envelope and then handed back the raw state for unchecked casting (3B.1)."
     },
     "realBody": {
       "kind": "function",
@@ -3202,6 +3364,13 @@
       "entrypoints": [".", "./registry"],
       "role": "helper",
       "note": "registry/discovery/meta"
+    },
+    "regressionStandardError": {
+      "kind": "function",
+      "entrypoints": [".", "./features"],
+      "hasExplain": true,
+      "hasStream": true,
+      "role": "facade"
     },
     "relativeVigorIndex": {
       "kind": "function",
@@ -3270,6 +3439,12 @@
     "resolveIndicatorName": {
       "kind": "function",
       "entrypoints": [".", "./aliases"],
+      "role": "helper",
+      "note": "registry/discovery/meta"
+    },
+    "resolveVendorEndpoint": {
+      "kind": "function",
+      "entrypoints": ["."],
       "role": "helper",
       "note": "registry/discovery/meta"
     },
@@ -3494,12 +3669,25 @@
       "entrypoints": ["./statistics"],
       "role": "artifact"
     },
+    "round": {
+      "kind": "function",
+      "entrypoints": [".", "./math"],
+      "hasExplain": true,
+      "hasStream": true,
+      "role": "facade"
+    },
     "rsi": {
       "kind": "function",
       "entrypoints": [".", "./rsi", "./momentum"],
       "hasExplain": true,
       "hasStream": true,
       "role": "facade"
+    },
+    "rsiPivotDivergences": {
+      "kind": "function",
+      "entrypoints": [".", "./price-action"],
+      "role": "analysis",
+      "shape": "envelope"
     },
     "RsiStream": {
       "kind": "class",
@@ -3573,6 +3761,12 @@
       "entrypoints": ["."],
       "role": "helper",
       "note": "registry/discovery/meta"
+    },
+    "sessionRangeHistory": {
+      "kind": "function",
+      "entrypoints": [".", "./price-action"],
+      "role": "analysis",
+      "shape": "envelope"
     },
     "sessionRanges": {
       "kind": "function",
@@ -3779,6 +3973,13 @@
       "hasStream": true,
       "role": "facade"
     },
+    "stochasticMomentumIndex": {
+      "kind": "function",
+      "entrypoints": [".", "./momentum"],
+      "hasExplain": true,
+      "hasStream": true,
+      "role": "facade"
+    },
     "StochasticStream": {
       "kind": "class",
       "entrypoints": ["./bars"],
@@ -3853,6 +4054,12 @@
       "role": "analysis",
       "shape": "report",
       "note": "Law 2 report: payload fields + assumptions + diagnostics inline (E5 conversion)"
+    },
+    "supportResistanceEvidence": {
+      "kind": "function",
+      "entrypoints": [".", "./price-action"],
+      "role": "analysis",
+      "shape": "report"
     },
     "swings": {
       "kind": "function",
@@ -3968,6 +4175,12 @@
         "0": "open"
       }
     },
+    "trendlineEvidence": {
+      "kind": "function",
+      "entrypoints": [".", "./price-action"],
+      "role": "analysis",
+      "shape": "envelope"
+    },
     "trendlines": {
       "kind": "function",
       "entrypoints": [".", "./price-action"],
@@ -4033,6 +4246,13 @@
       "entrypoints": ["./transforms"],
       "hasStream": true,
       "role": "artifact"
+    },
+    "trunc": {
+      "kind": "function",
+      "entrypoints": [".", "./math"],
+      "hasExplain": true,
+      "hasStream": true,
+      "role": "facade"
     },
     "tsf": {
       "kind": "function",
@@ -4113,6 +4333,11 @@
       "hasExplain": true,
       "hasStream": true,
       "role": "facade"
+    },
+    "VENDOR_ENDPOINTS": {
+      "kind": "value",
+      "entrypoints": ["."],
+      "role": "constant"
     },
     "verticalHorizontalFilter": {
       "kind": "function",
@@ -4288,6 +4513,13 @@
       "hasStream": true,
       "role": "facade"
     },
+    "williamsAlligator": {
+      "kind": "function",
+      "entrypoints": [".", "./overlap"],
+      "hasExplain": true,
+      "hasStream": true,
+      "role": "facade"
+    },
     "williamsR": {
       "kind": "function",
       "entrypoints": [".", "./oscillators", "./momentum"],
@@ -4347,6 +4579,12 @@
       "role": "analysis",
       "shape": "report",
       "note": "Law 2 report: payload fields + assumptions + diagnostics inline (E5 conversion)"
+    },
+    "zigzagStructure": {
+      "kind": "function",
+      "entrypoints": [".", "./price-action"],
+      "role": "analysis",
+      "shape": "envelope"
     },
     "zlema": {
       "kind": "function",

@@ -24,7 +24,10 @@ import { requireBooleanWhenPresent } from './validate.js';
 
 /** A timestamped OHLCV bar (ms since the Unix epoch). */
 export interface TimeBar {
-  /** Bar timestamp in milliseconds since the Unix epoch. */
+  /**
+   * The bar's start (open) time in Unix milliseconds: a one-hour bar covering 09:00–10:00 is
+   * stamped 09:00. Session studies classify the bar by this instant.
+   */
   timestampMs: number;
   open: number;
   high: number;
