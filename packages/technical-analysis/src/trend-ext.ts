@@ -276,54 +276,61 @@ export const centralPivotRange = withBuiltinMetadata(
 
 // ───────────────────────── decay lines ─────────────────────────
 
+/**
+ * A decay line follows the input up at once and otherwise decays from its OWN previous value:
+ * linear decay subtracts `1/period` per bar, exponential decay multiplies by `(period − 1)/period`
+ * (Tulip Indicators, TAAPI). The first value is the first input.
+ */
 class DecayStream implements IndicatorStream<number, number> {
-  private previousClose: number | null = null;
+  private previous: number | null = null;
   value: number | null = null;
   constructor(
-    private readonly kind: string,
-    private readonly step: number,
+    private readonly kind: 'linearDecay' | 'exponentialDecay',
+    private readonly period: number,
   ) {}
-  next(close: number): number | null {
-    const prev = this.previousClose;
-    this.previousClose = close;
-    this.value = prev === null ? close : Math.max(close, prev - this.step);
+  next(input: number): number | null {
+    const prev = this.previous;
+    const decayed =
+      prev === null
+        ? input
+        : this.kind === 'linearDecay'
+          ? prev - 1 / this.period
+          : prev * ((this.period - 1) / this.period);
+    this.value = Math.max(input, decayed);
+    this.previous = this.value;
     return this.value;
   }
   toJSON(): TechnicalAnalysisSnapshot {
     return snapshotOf(this.kind, {
-      step: this.step,
-      previousClose: this.previousClose,
+      period: this.period,
+      previous: this.previous,
       value: this.value,
     });
   }
-  static restore(kind: string) {
+  static restore(kind: 'linearDecay' | 'exponentialDecay') {
     return (s: TechnicalAnalysisSnapshot): DecayStream => {
       const state = readSnapshot(s, kind);
-      const x = new DecayStream(kind, state.number('step'));
-      x.previousClose = state.numberOrNull('previousClose');
+      const x = new DecayStream(kind, state.lookback('period'));
+      x.previous = state.numberOrNull('previous');
       x.value = state.cached<number>('value');
       return x;
     };
   }
 }
 
-/** Linear decay floor — the series may rise freely but falls no faster than `1/period` per bar. */
+/** Linear decay: rises with the input, otherwise falls by `1/period` per bar from its last value. */
 export const linearDecay = withBuiltinMetadata(
   makeIndicator<{ period?: number }, number, number>(
-    (p) => new DecayStream('linearDecay', 1 / requirePeriod(p.period ?? 5, 'linearDecay')),
+    (p) => new DecayStream('linearDecay', requirePeriod(p.period ?? 5, 'linearDecay')),
     DecayStream.restore('linearDecay'),
     nan,
   ),
   builtinMetadata.linearDecayMetadata,
 );
-/** Exponential decay floor — same shape, with an `exp(−period)` step (decays far more slowly). */
+/** Exponential decay: rises with the input, otherwise keeps `(period − 1)/period` of its last value. */
 export const exponentialDecay = withBuiltinMetadata(
   makeIndicator<{ period?: number }, number, number>(
-    (p) =>
-      new DecayStream(
-        'exponentialDecay',
-        Math.exp(-requirePeriod(p.period ?? 5, 'exponentialDecay')),
-      ),
+    (p) => new DecayStream('exponentialDecay', requirePeriod(p.period ?? 5, 'exponentialDecay')),
     DecayStream.restore('exponentialDecay'),
     nan,
   ),

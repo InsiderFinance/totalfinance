@@ -17,6 +17,7 @@ import { withBuiltinMetadata } from './indicator-metadata.js';
 import { requireArgumentArray } from '@totalfinance/core';
 import {
   type BarInput,
+  type Indicator,
   type IndicatorStream,
   type TechnicalAnalysisSnapshot,
   makeIndicator,
@@ -252,6 +253,17 @@ const P: Record<string, PatternDef> = {
       if (!v.longBody(0)) return 0;
       if (v.white(0) && v.veryShortLower(0)) return 100;
       if (v.black(0) && v.veryShortUpper(0)) return -100;
+      return 0;
+    },
+  },
+  // The strict form of beltHold: the same long-body rule, but the candle opens exactly at its
+  // extreme. A small body under a long upper shadow is an inverted hammer, not a marubozu.
+  openingMarubozu: {
+    length: 1,
+    detect: (v) => {
+      if (!v.longBody(0)) return 0;
+      if (v.white(0) && v.lower(0) === 0) return 100;
+      if (v.black(0) && v.upper(0) === 0) return -100;
       return 0;
     },
   },
@@ -998,6 +1010,17 @@ export const candlesticks = Object.fromEntries(
 
 /** Names of every catalogued candlestick pattern. */
 export const candlestickNames = Object.keys(P);
+
+/**
+ * Opening marubozu: a long body (TA-Lib's adaptive BodyLong rule, as in `beltHold`) that opens
+ * exactly at its low (bullish, +100) or high (bearish, −100). Like every catalog pattern, a bar
+ * without an open has no body, so it reads as no pattern rather than a signal.
+ */
+export const openingMarubozu = candlesticks['openingMarubozu']! as Indicator<
+  Empty,
+  BarInput & { open: number },
+  number
+>;
 
 export interface CandleMatch {
   pattern: string;

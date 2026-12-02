@@ -164,7 +164,7 @@ const RULES: Record<string, Rule[]> = {
     ],
     // Registry / discovery / docs machinery.
     [
-      're:^(defineIndicator|register|getIndicator|hasIndicator|listIndicators|searchIndicators|aliasesOf|resolveIndicator|resolveIndicatorName|resolveCandleName|indicatorCategories|indicatorWarmup|indicatorWarmups|describeIndicator|bindIndicatorMetadata|makeIndicator|compatibilityMatrixMarkdown|registryMarkdown|warmupMarkdown|checkSnapshotVersion|candlestickNames|detectCandles|candleColor|candleAverage|talibCandle|cdlPattern|cdl[A-Z].*Talib|features|mavp)$',
+      're:^(defineIndicator|register|getIndicator|hasIndicator|listIndicators|searchIndicators|aliasesOf|resolveIndicator|resolveIndicatorName|resolveVendorEndpoint|resolveCandleName|indicatorCategories|indicatorWarmup|indicatorWarmups|describeIndicator|bindIndicatorMetadata|makeIndicator|compatibilityMatrixMarkdown|registryMarkdown|warmupMarkdown|checkSnapshotVersion|candlestickNames|detectCandles|candleColor|candleAverage|talibCandle|cdlPattern|cdl[A-Z].*Talib|features|mavp)$',
       'helper',
       'registry/discovery/meta',
     ],

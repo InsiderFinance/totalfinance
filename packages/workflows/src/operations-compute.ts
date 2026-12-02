@@ -598,6 +598,23 @@ const TA_LIST_OUTPUT: JSONSchema = {
         required: ['name', 'category', 'inputs', 'parameters', 'defaults', 'required'],
       },
     },
+    reports: {
+      type: 'array',
+      description:
+        'Chart-report functions (not streaming indicators) that answer a matching vendor name or ' +
+        'keyword, e.g. taapi:fvg → fairValueGapHistory. Present only when the search matches one; ' +
+        'call them through the SDK, not technical_analysis.calculate.',
+      items: {
+        type: 'object',
+        properties: {
+          vendorName: { type: 'string' },
+          functionName: { type: 'string' },
+          importPath: { type: 'string' },
+          usage: { type: 'string' },
+        },
+        required: ['vendorName', 'functionName', 'importPath', 'usage'],
+      },
+    },
   },
   required: ['count', 'indicators'],
 };
@@ -650,6 +667,16 @@ const taList = defineOperation({
           defaults: jsonSafeDefaults(i.defaults),
           required: i.required,
         })),
+        ...(res.reports !== undefined
+          ? {
+              reports: res.reports.map((r) => ({
+                vendorName: r.name,
+                functionName: r.functionName,
+                importPath: r.importPath,
+                usage: r.usage,
+              })),
+            }
+          : {}),
       },
     };
   },
@@ -691,6 +718,24 @@ const TA_DESCRIBE_OUTPUT: JSONSchema = {
       type: 'object',
       description: 'Cross-library names (TA-Lib, pandas-ta, TradingView, TAAPI), when known',
     },
+    vendor: {
+      type: 'object',
+      description:
+        'Present when the name is a vendor or library name that binds parameters (taapi:bbw → ' +
+        'percent units). Pass `parameters` to technical_analysis.calculate with the canonical name ' +
+        'to reproduce that vendor; `defaults` and `warmup` above already include them.',
+      properties: {
+        name: { type: 'string' },
+        parameters: { type: 'object' },
+        parameterNames: {
+          type: 'object',
+          description: 'Vendor parameter name → SDK parameter name, where they differ',
+        },
+        evidence: { type: 'string', enum: ['vendorSample', 'definition'] },
+        note: { type: 'string' },
+      },
+      required: ['name', 'parameters'],
+    },
   },
   required: ['name', 'category', 'inputs', 'parameters', 'defaults', 'required', 'warmup'],
 };
@@ -723,6 +768,9 @@ const taDescribe = defineOperation({
         // this question, and without it the only answer lives in a doc it cannot read from here.
         ...(d.conventions !== undefined ? { conventions: d.conventions } : {}),
         ...(d.aliases !== undefined ? { aliases: d.aliases } : {}),
+        ...(d.vendor !== undefined
+          ? { vendor: { ...d.vendor, parameters: jsonSafeDefaults(d.vendor.parameters) } }
+          : {}),
       },
     };
   },

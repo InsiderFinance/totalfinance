@@ -188,12 +188,12 @@ export const framaMetadata = {
 
 export const mamaMetadata = {
   inputs: 'bars',
-  parameters: ['fastLimit', 'slowLimit'],
-  defaults: { fastLimit: 0.5, slowLimit: 0.05 },
+  parameters: ['fastLimit', 'slowLimit', 'source'],
+  defaults: { fastLimit: 0.5, slowLimit: 0.05, source: 'median' },
   conventions: {
     input:
-      'a BARS indicator on the (H+L)/2 median price (Ehlers’ original); TA-Lib applies any single series',
-    reference: 'feed high = low = close to reproduce TA-Lib’s close-based MAMA',
+      'a BARS indicator on the (H+L)/2 median price by default (Ehlers’ original); source: close adapts to the close',
+    reference: 'source: close reproduces TA-Lib’s and TAAPI’s close-based MAMA',
   },
 } satisfies BuiltinIndicatorMetadata;
 
@@ -341,16 +341,22 @@ export const cmoMetadata = {
 
 export const apoMetadata = {
   inputs: 'series',
-  parameters: ['fast', 'slow'],
-  defaults: { fast: 12, slow: 26 },
-  conventions: { smoothing: 'EMA of fast/slow (TradingView); TA-Lib defaults to SMA (matype 0)' },
+  parameters: ['fast', 'slow', 'movingAverageType'],
+  defaults: { fast: 12, slow: 26, movingAverageType: 'ema' },
+  conventions: {
+    smoothing:
+      'EMA of fast/slow by default (TradingView); movingAverageType: sma matches TA-Lib and TAAPI matype 0',
+  },
 } satisfies BuiltinIndicatorMetadata;
 
 export const ppoMetadata = {
   inputs: 'series',
-  parameters: ['fast', 'slow', 'signal'],
-  defaults: { fast: 12, slow: 26, signal: 9 },
-  conventions: { smoothing: 'EMA of fast/slow (TradingView); TA-Lib defaults to SMA (matype 0)' },
+  parameters: ['fast', 'slow', 'signal', 'movingAverageType'],
+  defaults: { fast: 12, slow: 26, signal: 9, movingAverageType: 'ema' },
+  conventions: {
+    smoothing:
+      'EMA of fast/slow by default (TradingView); movingAverageType: sma matches TA-Lib and TAAPI matype 0; the signal is always an EMA',
+  },
 } satisfies BuiltinIndicatorMetadata;
 
 export const stochRsiMetadata = {
@@ -502,8 +508,12 @@ export const cfoMetadata = {
 
 export const forecastOscillatorMetadata = {
   inputs: 'series',
-  parameters: ['period'],
-  defaults: { period: 14 },
+  parameters: ['period', 'forecastOrigin'],
+  defaults: { period: 14, forecastOrigin: 'currentBar' },
+  conventions: {
+    forecast:
+      'currentBar compares the close with the one-bar-ahead forecast made on this bar (pandas-ta cfo); priorBar compares it with the forecast made for this bar one bar earlier (Chande, Tulip, TAAPI fosc), so a straight line reads 0',
+  },
 } satisfies BuiltinIndicatorMetadata;
 
 export const coppockMetadata = {
@@ -869,12 +879,19 @@ export const linearDecayMetadata = {
   inputs: 'series',
   parameters: ['period'],
   defaults: { period: 5 },
+  conventions: {
+    recursion: 'max(input, previous output − 1/period), seeded with the first input (Tulip, TAAPI)',
+  },
 } satisfies BuiltinIndicatorMetadata;
 
 export const exponentialDecayMetadata = {
   inputs: 'series',
   parameters: ['period'],
   defaults: { period: 5 },
+  conventions: {
+    recursion:
+      'max(input, previous output × (period − 1)/period), seeded with the first input (Tulip, TAAPI)',
+  },
 } satisfies BuiltinIndicatorMetadata;
 
 export const increasingMetadata = {
@@ -1004,8 +1021,11 @@ export const bbandsMetadata = {
 
 export const bollingerBandWidthMetadata = {
   inputs: 'series',
-  parameters: ['period', 'standardDeviation'],
-  defaults: { standardDeviation: 2 },
+  parameters: ['period', 'standardDeviation', 'unit'],
+  defaults: { standardDeviation: 2, unit: 'fraction' },
+  conventions: {
+    unit: 'fraction is (upper − lower) ÷ middle; percent is 100 times that (TAAPI, pandas-ta)',
+  },
 } satisfies BuiltinIndicatorMetadata;
 
 export const bollingerPercentBMetadata = {
@@ -1229,8 +1249,11 @@ export const priceVolumeRankMetadata = {
 
 export const volumeOscillatorMetadata = {
   inputs: 'bars',
-  parameters: ['fast', 'slow'],
-  defaults: { fast: 5, slow: 10 },
+  parameters: ['fast', 'slow', 'average'],
+  defaults: { fast: 5, slow: 10, average: 'ema' },
+  conventions: {
+    average: 'ema averages volume as TradingView does; sma reproduces Tulip and TAAPI vosc',
+  },
 } satisfies BuiltinIndicatorMetadata;
 
 export const williamsAdMetadata = {
@@ -1328,17 +1351,19 @@ export const rollingSumMetadata = {
 
 export const rollingMinIndexMetadata = {
   inputs: 'series',
-  parameters: ['period'],
+  parameters: ['period', 'indexBasis'],
+  defaults: { indexBasis: 'barsAgo' },
   conventions: {
-    form: 'bars SINCE the extreme (TradingView lowestbars, 0 = current bar); TA-Lib returns the absolute index',
+    form: 'barsAgo counts back from the current bar (TradingView lowestbars, 0 = current); position is the zero-based series index (TA-Lib MININDEX)',
   },
 } satisfies BuiltinIndicatorMetadata;
 
 export const rollingMaxIndexMetadata = {
   inputs: 'series',
-  parameters: ['period'],
+  parameters: ['period', 'indexBasis'],
+  defaults: { indexBasis: 'barsAgo' },
   conventions: {
-    form: 'bars SINCE the extreme (TradingView highestbars, 0 = current bar); TA-Lib returns the absolute index',
+    form: 'barsAgo counts back from the current bar (TradingView highestbars, 0 = current); position is the zero-based series index (TA-Lib MAXINDEX)',
   },
 } satisfies BuiltinIndicatorMetadata;
 
@@ -1349,9 +1374,10 @@ export const rollingMinMaxMetadata = {
 
 export const rollingMinMaxIndexMetadata = {
   inputs: 'series',
-  parameters: ['period'],
+  parameters: ['period', 'indexBasis'],
+  defaults: { indexBasis: 'barsAgo' },
   conventions: {
-    form: 'bars SINCE each extreme (TradingView); TA-Lib returns absolute indices',
+    form: 'barsAgo counts back from the current bar (TradingView); position is the zero-based series index (TA-Lib MINMAXINDEX)',
   },
 } satisfies BuiltinIndicatorMetadata;
 
@@ -1498,14 +1524,17 @@ export const rollingBetaMetadata = {
 
 export const rollingCorrelationMetadata = correlMetadata;
 
+// highestBars and lowestBars share the rolling index facades, so they declare the same parameters.
 export const highestBarsMetadata = {
   inputs: 'series',
-  parameters: ['period'],
+  parameters: ['period', 'indexBasis'],
+  defaults: { indexBasis: 'barsAgo' },
 } satisfies BuiltinIndicatorMetadata;
 
 export const lowestBarsMetadata = {
   inputs: 'series',
-  parameters: ['period'],
+  parameters: ['period', 'indexBasis'],
+  defaults: { indexBasis: 'barsAgo' },
 } satisfies BuiltinIndicatorMetadata;
 
 export const tosStdevAllMetadata = {
@@ -1816,12 +1845,4 @@ export const priceDirectionBalanceMetadata = {
   parameters: ['period'],
   defaults: { period: 5 },
   conventions: { reference: 'mean sign of consecutive close changes; ties contribute zero' },
-} satisfies BuiltinIndicatorMetadata;
-export const openingMarubozuMetadata = {
-  inputs: 'bars',
-  parameters: [],
-  conventions: {
-    reference:
-      'nonzero candle body with exactly zero shadow at the open; bullish 100, bearish -100',
-  },
 } satisfies BuiltinIndicatorMetadata;

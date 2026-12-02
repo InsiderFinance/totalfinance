@@ -14,12 +14,14 @@
 
 import { externalNames, qualifiedTaapiNames, toArray } from './alias-names.js';
 import { ErrorCode, InputError } from '@totalfinance/core';
+import type { Indicator } from './framework.js';
 import {
   getIndicator,
   hasIndicator,
   listIndicators,
   type RegisteredIndicator,
 } from './registry.js';
+import { EXTERNAL_PARAMETER_BINDINGS, recordParameterBinding } from './vendor-bindings.js';
 
 export interface IndicatorAliasRow {
   /** Canonical TotalFinance name (must be registered). */
@@ -39,7 +41,11 @@ export interface IndicatorAliasRow {
  * the order is informational only (resolution and the matrix index it independently).
  */
 export const ALIAS_TABLE: readonly IndicatorAliasRow[] = [
-  { totalfinance: 'stochasticMomentumIndex', taapi: 'smi' },
+  {
+    totalfinance: 'stochasticMomentumIndex',
+    taapi: 'smi',
+    tradingview: 'Stochastic Momentum Index',
+  },
   { totalfinance: 'doubleSmoothedStochastics', taapi: 'dss' },
   { totalfinance: 'intradayMomentumIndex', taapi: 'imi' },
   { totalfinance: 'acceleratorOscillator', taapi: 'accosc' },
@@ -171,7 +177,8 @@ export const ALIAS_TABLE: readonly IndicatorAliasRow[] = [
   { totalfinance: 'hma', taapi: 'hma', pandas: 'hma', tradingview: 'HMA' },
   { totalfinance: 'zlema', taapi: 'zlema', pandas: 'zlma', tradingview: 'ZLEMA' },
   { totalfinance: 'alma', pandas: 'alma', tradingview: 'ALMA' },
-  { totalfinance: 'vidya', taapi: 'vidya', pandas: 'vidya', tradingview: 'VIDYA' },
+  // `taapi:vidya` is withheld: TAAPI weights by a short/long standard-deviation ratio, this study by CMO.
+  { totalfinance: 'vidya', pandas: 'vidya', tradingview: 'VIDYA' },
   { totalfinance: 'mcginley', pandas: 'mcgd', tradingview: 'McGinley Dynamic' },
   { totalfinance: 'superSmoother', pandas: 'ssf' },
   { totalfinance: 'vwma', taapi: 'vwma', pandas: 'vwma', tradingview: 'VWMA' },
@@ -582,6 +589,60 @@ for (const row of ALIAS_TABLE) {
   }
 }
 
+// ── external names that bind parameters ───────────────────────────────────
+
+/**
+ * A facade that runs `indicator` with `binding` merged under the caller's parameters. The batch
+ * call, `.explain()` and `.stream()` (so `.peek()` too) all merge; `.fromJSON` restores the
+ * underlying indicator, because a snapshot already records the parameters it ran with. A
+ * non-object `parameters` passes through unmerged, so the positional-call teaching error survives.
+ */
+function bindParameters<Params, In, Out>(
+  indicator: Indicator<Params, In, Out>,
+  binding: Readonly<Record<string, unknown>>,
+): Indicator<Params, In, Out> {
+  const merge = (parameters?: Params): Params =>
+    parameters === undefined
+      ? ({ ...binding } as Params)
+      : parameters !== null && typeof parameters === 'object' && !Array.isArray(parameters)
+        ? ({ ...binding, ...parameters } as Params)
+        : parameters;
+  const bound = ((input: ArrayLike<In>, parameters?: Params): Out[] =>
+    indicator(input, merge(parameters))) as Indicator<Params, In, Out>;
+  bound.explain = (input, parameters) => indicator.explain(input, merge(parameters));
+  bound.stream = (parameters) => indicator.stream(merge(parameters));
+  bound.fromJSON = (snapshot) => indicator.fromJSON(snapshot);
+  return bound;
+}
+
+/** Bound registry views by lowercase external name, built once so repeated resolution is stable. */
+const boundEntries = new Map<string, Readonly<RegisteredIndicator>>();
+for (const [name, binding] of Object.entries(EXTERNAL_PARAMETER_BINDINGS)) {
+  const canonical = aliasIndex.get(name);
+  const entry = canonical === undefined ? undefined : getIndicator(canonical);
+  if (entry === undefined || lowerCanonical.has(name)) {
+    throw new InputError(
+      `aliasTable: Parameter binding "${name}" must name an external alias, not a canonical or unknown name.`,
+      { code: ErrorCode.RegistryUnknownAliasTarget, context: { name } },
+    );
+  }
+  for (const key of Object.keys(binding)) {
+    if (!entry.parameters.includes(key)) {
+      throw new InputError(
+        `aliasTable: Parameter binding "${name}" sets "${key}", which ${entry.name} does not declare.`,
+        { code: ErrorCode.RegistryUnknownAliasTarget, context: { name, parameter: key } },
+      );
+    }
+  }
+  const bound: Readonly<RegisteredIndicator> = Object.freeze({
+    ...entry,
+    defaults: Object.freeze({ ...(entry.defaults ?? {}), ...binding }),
+    indicator: bindParameters(entry.indicator, binding),
+  });
+  boundEntries.set(name, bound);
+  recordParameterBinding(bound, binding);
+}
+
 /**
  * Resolve any TotalFinance / TA-Lib / pandas-ta / TradingView name (case-insensitive) to the canonical
  * TotalFinance indicator name. An exact canonical name wins over a case variant, which wins over an
@@ -602,7 +663,12 @@ export function resolveIndicatorName(name: string): string | undefined {
   return lowerCanonical.get(lc) ?? aliasIndex.get(lc);
 }
 
-/** Resolve a name (any convention) to its registered indicator, or `undefined`. */
+/**
+ * Resolve a name (any convention) to its registered indicator, or `undefined`. An external name that
+ * needs different defaults or units to compute its library's quantity (`taapi:bbw`, `taapi:stoch`,
+ * `MININDEX`) returns that indicator with those parameters bound: the batch call, `.explain()`,
+ * `.stream()` and the entry's `defaults` all use them, and caller parameters still win.
+ */
 export function resolveIndicator(name: string): RegisteredIndicator | undefined {
   if (typeof name !== 'string') {
     throw new InputError(
@@ -614,7 +680,11 @@ export function resolveIndicator(name: string): RegisteredIndicator | undefined 
     );
   }
   const canonical = resolveIndicatorName(name);
-  return canonical ? getIndicator(canonical) : undefined;
+  if (canonical === undefined) return undefined;
+  const key = name.toLowerCase();
+  // A canonical name or its case variant always means the SDK's own defaults.
+  const bound = hasIndicator(name) || lowerCanonical.has(key) ? undefined : boundEntries.get(key);
+  return bound ?? getIndicator(canonical);
 }
 
 /** The alias row for a canonical TotalFinance name, if one exists. */

@@ -6,6 +6,7 @@
 import { ErrorCode, InputError, ensureKnownKeys } from '@totalfinance/core';
 import { externalNames } from './alias-names.js';
 import { type IndicatorAliasRow, aliasesOf, resolveIndicator } from './aliases.js';
+import { parameterBindingOf } from './vendor-bindings.js';
 import { bestSimilarity, type NormalizedName, normalizeName } from './fuzzy.js';
 import type { IndicatorConventions } from './framework.js';
 import type { IndicatorOutputMetadata } from './output-meta.js';
@@ -16,6 +17,12 @@ import {
   type RegisteredIndicator,
 } from './registry.js';
 import { indicatorWarmup } from './warmup.js';
+import {
+  resolveVendorEndpoint,
+  VENDOR_ENDPOINTS,
+  type VendorEvidence,
+  type VendorReportEndpoint,
+} from './vendor-catalog.js';
 
 /** One indicator's full metadata card. */
 export interface IndicatorDescription {
@@ -43,6 +50,24 @@ export interface IndicatorDescription {
   conventions?: IndicatorConventions;
   /** Cross-library names, including TAAPI endpoint ids when known. */
   aliases?: Omit<IndicatorAliasRow, 'totalfinance'>;
+  /**
+   * Present when `name` is an external name that binds parameters (`taapi:bbw`, `MININDEX`) or a
+   * catalogued vendor endpoint: the bound parameters, which `defaults` and `warmup` already reflect,
+   * and for a vendor endpoint its parameter names, evidence and note.
+   */
+  vendor?: IndicatorVendorBinding;
+}
+
+/** How a vendor or library name maps onto this indicator. */
+export interface IndicatorVendorBinding {
+  /** The name that was described, such as `taapi:stoch`. */
+  name: string;
+  /** Parameters bound under the caller's to reproduce that library's defaults and units. */
+  parameters: Readonly<Record<string, unknown>>;
+  /** Vendor parameter name → SDK parameter name, where they differ. */
+  parameterNames?: Readonly<Record<string, string>>;
+  evidence?: VendorEvidence;
+  note?: string;
 }
 
 /** Inspectable evidence for why a queried row matched — its match class, score, and the name that hit. */
@@ -104,6 +129,16 @@ export interface SearchIndicatorsResult {
   /** The applied page size (`null` = unbounded). */
   limit: number | null;
   indicators: IndicatorRow[];
+  /**
+   * Chart-report functions whose vendor name, function name or keywords match the query
+   * (`fvg` → `fairValueGapHistory`). Present only for a query with at least one such match.
+   */
+  reports?: ReportMatch[];
+}
+
+/** A chart report matched by a search, with the vendor endpoint it answers. */
+export interface ReportMatch extends VendorReportEndpoint {
+  match: IndicatorMatchEvidence;
 }
 
 function requiredParams(entry: RegisteredIndicator): string[] {
@@ -135,16 +170,12 @@ export function describeIndicator(name: string, probeLength = 512): IndicatorDes
     });
   }
   const entry = resolveIndicator(name);
-  if (entry === undefined) {
-    throw new InputError(`${functionName}: unknown indicator "${name}".`, {
-      code: ErrorCode.InputInvalidEnum,
-      context: { name },
-    });
-  }
+  if (entry === undefined) throw unknownIndicator(functionName, name);
   const { totalfinance: _canonical, ...aliases } = aliasesOf(entry.name) ?? {
     totalfinance: entry.name,
   };
   const hasAliases = Object.keys(aliases).length > 0;
+  const vendor = vendorBinding(name, entry);
   return {
     name: entry.name,
     category: entry.category,
@@ -152,11 +183,67 @@ export function describeIndicator(name: string, probeLength = 512): IndicatorDes
     parameters: entry.parameters,
     defaults: entry.defaults ?? {},
     required: requiredParams(entry),
-    warmup: indicatorWarmup(entry.name, probeLength).warmup,
+    // Measured through the described name, so a bound vendor name reports its own warmup.
+    warmup: indicatorWarmup(name, probeLength).warmup,
     output: entry.output,
     ...(entry.conventions ? { conventions: entry.conventions } : {}),
     ...(hasAliases ? { aliases } : {}),
+    ...(vendor ? { vendor } : {}),
   };
+}
+
+function vendorBinding(
+  name: string,
+  entry: RegisteredIndicator,
+): IndicatorVendorBinding | undefined {
+  const endpoint = resolveVendorEndpoint(name);
+  if (endpoint?.kind === 'indicator')
+    return {
+      name: endpoint.name,
+      parameters: endpoint.parameters,
+      ...(Object.keys(endpoint.parameterNames).length > 0
+        ? { parameterNames: endpoint.parameterNames }
+        : {}),
+      evidence: endpoint.evidence,
+      ...(endpoint.note === undefined ? {} : { note: endpoint.note }),
+    };
+  const binding = parameterBindingOf(entry);
+  return binding === undefined ? undefined : { name, parameters: binding };
+}
+
+/**
+ * The refusal for a name with no registered indicator. A vendor name answered by a chart report,
+ * or deliberately withheld, says which function to call or why there is none.
+ */
+function unknownIndicator(functionName: string, name: string): InputError {
+  const endpoint =
+    resolveVendorEndpoint(name) ??
+    (name.includes(':') ? undefined : resolveVendorEndpoint('taapi:' + name));
+  if (endpoint?.kind === 'report')
+    return new InputError(
+      `${functionName}: "${name}" is answered by a chart report, not a registered indicator. Call ${endpoint.functionName} from '${endpoint.importPath}'. ${endpoint.usage}`,
+      {
+        code: ErrorCode.InputInvalidEnum,
+        context: {
+          name,
+          vendorEndpoint: endpoint.name,
+          functionName: endpoint.functionName,
+          importPath: endpoint.importPath,
+        },
+      },
+    );
+  if (endpoint?.kind === 'withheld')
+    return new InputError(
+      `${functionName}: "${name}" has no SDK calculation that matches the vendor. ${endpoint.reason} Consider: ${endpoint.alternatives.join(', ')}.`,
+      {
+        code: ErrorCode.InputInvalidEnum,
+        context: { name, vendorEndpoint: endpoint.name, alternatives: [...endpoint.alternatives] },
+      },
+    );
+  return new InputError(`${functionName}: unknown indicator "${name}".`, {
+    code: ErrorCode.InputInvalidEnum,
+    context: { name },
+  });
 }
 
 /** Match-class ordering: exact beats substring beats fuzzy; canonical beats alias within a tier. */
@@ -178,6 +265,7 @@ function computeMatch(
   canonicalRaw: string,
   candidates: ReadonlyArray<{ source: 'canonical' | 'alias'; raw: string; norm: NormalizedName }>,
   minScore: number,
+  qualified: boolean,
 ): { structural?: IndicatorMatchEvidence; fuzzy?: IndicatorMatchEvidence } {
   let structural: IndicatorMatchEvidence | undefined;
   let fuzzy: IndicatorMatchEvidence | undefined;
@@ -207,7 +295,9 @@ function computeMatch(
       };
       if (betterStructural(ev, structural)) structural = ev;
     }
-    if (queryFull.length >= 3) {
+    // A qualified vendor name is an identifier, not prose: fuzzy edit distance against the shared
+    // `taapi:` prefix made `taapi:pd` look like `taapi:ad`.
+    if (queryFull.length >= 3 && !qualified && !c.raw.includes(':')) {
       const { score } = bestSimilarity(queryFull, c.norm);
       if (score >= minScore && (fuzzy === undefined || score > fuzzy.score)) {
         fuzzy = { kind: 'fuzzy', score, matchedOn: { source: c.source, value: c.raw } };
@@ -322,6 +412,7 @@ export function searchIndicators(options: SearchIndicatorsOptions = {}): SearchI
   }
 
   const queryFull = normalizeName(query).full;
+  const qualified = query.includes(':');
   const threshold = minScore ?? 0.7;
   const scored = entries.map((entry) => {
     const candidates: Array<{ source: 'canonical' | 'alias'; raw: string; norm: NormalizedName }> =
@@ -333,7 +424,7 @@ export function searchIndicators(options: SearchIndicatorsOptions = {}): SearchI
           norm: normalizeName(a),
         })),
       ];
-    return { entry, ...computeMatch(queryFull, entry.name, candidates, threshold) };
+    return { entry, ...computeMatch(queryFull, entry.name, candidates, threshold, qualified) };
   });
 
   const structuralHits = scored.filter((s) => s.structural);
@@ -366,10 +457,62 @@ export function searchIndicators(options: SearchIndicatorsOptions = {}): SearchI
 
   const total = matched.length;
   const page = limit === undefined ? matched.slice(offset) : matched.slice(offset, offset + limit);
+  const reports = matchReports(queryFull, category);
   return {
     total,
     offset,
     limit: limit ?? null,
     indicators: page.map((m) => ({ ...toRow(m.entry), match: m.evidence })),
+    ...(reports.length > 0 ? { reports } : {}),
   };
+}
+
+/**
+ * Chart reports matching a normalized query by function name (canonical evidence), or by vendor
+ * name or keyword (alias evidence). Exact or substring only, ranked like indicator matches.
+ */
+function matchReports(queryFull: string, category: IndicatorCategory | undefined): ReportMatch[] {
+  if (queryFull.length === 0) return [];
+  const found: ReportMatch[] = [];
+  for (const endpoint of VENDOR_ENDPOINTS) {
+    if (endpoint.kind !== 'report') continue;
+    if (category !== undefined && endpoint.category !== category) continue;
+    let best: IndicatorMatchEvidence | undefined;
+    const candidates: Array<{ source: 'canonical' | 'alias'; raw: string }> = [
+      { source: 'canonical', raw: endpoint.functionName },
+      { source: 'alias', raw: endpoint.name },
+      { source: 'alias', raw: endpoint.endpoint },
+      ...endpoint.keywords.map((raw) => ({ source: 'alias' as const, raw })),
+    ];
+    for (const { source, raw } of candidates) {
+      const full = normalizeName(raw).full;
+      let evidence: IndicatorMatchEvidence | undefined;
+      if (full === queryFull)
+        evidence = {
+          kind: source === 'canonical' ? 'canonical-exact' : 'alias-exact',
+          score: 1,
+          matchedOn: { source, value: raw },
+        };
+      else if (full.includes(queryFull))
+        evidence = {
+          kind: source === 'canonical' ? 'canonical-substring' : 'alias-substring',
+          score: queryFull.length / full.length,
+          matchedOn: { source, value: raw },
+        };
+      if (
+        evidence !== undefined &&
+        (best === undefined ||
+          CLASS_RANK[evidence.kind] < CLASS_RANK[best.kind] ||
+          (CLASS_RANK[evidence.kind] === CLASS_RANK[best.kind] && evidence.score > best.score))
+      )
+        best = evidence;
+    }
+    if (best !== undefined) found.push({ ...endpoint, match: best });
+  }
+  return found.sort(
+    (a, b) =>
+      CLASS_RANK[a.match.kind] - CLASS_RANK[b.match.kind] ||
+      b.match.score - a.match.score ||
+      (a.name < b.name ? -1 : a.name > b.name ? 1 : 0),
+  );
 }

@@ -54,10 +54,17 @@ describe('alias table integrity', () => {
     }
   });
   it('every external name resolves to the same indicator object as its canonical target', () => {
+    // TA-Lib reports the series position of an extreme, so these names bind `indexBasis`.
+    const bound = new Set(['MININDEX', 'MAXINDEX', 'MINMAXINDEX']);
     for (const row of ALIAS_TABLE) {
       const target = getIndicator(row.totalfinance)!.indicator;
       for (const name of externalNames(row)) {
         const resolved = resolveIndicator(name);
+        if (bound.has(name)) {
+          expect(resolved?.name, name).toBe(row.totalfinance);
+          expect(resolved?.defaults?.['indexBasis'], name).toBe('position');
+          continue;
+        }
         // Object identity, not name — handles short forms that are themselves registered aliases
         // (e.g. `efi` is a registered canonical that IS `forceIndex`).
         expect(resolved?.indicator, name).toBe(target);
