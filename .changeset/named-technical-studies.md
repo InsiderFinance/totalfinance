@@ -12,7 +12,7 @@ Behaviour changes for existing callers:
 
 - `zigzag` pivots record `confirmedIndex`, the bar that completed the reversal. A bar can no longer set an extreme and confirm a reversal from it, and equal extremes keep the earliest bar.
 - `linearDecay` and `exponentialDecay` decay from their own previous value, as their definitions require; the earlier lines collapsed to the input.
-- TA-Lib `MININDEX`, `MAXINDEX` and `MINMAXINDEX` and TA-Lib `MAMA` resolve with TA-Lib's conventions: positions in the series and close input. The canonical studies keep their defaults and gain `indexBasis` and `source`.
+- TA-Lib `MININDEX`, `MAXINDEX` and `MINMAXINDEX` resolve with TA-Lib's conventions: positions in the series and a 30-bar window. The canonical rolling extreme-index studies keep their bars-ago default and gain `indexBasis`; `mama` gains `source`.
 - `bollingerBandWidth` gains `unit`, `forecastOscillator` gains `forecastOrigin`, `apo` and `ppo` gain `movingAverageType`, and `volumeOscillator` gains `average`. Their defaults are unchanged.
 - `openingMarubozu` is a candlestick pattern with the adaptive long-body rule.
 - SMI, double-smoothed stochastics and Williams Alligator emit a point only once every field exists, like MACD, so their warmups grow by the signal or slowest line. SMI and its signal are bounded to ±100.
