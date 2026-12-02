@@ -133,7 +133,14 @@ describe('discovering vendor names', () => {
       parameterNames: { kSmooth: 'smoothK' },
       evidence: 'definition',
     });
-    expect(ta.describeIndicator('taapi:stochf').vendor?.evidence).toBe('vendorSample');
+    expect(ta.describeIndicator('taapi:stochf').vendor?.evidence).toBe('definition');
+    expect(ta.describeIndicator('taapi:adr').vendor?.evidence).toBe('vendorSample');
+    // Only names a committed test reproduces against published vendor values carry vendorSample.
+    expect(
+      ta.VENDOR_ENDPOINTS.filter((e) => e.kind !== 'withheld' && e.evidence === 'vendorSample')
+        .map((e) => e.endpoint)
+        .sort(),
+    ).toEqual(['adr', 'dss', 'williamsalligator']);
     expect(ta.describeIndicator('MININDEX').vendor).toEqual({
       name: 'MININDEX',
       parameters: { period: 30, indexBasis: 'position' },

@@ -34,7 +34,6 @@ export const EXTERNAL_PARAMETER_BINDINGS: Readonly<
   'taapi:mama': { source: 'close' },
   'taapi:max': { period: 30 },
   'taapi:maxindex': { period: 30, indexBasis: 'position' },
-  'taapi:md': { period: 14 },
   'taapi:midpoint': { period: 14 },
   'taapi:midprice': { period: 14 },
   'taapi:min': { period: 30 },

@@ -64,6 +64,17 @@ describe('first-failure recovery and discovery', () => {
     });
     expect(result.structured['value']).toEqual([{ smi: 50, signal: 50 }]);
   });
+  it('mentions matching chart reports when no indicator matches', () => {
+    const listed = registry().run({
+      id: 'totalfinance.technical_analysis.list',
+      input: { search: 'cumulative volume delta' },
+    });
+    expect(listed.structured['total']).toBe(0);
+    expect(listed.summary).toMatch(/plus \d+ chart reports? \(see `reports`/);
+    expect(listed.structured['reports']).toEqual(
+      expect.arrayContaining([expect.objectContaining({ functionName: 'anchoredVolumeDelta' })]),
+    );
+  });
   it('keeps a vendor binding from search through calculation', () => {
     const r = registry();
     const listed = r.run({

@@ -181,7 +181,7 @@ const REPORTS: readonly ReportRow[] = [
   [
     'resistanceline',
     'clusteredPriceLines',
-    'Read the qualifying upper-body price band.',
+    'Read the qualifying upper-body price band. It is an as-of snapshot: the band grid spans the whole window, so recompute it on each bar in a backtest.',
     ['resistance line', 'horizontal resistance'],
   ],
   [
@@ -223,7 +223,7 @@ const REPORTS: readonly ReportRow[] = [
   [
     'supportline',
     'clusteredPriceLines',
-    'Read the qualifying lower-body price band.',
+    'Read the qualifying lower-body price band. It is an as-of snapshot: the band grid spans the whole window, so recompute it on each bar in a backtest.',
     ['support line', 'horizontal support'],
   ],
   [
@@ -320,31 +320,12 @@ const OUTSIDE_DIRECTORY: readonly ReportRow[] = [
   ],
 ];
 
-/** Endpoints whose published vendor sample was reproduced on the archived BTCUSDT hour. */
-const VENDOR_SAMPLE = new Set([
-  'adr',
-  'avgdev',
-  'cmo',
-  'dm',
-  'dpo',
-  'dss',
-  'fibonacciretracement',
-  'fvg',
-  'heikinashicandles',
-  'lag',
-  'plus_dm',
-  'prevhl',
-  'qstick',
-  'smma',
-  'stddev',
-  'stochf',
-  'tdlines',
-  'trange',
-  'vhf',
-  'wilders',
-  'williamsalligator',
-  'zigzag',
-]);
+/**
+ * Endpoints whose published vendor values a committed test reproduces on the archived closed
+ * BTCUSDT hour (`test/named-studies.test.ts`). TAAPI's other published samples were captured on a
+ * forming candle, so they cannot be reproduced from closed data and stay `definition`.
+ */
+const VENDOR_SAMPLE = new Set(['adr', 'dss', 'williamsalligator']);
 
 const WITHHELD: readonly VendorWithheldEndpoint[] = [
   {
@@ -384,7 +365,9 @@ const PARAMETER_NAMES: Readonly<Record<string, Readonly<Record<string, string>>>
   macd: { fastPeriod: 'fast', slowPeriod: 'slow', signalPeriod: 'signal' },
   mcclellan: { fastPeriod: 'fast', slowPeriod: 'slow' },
   ppo: { fastPeriod: 'fast', slowPeriod: 'slow' },
+  psar: { start: 'step', increment: 'step', maximum: 'max' },
   rvgi: { length: 'period' },
+  sar: { acceleration: 'step', maximum: 'max' },
   smi: { percentageKLength: 'period', percentageDLength: 'smooth', emaLength: 'signal' },
   squeeze: {
     bbLength: 'bollingerBandPeriod',
@@ -415,6 +398,8 @@ const NOTES: Readonly<Record<string, string>> = {
   dm: 'Read +DM and −DM from the dmi result.',
   dmi: 'Resolves to adx, which returns ADX with +DI and −DI.',
   fosc: 'Bound to compare the close with the forecast made for that bar one bar earlier.',
+  md: 'TAAPI lists no default period, so none is bound; pass period explicitly.',
+  psar: 'The SDK uses one acceleration step for the start and the increment. Use psarExt when they differ.',
   mama: 'Bound to close input, as TAAPI and TA-Lib compute it.',
   maxindex: 'Bound to report the zero-based position in the supplied series.',
   minindex: 'Bound to report the zero-based position in the supplied series.',

@@ -7,10 +7,12 @@ import {
   type ChartStudyReport,
 } from './chart-data.js';
 import {
+  barIntervalOf,
   placeSessionBars,
   utcPeriodStart,
   type CalendarAnchor,
   type SessionCalendar,
+  type SessionPlacements,
 } from './session-history.js';
 import type { TimeBar } from './resample.js';
 import {
@@ -186,6 +188,10 @@ export function anchoredVolumeDelta(input: AnchoredVolumeDeltaInput): ChartStudy
     anchor: CalendarAnchor | 'none' | 'usEquities' | 'exchange';
     hours: 'regular' | 'extended' | 'continuous';
     firstAnchorFromStart: boolean;
+    /** Smallest positive spacing between bars, or null for fewer than two bars. */
+    barIntervalMs: number | null;
+    /** True when US equities bars at least 20 hours apart were read as whole sessions. */
+    barsAsSessions: boolean;
   }
 > {
   const name = 'anchoredVolumeDelta';
@@ -200,6 +206,11 @@ export function anchoredVolumeDelta(input: AnchoredVolumeDeltaInput): ChartStudy
   }[];
   let anchorName: CalendarAnchor | 'none' | 'usEquities' | 'exchange';
   let hours: 'regular' | 'extended' | 'continuous' = 'continuous';
+  let placed: Omit<SessionPlacements, 'placements'> = {
+    barIntervalMs: barIntervalOf(bars),
+    barsAsSessions: false,
+    warnings: [],
+  };
   if (typeof anchor === 'object' && anchor !== null) {
     requireOneOf(
       (anchor as { type: string }).type,
@@ -207,7 +218,7 @@ export function anchoredVolumeDelta(input: AnchoredVolumeDeltaInput): ChartStudy
       name,
       'anchor.type',
     );
-    placements = placeSessionBars(name, bars, anchor);
+    ({ placements, ...placed } = placeSessionBars(name, bars, anchor));
     anchorName = anchor.type;
     hours = anchor.hours;
   } else {
@@ -255,10 +266,14 @@ export function anchoredVolumeDelta(input: AnchoredVolumeDeltaInput): ChartStudy
       anchorStartMs: periodStartMs,
     };
   });
-  return chartStudyReport(name, points, {
+  const report = chartStudyReport(name, points, {
     method: input.method,
     anchor: anchorName,
     hours,
     firstAnchorFromStart,
+    barIntervalMs: placed.barIntervalMs,
+    barsAsSessions: placed.barsAsSessions,
   });
+  report.diagnostics.warnings.push(...placed.warnings);
+  return report;
 }

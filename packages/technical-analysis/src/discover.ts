@@ -128,7 +128,7 @@ const SEARCH_INDICATORS_OPTIONS_KEYS = [
 
 /** Result of {@link searchIndicators}. */
 export interface SearchIndicatorsResult {
-  /** Matches before pagination. */
+  /** Indicator matches before pagination. Chart reports are counted separately, in `reports`. */
   total: number;
   offset: number;
   /** The applied page size (`null` = unbounded). */
@@ -475,7 +475,7 @@ export function searchIndicators(options: SearchIndicatorsOptions = {}): SearchI
 
   const total = matched.length;
   const page = limit === undefined ? matched.slice(offset) : matched.slice(offset, offset + limit);
-  const reports = matchReports(queryFull, category);
+  const reports = matchReports(normalizeName(query), category);
   return {
     total,
     offset,
@@ -487,9 +487,15 @@ export function searchIndicators(options: SearchIndicatorsOptions = {}): SearchI
 
 /**
  * Chart reports matching a normalized query by function name (canonical evidence), or by vendor
- * name or keyword (alias evidence). Exact or substring only, ranked like indicator matches.
+ * name or keyword (alias evidence). Exact or substring matches rank first, ranked like indicator
+ * matches. A query of two or more words also matches a report whose keywords, function name and
+ * vendor name together contain every word, so "cumulative volume delta" finds `anchoredVolumeDelta`.
  */
-function matchReports(queryFull: string, category: IndicatorCategory | undefined): ReportMatch[] {
+function matchReports(
+  query: NormalizedName,
+  category: IndicatorCategory | undefined,
+): ReportMatch[] {
+  const queryFull = query.full;
   if (queryFull.length === 0) return [];
   const found: ReportMatch[] = [];
   for (const endpoint of VENDOR_ENDPOINTS) {
@@ -524,6 +530,15 @@ function matchReports(queryFull: string, category: IndicatorCategory | undefined
           (CLASS_RANK[evidence.kind] === CLASS_RANK[best.kind] && evidence.score > best.score))
       )
         best = evidence;
+    }
+    if (best === undefined && query.tokens.length >= 2) {
+      const vocabulary = new Set(candidates.flatMap(({ raw }) => normalizeName(raw).tokens));
+      if (query.tokens.every((token) => vocabulary.has(token)))
+        best = {
+          kind: 'alias-substring',
+          score: 0.25,
+          matchedOn: { source: 'alias', value: query.tokens.join(' ') },
+        };
     }
     if (best !== undefined) found.push({ ...endpoint, match: best });
   }

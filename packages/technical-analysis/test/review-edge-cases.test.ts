@@ -131,3 +131,49 @@ describe('pivots accept any SDK candle shape', () => {
     expect(() => ta.pivots({ ...candle, hihg: 1 } as never)).toThrow(/hihg/);
   });
 });
+
+describe('plain-word search for chart reports', () => {
+  it('finds a report when every query word appears in its vocabulary', () => {
+    const reportsFor = (query: string) =>
+      (ta.searchIndicators({ query }).reports ?? []).map((r) => r.functionName);
+    expect(reportsFor('cumulative volume delta')).toContain('anchoredVolumeDelta');
+    expect(reportsFor('previous day high')).toContain('sessionRangeHistory');
+    expect(reportsFor('taker buy volume')).toContain('candleVolumeSplit');
+    expect(reportsFor('zigzag')).toContain('zigzagStructure');
+    expect(reportsFor('purple volume delta')).not.toContain('anchoredVolumeDelta');
+  });
+  it('counts indicators only in total, with reports listed beside them', () => {
+    const result = ta.searchIndicators({ query: 'double top' });
+    expect(result.total).toBe(0);
+    expect(result.reports?.map((r) => r.functionName)).toContain('chartPatterns');
+  });
+});
+
+describe('zigzagStructure names itself when deviation is missing', () => {
+  it('shows the object call', () => {
+    const bars = [100, 110].map((price, i) => ({
+      timestampMs: i * 60_000,
+      open: price,
+      high: price,
+      low: price,
+      close: price,
+    }));
+    expect(() => ta.zigzagStructure({ bars } as never)).toThrow(
+      /zigzagStructure: deviation must be a positive percentage, e\.g\. zigzagStructure\(\{ bars, deviation: 5 \}\)/,
+    );
+    expect(() => ta.zigzagStructure({ bars, deviation: -1 })).toThrow(/zigzagStructure/);
+  });
+});
+
+describe('catalog parameter names', () => {
+  it('maps the SAR vendor parameters and leaves md unbound', () => {
+    const sar = ta.resolveVendorEndpoint('taapi:sar');
+    expect(sar).toMatchObject({ parameterNames: { acceleration: 'step', maximum: 'max' } });
+    expect(ta.resolveVendorEndpoint('taapi:psar')).toMatchObject({
+      parameterNames: { start: 'step', increment: 'step', maximum: 'max' },
+    });
+    const md = ta.resolveVendorEndpoint('taapi:md');
+    expect(md).toMatchObject({ parameters: {} });
+    expect(ta.describeIndicator('taapi:md').defaults).toMatchObject({ period: 20 });
+  });
+});

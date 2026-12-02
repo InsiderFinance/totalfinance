@@ -663,12 +663,19 @@ const taList = defineOperation({
       res.indicators.length < res.total
         ? ` (showing ${res.indicators.length} of ${res.total})`
         : '';
+    const reportCount = res.reports?.length ?? 0;
+    // `total` counts indicators. A report-only match must not read as "nothing found".
+    const reportNote =
+      reportCount > 0
+        ? `, plus ${reportCount} chart report${reportCount === 1 ? '' : 's'} (see \`reports\`; call them through the SDK)`
+        : '';
     return {
       summary: `${res.total} indicator${res.total === 1 ? '' : 's'}${
         filters ? ` ${filters}` : ''
-      }${paged}`,
+      }${paged}${reportNote}`,
       structured: {
-        // `count` is the rows returned; `total` the full match count (equal when unpaged).
+        // `count` is the rows returned; `total` the full indicator match count (equal when
+        // unpaged). Matching chart reports are listed separately under `reports`.
         count: res.indicators.length,
         total: res.total,
         offset: res.offset,

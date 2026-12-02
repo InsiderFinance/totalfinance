@@ -1,4 +1,10 @@
-import { ensureKnownKeys, requireArgumentArray, requireArgumentObject } from '@totalfinance/core';
+import {
+  ensureKnownKeys,
+  ErrorCode,
+  InputError,
+  requireArgumentArray,
+  requireArgumentObject,
+} from '@totalfinance/core';
 import {
   chartStudyReport,
   instant,
@@ -412,7 +418,21 @@ export function zigzagStructure(input: {
 }): ChartStudyReport<ZigZagStructurePivot[], { deviation: number }> {
   const name = 'zigzagStructure';
   validateChartInput(name, input, ['deviation']);
-  const report = zigzag(input.bars, { deviation: input.deviation });
+  const { deviation } = input;
+  if (typeof deviation !== 'number' || !Number.isFinite(deviation) || deviation <= 0)
+    throw new InputError(
+      `${name}: deviation must be a positive percentage, e.g. zigzagStructure({ bars, deviation: 5 }). Received ${deviation === undefined ? 'nothing' : deviation === null ? 'null' : String(deviation)}.`,
+      {
+        code:
+          deviation === undefined
+            ? ErrorCode.InputMissingField
+            : typeof deviation !== 'number'
+              ? ErrorCode.InputWrongType
+              : ErrorCode.InputOutOfRange,
+        context: { function: name, field: 'deviation' },
+      },
+    );
+  const report = zigzag(input.bars, { deviation });
   let high: number | undefined, low: number | undefined;
   const value = report.pivots.map((p, i): ZigZagStructurePivot => {
     const previous = p.kind === 'high' ? high : low;
@@ -437,7 +457,7 @@ export function zigzagStructure(input: {
     };
   });
   return {
-    ...chartStudyReport(name, value, { deviation: input.deviation }),
+    ...chartStudyReport(name, value, { deviation }),
     diagnostics: report.diagnostics,
   };
 }
@@ -472,7 +492,12 @@ export function priorSwingLevels(input: {
   }
   return chartStudyReport(name, { high: last('high'), low: last('low') }, window);
 }
-/** Find the most frequently retested lower and upper candle-body bands, with 10–100 bars between touches. */
+/**
+ * Find the most frequently retested lower and upper candle-body bands, with 10–100 bars between
+ * touches. This is an as-of snapshot: the band grid starts at the window's lowest body edge and
+ * spans its whole range, so a later bar can create, move or remove a line. Recompute it on each bar
+ * for point-in-time backtests.
+ */
 export function clusteredPriceLines(input: {
   /** Closed candles in chronological order. */
   bars: readonly TimeBar[];
