@@ -83,7 +83,20 @@ const leanBudgets = {
 // Review repair: the installed root namespace is 105817 B gzip on canonical Node 22.23.2.
 // Single-symbol/time and optional-metadata validation add 231 B; only this coarse ceiling moves
 // from 103.25 to 103.5 KiB. Leaf RSI and every unrelated-domain exclusion remain unchanged.
-const coarseBudgets = { normal: 42, rsi: 103.5, facade: 97.75 } as const;
+// The named studies and chart reports also ship in esbuild's coarse root TA namespace.
+// Node 22.23.2 measured 120,525 B gzip from the installed namespace and 8,950 B
+// from its feature import. Only the coarse namespace uses this 117.875 KiB ceiling.
+// PR #44 review fixes (2026-12-02): esbuild's coarse root TA namespace also retains the TAAPI
+// catalog in code, vendor parameter bindings, session-anchored delta and leaf-declared error
+// names. Node 22.23.2 measured 127,181 B gzip, then about 127,900 B (124.9 KiB) once pivots
+// validated every SDK candle field and search returned bound vendor names, then 125.9 KiB once
+// session placement read daily bars as sessions and plain-word search found reports, then
+// 126.5 KiB with a declared bar interval, close-straddle checks and seconds warnings, then
+// 126.8 KiB with session-cutoff checks and declared midpoints, then 127.0 KiB with multi-day
+// candles and session-aligned declarations, then 127.4 KiB with absolute session windows;
+// 117.875 → 127.75 KiB leaves at least 300 B. The lean RSI feature import and every
+// unrelated-domain exclusion are unchanged.
+const coarseBudgets = { normal: 42, rsi: 127.75, facade: 97.75 } as const;
 
 function calculation(
   canary: Exclude<ConsumerCanary, 'unused' | 'dynamic'>,

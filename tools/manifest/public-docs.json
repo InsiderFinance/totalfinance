@@ -1,19 +1,19 @@
 {
   "version": 1,
   "summary": {
-    "surfaces": 276,
+    "surfaces": 281,
     "byClass": {
-      "current-runnable": 95,
-      "future-target": 88,
+      "current-runnable": 97,
+      "future-target": 91,
       "generated": 82,
       "formula-notation": 1,
       "historical": 8,
       "migration-evidence": 2
     },
-    "executableFences": 4708,
-    "checkedUnderTruthfulness": 177,
-    "checkedUnderVocabulary": 88,
-    "shippedNamesWatched": 10110,
+    "executableFences": 4807,
+    "checkedUnderTruthfulness": 179,
+    "checkedUnderVocabulary": 91,
+    "shippedNamesWatched": 10322,
     "documentedExceptions": 9,
     "findings": 0
   },
@@ -271,11 +271,25 @@
       "codeFences": 3
     },
     {
+      "path": "docs/guides/ta-patterns-and-studies.md",
+      "class": "current-runnable",
+      "owner": "human",
+      "rule": "truthfulness",
+      "codeFences": 2
+    },
+    {
       "path": "docs/guides/ta-snapshots.md",
       "class": "current-runnable",
       "owner": "human",
       "rule": "truthfulness",
       "codeFences": 6
+    },
+    {
+      "path": "docs/guides/ta-supplied-data.md",
+      "class": "current-runnable",
+      "owner": "human",
+      "rule": "truthfulness",
+      "codeFences": 1
     },
     {
       "path": "docs/guides/ta-warmup.md",
@@ -338,7 +352,7 @@
       "class": "generated",
       "owner": "tools/llms-docs.ts",
       "rule": "truthfulness",
-      "codeFences": 4405
+      "codeFences": 4501
     },
     {
       "path": "docs/llms.txt",
@@ -769,6 +783,13 @@
     },
     {
       "path": "docs/reviews/sector-performance-readiness.md",
+      "class": "future-target",
+      "owner": "human",
+      "rule": "vocabulary",
+      "codeFences": 0
+    },
+    {
+      "path": "docs/reviews/taapi-library-gaps-2026-12-01.md",
       "class": "future-target",
       "owner": "human",
       "rule": "vocabulary",
@@ -1496,11 +1517,25 @@
       "codeFences": 1
     },
     {
+      "path": "docs/specs/ta-supplied-data-coverage.md",
+      "class": "future-target",
+      "owner": "human",
+      "rule": "vocabulary",
+      "codeFences": 0
+    },
+    {
       "path": "docs/specs/tail-risk-index.md",
       "class": "current-runnable",
       "owner": "human",
       "rule": "truthfulness",
       "codeFences": 1
+    },
+    {
+      "path": "docs/specs/technical-analysis-patterns-and-studies.md",
+      "class": "future-target",
+      "owner": "human",
+      "rule": "vocabulary",
+      "codeFences": 0
     },
     {
       "path": "docs/specs/touch-greeks.md",

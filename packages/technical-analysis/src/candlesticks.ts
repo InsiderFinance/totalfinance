@@ -17,6 +17,7 @@ import { withBuiltinMetadata } from './indicator-metadata.js';
 import { requireArgumentArray } from '@totalfinance/core';
 import {
   type BarInput,
+  type Indicator,
   type IndicatorStream,
   type TechnicalAnalysisSnapshot,
   makeIndicator,
@@ -32,17 +33,8 @@ const RANGE_AVG10 = 10;
 const RANGE_AVG5 = 5;
 const SHADOW_AVG = 10;
 
-function bodyOf(bar: BarInput): number {
-  return Math.abs(bar.close - (bar.open ?? bar.close));
-}
 function rangeOf(bar: BarInput): number {
   return bar.high - bar.low;
-}
-function upperOf(bar: BarInput): number {
-  return bar.high - Math.max(bar.open ?? bar.close, bar.close);
-}
-function lowerOf(bar: BarInput): number {
-  return Math.min(bar.open ?? bar.close, bar.close) - bar.low;
 }
 
 /**
@@ -51,36 +43,66 @@ function lowerOf(bar: BarInput): number {
  * 1 = previous, …); the pattern spans offsets `0 … len − 1`.
  */
 export class CandleView {
-  readonly bodyAverage: number;
   readonly rangeAverage10: number;
   readonly rangeAverage5: number;
-  readonly shadowAverage: number;
   private readonly history: BarInput[];
   private readonly length: number;
+  private bodyMean: number | undefined;
+  private shadowMean: number | undefined;
+  private missedOpen = false;
   constructor(parameters: { history: BarInput[]; length: number }) {
     requireStreamParameters('CandleView.constructor#0', 'CandleView', parameters);
     const { history, length } = parameters;
     this.history = history;
     this.length = length;
-
-    const n = history.length;
-    // averages over the bars *before* the oldest pattern bar (offset `len` … back)
-    const meanBack = (count: number, f: (bar: BarInput) => number): number => {
-      let sum = 0;
-      for (let k = 0; k < count; k++) sum += f(history[n - 1 - (length + k)]!);
-      return sum / count;
-    };
-    this.bodyAverage = meanBack(BODY_AVG, bodyOf);
-    this.rangeAverage10 = meanBack(RANGE_AVG10, rangeOf);
-    this.rangeAverage5 = meanBack(RANGE_AVG5, rangeOf);
-    this.shadowAverage = meanBack(SHADOW_AVG, (b) => upperOf(b) + lowerOf(b));
+    this.rangeAverage10 = this.meanBack(RANGE_AVG10, rangeOf);
+    this.rangeAverage5 = this.meanBack(RANGE_AVG5, rangeOf);
+  }
+  /** Mean of `f` over the `count` bars before the oldest pattern bar (offset `length` … back). */
+  private meanBack(count: number, f: (bar: BarInput) => number): number {
+    const n = this.history.length;
+    let sum = 0;
+    for (let k = 0; k < count; k++) sum += f(this.history[n - 1 - (this.length + k)]!);
+    return sum / count;
+  }
+  /** A bar's open, or its close when it has none. Reading a missing open marks the result unknown. */
+  private openOf(bar: BarInput): number {
+    if (typeof bar.open === 'number') return bar.open;
+    this.missedOpen = true;
+    return bar.close;
+  }
+  private bodyOf(bar: BarInput): number {
+    return Math.abs(bar.close - this.openOf(bar));
+  }
+  private upperOf(bar: BarInput): number {
+    return bar.high - Math.max(this.openOf(bar), bar.close);
+  }
+  private lowerOf(bar: BarInput): number {
+    return Math.min(this.openOf(bar), bar.close) - bar.low;
+  }
+  /** Mean real body of the 10 bars before the pattern (TA-Lib BodyLong/BodyShort reference). */
+  get bodyAverage(): number {
+    return (this.bodyMean ??= this.meanBack(BODY_AVG, (b) => this.bodyOf(b)));
+  }
+  /** Mean total shadow of the 10 bars before the pattern (TA-Lib ShadowShort reference). */
+  get shadowAverage(): number {
+    return (this.shadowMean ??= this.meanBack(
+      SHADOW_AVG,
+      (b) => this.upperOf(b) + this.lowerOf(b),
+    ));
+  }
+  /**
+   * True once the pattern has read an open that a bar did not supply: the current bodies or the
+   * body and shadow averages. Such a pattern reports no signal. Range-only rules never set it.
+   */
+  get readMissingOpen(): boolean {
+    return this.missedOpen;
   }
   private at(index: number): BarInput {
     return this.history[this.history.length - 1 - index]!;
   }
   open(index: number): number {
-    const b = this.at(index);
-    return b.open ?? b.close;
+    return this.openOf(this.at(index));
   }
   high(index: number): number {
     return this.at(index).high;
@@ -92,16 +114,16 @@ export class CandleView {
     return this.at(index).close;
   }
   body(index: number): number {
-    return bodyOf(this.at(index));
+    return this.bodyOf(this.at(index));
   }
   signedBody(index: number): number {
     return this.close(index) - this.open(index);
   }
   upper(index: number): number {
-    return upperOf(this.at(index));
+    return this.upperOf(this.at(index));
   }
   lower(index: number): number {
-    return lowerOf(this.at(index));
+    return this.lowerOf(this.at(index));
   }
   range(index: number): number {
     return rangeOf(this.at(index));
@@ -252,6 +274,17 @@ const P: Record<string, PatternDef> = {
       if (!v.longBody(0)) return 0;
       if (v.white(0) && v.veryShortLower(0)) return 100;
       if (v.black(0) && v.veryShortUpper(0)) return -100;
+      return 0;
+    },
+  },
+  // The strict form of beltHold: the same long-body rule, but the candle opens exactly at its
+  // extreme. A small body under a long upper shadow is an inverted hammer, not a marubozu.
+  openingMarubozu: {
+    length: 1,
+    detect: (v) => {
+      if (!v.longBody(0)) return 0;
+      if (v.white(0) && v.lower(0) === 0) return 100;
+      if (v.black(0) && v.upper(0) === 0) return -100;
       return 0;
     },
   },
@@ -960,7 +993,11 @@ class CandleStream implements IndicatorStream<BarInput, number> {
       this.value = null;
       return null;
     }
-    this.value = this.detect(new CandleView({ history: this.hist, length: this.length }));
+    // A missing open has no body. Counting it as zero would shrink the long-body baseline and turn
+    // a short candle into a signal, so a pattern that read any missing open reports no signal.
+    const view = new CandleView({ history: this.hist, length: this.length });
+    const signal = this.detect(view);
+    this.value = view.readMissingOpen ? 0 : signal;
     return this.value;
   }
   toJSON(): TechnicalAnalysisSnapshot {
@@ -998,6 +1035,18 @@ export const candlesticks = Object.fromEntries(
 
 /** Names of every catalogued candlestick pattern. */
 export const candlestickNames = Object.keys(P);
+
+/**
+ * Opening marubozu: a long body (TA-Lib's adaptive BodyLong rule, as in `beltHold`) that opens
+ * exactly at its low (bullish, +100) or high (bearish, −100). Like every catalog pattern, it reads
+ * as no pattern when it needs an open that a bar did not supply, including the bars behind its
+ * long-body average.
+ */
+export const openingMarubozu = candlesticks['openingMarubozu']! as Indicator<
+  Empty,
+  BarInput & { open: number },
+  number
+>;
 
 export interface CandleMatch {
   pattern: string;

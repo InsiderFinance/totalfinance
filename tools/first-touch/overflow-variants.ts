@@ -23,6 +23,12 @@ function derived(key: string, overrides: Record<string, unknown>): FixtureThunk 
 }
 
 export const VARIANT_FIXTURES: Record<string, FixtureThunk> = {
+  'technical-analysis.momentumLevelSegments#thresholds': () => [
+    { bars: [], method: 'thresholds', cmoPeriod: 3, rsiPeriod: 9 },
+  ],
+  'technical-analysis.priceAction.momentumLevelSegments#thresholds': () => [
+    { bars: [], method: 'thresholds', cmoPeriod: 3, rsiPeriod: 9 },
+  ],
   // Stage 4.5: FittedModelHoldoutSelection — { indices } | { everyNth, offset } | { lastCount }; the
   // time-series arm is a prefix split through the direct forecaster (HAR-RV).
   'volatility.fittedModelHoldout#lastCount': () => [

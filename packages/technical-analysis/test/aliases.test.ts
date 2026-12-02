@@ -54,10 +54,17 @@ describe('alias table integrity', () => {
     }
   });
   it('every external name resolves to the same indicator object as its canonical target', () => {
+    // TA-Lib reports the series position of an extreme, so these names bind `indexBasis`.
+    const bound = new Set(['MININDEX', 'MAXINDEX', 'MINMAXINDEX']);
     for (const row of ALIAS_TABLE) {
       const target = getIndicator(row.totalfinance)!.indicator;
       for (const name of externalNames(row)) {
         const resolved = resolveIndicator(name);
+        if (bound.has(name)) {
+          expect(resolved?.name, name).toBe(row.totalfinance);
+          expect(resolved?.defaults?.['indexBasis'], name).toBe('position');
+          continue;
+        }
         // Object identity, not name — handles short forms that are themselves registered aliases
         // (e.g. `efi` is a registered canonical that IS `forceIndex`).
         expect(resolved?.indicator, name).toBe(target);
@@ -77,10 +84,13 @@ describe('alias table integrity', () => {
 });
 
 describe('compatibility matrix', () => {
-  it('renders a grouped Markdown matrix with the canonical/TA-Lib/pandas/TradingView columns', () => {
+  it('renders a five-column Markdown matrix with qualified TAAPI aliases', () => {
     const md = compatibilityMatrixMarkdown();
     expect(md).toContain('# TotalFinance indicator compatibility matrix');
-    expect(md).toContain('| TotalFinance | TA-Lib | pandas-ta | TradingView |');
+    expect(md).toContain(
+      '| TotalFinance | TA-Lib | pandas-ta | TradingView | TAAPI (qualified) |\n| --- | --- | --- | --- | --- |',
+    );
+    expect(md).toContain('`taapi:smi`');
     expect(md).toContain('`williamsR`');
     expect(md).toContain('`WILLR`');
     expect(md).toContain('Williams %R');

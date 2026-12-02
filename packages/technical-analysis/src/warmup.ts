@@ -9,14 +9,15 @@
  *
  * **Lookahead is zero for every indicator.** Batch output is DERIVED from a left-to-right stream
  * (`collect`), so no output can depend on a future bar — causality is structural, not a per-indicator
- * property. **Displacement is zero too:** TotalFinance returns each value aligned to the bar it is
- * computed on. (Charting platforms plot some indicators displaced — Ichimoku's leading spans 26 bars
- * ahead, the classic DPO shifted back — but TotalFinance never plot-shifts; align downstream if needed.)
+ * property. Values are aligned to the observation that emits them. Williams Alligator delays each
+ * line by the caller's plotting offset, so its plotted value uses an earlier median-price average.
  */
 
 import { ErrorCode, InputError } from '@totalfinance/core';
+import * as builtinMetadata from './builtin-metadata.js';
 import type { BarInput, Indicator } from './framework.js';
 import { resolveIndicator } from './aliases.js';
+import { parameterBindingOf } from './vendor-bindings.js';
 import {
   listIndicators,
   type IndicatorCategory,
@@ -37,6 +38,7 @@ const CANONICAL: Readonly<Record<string, unknown>> = {
   anchor: 'high',
   annualization: 252,
   atrPeriod: 14,
+  average: 'ema',
   bars: 10,
   base: 26,
   bollingerBandPeriod: 20,
@@ -51,10 +53,12 @@ const CANONICAL: Readonly<Record<string, unknown>> = {
   displacement: 26,
   drift: 1,
   factor: 4.236,
+  forecastOrigin: 'currentBar',
   fast: 12,
   fastLimit: 0.5,
   fastMovingAverageType: 'ema',
   gamma: 0.5,
+  indexBasis: 'barsAgo',
   narrowKeltnerChannelMultiplier: 1,
   kPeriod: 14,
   keltnerChannelMultiplier: 1.5,
@@ -107,6 +111,7 @@ const CANONICAL: Readonly<Record<string, unknown>> = {
   smaPeriods: [10, 10, 10, 15],
   smooth: 5,
   smoothK: 1,
+  source: 'median',
   spanB: 52,
   startValue: 0,
   standardDeviation: 2,
@@ -120,6 +125,7 @@ const CANONICAL: Readonly<Record<string, unknown>> = {
   swing: { left: 5, right: 5 },
   talib: false,
   tolerance: 0.001,
+  unit: 'fraction',
   upper: 0.95,
   volumeCutoff: 2.5,
   volumeFactor: 0.7,
@@ -132,6 +138,16 @@ const OVERRIDES: Readonly<Record<string, Record<string, unknown>>> = {
   // `anchor` is a 0-based bar index here, not the 'high'/'low' mode used by rollingAnchoredVwap.
   anchoredVwap: { anchor: 0 },
   ebsw: { period: 40 },
+  regressionStandardError: builtinMetadata.regressionStandardErrorMetadata.defaults,
+  priceDeviationFromMean: builtinMetadata.priceDeviationFromMeanMetadata.defaults,
+  priceDirectionBalance: builtinMetadata.priceDirectionBalanceMetadata.defaults,
+  stochasticMomentumIndex: builtinMetadata.stochasticMomentumIndexMetadata.defaults,
+  doubleSmoothedStochastics: builtinMetadata.doubleSmoothedStochasticsMetadata.defaults,
+  intradayMomentumIndex: builtinMetadata.intradayMomentumIndexMetadata.defaults,
+  acceleratorOscillator: builtinMetadata.acceleratorOscillatorMetadata.defaults,
+  averageDailyRange: builtinMetadata.averageDailyRangeMetadata.defaults,
+  williamsAlligator: builtinMetadata.williamsAlligatorMetadata.defaults,
+  mcClellanOscillator: builtinMetadata.mcClellanOscillatorMetadata.defaults,
 };
 
 export interface WarmupMetadata {
@@ -212,7 +228,8 @@ function measureWarmup(
   e: RegisteredIndicator,
   probes: { series: number[]; bars: BarInput[]; pair: Pair[] },
 ): WarmupMetadata {
-  const parameters = buildParams(e.name, e.parameters);
+  // An external name's bound parameters (`taapi:stoch` → slow smoothing) replace the canonical probe values.
+  const parameters = { ...buildParams(e.name, e.parameters), ...parameterBindingOf(e) };
   const input =
     e.inputs === 'series' ? probes.series : e.inputs === 'bars' ? probes.bars : probes.pair;
   const ind = e.indicator as Indicator<Record<string, unknown>, unknown, unknown>;
@@ -294,9 +311,9 @@ export function warmupMarkdown(): string {
     '**Lookahead: none.** Batch output is derived from a left-to-right stream, so no value depends ' +
       'on a future bar — causality is structural across the whole catalog.',
     '',
-    '**Displacement: none.** Each value is aligned to the bar it is computed on. Charting platforms ' +
-      "plot some indicators shifted (Ichimoku's leading spans 26 bars ahead, the classic DPO shifted " +
-      'back); TotalFinance never plot-shifts — apply any display offset downstream.',
+    '**Plot alignment.** Williams Alligator returns the delayed jaw, teeth and lips at their plotted bars. ' +
+      'Set all three offsets to zero for the current averages. Ichimoku leading spans and classic DPO ' +
+      'use observation-time alignment, with any display offset applied downstream.',
     '',
   );
   const byCat = new Map<IndicatorCategory, WarmupMetadata[]>();

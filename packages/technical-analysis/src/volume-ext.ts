@@ -18,9 +18,9 @@ import {
   readSnapshot,
 } from './framework.js';
 import { ObvStream } from './bars.js';
-import { EmaStream } from './moving-averages.js';
+import { EmaStream, SmaStream } from './moving-averages.js';
 import { easeOfMovement, forceIndex, klinger } from './volume-core.js';
-import { requireBooleanWhenPresent, requirePeriod } from './validate.js';
+import { requireBooleanWhenPresent, requireOneOf, requirePeriod } from './validate.js';
 
 const nan = (): number => NaN;
 
@@ -268,25 +268,41 @@ export const priceVolumeRank = withBuiltinMetadata(
 
 // ───────────────────────── Volume Oscillator ─────────────────────────
 
+/** How the Volume Oscillator averages volume: `'ema'` (TradingView) or `'sma'` (Tulip, TAAPI). */
+export type VolumeAverage = 'ema' | 'sma';
+
 export interface VolumeOscillatorParameters {
-  /** Fast EMA length on volume. Default 5. */
+  /** Fast average length on volume. Default 5. */
   fast?: number;
-  /** Slow EMA length on volume. Default 10. */
+  /** Slow average length on volume. Default 10. */
   slow?: number;
+  /** Default `'ema'`. */
+  average?: VolumeAverage;
 }
 
+const VOLUME_AVERAGES = ['ema', 'sma'] as const;
+type VolumeAverageStream = EmaStream | SmaStream;
+const averageStream = (average: VolumeAverage, period: number): VolumeAverageStream =>
+  average === 'sma' ? new SmaStream(period) : new EmaStream(period);
+const restoreAverage = (average: VolumeAverage, snapshot: TechnicalAnalysisSnapshot) =>
+  average === 'sma' ? SmaStream.fromJSON(snapshot) : EmaStream.fromJSON(snapshot);
+
 class VolumeOscillatorStream implements IndicatorStream<BarInput, number> {
-  private fastEma: EmaStream;
-  private slowEma: EmaStream;
+  private fast: VolumeAverageStream;
+  private slow: VolumeAverageStream;
   value: number | null = null;
-  constructor(fast: number, slow: number) {
-    this.fastEma = new EmaStream(fast);
-    this.slowEma = new EmaStream(slow);
+  constructor(
+    fast: number,
+    slow: number,
+    private readonly average: VolumeAverage = 'ema',
+  ) {
+    this.fast = averageStream(average, fast);
+    this.slow = averageStream(average, slow);
   }
   next(bar: BarInput): number | null {
     const v = bar.volume ?? 0;
-    const fast = this.fastEma.next(v);
-    const slow = this.slowEma.next(v); // both independent EMAs of volume
+    const fast = this.fast.next(v);
+    const slow = this.slow.next(v); // both independent averages of volume
     if (fast === null || slow === null) {
       this.value = null;
       return null;
@@ -296,28 +312,33 @@ class VolumeOscillatorStream implements IndicatorStream<BarInput, number> {
   }
   toJSON(): TechnicalAnalysisSnapshot {
     return snapshotOf('volumeOscillator', {
-      fastEma: this.fastEma.toJSON(),
-      slowEma: this.slowEma.toJSON(),
+      average: this.average,
+      fastAverage: this.fast.toJSON(),
+      slowAverage: this.slow.toJSON(),
       value: this.value,
     });
   }
   static fromJSON(snapshot: TechnicalAnalysisSnapshot): VolumeOscillatorStream {
     const state = readSnapshot(snapshot, 'volumeOscillator');
-    const x = new VolumeOscillatorStream(1, 1);
-    x.fastEma = EmaStream.fromJSON(state.child('fastEma'));
-    x.slowEma = EmaStream.fromJSON(state.child('slowEma'));
+    // Snapshots written before `average` existed hold two EMA children under their old names.
+    const legacy = !state.has('average');
+    const average = legacy ? 'ema' : state.literal<VolumeAverage>('average', VOLUME_AVERAGES);
+    const x = new VolumeOscillatorStream(1, 1, average);
+    x.fast = restoreAverage(average, legacy ? state.child('fastEma') : state.child('fastAverage'));
+    x.slow = restoreAverage(average, legacy ? state.child('slowEma') : state.child('slowAverage'));
     x.value = state.cached<number>('value');
     return x;
   }
 }
 
-/** Volume Oscillator — 100·(EMA_fast(volume) − EMA_slow(volume)) / EMA_slow(volume). */
+/** Volume Oscillator — 100·(fast average − slow average) / slow average of volume; EMA by default. */
 export const volumeOscillator = withBuiltinMetadata(
   makeIndicator<VolumeOscillatorParameters, BarInput, number>(
     (p) =>
       new VolumeOscillatorStream(
         requirePeriod(p.fast ?? 5, 'volumeOscillator', 'fast'),
         requirePeriod(p.slow ?? 10, 'volumeOscillator', 'slow'),
+        requireOneOf(p.average ?? 'ema', VOLUME_AVERAGES, 'volumeOscillator', 'average'),
       ),
     VolumeOscillatorStream.fromJSON,
     nan,

@@ -4439,7 +4439,7 @@
         "operationId": "run.totalfinance.technical_analysis.describe",
         "security": [],
         "summary": "Describe one technical indicator",
-        "description": "Return the full card for a single indicator (alias-aware): category, input kind, parameters, defaults, which parameters are required, its warmup (leading bars before the first real value), and its cross-library aliases. The token-lean way to learn one indicator without listing all ~335. Discover names with `totalfinance.technical_analysis.list`; compute with `totalfinance.technical_analysis.calculate`.",
+        "description": "Return the full card for a single indicator (alias-aware): category, input kind, parameters, defaults, which parameters are required, its warmup (leading bars before the first real value), and its cross-library aliases. The token-lean way to learn one indicator without listing the entire catalog. Discover names with `totalfinance.technical_analysis.list`; compute with `totalfinance.technical_analysis.calculate`.",
         "requestBody": {
           "required": true,
           "content": {
@@ -4565,7 +4565,7 @@
         "operationId": "run.totalfinance.technical_analysis.list",
         "security": [],
         "summary": "List technical indicators",
-        "description": "Discover the technical indicators available to `totalfinance.technical_analysis.calculate`. Returns each indicator’s name, category, input kind (series | bars | pair), parameters, defaults, and which parameters are required. Narrow the ~335-indicator catalog with `search` (matches a name or a TA-Lib/pandas/TradingView alias) and/or `category`, and page it with `limit` (default 50) / `offset` (`total` is the full match count). For one indicator’s full card (including its warmup), use `totalfinance.technical_analysis.describe`. To browse momentum, use { category: \"momentum\" }, rather than searching the name momentum. Then pass a name to `totalfinance.technical_analysis.calculate`.",
+        "description": "Discover the technical indicators available to `totalfinance.technical_analysis.calculate`. Returns each indicator’s name, category, input kind (series | bars | pair), parameters, defaults, and which parameters are required. Narrow the indicator catalog with `search` (matches a name or a TA-Lib, pandas, TradingView, or qualified TAAPI alias) and/or `category`, and page it with `limit` (default 50) / `offset` (`total` is the full match count). For one indicator’s full card (including its warmup), use `totalfinance.technical_analysis.describe`. To browse momentum, use { category: \"momentum\" }, rather than searching the name momentum. Then pass a name to `totalfinance.technical_analysis.calculate`.",
         "requestBody": {
           "required": true,
           "content": {
@@ -32521,6 +32521,12 @@
               "vwapBands",
               "sessionVwap",
               "rollingAnchoredVwap",
+              "priceDirectionBalance",
+              "mcClellanOscillator",
+              "acceleratorOscillator",
+              "intradayMomentumIndex",
+              "doubleSmoothedStochastics",
+              "stochasticMomentumIndex",
               "rsi",
               "macd",
               "roc",
@@ -32575,6 +32581,7 @@
               "projectionOscillator",
               "tdSequential",
               "smcSweep",
+              "williamsAlligator",
               "adx",
               "dmi",
               "plusDI",
@@ -32613,6 +32620,7 @@
               "verticalHorizontalFilter",
               "trendSignals",
               "crossSignals",
+              "averageDailyRange",
               "atr",
               "natr",
               "keltner",
@@ -32693,6 +32701,8 @@
               "rescale",
               "rollingMedian",
               "mad",
+              "regressionStandardError",
+              "priceDeviationFromMean",
               "standardError",
               "rollingRank",
               "percentRank",
@@ -32715,6 +32725,11 @@
               "acos",
               "asin",
               "atan",
+              "abs",
+              "round",
+              "trunc",
+              "degreesToRadians",
+              "radiansToDegrees",
               "ceil",
               "cos",
               "cosh",
@@ -32755,6 +32770,7 @@
               "marubozu",
               "closingMarubozu",
               "beltHold",
+              "openingMarubozu",
               "spinningTop",
               "highWave",
               "longLine",
@@ -32806,7 +32822,53 @@
               "breakaway",
               "hikkake",
               "hikkakeMod",
-              "inside"
+              "inside",
+              "taapi:bbw",
+              "taapi:sma",
+              "taapi:ema",
+              "taapi:wma",
+              "taapi:smma",
+              "taapi:dema",
+              "taapi:tema",
+              "taapi:trima",
+              "taapi:t3",
+              "taapi:kama",
+              "taapi:mama",
+              "taapi:ma",
+              "taapi:midpoint",
+              "taapi:midprice",
+              "taapi:apo",
+              "taapi:ppo",
+              "taapi:stochrsi",
+              "taapi:stoch",
+              "taapi:stochf",
+              "taapi:fosc",
+              "taapi:rvgi",
+              "taapi:supertrend",
+              "taapi:linearreg",
+              "taapi:linearreg_slope",
+              "taapi:linearreg_intercept",
+              "taapi:linearreg_angle",
+              "taapi:tsf",
+              "taapi:stddev",
+              "taapi:var",
+              "taapi:eom",
+              "efi",
+              "kvo",
+              "taapi:vosc",
+              "taapi:beta",
+              "taapi:correl",
+              "taapi:min",
+              "taapi:max",
+              "taapi:sum",
+              "taapi:minindex",
+              "MININDEX",
+              "taapi:maxindex",
+              "MAXINDEX",
+              "taapi:minmax",
+              "taapi:minmaxindex",
+              "MINMAXINDEX",
+              "taapi:avgdev"
             ]
           },
           "closes": {
@@ -33172,7 +33234,7 @@
         "properties": {
           "name": {
             "type": "string",
-            "description": "Indicator name or a TA-Lib/pandas/TradingView alias (e.g. \"rsi\", \"RSI\", \"STOCH\")"
+            "description": "Indicator name or cross-library alias, e.g. \"rsi\", \"STOCH\", or \"taapi:smi\""
           }
         },
         "additionalProperties": false,
@@ -33185,7 +33247,11 @@
         "properties": {
           "name": {
             "type": "string",
-            "description": "Canonical indicator name"
+            "description": "The name to pass to calculate: the canonical name, or the described external name when it binds defaults or units (e.g. taapi:bbw)"
+          },
+          "registeredName": {
+            "type": "string",
+            "description": "The canonical registered indicator behind name"
           },
           "category": {
             "type": "string"
@@ -33227,7 +33293,37 @@
           },
           "aliases": {
             "type": "object",
-            "description": "Cross-library names (TA-Lib / pandas-ta / TradingView), when known"
+            "description": "Cross-library names (TA-Lib, pandas-ta, TradingView, TAAPI), when known"
+          },
+          "vendor": {
+            "type": "object",
+            "description": "Present when the name is a vendor or library name that binds parameters (taapi:bbw → percent units). Pass `parameters` to technical_analysis.calculate with the canonical name to reproduce that vendor; `defaults` and `warmup` above already include them.",
+            "properties": {
+              "name": {
+                "type": "string"
+              },
+              "parameters": {
+                "type": "object"
+              },
+              "parameterNames": {
+                "type": "object",
+                "description": "Vendor parameter name → SDK parameter name, where they differ"
+              },
+              "evidence": {
+                "type": "string",
+                "enum": [
+                  "vendorSample",
+                  "definition"
+                ]
+              },
+              "note": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "name",
+              "parameters"
+            ]
           }
         },
         "required": [
@@ -33439,7 +33535,7 @@
         "properties": {
           "search": {
             "type": "string",
-            "description": "Case-insensitive substring of an indicator name OR a TA-Lib/pandas/TradingView alias"
+            "description": "Case-insensitive substring of an indicator name or alias, including qualified TAAPI names such as taapi:smi"
           },
           "category": {
             "type": "string",
@@ -33530,6 +33626,33 @@
                 "parameters",
                 "defaults",
                 "required"
+              ]
+            }
+          },
+          "reports": {
+            "type": "array",
+            "description": "Chart-report functions (not streaming indicators) that answer a matching vendor name or keyword, e.g. taapi:fvg → fairValueGapHistory. Present only when the search matches one; call them through the SDK, not technical_analysis.calculate.",
+            "items": {
+              "type": "object",
+              "properties": {
+                "vendorName": {
+                  "type": "string"
+                },
+                "functionName": {
+                  "type": "string"
+                },
+                "importPath": {
+                  "type": "string"
+                },
+                "usage": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "vendorName",
+                "functionName",
+                "importPath",
+                "usage"
               ]
             }
           }

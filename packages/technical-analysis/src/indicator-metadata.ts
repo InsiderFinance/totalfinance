@@ -8,6 +8,11 @@ import {
 
 /** The runtime contract a built-in carries even when discovery is not imported. */
 export interface BuiltinIndicatorMetadata {
+  /**
+   * Name used in teaching errors when the study cannot be built from `{}` to read its stream kind.
+   * Kept with the leaf so a direct import and the registry report the same error.
+   */
+  readonly name?: string;
   readonly inputs: IndicatorInputKind;
   readonly parameters: readonly string[];
   readonly defaults?: Record<string, unknown>;

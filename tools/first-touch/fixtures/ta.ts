@@ -74,6 +74,64 @@ export const TA_FIXTURES: Record<string, FixtureThunk> = {
   'technical-analysis.zigzag': () => [BARS(), { deviation: 3 }],
   'technical-analysis.footprintBars': () => [trades(), { by: 'volume', threshold: 100 }],
 
+  'technical-analysis.fairValueGapHistory': () => [
+    { bars: timeBars(30, 60000), minimumGapPercent: 0, fillMode: 'wick' },
+  ],
+  'technical-analysis.priorSwingLevels': () => [{ bars: timeBars(30, 60000), left: 3, right: 2 }],
+  'technical-analysis.clusteredPriceLines': () => [
+    { bars: timeBars(30, 60000), toleranceFraction: 0.01, windowBars: 20 },
+  ],
+  'technical-analysis.fibonacciSwingRetracement': () => [
+    { bars: timeBars(30, 60000), lookback: 20 },
+  ],
+  'technical-analysis.trendlineEvidence': () => [
+    {
+      bars: timeBars(30, 60000),
+      windowBars: 24,
+      left: 2,
+      right: 2,
+      minimumTouches: 2,
+      maximumLines: 3,
+      tolerance: { type: 'atr', period: 3, multiple: 0.5 },
+    },
+  ],
+  'technical-analysis.rsiPivotDivergences': () => [
+    {
+      bars: timeBars(30, 60000),
+      period: 3,
+      left: 2,
+      right: 2,
+      minimumSpacing: 2,
+      maximumSpacing: 20,
+    },
+  ],
+  'technical-analysis.zigzagStructure': () => [{ bars: timeBars(30, 60000), deviation: 2 }],
+  'technical-analysis.sessionRangeHistory': () => [
+    { bars: timeBars(30, 86400000), calendar: { type: 'utc', period: 'day' } },
+  ],
+  'technical-analysis.candleVolumeSplit': () => [
+    {
+      bars: timeBars(30, 60000),
+      method: 'closeLocation',
+      window: { period: 5, aggregation: 'mean' },
+    },
+  ],
+  'technical-analysis.anchoredVolumeDelta': () => [
+    { bars: timeBars(30, 60000), method: 'closeLocation', anchor: 'day' },
+  ],
+  'technical-analysis.chartPatterns': () => [
+    { bars: timeBars(30, 60000), strength: 2, toleranceFraction: 0.01, patterns: ['doubleTop'] },
+  ],
+  'technical-analysis.supportResistanceEvidence': () => [
+    { bars: timeBars(30, 60000), strength: 2, toleranceFraction: 0.005 },
+  ],
+  'technical-analysis.momentumLevelSegments': () => [
+    { bars: timeBars(30, 60000), method: 'rsiPivots', strength: 2, minimumLength: 3, rsiPeriod: 9 },
+  ],
+  'technical-analysis.highVolumeNodes': () => [
+    { source: 'bars', bars: timeBars(30, 60000), bins: 8, minimumPeakFraction: 0.5 },
+  ],
+  'technical-analysis.netAdvances': () => [{ advances: 32, declines: 18, ratioAdjusted: true }],
   // price action
   'technical-analysis.sessionRanges': () => [BARS().slice(0, 24), sessionIds()],
   // acos/asin are domain-limited transforms ([-1, 1]); prices would NaN the whole series.

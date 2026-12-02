@@ -23,8 +23,10 @@ import {
   WarningCode,
 } from '@totalfinance/core';
 import type { QuantWarning } from '@totalfinance/core';
+import { swingClusters } from './swing-clusters.js';
 import type { BarInput } from './framework.js';
 import {
+  requireBooleanWhenPresent,
   requireFinite,
   requireNonNegative,
   requireOneOf,
@@ -36,14 +38,52 @@ function openOf(bar: BarInput): number {
   return bar.open ?? bar.close;
 }
 
-/** The exact `BarInput` fields — single-bar object arguments reject unknown keys (Law 12). */
-const BAR_KEYS = ['open', 'high', 'low', 'close', 'volume'] as const;
+/**
+ * The fields a pivot bar may carry. `timestampMs` is accepted so a chart bar can be passed as-is;
+ * no formula reads it. Other keys are rejected (Law 12).
+ */
+/** Every field the SDK's bar shapes carry, so any of its candles can be passed to `pivots`. */
+const BAR_KEYS = [
+  'open',
+  'high',
+  'low',
+  'close',
+  'volume',
+  'timestampMs',
+  'takerBuyVolume',
+  'buyVolume',
+  'sellVolume',
+  'symbol',
+  'vwap',
+  'adjusted',
+] as const;
+/** A prior-period candle in any of the SDK's bar shapes. Only OHLC (and the open, for DeMark) is read. */
+export type PivotBar = BarInput & {
+  timestampMs?: number;
+  takerBuyVolume?: number;
+  buyVolume?: number;
+  sellVolume?: number;
+  symbol?: string;
+  vwap?: number;
+  adjusted?: boolean;
+};
 
 // ───────────────────────── pivot points ─────────────────────────
 
-export type PivotMethod = 'classic' | 'fibonacci' | 'woodie' | 'camarilla' | 'demark';
+/**
+ * Pivot formula. `classic` returns the floor-trader R1–R3/S1–S3; `traditional` extends the same
+ * levels to R5/S5 (TradingView "Traditional"). `demark` needs the prior period's actual open.
+ */
+export type PivotMethod =
+  | 'classic'
+  | 'traditional'
+  | 'fibonacci'
+  | 'woodie'
+  | 'camarilla'
+  | 'demark';
 const PIVOT_METHODS: readonly PivotMethod[] = [
   'classic',
+  'traditional',
   'fibonacci',
   'woodie',
   'camarilla',
@@ -52,8 +92,11 @@ const PIVOT_METHODS: readonly PivotMethod[] = [
 
 /** Pivot-level report (Law 2): the levels plus the applied conventions and diagnostics. */
 export interface PivotLevels {
+  /** Central pivot, in price units. */
   pivot: number;
+  /** R1, R2, … in ascending order, in price units. */
   resistance: number[];
+  /** S1, S2, … in descending order, in price units. */
   support: number[];
   /** Applied conventions, echoed (Law 2 report grammar). */
   assumptions: { conventionsVersion: string; method: PivotMethod };
@@ -61,8 +104,12 @@ export interface PivotLevels {
   diagnostics: { warnings: QuantWarning[] };
 }
 
-/** Pivot levels for the next period from a prior period's OHLC. */
-export function pivots(bar: BarInput, method: PivotMethod = 'classic'): PivotLevels {
+/**
+ * Pivot levels for the next period from a prior period's OHLC. A candle from any SDK bar shape,
+ * such as a timestamped chart bar with taker volume, can be passed directly. Only `demark` reads
+ * the open, and it refuses a bar without one.
+ */
+export function pivots(bar: PivotBar, method: PivotMethod = 'classic'): PivotLevels {
   requireArgumentObject('pivots', 'bar', bar);
   // Law 12: an unknown field (a `hihg` typo) teaches instead of being silently ignored.
   ensureKnownKeys('pivots', 'bar', bar, BAR_KEYS);
@@ -77,10 +124,19 @@ export function pivots(bar: BarInput, method: PivotMethod = 'classic'): PivotLev
   // formula reads: a string volume in a bar is a data bug the caller wants surfaced.
   ensureFiniteWhenPresent((bar as { open?: unknown }).open, 'open', 'pivots');
   ensureFiniteWhenPresent((bar as { volume?: unknown }).volume, 'volume', 'pivots');
+  ensureFiniteWhenPresent((bar as { timestampMs?: unknown }).timestampMs, 'timestampMs', 'pivots');
+  for (const field of ['takerBuyVolume', 'buyVolume', 'sellVolume', 'vwap'] as const)
+    ensureFiniteWhenPresent((bar as unknown as Record<string, unknown>)[field], field, 'pivots');
+  requireBooleanWhenPresent((bar as { adjusted?: unknown }).adjusted, 'pivots', 'adjusted');
+  const symbol = (bar as { symbol?: unknown }).symbol;
+  if (symbol !== undefined && typeof symbol !== 'string')
+    throw new InputError(
+      `pivots: symbol must be a string when provided — omit the field otherwise. Received ${symbol === null ? 'null' : typeof symbol}.`,
+      { code: ErrorCode.InputWrongType, context: { field: 'symbol', function: 'pivots' } },
+    );
   const h = bar.high;
   const l = bar.low;
   const c = bar.close;
-  const o = openOf(bar);
   const range = h - l;
   const report = (pivot: number, resistance: number[], support: number[]): PivotLevels => ({
     pivot,
@@ -96,6 +152,14 @@ export function pivots(bar: BarInput, method: PivotMethod = 'classic'): PivotLev
         p,
         [2 * p - l, p + range, h + 2 * (p - l)],
         [2 * p - h, p - range, l - 2 * (h - p)],
+      );
+    }
+    case 'traditional': {
+      const p = (h + l + c) / 3;
+      return report(
+        p,
+        [2 * p - l, p + range, h + 2 * (p - l), 3 * p + (h - 3 * l), 4 * p + (h - 4 * l)],
+        [2 * p - h, p - range, l - 2 * (h - p), 3 * p - (3 * h - l), 4 * p - (4 * h - l)],
       );
     }
     case 'fibonacci': {
@@ -120,6 +184,14 @@ export function pivots(bar: BarInput, method: PivotMethod = 'classic'): PivotLev
       );
     }
     case 'demark': {
+      // DeMark branches on the prior period's close versus its open; a close stand-in would always
+      // take the "close equals open" branch and silently return different levels.
+      if (bar.open === undefined)
+        throw new InputError(
+          "pivots: the demark method needs the prior period's actual open — call pivots({ open, high, low, close }, 'demark').",
+          { code: ErrorCode.InputMissingField, context: { field: 'open', method } },
+        );
+      const o = bar.open;
       let x: number;
       if (c < o) x = h + 2 * l + c;
       else if (c > o) x = 2 * h + l + c;
@@ -242,21 +314,11 @@ export function supportResistance(
   ensureFiniteWhenPresent(options.tolerance, 'tolerance', 'supportResistance');
   const tolerance = requirePositive(options.tolerance ?? 0.005, 'supportResistance', 'tolerance'); // clustering band
   const s = swings(bars, { strength });
-  const cluster = (pts: SwingPoint[]): SrLevel[] => {
-    const sorted = pts.map((p) => p.price).sort((a, b) => a - b);
-    const levels: SrLevel[] = [];
-    for (const price of sorted) {
-      const last = levels[levels.length - 1];
-      if (last && Math.abs(price - last.price) <= tolerance * last.price) {
-        // merge into the running cluster (volume-free average)
-        last.price = (last.price * last.touches + price) / (last.touches + 1);
-        last.touches += 1;
-      } else {
-        levels.push({ price, touches: 1 });
-      }
-    }
-    return levels.sort((a, b) => b.touches - a.touches);
-  };
+  const cluster = (points: SwingPoint[]): SrLevel[] =>
+    swingClusters(points, tolerance).map(({ price, members }) => ({
+      price,
+      touches: members.length,
+    }));
   return {
     support: cluster(s.lows),
     resistance: cluster(s.highs),
@@ -953,3 +1015,21 @@ export function gapFill(
 }
 
 export * from './price-action-ext.js';
+
+export * from './chart-patterns.js';
+export * from './level-evidence.js';
+export type { ChartInstant } from './chart-data.js';
+
+export * from './gap-history.js';
+
+export * from './chart-swings.js';
+
+export {
+  sessionRangeHistory,
+  type CalendarAnchor,
+  type SessionAssignment,
+  type SessionCalendar,
+  type SessionRangeInput,
+  type SessionRangePoint,
+  type ObservedRange,
+} from './session-history.js';

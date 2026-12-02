@@ -10,3 +10,9 @@ export * from './overlap-ext.js';
 // Both `./moving-averages` and `./overlap-ext` export an identical `PeriodParameters` ({ period: number }).
 // Re-export one explicitly to resolve the star-export ambiguity (TS2308); the choice is immaterial.
 export type { PeriodParameters } from './moving-averages.js';
+
+export {
+  williamsAlligator,
+  type WilliamsAlligatorParameters,
+  type WilliamsAlligatorPoint,
+} from './named-studies.js';
