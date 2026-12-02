@@ -41,7 +41,31 @@ function openOf(bar: BarInput): number {
  * The fields a pivot bar may carry. `timestampMs` is accepted so a chart bar can be passed as-is;
  * no formula reads it. Other keys are rejected (Law 12).
  */
-const BAR_KEYS = ['open', 'high', 'low', 'close', 'volume', 'timestampMs'] as const;
+/** Every field the SDK's bar shapes carry, so any of its candles can be passed to `pivots`. */
+const BAR_KEYS = [
+  'open',
+  'high',
+  'low',
+  'close',
+  'volume',
+  'timestampMs',
+  'takerBuyVolume',
+  'buyVolume',
+  'sellVolume',
+  'symbol',
+  'vwap',
+  'adjusted',
+] as const;
+/** A prior-period candle in any of the SDK's bar shapes. Only OHLC (and the open, for DeMark) is read. */
+export type PivotBar = BarInput & {
+  timestampMs?: number;
+  takerBuyVolume?: number;
+  buyVolume?: number;
+  sellVolume?: number;
+  symbol?: string;
+  vwap?: number;
+  adjusted?: boolean;
+};
 
 // ───────────────────────── pivot points ─────────────────────────
 
@@ -80,13 +104,11 @@ export interface PivotLevels {
 }
 
 /**
- * Pivot levels for the next period from a prior period's OHLC. A timestamped chart bar can be
- * passed directly. Only `demark` reads the open, and it refuses a bar without one.
+ * Pivot levels for the next period from a prior period's OHLC. A candle from any SDK bar shape,
+ * such as a timestamped chart bar with taker volume, can be passed directly. Only `demark` reads
+ * the open, and it refuses a bar without one.
  */
-export function pivots(
-  bar: BarInput & { timestampMs?: number },
-  method: PivotMethod = 'classic',
-): PivotLevels {
+export function pivots(bar: PivotBar, method: PivotMethod = 'classic'): PivotLevels {
   requireArgumentObject('pivots', 'bar', bar);
   // Law 12: an unknown field (a `hihg` typo) teaches instead of being silently ignored.
   ensureKnownKeys('pivots', 'bar', bar, BAR_KEYS);

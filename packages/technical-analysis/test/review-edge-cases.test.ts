@@ -1,0 +1,133 @@
+import { describe, expect, it } from 'vitest';
+import * as ta from '@totalfinance/technical-analysis';
+
+const flat = (prices: readonly number[]) =>
+  prices.map((price, i) => ({
+    timestampMs: i * 60_000,
+    open: price,
+    high: price,
+    low: price,
+    close: price,
+  }));
+
+describe('vendor bindings survive ordinary TypeScript options', () => {
+  it('treats an explicitly undefined parameter as omitted', () => {
+    const bbw = ta.resolveIndicator('taapi:bbw')!.indicator;
+    expect(bbw([9, 11], { period: 2, standardDeviation: 1, unit: undefined }).at(-1)).toBe(20);
+    expect(bbw([9, 11], { period: 2, standardDeviation: 1 }).at(-1)).toBe(20);
+  });
+
+  it('returns the bound name from search so a calculation keeps the vendor units', () => {
+    const [row] = ta.searchIndicators({ query: 'taapi:bbw' }).indicators;
+    expect(row).toMatchObject({ name: 'taapi:bbw', defaults: { unit: 'percent' } });
+    const indicator = ta.resolveIndicator(row!.name)!.indicator;
+    expect(indicator([9, 11], { period: 2, standardDeviation: 1 }).at(-1)).toBe(20);
+  });
+});
+
+describe('TA-Lib extreme positions follow its tie rule', () => {
+  const positions = (name: string, values: number[]) =>
+    (ta.resolveIndicator(name)!.indicator as (v: number[], p: object) => unknown[])(values, {
+      period: 2,
+    });
+  it('moves to a later equal extreme while the tracked one is still in the window', () => {
+    expect(positions('MAXINDEX', [1, 2, 2])).toEqual([NaN, 1, 2]);
+    expect(positions('taapi:minindex', [3, 2, 2])).toEqual([NaN, 1, 2]);
+    expect(positions('MINMAXINDEX', [3, 2, 2])).toEqual([
+      { minIndex: NaN, maxIndex: NaN },
+      { minIndex: 1, maxIndex: 0 },
+      // The high at position 0 leaves the window, so TA-Lib rescans and keeps the first 2.
+      { minIndex: 2, maxIndex: 1 },
+    ]);
+  });
+  it('rescans with the first extreme winning once the tracked one leaves the window', () => {
+    expect(positions('MAXINDEX', [2, 2, 1])).toEqual([NaN, 0, 1]);
+    expect(positions('MAXINDEX', [5, 1, 5, 1])).toEqual([NaN, 0, 2, 2]);
+  });
+  it('keeps the earliest equal extreme for the bars-ago default', () => {
+    expect(ta.rollingMaxIndex([1, 2, 2], { period: 2 })).toEqual([NaN, 0, 1]);
+  });
+  it('matches batch, stream and restore in position mode', () => {
+    const values = [3, 5, 5, 1, 5, 2, 2, 7, 7, 1];
+    const batch = ta.rollingMaxIndex(values, { period: 3, indexBasis: 'position' });
+    let stream = ta.rollingMaxIndex.stream({ period: 3, indexBasis: 'position' });
+    values.forEach((value, i) => {
+      stream = ta.rollingMaxIndex.fromJSON(JSON.parse(JSON.stringify(stream.toJSON())));
+      expect(stream.next(value) ?? NaN).toEqual(batch[i]);
+    });
+  });
+});
+
+describe('candle patterns need every open in their window', () => {
+  it('does not let a missing historical open shrink the long-body baseline', () => {
+    const bars = [
+      ...Array.from({ length: 10 }, () => ({ open: 100, high: 111, low: 100, close: 110 })),
+      { open: 100, high: 111, low: 100, close: 109.5 },
+    ];
+    expect(ta.openingMarubozu(bars, {}).at(-1)).toBe(0);
+    const { open: _missing, ...noOpen } = bars[0]!;
+    expect(ta.openingMarubozu([noOpen as (typeof bars)[number], ...bars.slice(1)], {}).at(-1)).toBe(
+      0,
+    );
+  });
+});
+
+describe('zigzag needs real movement', () => {
+  it('confirms nothing on flat zero or negative prices', () => {
+    expect(
+      ta
+        .zigzag(flat([-10, -10, -10]), { deviation: 5 })
+        .pivots.filter((p) => p.confirmedIndex !== null),
+    ).toEqual([]);
+    expect(ta.zigzag(flat([0, 0]), { deviation: 5 }).pivots).toEqual([]);
+  });
+  it('measures a reversal against the magnitude of a negative extreme', () => {
+    expect(ta.zigzag(flat([-10, -10.6]), { deviation: 5 }).pivots[0]).toEqual({
+      index: 0,
+      price: -10,
+      kind: 'high',
+      confirmedIndex: 1,
+    });
+  });
+});
+
+describe('high-volume nodes on a narrow high-priced range', () => {
+  it('treats one uniform candle as a single plateau', () => {
+    const report = ta.highVolumeNodes({
+      source: 'bars',
+      bars: [{ timestampMs: 0, open: 1000, high: 1000.01, low: 1000, close: 1000, volume: 30 }],
+    });
+    expect(report.nodes).toHaveLength(1);
+    expect(report.nodes[0]!.low).toBe(1000);
+    expect(report.nodes[0]!.high).toBeCloseTo(1000.01, 9);
+    expect(report.nodes[0]!.volume).toBeCloseTo(30, 9);
+  });
+});
+
+describe('the seconds guard gives every prefix the same answer', () => {
+  it('decides from the first timestamp only', () => {
+    const january = { timestampMs: Date.UTC(1970, 0, 5), open: 1, high: 1, low: 1, close: 1 };
+    const may = { ...january, timestampMs: Date.UTC(1970, 4, 1) };
+    expect(() => ta.fairValueGapHistory({ bars: [january] })).toThrow(/Unix seconds/);
+    expect(() => ta.fairValueGapHistory({ bars: [january, may] })).toThrow(/Unix seconds/);
+    const december = { ...january, timestampMs: Date.UTC(1969, 11, 31) };
+    expect(ta.fairValueGapHistory({ bars: [december, january] }).value).toHaveLength(2);
+  });
+});
+
+describe('pivots accept any SDK candle shape', () => {
+  it('reads OHLC from a guide candle that carries taker volume', () => {
+    const candle = {
+      timestampMs: Date.UTC(2026, 0, 1),
+      open: 100,
+      high: 101,
+      low: 99,
+      close: 100,
+      volume: 20,
+      takerBuyVolume: 12,
+    };
+    expect(ta.pivots(candle, 'traditional').pivot).toBe(100);
+    expect(() => ta.pivots(candle, 'demark')).not.toThrow();
+    expect(() => ta.pivots({ ...candle, hihg: 1 } as never)).toThrow(/hihg/);
+  });
+});

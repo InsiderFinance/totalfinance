@@ -81,6 +81,11 @@ export interface IndicatorMatchEvidence {
 
 /** The bulk-list row shape (no warmup — that is a per-`describe` measurement). */
 export interface IndicatorRow {
+  /**
+   * The name to calculate with. Usually the canonical name; when a search matched an external name
+   * that binds the vendor's defaults or units (such as `taapi:bbw`), that name, with `defaults`
+   * showing the binding.
+   */
   name: string;
   category: IndicatorCategory;
   inputs: IndicatorInputs;
@@ -143,6 +148,19 @@ export interface ReportMatch extends VendorReportEndpoint {
 
 function requiredParams(entry: RegisteredIndicator): string[] {
   return entry.parameters.filter((p) => !(entry.defaults && p in entry.defaults));
+}
+
+/**
+ * A search row for a match. An alias that binds parameters returns its own name and bound defaults,
+ * so calculating with the row's name reproduces what was searched for, not the SDK default.
+ */
+function callableRow(entry: RegisteredIndicator, evidence: IndicatorMatchEvidence): IndicatorRow {
+  if (evidence.matchedOn.source === 'alias') {
+    const bound = resolveIndicator(evidence.matchedOn.value);
+    if (bound !== undefined && parameterBindingOf(bound) !== undefined)
+      return { ...toRow(bound), name: evidence.matchedOn.value };
+  }
+  return toRow(entry);
 }
 
 function toRow(entry: RegisteredIndicator): IndicatorRow {
@@ -462,7 +480,7 @@ export function searchIndicators(options: SearchIndicatorsOptions = {}): SearchI
     total,
     offset,
     limit: limit ?? null,
-    indicators: page.map((m) => ({ ...toRow(m.entry), match: m.evidence })),
+    indicators: page.map((m) => ({ ...callableRow(m.entry, m.evidence), match: m.evidence })),
     ...(reports.length > 0 ? { reports } : {}),
   };
 }

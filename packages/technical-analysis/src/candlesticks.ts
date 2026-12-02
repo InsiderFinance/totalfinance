@@ -972,7 +972,11 @@ class CandleStream implements IndicatorStream<BarInput, number> {
       this.value = null;
       return null;
     }
-    this.value = this.detect(new CandleView({ history: this.hist, length: this.length }));
+    // A missing open has no body. Counting it as zero would shrink the long-body baseline and turn
+    // a short candle into a signal, so a window with any missing open reads as no pattern.
+    this.value = this.hist.some((b) => typeof b.open !== 'number')
+      ? 0
+      : this.detect(new CandleView({ history: this.hist, length: this.length }));
     return this.value;
   }
   toJSON(): TechnicalAnalysisSnapshot {
@@ -1013,8 +1017,8 @@ export const candlestickNames = Object.keys(P);
 
 /**
  * Opening marubozu: a long body (TA-Lib's adaptive BodyLong rule, as in `beltHold`) that opens
- * exactly at its low (bullish, +100) or high (bearish, −100). Like every catalog pattern, a bar
- * without an open has no body, so it reads as no pattern rather than a signal.
+ * exactly at its low (bullish, +100) or high (bearish, −100). Like every catalog pattern, it reads
+ * as no pattern when any bar in its window, including the averaging bars, has no open.
  */
 export const openingMarubozu = candlesticks['openingMarubozu']! as Indicator<
   Empty,

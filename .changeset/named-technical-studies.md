@@ -18,4 +18,9 @@ Behaviour changes for existing callers:
 - SMI, double-smoothed stochastics and Williams Alligator emit a point only once every field exists, like MACD, so their warmups grow by the signal or slowest line. SMI and its signal are bounded to ±100.
 - `pivots` accepts timestamped bars, adds a `traditional` method with R1–R5 and S1–S5, and requires an open for the DeMark method instead of using the close.
 - `anchoredVolumeDelta` can reset on exchange sessions. US extended hours end four hours after the close, so 17:00 on early-close days. A US equities feed that starts at or before the first eligible open counts its first period as complete.
-- Chart reports refuse timestamps that look like Unix seconds, and classified volume accepts float sums within a relative 1e-9.
+- Chart reports refuse a series whose first timestamp looks like Unix seconds, and classified volume accepts float sums within a relative 1e-9.
+- Candlestick patterns read as no pattern when any bar in their window, including the averaging bars, has no open, instead of counting it as a zero body.
+- `zigzag` measures a reversal against the extreme's absolute price and requires price to move, so flat, zero or negative prices no longer confirm pivots.
+- Position-based extreme indexes (`indexBasis: 'position'`, TA-Lib and TAAPI names) follow TA-Lib's tie rule.
+- `volumeProfile` allocates bar volume in offsets from the window low, so narrow ranges at high prices split evenly.
+- `searchIndicators` returns a bound external name (`taapi:bbw`) with its bound defaults, and an explicitly undefined parameter keeps the binding. The workflow `technical_analysis.calculate` accepts those names and echoes the requested name.

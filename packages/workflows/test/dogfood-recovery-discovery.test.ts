@@ -64,6 +64,26 @@ describe('first-failure recovery and discovery', () => {
     });
     expect(result.structured['value']).toEqual([{ smi: 50, signal: 50 }]);
   });
+  it('keeps a vendor binding from search through calculation', () => {
+    const r = registry();
+    const listed = r.run({
+      id: 'totalfinance.technical_analysis.list',
+      input: { search: 'taapi:bbw' },
+    });
+    const [row] = listed.structured['indicators'] as { name: string; defaults: object }[];
+    expect(row).toMatchObject({ name: 'taapi:bbw', defaults: { unit: 'percent' } });
+    const result = r.run({
+      id: 'totalfinance.technical_analysis.calculate',
+      input: {
+        indicator: row!.name,
+        closes: [9, 11],
+        parameters: { standardDeviation: 1, period: 2 },
+      },
+    });
+    // Bands 9 and 11 around 10: a width of 20 percent, as TAAPI reports it.
+    expect(result.structured['value']).toEqual([null, 20]);
+    expect(result.structured['indicator']).toBe('taapi:bbw');
+  });
   it('bounds repeated row errors and preserves counts and indexed field teaching', () => {
     const r = registry();
     const op = r.require('totalfinance.technical_analysis.calculate');

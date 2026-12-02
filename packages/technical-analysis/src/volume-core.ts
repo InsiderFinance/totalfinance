@@ -973,15 +973,20 @@ export function volumeProfile(
     // behavior) mis-assigned any bar that straddles a boundary unevenly: a bar covering 5 points of
     // one bucket and 0.1 of the next handed both the same volume, which then moves the POC and the
     // value area. Σ of the shares is 1 by construction (Σ overlaps = the bar's range).
-    const first = Math.min(binCount - 1, Math.max(0, Math.floor((b.low - lo) / width)));
-    const last = Math.min(binCount - 1, Math.max(0, Math.floor((b.high - lo) / width)));
+    // Work in offsets from the window low. Adding a small bin width to a large price level rounds
+    // every bucket edge by a price ulp, which on a narrow range is a visible share of each bin.
+    const fromLow = b.low - lo;
+    const toHigh = b.high - lo;
+    const offsetRange = toHigh - fromLow;
+    const first = Math.min(binCount - 1, Math.max(0, Math.floor(fromLow / width)));
+    const last = Math.min(binCount - 1, Math.max(0, Math.floor(toHigh / width)));
     let allocated = 0;
     for (let k = first; k <= last; k++) {
-      const bucketLow = lo + k * width;
-      const bucketHigh = bucketLow + width;
-      const overlap = Math.min(b.high, bucketHigh) - Math.max(b.low, bucketLow);
+      const bucketLow = k * width;
+      const bucketHigh = k === binCount - 1 ? span : (k + 1) * width;
+      const overlap = Math.min(toHigh, bucketHigh) - Math.max(fromLow, bucketLow);
       if (overlap <= 0) continue;
-      const share = (v * overlap) / range;
+      const share = (v * overlap) / offsetRange;
       volumes[k]! += share;
       allocated += share;
     }

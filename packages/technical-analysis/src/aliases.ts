@@ -601,11 +601,19 @@ function bindParameters<Params, In, Out>(
   indicator: Indicator<Params, In, Out>,
   binding: Readonly<Record<string, unknown>>,
 ): Indicator<Params, In, Out> {
+  // An explicitly undefined field is an omission, as everywhere else: it keeps the bound value.
   const merge = (parameters?: Params): Params =>
     parameters === undefined
       ? ({ ...binding } as Params)
       : parameters !== null && typeof parameters === 'object' && !Array.isArray(parameters)
-        ? ({ ...binding, ...parameters } as Params)
+        ? ({
+            ...binding,
+            ...Object.fromEntries(
+              Object.entries(parameters as Record<string, unknown>).filter(
+                ([, value]) => value !== undefined,
+              ),
+            ),
+          } as Params)
         : parameters;
   const bound = ((input: ArrayLike<In>, parameters?: Params): Out[] =>
     indicator(input, merge(parameters))) as Indicator<Params, In, Out>;

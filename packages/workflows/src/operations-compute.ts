@@ -350,8 +350,21 @@ const impliedVolatilityTool = defineOperation({
  * Every registered indicator is dispatchable: both the `indicator` enum and the runtime dispatch
  * come from the `@insiderfinance/totalfinance/technical-analysis` registry, so `technical_analysis.calculate` covers the full ~300-indicator surface
  * (spec DX5.1) instead of a hardcoded handful. Discover names + input kinds with `totalfinance.technical_analysis.list`.
+ * The enum also holds every external name that binds parameters (`taapi:bbw` reports percent):
+ * those compute something other than the canonical default, so `list` returns them and `calculate`
+ * accepts them.
  */
-const INDICATOR_NAMES: readonly string[] = ta.listIndicators().map((i) => i.name);
+const INDICATOR_NAMES: readonly string[] = [
+  ...ta.listIndicators().map((i) => i.name),
+  ...ta.ALIAS_TABLE.flatMap((row) =>
+    [
+      ...[row.taapi ?? []].flat().map((name) => 'taapi:' + name),
+      ...[row.talib ?? []].flat(),
+      ...[row.pandas ?? []].flat(),
+      ...(row.tradingview === undefined ? [] : [row.tradingview]),
+    ].filter((name) => ta.resolveIndicator(name) !== ta.getIndicator(row.totalfinance)),
+  ),
+];
 const INDICATOR_CATEGORIES: readonly string[] = ta.indicatorCategories();
 
 const numberArray = () => schema.array(schema.number());
@@ -489,7 +502,8 @@ function runTa(input: TaInput): {
   def: RegisteredIndicator;
   result: TechnicalAnalysisExplain<unknown>;
 } {
-  const def = ta.getIndicator(input.indicator);
+  // A bound external name (`taapi:bbw`) resolves to its vendor defaults and units.
+  const def = ta.resolveIndicator(input.indicator);
   if (!def) {
     throw new InputError(`technical_analysis.calculate: unknown indicator "${input.indicator}".`, {
       code: ErrorCode.InputInvalidEnum,
@@ -521,9 +535,10 @@ const taCalculate = defineOperation({
   run: (input) => {
     const { def, result } = runTa(input);
     return {
-      summary: `${def.name}: ${result.value.length} points (warmup ${result.diagnostics.warmup})`,
+      summary: `${input.indicator}: ${result.value.length} points (warmup ${result.diagnostics.warmup})`,
       structured: {
-        indicator: def.name,
+        // The requested name: a bound external name (`taapi:bbw`) must round-trip with its units.
+        indicator: input.indicator,
         category: def.category,
         inputs: def.inputs,
         value: result.value,

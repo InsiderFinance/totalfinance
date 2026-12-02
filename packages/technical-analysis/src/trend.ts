@@ -1401,7 +1401,7 @@ export const chandelierExit = withBuiltinMetadata(
 // ───────────────────────── ZigZag (batch; final leg provisional) ─────────────────────────
 
 export interface ZigZagParameters {
-  /** Minimum reversal as a percentage of price (e.g. 5 = 5%). */
+  /** Minimum reversal as a percentage of the extreme's absolute price (e.g. 5 = 5%). */
   deviation: number;
 }
 const ZIGZAG_KEYS = ['deviation'] as const;
@@ -1452,6 +1452,12 @@ export function zigzag(bars: ArrayLike<BarInput>, parameters: ZigZagParameters):
   const pivots: ZigZagPivot[] = [];
   if (bars.length === 0) return report(pivots, false);
   const thr = deviation / 100;
+  // A reversal moves price, by at least the threshold share of the extreme's magnitude. Signed and
+  // zero prices therefore never confirm on flat bars.
+  const fellFrom = (high: number, low: number): boolean =>
+    low < high && high - low >= Math.abs(high) * thr;
+  const roseFrom = (low: number, high: number): boolean =>
+    high > low && high - low >= Math.abs(low) * thr;
   let dir: 0 | 1 | -1 = 0; // 0 unknown, 1 seeking a swing high, −1 seeking a swing low
   let extremeIdx = 0;
   let extremeHigh = bars[0]!.high;
@@ -1472,12 +1478,12 @@ export function zigzag(bars: ArrayLike<BarInput>, parameters: ZigZagParameters):
         extremeLow = b.low;
         extremeLowIdx = i;
       }
-      if (extremeHighIdx < i && b.low <= extremeHigh * (1 - thr)) {
+      if (extremeHighIdx < i && fellFrom(extremeHigh, b.low)) {
         pivots.push({ index: extremeHighIdx, price: extremeHigh, kind: 'high', confirmedIndex: i });
         dir = -1;
         extremeLow = b.low;
         extremeIdx = i;
-      } else if (extremeLowIdx < i && b.high >= extremeLow * (1 + thr)) {
+      } else if (extremeLowIdx < i && roseFrom(extremeLow, b.high)) {
         pivots.push({ index: extremeLowIdx, price: extremeLow, kind: 'low', confirmedIndex: i });
         dir = 1;
         extremeHigh = b.high;
@@ -1489,7 +1495,7 @@ export function zigzag(bars: ArrayLike<BarInput>, parameters: ZigZagParameters):
         extremeHigh = b.high;
         extremeIdx = i;
       }
-      if (extremeIdx < i && b.low <= extremeHigh * (1 - thr)) {
+      if (extremeIdx < i && fellFrom(extremeHigh, b.low)) {
         pivots.push({ index: extremeIdx, price: extremeHigh, kind: 'high', confirmedIndex: i });
         dir = -1;
         extremeLow = b.low;
@@ -1501,7 +1507,7 @@ export function zigzag(bars: ArrayLike<BarInput>, parameters: ZigZagParameters):
         extremeLow = b.low;
         extremeIdx = i;
       }
-      if (extremeIdx < i && b.high >= extremeLow * (1 + thr)) {
+      if (extremeIdx < i && roseFrom(extremeLow, b.high)) {
         pivots.push({ index: extremeIdx, price: extremeLow, kind: 'low', confirmedIndex: i });
         dir = 1;
         extremeHigh = b.high;
