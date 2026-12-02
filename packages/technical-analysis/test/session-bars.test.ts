@@ -69,10 +69,10 @@ describe('intraday bars that cross a session boundary', () => {
     );
     expect(warningsOf(bars, us('regular', hour))).toEqual([
       expect.objectContaining({
-        message: expect.stringMatching(/2 bar\(s\) start before the regular open/),
+        message: expect.stringMatching(/2 bar\(s\) start before 04:00 or the regular open/),
       }),
       expect.objectContaining({
-        message: expect.stringMatching(/2 bar\(s\) start before the regular open/),
+        message: expect.stringMatching(/2 bar\(s\) start before 04:00 or the regular open/),
       }),
     ]);
   });
@@ -169,7 +169,9 @@ describe('whole-session candles', () => {
       ta.sessionRangeHistory({ bars, calendar: us('regular', day) }).diagnostics.warnings,
     ).toEqual([
       expect.objectContaining({
-        message: expect.stringMatching(/10 candle\(s\) span premarket or postmarket/),
+        message: expect.stringMatching(
+          /10 candle\(s\) also span time outside the selected regular session/,
+        ),
       }),
     ]);
   });
@@ -232,14 +234,15 @@ describe('whole-session candles', () => {
 });
 
 describe('candles either match one-minute results or warn', () => {
-  /** Deterministic trades on March 2–4, 2026 between 04:00 and 20:00 New York time. */
+  /** Deterministic trades on March 2–4, 2026, mostly 04:00–20:00 New York time, some overnight. */
   function trades(seed: number) {
     let state = seed >>> 0;
     const next = () => (state = (Math.imul(state, 1664525) + 1013904223) >>> 0) / 2 ** 32;
     const out: { t: number; price: number; size: number; buy: boolean }[] = [];
     for (const date of [2, 3, 4])
       for (let k = 0; k < 40; k++) {
-        const at = 4 * 60 + Math.floor(next() * 16 * 60);
+        const at =
+          next() < 0.85 ? 4 * 60 + Math.floor(next() * 16 * 60) : Math.floor(next() * 24 * 60);
         out.push({
           t: est(date, 0) + at * minute + Math.floor(next() * 60) * 1000,
           price: Math.round(50 + next() * 100),
@@ -310,18 +313,26 @@ describe('candles either match one-minute results or warn', () => {
       for (const hours of ['regular', 'extended'] as const) {
         const reference = sessions(candles(list, 1, 0), us(hours, minute));
         expect(reference.warned, 'one-minute bars never straddle a boundary').toBe(false);
-        for (const size of [5, 15, 30, 45, 60, 90, 240, 720])
+        for (const size of [5, 15, 30, 45, 60, 90, 240, 720, 1200, 1440])
           for (const offset of [0, 30]) {
-            const result = sessions(candles(list, size, offset), us(hours, size * minute));
+            const bars = candles(list, size, offset);
+            const calendar = us(hours, size * minute);
+            const result = sessions(bars, calendar);
             compared++;
             if (result.sessions !== reference.sessions) {
               differed++;
               expect(result.warned, `seed ${seed}, ${size}m +${offset}, ${hours}`).toBe(true);
             }
+            // Appending bars never changes an earlier point.
+            const full = ta.sessionRangeHistory({ bars, calendar }).value;
+            for (let n = 1; n < bars.length; n += 5)
+              expect(ta.sessionRangeHistory({ bars: bars.slice(0, n), calendar }).value).toEqual(
+                full.slice(0, n),
+              );
           }
       }
     }
-    expect(compared).toBe(160);
+    expect(compared).toBe(200);
     expect(differed).toBeGreaterThan(10);
   });
 
@@ -344,5 +355,47 @@ describe('candles either match one-minute results or warn', () => {
       );
       expect(aligned).toEqual({ sessions: reference.sessions, warned: false });
     }
+  });
+});
+
+describe('the reviewer reproductions at 3bc9469', () => {
+  it('does not treat a candle that starts mid-session as covering the period open', () => {
+    // Extended hours, 20-hour candles: Friday March 6 from 13:00, then Monday from 04:00.
+    const candles = [
+      { ...bar(est(6, 13), 100), volume: 1, takerBuyVolume: 1 },
+      { ...bar(est(9, 4), 110), volume: 1, takerBuyVolume: 1 },
+    ];
+    const calendar = us('extended', 20 * hour);
+    const range = ta.sessionRangeHistory({ bars: candles, calendar }).value;
+    expect(range[1]).toMatchObject({ previous: null, brokeHigh: false });
+    const delta = ta.anchoredVolumeDelta({ bars: candles, method: 'taker', anchor: calendar });
+    expect(delta.value[0]!.cumulativeDelta).toBeNull();
+  });
+
+  it('warns that a daily candle may hold trading after the extended session', () => {
+    const candle = [{ ...bar(est(2, 0), 500), volume: 10, takerBuyVolume: 10 }];
+    const warnings = warningsOf(candle, us('extended', day));
+    expect(warnings).toHaveLength(2);
+    for (const warning of warnings)
+      expect(warning.message).toMatch(/outside the selected extended session/);
+  });
+
+  it('warns when a regular-hours candle crosses 04:00 into the premarket range', () => {
+    const candles = [bar(est(2, 3, 45), 120), bar(est(2, 9, 30))];
+    const warnings = warningsOf(candles, us('regular', 30 * minute));
+    expect(warnings).toHaveLength(2);
+    for (const warning of warnings) expect(warning.message).toMatch(/start before 04:00/);
+  });
+
+  it('keeps a whole-session candle on the same day whatever follows it', () => {
+    const calendar = us('regular', day);
+    const alone = ta.sessionRangeHistory({ bars: [bar(est(2, 15))], calendar }).value[0];
+    const followed = ta.sessionRangeHistory({
+      bars: [bar(est(2, 15)), bar(est(3, 10))],
+      calendar,
+    }).value[0];
+    expect(followed).toEqual(alone);
+    // Monday 15:00 to Tuesday 15:00 holds more of Tuesday's regular session than Monday's.
+    expect(alone!.periodStartMs).toBe(est(3, 0));
   });
 });

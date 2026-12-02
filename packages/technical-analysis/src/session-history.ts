@@ -274,14 +274,15 @@ export function requireBarInterval(name: string, value: unknown): number | undef
  * before their bar. A supplied period counts as starting at its open only when the bar time equals
  * `periodStartMs`, because the assignments do not carry the venue's open time.
  *
- * US equities bars need `calendar.barIntervalMs`. A bar spans [start, start + barIntervalMs), cut at
- * the next bar's start if that comes sooner. Shorter than 20 hours, a bar is placed by its start
- * time and warns when the regular open (or 04:00 for extended hours) or the selected session's
+ * US equities bars need `calendar.barIntervalMs`, and a bar spans exactly [start, start +
+ * barIntervalMs), so its placement and warnings depend on no other bar. Shorter than 20 hours, a
+ * bar is placed by its start time and warns when 04:00, the regular open or the selected session's
  * cutoff (the regular close, or the postmarket end) on any date it touches falls inside it, unless
  * the calendar declares `sessionAlignedBars`. From 20 hours, a candle holds every selected session
- * it overlaps, belongs to the period it overlaps most, and warns when it holds sessions from more
- * than one period. A length longer than the requested period is refused. Placement never depends
- * on later bars except where the next bar's start cuts a span short.
+ * it overlaps, belongs to the period it overlaps most, counts as covering a period's open only when
+ * it starts by that session's start, warns when it holds sessions from more than one period, and
+ * warns that it may hold excluded trading unless `sessionAlignedBars` is declared. A length longer
+ * than the requested period is refused.
  */
 export function placeSessionBars(parameters: {
   name: string;
@@ -355,12 +356,8 @@ export function placeSessionBars(parameters: {
       : null;
   const windows = calendar.type === 'usEquities' ? newYorkWindows(calendar.venue) : null;
   const regular = calendar.hours === 'regular';
-  // A bar spans [start, start + barIntervalMs), cut at the next bar's start if that comes sooner.
-  const endOf = (index: number): number => {
-    const start = bars[index]!.timestampMs;
-    const next = bars[index + 1]?.timestampMs;
-    return Math.min(start + barIntervalMs!, next ?? Number.POSITIVE_INFINITY);
-  };
+  // A bar spans exactly [start, start + barIntervalMs), so nothing about it depends on later bars.
+  const endOf = (index: number): number => bars[index]!.timestampMs + barIntervalMs!;
   const periodOf = (date: string): number =>
     calendar.type === 'usEquities' && calendar.period === 'week'
       ? utcPeriodStart(Date.parse(date + 'T00:00:00Z'), 'week', name)
@@ -380,33 +377,32 @@ export function placeSessionBars(parameters: {
       const start = bar.timestampMs,
         end = endOf(index);
       const overlapByPeriod = new Map<number, { overlap: number; window: SessionWindow }>();
-      let mixed = false;
+      let inSession = 0;
       for (const window of windows.windowsTouched(start, end)) {
         const from = regular ? window.open : window.extendedStart;
         const to = regular ? window.close : window.extendedEnd;
-        // For regular hours, extended trading on either side of the session may sit in the candle.
-        if (
-          regular &&
-          (Math.min(end, window.open) > Math.max(start, window.extendedStart) ||
-            Math.min(end, window.extendedEnd) > Math.max(start, window.close))
-        )
-          mixed = true;
         const overlap = Math.min(end, to) - Math.max(start, from);
         if (overlap <= 0) continue;
+        inSession += overlap;
         const period = periodOf(window.date);
         const held = overlapByPeriod.get(period);
         if (held) held.overlap += overlap;
         else overlapByPeriod.set(period, { overlap, window });
       }
       if (overlapByPeriod.size > 1) spanningCandles++;
-      if (mixed && overlapByPeriod.size > 0 && !sessionAlignedBars) mixedCandles++;
+      // Time in the candle outside the selected sessions (premarket, postmarket for regular hours,
+      // overnight or closed days) may hold trading the session excludes.
+      if (inSession > 0 && inSession < end - start && !sessionAlignedBars) mixedCandles++;
       let chosen: { overlap: number; window: SessionWindow } | undefined;
       for (const held of overlapByPeriod.values())
         if (!chosen || held.overlap > chosen.overlap) chosen = held;
       if (chosen) {
-        const placed = usSession(regular ? chosen.window.open : chosen.window.extendedStart, true);
+        const sessionStart = regular ? chosen.window.open : chosen.window.extendedStart;
+        const placed = usSession(sessionStart, true);
         assignment = placed;
-        coversOpen = placed.coversOpen;
+        // Complete only when the candle starts by the selected session's start on the period's
+        // first business day, not merely somewhere inside it.
+        coversOpen = placed.coversOpen && start <= sessionStart;
       } else {
         closedCandles++;
         const placed = usSession(start + (end - start) / 2, true);
@@ -425,9 +421,9 @@ export function placeSessionBars(parameters: {
         let opens = false,
           cutoffs = false;
         for (const window of windows.windowsTouched(start, end)) {
-          opens ||= regular
-            ? inside(window.open)
-            : inside(window.extendedStart) || inside(window.open);
+          // Each boundary separates time the report treats differently: 04:00 starts the premarket
+          // range, the open starts regular hours, and the cutoff ends the selected session.
+          opens ||= inside(window.extendedStart) || inside(window.open);
           cutoffs ||= inside(regular ? window.close : window.extendedEnd);
         }
         if (opens) crossOpen++;
@@ -470,7 +466,7 @@ export function placeSessionBars(parameters: {
     warnings.push(
       warning(
         WarningCode.ModelLimitation,
-        `${name}: ${crossOpen} bar(s) start before the regular open${regular ? '' : ' or 04:00'} and end after it. Each bar is assigned to the phase at its start time, so the opening trading inside it counts in the earlier phase. Use bars that start at the open, such as 30-minute bars or hourly bars from 09:30, and pass sessionAlignedBars: true if your feed ends each bar at the session's open and close.`,
+        `${name}: ${crossOpen} bar(s) start before 04:00 or the regular open and end after it. Each bar is assigned to the phase at its start time, so the premarket or opening trading inside it counts in the earlier phase. Use bars that start at the open, such as 30-minute bars or hourly bars from 09:30, and pass sessionAlignedBars: true if your feed ends each bar at the session's open and close.`,
         'warn',
         { bars: crossOpen, barIntervalMs },
       ),
@@ -497,7 +493,7 @@ export function placeSessionBars(parameters: {
     warnings.push(
       warning(
         WarningCode.ModelLimitation,
-        `${name}: ${mixedCandles} candle(s) span premarket or postmarket time around the regular session, so they may hold extended-hours trading that regular hours exclude. If your candles hold only the regular session, as most daily bars do, pass sessionAlignedBars: true.`,
+        `${name}: ${mixedCandles} candle(s) also span time outside the selected ${regular ? 'regular' : 'extended'} session (${regular ? 'premarket, postmarket, ' : ''}overnight or closed days), so they may hold trading the session excludes. If your candles hold only the selected session, as most daily bars do for regular hours, add sessionAlignedBars: true to the calendar.`,
         'warn',
         { candles: mixedCandles, barIntervalMs },
       ),
