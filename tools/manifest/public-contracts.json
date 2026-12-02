@@ -473976,7 +473976,7 @@
               "kind": "object",
               "branches": [
                 {
-                  "type": "{ method: 'taker'; bars: ReadonlyArray<TimeBar & { volume: number; } & { takerBuyVolume: number; }>; } & { anchor: 'none' | SessionCalendar | CalendarAnchor; firstAnchorFromStart?: boolean; barIntervalMs?: number; }",
+                  "type": "{ method: 'taker'; bars: ReadonlyArray<TimeBar & { volume: number; } & { takerBuyVolume: number; }>; } & { anchor: 'none' | SessionCalendar | CalendarAnchor; firstAnchorFromStart?: boolean; barIntervalMs?: number; sessionAlignedBars?: boolean; }",
                   "kind": "object",
                   "nullable": false,
                   "fields": [
@@ -474438,11 +474438,18 @@
                       "optional": false,
                       "nullable": false,
                       "literals": ["taker"]
+                    },
+                    {
+                      "name": "sessionAlignedBars",
+                      "type": "boolean",
+                      "kind": "boolean",
+                      "optional": true,
+                      "nullable": false
                     }
                   ]
                 },
                 {
-                  "type": "{ method: 'closeLocation'; bars: ReadonlyArray<VolumeBar>; } & { anchor: 'none' | SessionCalendar | CalendarAnchor; firstAnchorFromStart?: boolean; barIntervalMs?: number; }",
+                  "type": "{ method: 'closeLocation'; bars: ReadonlyArray<VolumeBar>; } & { anchor: 'none' | SessionCalendar | CalendarAnchor; firstAnchorFromStart?: boolean; barIntervalMs?: number; sessionAlignedBars?: boolean; }",
                   "kind": "object",
                   "nullable": false,
                   "fields": [
@@ -474897,11 +474904,18 @@
                       "optional": false,
                       "nullable": false,
                       "literals": ["closeLocation"]
+                    },
+                    {
+                      "name": "sessionAlignedBars",
+                      "type": "boolean",
+                      "kind": "boolean",
+                      "optional": true,
+                      "nullable": false
                     }
                   ]
                 },
                 {
-                  "type": "{ method: 'classified'; bars: ReadonlyArray<TimeBar & { volume: number; } & { buyVolume: number; sellVolume: number; }>; } & { anchor: 'none' | SessionCalendar | CalendarAnchor; firstAnchorFromStart?: boolean; barIntervalMs?: number; }",
+                  "type": "{ method: 'classified'; bars: ReadonlyArray<TimeBar & { volume: number; } & { buyVolume: number; sellVolume: number; }>; } & { anchor: 'none' | SessionCalendar | CalendarAnchor; firstAnchorFromStart?: boolean; barIntervalMs?: number; sessionAlignedBars?: boolean; }",
                   "kind": "object",
                   "nullable": false,
                   "fields": [
@@ -475370,6 +475384,13 @@
                       "optional": false,
                       "nullable": false,
                       "literals": ["classified"]
+                    },
+                    {
+                      "name": "sessionAlignedBars",
+                      "type": "boolean",
+                      "kind": "boolean",
+                      "optional": true,
+                      "nullable": false
                     }
                   ]
                 }
@@ -476024,16 +476045,23 @@
                   "optional": false,
                   "nullable": false,
                   "literals": ["classified", "closeLocation", "taker"]
+                },
+                {
+                  "name": "sessionAlignedBars",
+                  "type": "boolean",
+                  "kind": "boolean",
+                  "optional": true,
+                  "nullable": false
                 }
               ]
             }
           ],
-          "returns": "ChartStudyReport<Array<CandleDeltaPoint>, { anchor: CalendarAnchor | 'none' | 'usEquities' | 'exchange'; barIntervalMs: number | null; barsAsSessions: boolean; firstAnchorFromStart: boolean; hours: 'regular' | 'extended' | 'continuous'; method: VolumeMethod; }>",
-          "resultContract": "@totalfinance/technical-analysis:ChartStudyReport#75e5cad73e90"
+          "returns": "ChartStudyReport<Array<CandleDeltaPoint>, { anchor: CalendarAnchor | 'none' | 'usEquities' | 'exchange'; barIntervalMs: number | null; barsAsSessions: boolean; firstAnchorFromStart: boolean; hours: 'regular' | 'extended' | 'continuous'; method: VolumeMethod; sessionAlignedBars: boolean; }>",
+          "resultContract": "@totalfinance/technical-analysis:ChartStudyReport#18b246bff49e"
         }
       ],
       "inputContract": "@totalfinance/technical-analysis:AnchoredVolumeDeltaInput",
-      "resultContract": "@totalfinance/technical-analysis:ChartStudyReport#75e5cad73e90",
+      "resultContract": "@totalfinance/technical-analysis:ChartStudyReport#18b246bff49e",
       "validators": ["requireBarInterval", "requireBooleanWhenPresent", "requireOneOf"],
       "guardReachability": "direct",
       "fields": [
@@ -476056,6 +476084,7 @@
         "AnchoredVolumeDeltaInput.bars.volume",
         "AnchoredVolumeDeltaInput.firstAnchorFromStart",
         "AnchoredVolumeDeltaInput.method",
+        "AnchoredVolumeDeltaInput.sessionAlignedBars",
         "ChartStudyReport.assumptions",
         "ChartStudyReport.assumptions.anchor",
         "ChartStudyReport.assumptions.barIntervalMs",
@@ -476080,6 +476109,7 @@
         "ChartStudyReport.assumptions.minimumTouches",
         "ChartStudyReport.assumptions.period",
         "ChartStudyReport.assumptions.right",
+        "ChartStudyReport.assumptions.sessionAlignedBars",
         "ChartStudyReport.assumptions.source",
         "ChartStudyReport.assumptions.tolerance",
         "ChartStudyReport.assumptions.toleranceFraction",
@@ -485890,6 +485920,7 @@
         "ChartStudyReport.assumptions.minimumTouches",
         "ChartStudyReport.assumptions.period",
         "ChartStudyReport.assumptions.right",
+        "ChartStudyReport.assumptions.sessionAlignedBars",
         "ChartStudyReport.assumptions.source",
         "ChartStudyReport.assumptions.tolerance",
         "ChartStudyReport.assumptions.toleranceFraction",
@@ -516043,6 +516074,7 @@
         "ChartStudyReport.assumptions.minimumTouches",
         "ChartStudyReport.assumptions.period",
         "ChartStudyReport.assumptions.right",
+        "ChartStudyReport.assumptions.sessionAlignedBars",
         "ChartStudyReport.assumptions.source",
         "ChartStudyReport.assumptions.tolerance",
         "ChartStudyReport.assumptions.toleranceFraction",
@@ -530007,6 +530039,7 @@
         "ChartStudyReport.assumptions.minimumTouches",
         "ChartStudyReport.assumptions.period",
         "ChartStudyReport.assumptions.right",
+        "ChartStudyReport.assumptions.sessionAlignedBars",
         "ChartStudyReport.assumptions.source",
         "ChartStudyReport.assumptions.tolerance",
         "ChartStudyReport.assumptions.toleranceFraction",
@@ -530871,6 +530904,7 @@
         "ChartStudyReport.assumptions.minimumTouches",
         "ChartStudyReport.assumptions.period",
         "ChartStudyReport.assumptions.right",
+        "ChartStudyReport.assumptions.sessionAlignedBars",
         "ChartStudyReport.assumptions.source",
         "ChartStudyReport.assumptions.tolerance",
         "ChartStudyReport.assumptions.toleranceFraction",
@@ -565172,6 +565206,7 @@
         "ChartStudyReport.assumptions.minimumTouches",
         "ChartStudyReport.assumptions.period",
         "ChartStudyReport.assumptions.right",
+        "ChartStudyReport.assumptions.sessionAlignedBars",
         "ChartStudyReport.assumptions.source",
         "ChartStudyReport.assumptions.tolerance",
         "ChartStudyReport.assumptions.toleranceFraction",
@@ -580084,6 +580119,7 @@
         "ChartStudyReport.assumptions.minimumTouches",
         "ChartStudyReport.assumptions.period",
         "ChartStudyReport.assumptions.right",
+        "ChartStudyReport.assumptions.sessionAlignedBars",
         "ChartStudyReport.assumptions.source",
         "ChartStudyReport.assumptions.tolerance",
         "ChartStudyReport.assumptions.toleranceFraction",
@@ -581380,16 +581416,23 @@
                   "kind": "boolean",
                   "optional": true,
                   "nullable": false
+                },
+                {
+                  "name": "sessionAlignedBars",
+                  "type": "boolean",
+                  "kind": "boolean",
+                  "optional": true,
+                  "nullable": false
                 }
               ]
             }
           ],
-          "returns": "ChartStudyReport<Array<SessionRangePoint>, { barIntervalMs: number | null; barsAsSessions: boolean; calendar: 'utc' | 'exchange' | 'usEquities'; firstPeriodFromOpen: boolean; hours: 'regular' | 'extended' | 'continuous'; period: 'day' | 'week' | 'supplied'; }>",
-          "resultContract": "@totalfinance/technical-analysis:ChartStudyReport#df50f4fd94c0"
+          "returns": "ChartStudyReport<Array<SessionRangePoint>, { barIntervalMs: number | null; barsAsSessions: boolean; calendar: 'utc' | 'exchange' | 'usEquities'; firstPeriodFromOpen: boolean; hours: 'regular' | 'extended' | 'continuous'; period: 'day' | 'week' | 'supplied'; sessionAlignedBars: boolean; }>",
+          "resultContract": "@totalfinance/technical-analysis:ChartStudyReport#f91b6e2f9862"
         }
       ],
       "inputContract": "@totalfinance/technical-analysis:SessionRangeInput",
-      "resultContract": "@totalfinance/technical-analysis:ChartStudyReport#df50f4fd94c0",
+      "resultContract": "@totalfinance/technical-analysis:ChartStudyReport#f91b6e2f9862",
       "validators": [
         "ensureKnownKeys",
         "requireArgumentObject",
@@ -581423,6 +581466,7 @@
         "ChartStudyReport.assumptions.minimumTouches",
         "ChartStudyReport.assumptions.period",
         "ChartStudyReport.assumptions.right",
+        "ChartStudyReport.assumptions.sessionAlignedBars",
         "ChartStudyReport.assumptions.source",
         "ChartStudyReport.assumptions.tolerance",
         "ChartStudyReport.assumptions.toleranceFraction",
@@ -581476,7 +581520,8 @@
         "SessionRangeInput.calendar.period",
         "SessionRangeInput.calendar.type",
         "SessionRangeInput.calendar.venue",
-        "SessionRangeInput.firstPeriodFromOpen"
+        "SessionRangeInput.firstPeriodFromOpen",
+        "SessionRangeInput.sessionAlignedBars"
       ]
     },
     {
@@ -593206,6 +593251,7 @@
         "ChartStudyReport.assumptions.minimumTouches",
         "ChartStudyReport.assumptions.period",
         "ChartStudyReport.assumptions.right",
+        "ChartStudyReport.assumptions.sessionAlignedBars",
         "ChartStudyReport.assumptions.source",
         "ChartStudyReport.assumptions.tolerance",
         "ChartStudyReport.assumptions.toleranceFraction",
@@ -605393,6 +605439,7 @@
         "ChartStudyReport.assumptions.minimumTouches",
         "ChartStudyReport.assumptions.period",
         "ChartStudyReport.assumptions.right",
+        "ChartStudyReport.assumptions.sessionAlignedBars",
         "ChartStudyReport.assumptions.source",
         "ChartStudyReport.assumptions.tolerance",
         "ChartStudyReport.assumptions.toleranceFraction",
@@ -673618,7 +673665,7 @@
               "kind": "object",
               "branches": [
                 {
-                  "type": "{ method: 'taker'; bars: ReadonlyArray<TimeBar & { volume: number; } & { takerBuyVolume: number; }>; } & { anchor: 'none' | SessionCalendar | CalendarAnchor; firstAnchorFromStart?: boolean; barIntervalMs?: number; }",
+                  "type": "{ method: 'taker'; bars: ReadonlyArray<TimeBar & { volume: number; } & { takerBuyVolume: number; }>; } & { anchor: 'none' | SessionCalendar | CalendarAnchor; firstAnchorFromStart?: boolean; barIntervalMs?: number; sessionAlignedBars?: boolean; }",
                   "kind": "object",
                   "nullable": false,
                   "fields": [
@@ -674080,11 +674127,18 @@
                       "optional": false,
                       "nullable": false,
                       "literals": ["taker"]
+                    },
+                    {
+                      "name": "sessionAlignedBars",
+                      "type": "boolean",
+                      "kind": "boolean",
+                      "optional": true,
+                      "nullable": false
                     }
                   ]
                 },
                 {
-                  "type": "{ method: 'closeLocation'; bars: ReadonlyArray<VolumeBar>; } & { anchor: 'none' | SessionCalendar | CalendarAnchor; firstAnchorFromStart?: boolean; barIntervalMs?: number; }",
+                  "type": "{ method: 'closeLocation'; bars: ReadonlyArray<VolumeBar>; } & { anchor: 'none' | SessionCalendar | CalendarAnchor; firstAnchorFromStart?: boolean; barIntervalMs?: number; sessionAlignedBars?: boolean; }",
                   "kind": "object",
                   "nullable": false,
                   "fields": [
@@ -674539,11 +674593,18 @@
                       "optional": false,
                       "nullable": false,
                       "literals": ["closeLocation"]
+                    },
+                    {
+                      "name": "sessionAlignedBars",
+                      "type": "boolean",
+                      "kind": "boolean",
+                      "optional": true,
+                      "nullable": false
                     }
                   ]
                 },
                 {
-                  "type": "{ method: 'classified'; bars: ReadonlyArray<TimeBar & { volume: number; } & { buyVolume: number; sellVolume: number; }>; } & { anchor: 'none' | SessionCalendar | CalendarAnchor; firstAnchorFromStart?: boolean; barIntervalMs?: number; }",
+                  "type": "{ method: 'classified'; bars: ReadonlyArray<TimeBar & { volume: number; } & { buyVolume: number; sellVolume: number; }>; } & { anchor: 'none' | SessionCalendar | CalendarAnchor; firstAnchorFromStart?: boolean; barIntervalMs?: number; sessionAlignedBars?: boolean; }",
                   "kind": "object",
                   "nullable": false,
                   "fields": [
@@ -675012,6 +675073,13 @@
                       "optional": false,
                       "nullable": false,
                       "literals": ["classified"]
+                    },
+                    {
+                      "name": "sessionAlignedBars",
+                      "type": "boolean",
+                      "kind": "boolean",
+                      "optional": true,
+                      "nullable": false
                     }
                   ]
                 }
@@ -675666,16 +675734,23 @@
                   "optional": false,
                   "nullable": false,
                   "literals": ["classified", "closeLocation", "taker"]
+                },
+                {
+                  "name": "sessionAlignedBars",
+                  "type": "boolean",
+                  "kind": "boolean",
+                  "optional": true,
+                  "nullable": false
                 }
               ]
             }
           ],
-          "returns": "ChartStudyReport<Array<CandleDeltaPoint>, { anchor: CalendarAnchor | 'none' | 'usEquities' | 'exchange'; barIntervalMs: number | null; barsAsSessions: boolean; firstAnchorFromStart: boolean; hours: 'regular' | 'extended' | 'continuous'; method: VolumeMethod; }>",
-          "resultContract": "totalfinance:ChartStudyReport#75e5cad73e90"
+          "returns": "ChartStudyReport<Array<CandleDeltaPoint>, { anchor: CalendarAnchor | 'none' | 'usEquities' | 'exchange'; barIntervalMs: number | null; barsAsSessions: boolean; firstAnchorFromStart: boolean; hours: 'regular' | 'extended' | 'continuous'; method: VolumeMethod; sessionAlignedBars: boolean; }>",
+          "resultContract": "totalfinance:ChartStudyReport#18b246bff49e"
         }
       ],
       "inputContract": "totalfinance:AnchoredVolumeDeltaInput",
-      "resultContract": "totalfinance:ChartStudyReport#75e5cad73e90",
+      "resultContract": "totalfinance:ChartStudyReport#18b246bff49e",
       "validators": ["requireBarInterval", "requireBooleanWhenPresent", "requireOneOf"],
       "guardReachability": "direct",
       "fields": [
@@ -675698,6 +675773,7 @@
         "AnchoredVolumeDeltaInput.bars.volume",
         "AnchoredVolumeDeltaInput.firstAnchorFromStart",
         "AnchoredVolumeDeltaInput.method",
+        "AnchoredVolumeDeltaInput.sessionAlignedBars",
         "ChartStudyReport.assumptions",
         "ChartStudyReport.assumptions.anchor",
         "ChartStudyReport.assumptions.barIntervalMs",
@@ -675722,6 +675798,7 @@
         "ChartStudyReport.assumptions.minimumTouches",
         "ChartStudyReport.assumptions.period",
         "ChartStudyReport.assumptions.right",
+        "ChartStudyReport.assumptions.sessionAlignedBars",
         "ChartStudyReport.assumptions.source",
         "ChartStudyReport.assumptions.tolerance",
         "ChartStudyReport.assumptions.toleranceFraction",
@@ -725893,6 +725970,7 @@
         "ChartStudyReport.assumptions.minimumTouches",
         "ChartStudyReport.assumptions.period",
         "ChartStudyReport.assumptions.right",
+        "ChartStudyReport.assumptions.sessionAlignedBars",
         "ChartStudyReport.assumptions.source",
         "ChartStudyReport.assumptions.tolerance",
         "ChartStudyReport.assumptions.toleranceFraction",
@@ -743332,6 +743410,7 @@
         "ChartStudyReport.assumptions.minimumTouches",
         "ChartStudyReport.assumptions.period",
         "ChartStudyReport.assumptions.right",
+        "ChartStudyReport.assumptions.sessionAlignedBars",
         "ChartStudyReport.assumptions.source",
         "ChartStudyReport.assumptions.tolerance",
         "ChartStudyReport.assumptions.toleranceFraction",
@@ -826159,6 +826238,7 @@
         "ChartStudyReport.assumptions.minimumTouches",
         "ChartStudyReport.assumptions.period",
         "ChartStudyReport.assumptions.right",
+        "ChartStudyReport.assumptions.sessionAlignedBars",
         "ChartStudyReport.assumptions.source",
         "ChartStudyReport.assumptions.tolerance",
         "ChartStudyReport.assumptions.toleranceFraction",
@@ -826887,6 +826967,7 @@
         "ChartStudyReport.assumptions.minimumTouches",
         "ChartStudyReport.assumptions.period",
         "ChartStudyReport.assumptions.right",
+        "ChartStudyReport.assumptions.sessionAlignedBars",
         "ChartStudyReport.assumptions.source",
         "ChartStudyReport.assumptions.tolerance",
         "ChartStudyReport.assumptions.toleranceFraction",
@@ -1140093,6 +1140174,7 @@
         "ChartStudyReport.assumptions.minimumTouches",
         "ChartStudyReport.assumptions.period",
         "ChartStudyReport.assumptions.right",
+        "ChartStudyReport.assumptions.sessionAlignedBars",
         "ChartStudyReport.assumptions.source",
         "ChartStudyReport.assumptions.tolerance",
         "ChartStudyReport.assumptions.toleranceFraction",
@@ -1191550,6 +1191632,7 @@
         "ChartStudyReport.assumptions.minimumTouches",
         "ChartStudyReport.assumptions.period",
         "ChartStudyReport.assumptions.right",
+        "ChartStudyReport.assumptions.sessionAlignedBars",
         "ChartStudyReport.assumptions.source",
         "ChartStudyReport.assumptions.tolerance",
         "ChartStudyReport.assumptions.toleranceFraction",
@@ -1204977,16 +1205060,23 @@
                   "kind": "boolean",
                   "optional": true,
                   "nullable": false
+                },
+                {
+                  "name": "sessionAlignedBars",
+                  "type": "boolean",
+                  "kind": "boolean",
+                  "optional": true,
+                  "nullable": false
                 }
               ]
             }
           ],
-          "returns": "ChartStudyReport<Array<SessionRangePoint>, { barIntervalMs: number | null; barsAsSessions: boolean; calendar: 'utc' | 'exchange' | 'usEquities'; firstPeriodFromOpen: boolean; hours: 'regular' | 'extended' | 'continuous'; period: 'day' | 'week' | 'supplied'; }>",
-          "resultContract": "totalfinance:ChartStudyReport#df50f4fd94c0"
+          "returns": "ChartStudyReport<Array<SessionRangePoint>, { barIntervalMs: number | null; barsAsSessions: boolean; calendar: 'utc' | 'exchange' | 'usEquities'; firstPeriodFromOpen: boolean; hours: 'regular' | 'extended' | 'continuous'; period: 'day' | 'week' | 'supplied'; sessionAlignedBars: boolean; }>",
+          "resultContract": "totalfinance:ChartStudyReport#f91b6e2f9862"
         }
       ],
       "inputContract": "totalfinance:SessionRangeInput",
-      "resultContract": "totalfinance:ChartStudyReport#df50f4fd94c0",
+      "resultContract": "totalfinance:ChartStudyReport#f91b6e2f9862",
       "validators": [
         "ensureKnownKeys",
         "requireArgumentObject",
@@ -1205020,6 +1205110,7 @@
         "ChartStudyReport.assumptions.minimumTouches",
         "ChartStudyReport.assumptions.period",
         "ChartStudyReport.assumptions.right",
+        "ChartStudyReport.assumptions.sessionAlignedBars",
         "ChartStudyReport.assumptions.source",
         "ChartStudyReport.assumptions.tolerance",
         "ChartStudyReport.assumptions.toleranceFraction",
@@ -1205073,7 +1205164,8 @@
         "SessionRangeInput.calendar.period",
         "SessionRangeInput.calendar.type",
         "SessionRangeInput.calendar.venue",
-        "SessionRangeInput.firstPeriodFromOpen"
+        "SessionRangeInput.firstPeriodFromOpen",
+        "SessionRangeInput.sessionAlignedBars"
       ]
     },
     {
@@ -1271114,7 +1271206,7 @@
               "kind": "object",
               "branches": [
                 {
-                  "type": "{ method: 'taker'; bars: ReadonlyArray<TimeBar & { volume: number; } & { takerBuyVolume: number; }>; } & { anchor: 'none' | SessionCalendar | CalendarAnchor; firstAnchorFromStart?: boolean; barIntervalMs?: number; }",
+                  "type": "{ method: 'taker'; bars: ReadonlyArray<TimeBar & { volume: number; } & { takerBuyVolume: number; }>; } & { anchor: 'none' | SessionCalendar | CalendarAnchor; firstAnchorFromStart?: boolean; barIntervalMs?: number; sessionAlignedBars?: boolean; }",
                   "kind": "object",
                   "nullable": false,
                   "fields": [
@@ -1271576,11 +1271668,18 @@
                       "optional": false,
                       "nullable": false,
                       "literals": ["taker"]
+                    },
+                    {
+                      "name": "sessionAlignedBars",
+                      "type": "boolean",
+                      "kind": "boolean",
+                      "optional": true,
+                      "nullable": false
                     }
                   ]
                 },
                 {
-                  "type": "{ method: 'closeLocation'; bars: ReadonlyArray<VolumeBar>; } & { anchor: 'none' | SessionCalendar | CalendarAnchor; firstAnchorFromStart?: boolean; barIntervalMs?: number; }",
+                  "type": "{ method: 'closeLocation'; bars: ReadonlyArray<VolumeBar>; } & { anchor: 'none' | SessionCalendar | CalendarAnchor; firstAnchorFromStart?: boolean; barIntervalMs?: number; sessionAlignedBars?: boolean; }",
                   "kind": "object",
                   "nullable": false,
                   "fields": [
@@ -1272035,11 +1272134,18 @@
                       "optional": false,
                       "nullable": false,
                       "literals": ["closeLocation"]
+                    },
+                    {
+                      "name": "sessionAlignedBars",
+                      "type": "boolean",
+                      "kind": "boolean",
+                      "optional": true,
+                      "nullable": false
                     }
                   ]
                 },
                 {
-                  "type": "{ method: 'classified'; bars: ReadonlyArray<TimeBar & { volume: number; } & { buyVolume: number; sellVolume: number; }>; } & { anchor: 'none' | SessionCalendar | CalendarAnchor; firstAnchorFromStart?: boolean; barIntervalMs?: number; }",
+                  "type": "{ method: 'classified'; bars: ReadonlyArray<TimeBar & { volume: number; } & { buyVolume: number; sellVolume: number; }>; } & { anchor: 'none' | SessionCalendar | CalendarAnchor; firstAnchorFromStart?: boolean; barIntervalMs?: number; sessionAlignedBars?: boolean; }",
                   "kind": "object",
                   "nullable": false,
                   "fields": [
@@ -1272508,6 +1272614,13 @@
                       "optional": false,
                       "nullable": false,
                       "literals": ["classified"]
+                    },
+                    {
+                      "name": "sessionAlignedBars",
+                      "type": "boolean",
+                      "kind": "boolean",
+                      "optional": true,
+                      "nullable": false
                     }
                   ]
                 }
@@ -1273162,16 +1273275,23 @@
                   "optional": false,
                   "nullable": false,
                   "literals": ["classified", "closeLocation", "taker"]
+                },
+                {
+                  "name": "sessionAlignedBars",
+                  "type": "boolean",
+                  "kind": "boolean",
+                  "optional": true,
+                  "nullable": false
                 }
               ]
             }
           ],
-          "returns": "ChartStudyReport<Array<CandleDeltaPoint>, { anchor: CalendarAnchor | 'none' | 'usEquities' | 'exchange'; barIntervalMs: number | null; barsAsSessions: boolean; firstAnchorFromStart: boolean; hours: 'regular' | 'extended' | 'continuous'; method: VolumeMethod; }>",
-          "resultContract": "totalfinance:ChartStudyReport#75e5cad73e90"
+          "returns": "ChartStudyReport<Array<CandleDeltaPoint>, { anchor: CalendarAnchor | 'none' | 'usEquities' | 'exchange'; barIntervalMs: number | null; barsAsSessions: boolean; firstAnchorFromStart: boolean; hours: 'regular' | 'extended' | 'continuous'; method: VolumeMethod; sessionAlignedBars: boolean; }>",
+          "resultContract": "totalfinance:ChartStudyReport#18b246bff49e"
         }
       ],
       "inputContract": "totalfinance:AnchoredVolumeDeltaInput",
-      "resultContract": "totalfinance:ChartStudyReport#75e5cad73e90",
+      "resultContract": "totalfinance:ChartStudyReport#18b246bff49e",
       "validators": ["requireBarInterval", "requireBooleanWhenPresent", "requireOneOf"],
       "guardReachability": "direct",
       "fields": [
@@ -1273194,6 +1273314,7 @@
         "AnchoredVolumeDeltaInput.bars.volume",
         "AnchoredVolumeDeltaInput.firstAnchorFromStart",
         "AnchoredVolumeDeltaInput.method",
+        "AnchoredVolumeDeltaInput.sessionAlignedBars",
         "ChartStudyReport.assumptions",
         "ChartStudyReport.assumptions.anchor",
         "ChartStudyReport.assumptions.barIntervalMs",
@@ -1273218,6 +1273339,7 @@
         "ChartStudyReport.assumptions.minimumTouches",
         "ChartStudyReport.assumptions.period",
         "ChartStudyReport.assumptions.right",
+        "ChartStudyReport.assumptions.sessionAlignedBars",
         "ChartStudyReport.assumptions.source",
         "ChartStudyReport.assumptions.tolerance",
         "ChartStudyReport.assumptions.toleranceFraction",
@@ -1282946,6 +1283068,7 @@
         "ChartStudyReport.assumptions.minimumTouches",
         "ChartStudyReport.assumptions.period",
         "ChartStudyReport.assumptions.right",
+        "ChartStudyReport.assumptions.sessionAlignedBars",
         "ChartStudyReport.assumptions.source",
         "ChartStudyReport.assumptions.tolerance",
         "ChartStudyReport.assumptions.toleranceFraction",
@@ -1291001,6 +1291124,7 @@
         "ChartStudyReport.assumptions.minimumTouches",
         "ChartStudyReport.assumptions.period",
         "ChartStudyReport.assumptions.right",
+        "ChartStudyReport.assumptions.sessionAlignedBars",
         "ChartStudyReport.assumptions.source",
         "ChartStudyReport.assumptions.tolerance",
         "ChartStudyReport.assumptions.toleranceFraction",
@@ -1304824,6 +1304948,7 @@
         "ChartStudyReport.assumptions.minimumTouches",
         "ChartStudyReport.assumptions.period",
         "ChartStudyReport.assumptions.right",
+        "ChartStudyReport.assumptions.sessionAlignedBars",
         "ChartStudyReport.assumptions.source",
         "ChartStudyReport.assumptions.tolerance",
         "ChartStudyReport.assumptions.toleranceFraction",
@@ -1305688,6 +1305813,7 @@
         "ChartStudyReport.assumptions.minimumTouches",
         "ChartStudyReport.assumptions.period",
         "ChartStudyReport.assumptions.right",
+        "ChartStudyReport.assumptions.sessionAlignedBars",
         "ChartStudyReport.assumptions.source",
         "ChartStudyReport.assumptions.tolerance",
         "ChartStudyReport.assumptions.toleranceFraction",
@@ -1339763,6 +1339889,7 @@
         "ChartStudyReport.assumptions.minimumTouches",
         "ChartStudyReport.assumptions.period",
         "ChartStudyReport.assumptions.right",
+        "ChartStudyReport.assumptions.sessionAlignedBars",
         "ChartStudyReport.assumptions.source",
         "ChartStudyReport.assumptions.tolerance",
         "ChartStudyReport.assumptions.toleranceFraction",
@@ -1354675,6 +1354802,7 @@
         "ChartStudyReport.assumptions.minimumTouches",
         "ChartStudyReport.assumptions.period",
         "ChartStudyReport.assumptions.right",
+        "ChartStudyReport.assumptions.sessionAlignedBars",
         "ChartStudyReport.assumptions.source",
         "ChartStudyReport.assumptions.tolerance",
         "ChartStudyReport.assumptions.toleranceFraction",
@@ -1355971,16 +1356099,23 @@
                   "kind": "boolean",
                   "optional": true,
                   "nullable": false
+                },
+                {
+                  "name": "sessionAlignedBars",
+                  "type": "boolean",
+                  "kind": "boolean",
+                  "optional": true,
+                  "nullable": false
                 }
               ]
             }
           ],
-          "returns": "ChartStudyReport<Array<SessionRangePoint>, { barIntervalMs: number | null; barsAsSessions: boolean; calendar: 'utc' | 'exchange' | 'usEquities'; firstPeriodFromOpen: boolean; hours: 'regular' | 'extended' | 'continuous'; period: 'day' | 'week' | 'supplied'; }>",
-          "resultContract": "totalfinance:ChartStudyReport#df50f4fd94c0"
+          "returns": "ChartStudyReport<Array<SessionRangePoint>, { barIntervalMs: number | null; barsAsSessions: boolean; calendar: 'utc' | 'exchange' | 'usEquities'; firstPeriodFromOpen: boolean; hours: 'regular' | 'extended' | 'continuous'; period: 'day' | 'week' | 'supplied'; sessionAlignedBars: boolean; }>",
+          "resultContract": "totalfinance:ChartStudyReport#f91b6e2f9862"
         }
       ],
       "inputContract": "totalfinance:SessionRangeInput",
-      "resultContract": "totalfinance:ChartStudyReport#df50f4fd94c0",
+      "resultContract": "totalfinance:ChartStudyReport#f91b6e2f9862",
       "validators": [
         "ensureKnownKeys",
         "requireArgumentObject",
@@ -1356014,6 +1356149,7 @@
         "ChartStudyReport.assumptions.minimumTouches",
         "ChartStudyReport.assumptions.period",
         "ChartStudyReport.assumptions.right",
+        "ChartStudyReport.assumptions.sessionAlignedBars",
         "ChartStudyReport.assumptions.source",
         "ChartStudyReport.assumptions.tolerance",
         "ChartStudyReport.assumptions.toleranceFraction",
@@ -1356067,7 +1356203,8 @@
         "SessionRangeInput.calendar.period",
         "SessionRangeInput.calendar.type",
         "SessionRangeInput.calendar.venue",
-        "SessionRangeInput.firstPeriodFromOpen"
+        "SessionRangeInput.firstPeriodFromOpen",
+        "SessionRangeInput.sessionAlignedBars"
       ]
     },
     {
@@ -1367791,6 +1367928,7 @@
         "ChartStudyReport.assumptions.minimumTouches",
         "ChartStudyReport.assumptions.period",
         "ChartStudyReport.assumptions.right",
+        "ChartStudyReport.assumptions.sessionAlignedBars",
         "ChartStudyReport.assumptions.source",
         "ChartStudyReport.assumptions.tolerance",
         "ChartStudyReport.assumptions.toleranceFraction",
@@ -1379978,6 +1380116,7 @@
         "ChartStudyReport.assumptions.minimumTouches",
         "ChartStudyReport.assumptions.period",
         "ChartStudyReport.assumptions.right",
+        "ChartStudyReport.assumptions.sessionAlignedBars",
         "ChartStudyReport.assumptions.source",
         "ChartStudyReport.assumptions.tolerance",
         "ChartStudyReport.assumptions.toleranceFraction",
@@ -1383754,6 +1383893,7 @@
         "ChartStudyReport.assumptions.minimumTouches",
         "ChartStudyReport.assumptions.period",
         "ChartStudyReport.assumptions.right",
+        "ChartStudyReport.assumptions.sessionAlignedBars",
         "ChartStudyReport.assumptions.source",
         "ChartStudyReport.assumptions.tolerance",
         "ChartStudyReport.assumptions.toleranceFraction",
@@ -1425552,6 +1425692,7 @@
         "ChartStudyReport.assumptions.minimumTouches",
         "ChartStudyReport.assumptions.period",
         "ChartStudyReport.assumptions.right",
+        "ChartStudyReport.assumptions.sessionAlignedBars",
         "ChartStudyReport.assumptions.source",
         "ChartStudyReport.assumptions.tolerance",
         "ChartStudyReport.assumptions.toleranceFraction",

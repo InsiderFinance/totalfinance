@@ -370329,11 +370329,18 @@
                   "optional": false,
                   "nullable": false,
                   "literals": ["classified", "closeLocation", "taker"]
+                },
+                {
+                  "name": "sessionAlignedBars",
+                  "type": "boolean",
+                  "kind": "boolean",
+                  "optional": true,
+                  "nullable": false
                 }
               ],
               "branches": [
                 {
-                  "type": "{ method: 'taker'; bars: ReadonlyArray<TimeBar & { volume: number; } & { takerBuyVolume: number; }>; } & { anchor: 'none' | SessionCalendar | CalendarAnchor; firstAnchorFromStart?: boolean; barIntervalMs?: number; }",
+                  "type": "{ method: 'taker'; bars: ReadonlyArray<TimeBar & { volume: number; } & { takerBuyVolume: number; }>; } & { anchor: 'none' | SessionCalendar | CalendarAnchor; firstAnchorFromStart?: boolean; barIntervalMs?: number; sessionAlignedBars?: boolean; }",
                   "kind": "object",
                   "nullable": false,
                   "fields": [
@@ -370795,11 +370802,18 @@
                       "optional": false,
                       "nullable": false,
                       "literals": ["taker"]
+                    },
+                    {
+                      "name": "sessionAlignedBars",
+                      "type": "boolean",
+                      "kind": "boolean",
+                      "optional": true,
+                      "nullable": false
                     }
                   ]
                 },
                 {
-                  "type": "{ method: 'closeLocation'; bars: ReadonlyArray<VolumeBar>; } & { anchor: 'none' | SessionCalendar | CalendarAnchor; firstAnchorFromStart?: boolean; barIntervalMs?: number; }",
+                  "type": "{ method: 'closeLocation'; bars: ReadonlyArray<VolumeBar>; } & { anchor: 'none' | SessionCalendar | CalendarAnchor; firstAnchorFromStart?: boolean; barIntervalMs?: number; sessionAlignedBars?: boolean; }",
                   "kind": "object",
                   "nullable": false,
                   "fields": [
@@ -371254,11 +371268,18 @@
                       "optional": false,
                       "nullable": false,
                       "literals": ["closeLocation"]
+                    },
+                    {
+                      "name": "sessionAlignedBars",
+                      "type": "boolean",
+                      "kind": "boolean",
+                      "optional": true,
+                      "nullable": false
                     }
                   ]
                 },
                 {
-                  "type": "{ method: 'classified'; bars: ReadonlyArray<TimeBar & { volume: number; } & { buyVolume: number; sellVolume: number; }>; } & { anchor: 'none' | SessionCalendar | CalendarAnchor; firstAnchorFromStart?: boolean; barIntervalMs?: number; }",
+                  "type": "{ method: 'classified'; bars: ReadonlyArray<TimeBar & { volume: number; } & { buyVolume: number; sellVolume: number; }>; } & { anchor: 'none' | SessionCalendar | CalendarAnchor; firstAnchorFromStart?: boolean; barIntervalMs?: number; sessionAlignedBars?: boolean; }",
                   "kind": "object",
                   "nullable": false,
                   "fields": [
@@ -371727,6 +371748,13 @@
                       "optional": false,
                       "nullable": false,
                       "literals": ["classified"]
+                    },
+                    {
+                      "name": "sessionAlignedBars",
+                      "type": "boolean",
+                      "kind": "boolean",
+                      "optional": true,
+                      "nullable": false
                     }
                   ]
                 }
@@ -371736,7 +371764,7 @@
               "kind": "object"
             }
           ],
-          "returns": "ChartStudyReport<Array<CandleDeltaPoint>, { anchor: CalendarAnchor | 'none' | 'usEquities' | 'exchange'; barIntervalMs: number | null; barsAsSessions: boolean; firstAnchorFromStart: boolean; hours: 'regular' | 'extended' | 'continuous'; method: VolumeMethod; }>"
+          "returns": "ChartStudyReport<Array<CandleDeltaPoint>, { anchor: CalendarAnchor | 'none' | 'usEquities' | 'exchange'; barIntervalMs: number | null; barsAsSessions: boolean; firstAnchorFromStart: boolean; hours: 'regular' | 'extended' | 'continuous'; method: VolumeMethod; sessionAlignedBars: boolean; }>"
         }
       ]
     },
@@ -465665,6 +465693,13 @@
                   "kind": "boolean",
                   "optional": true,
                   "nullable": false
+                },
+                {
+                  "name": "sessionAlignedBars",
+                  "type": "boolean",
+                  "kind": "boolean",
+                  "optional": true,
+                  "nullable": false
                 }
               ],
               "optional": false,
@@ -465672,7 +465707,7 @@
               "kind": "object"
             }
           ],
-          "returns": "ChartStudyReport<Array<SessionRangePoint>, { barIntervalMs: number | null; barsAsSessions: boolean; calendar: 'utc' | 'exchange' | 'usEquities'; firstPeriodFromOpen: boolean; hours: 'regular' | 'extended' | 'continuous'; period: 'day' | 'week' | 'supplied'; }>"
+          "returns": "ChartStudyReport<Array<SessionRangePoint>, { barIntervalMs: number | null; barsAsSessions: boolean; calendar: 'utc' | 'exchange' | 'usEquities'; firstPeriodFromOpen: boolean; hours: 'regular' | 'extended' | 'continuous'; period: 'day' | 'week' | 'supplied'; sessionAlignedBars: boolean; }>"
         }
       ]
     },
@@ -542366,11 +542401,18 @@
                   "optional": false,
                   "nullable": false,
                   "literals": ["classified", "closeLocation", "taker"]
+                },
+                {
+                  "name": "sessionAlignedBars",
+                  "type": "boolean",
+                  "kind": "boolean",
+                  "optional": true,
+                  "nullable": false
                 }
               ],
               "branches": [
                 {
-                  "type": "{ method: 'taker'; bars: ReadonlyArray<TimeBar & { volume: number; } & { takerBuyVolume: number; }>; } & { anchor: 'none' | SessionCalendar | CalendarAnchor; firstAnchorFromStart?: boolean; barIntervalMs?: number; }",
+                  "type": "{ method: 'taker'; bars: ReadonlyArray<TimeBar & { volume: number; } & { takerBuyVolume: number; }>; } & { anchor: 'none' | SessionCalendar | CalendarAnchor; firstAnchorFromStart?: boolean; barIntervalMs?: number; sessionAlignedBars?: boolean; }",
                   "kind": "object",
                   "nullable": false,
                   "fields": [
@@ -542832,11 +542874,18 @@
                       "optional": false,
                       "nullable": false,
                       "literals": ["taker"]
+                    },
+                    {
+                      "name": "sessionAlignedBars",
+                      "type": "boolean",
+                      "kind": "boolean",
+                      "optional": true,
+                      "nullable": false
                     }
                   ]
                 },
                 {
-                  "type": "{ method: 'closeLocation'; bars: ReadonlyArray<VolumeBar>; } & { anchor: 'none' | SessionCalendar | CalendarAnchor; firstAnchorFromStart?: boolean; barIntervalMs?: number; }",
+                  "type": "{ method: 'closeLocation'; bars: ReadonlyArray<VolumeBar>; } & { anchor: 'none' | SessionCalendar | CalendarAnchor; firstAnchorFromStart?: boolean; barIntervalMs?: number; sessionAlignedBars?: boolean; }",
                   "kind": "object",
                   "nullable": false,
                   "fields": [
@@ -543291,11 +543340,18 @@
                       "optional": false,
                       "nullable": false,
                       "literals": ["closeLocation"]
+                    },
+                    {
+                      "name": "sessionAlignedBars",
+                      "type": "boolean",
+                      "kind": "boolean",
+                      "optional": true,
+                      "nullable": false
                     }
                   ]
                 },
                 {
-                  "type": "{ method: 'classified'; bars: ReadonlyArray<TimeBar & { volume: number; } & { buyVolume: number; sellVolume: number; }>; } & { anchor: 'none' | SessionCalendar | CalendarAnchor; firstAnchorFromStart?: boolean; barIntervalMs?: number; }",
+                  "type": "{ method: 'classified'; bars: ReadonlyArray<TimeBar & { volume: number; } & { buyVolume: number; sellVolume: number; }>; } & { anchor: 'none' | SessionCalendar | CalendarAnchor; firstAnchorFromStart?: boolean; barIntervalMs?: number; sessionAlignedBars?: boolean; }",
                   "kind": "object",
                   "nullable": false,
                   "fields": [
@@ -543764,6 +543820,13 @@
                       "optional": false,
                       "nullable": false,
                       "literals": ["classified"]
+                    },
+                    {
+                      "name": "sessionAlignedBars",
+                      "type": "boolean",
+                      "kind": "boolean",
+                      "optional": true,
+                      "nullable": false
                     }
                   ]
                 }
@@ -543773,7 +543836,7 @@
               "kind": "object"
             }
           ],
-          "returns": "ChartStudyReport<Array<CandleDeltaPoint>, { anchor: CalendarAnchor | 'none' | 'usEquities' | 'exchange'; barIntervalMs: number | null; barsAsSessions: boolean; firstAnchorFromStart: boolean; hours: 'regular' | 'extended' | 'continuous'; method: VolumeMethod; }>"
+          "returns": "ChartStudyReport<Array<CandleDeltaPoint>, { anchor: CalendarAnchor | 'none' | 'usEquities' | 'exchange'; barIntervalMs: number | null; barsAsSessions: boolean; firstAnchorFromStart: boolean; hours: 'regular' | 'extended' | 'continuous'; method: VolumeMethod; sessionAlignedBars: boolean; }>"
         }
       ]
     },
@@ -1019622,6 +1019685,13 @@
                   "kind": "boolean",
                   "optional": true,
                   "nullable": false
+                },
+                {
+                  "name": "sessionAlignedBars",
+                  "type": "boolean",
+                  "kind": "boolean",
+                  "optional": true,
+                  "nullable": false
                 }
               ],
               "optional": false,
@@ -1019629,7 +1019699,7 @@
               "kind": "object"
             }
           ],
-          "returns": "ChartStudyReport<Array<SessionRangePoint>, { barIntervalMs: number | null; barsAsSessions: boolean; calendar: 'utc' | 'exchange' | 'usEquities'; firstPeriodFromOpen: boolean; hours: 'regular' | 'extended' | 'continuous'; period: 'day' | 'week' | 'supplied'; }>"
+          "returns": "ChartStudyReport<Array<SessionRangePoint>, { barIntervalMs: number | null; barsAsSessions: boolean; calendar: 'utc' | 'exchange' | 'usEquities'; firstPeriodFromOpen: boolean; hours: 'regular' | 'extended' | 'continuous'; period: 'day' | 'week' | 'supplied'; sessionAlignedBars: boolean; }>"
         }
       ]
     },
@@ -1077885,11 +1077955,18 @@
                   "optional": false,
                   "nullable": false,
                   "literals": ["classified", "closeLocation", "taker"]
+                },
+                {
+                  "name": "sessionAlignedBars",
+                  "type": "boolean",
+                  "kind": "boolean",
+                  "optional": true,
+                  "nullable": false
                 }
               ],
               "branches": [
                 {
-                  "type": "{ method: 'taker'; bars: ReadonlyArray<TimeBar & { volume: number; } & { takerBuyVolume: number; }>; } & { anchor: 'none' | SessionCalendar | CalendarAnchor; firstAnchorFromStart?: boolean; barIntervalMs?: number; }",
+                  "type": "{ method: 'taker'; bars: ReadonlyArray<TimeBar & { volume: number; } & { takerBuyVolume: number; }>; } & { anchor: 'none' | SessionCalendar | CalendarAnchor; firstAnchorFromStart?: boolean; barIntervalMs?: number; sessionAlignedBars?: boolean; }",
                   "kind": "object",
                   "nullable": false,
                   "fields": [
@@ -1078351,11 +1078428,18 @@
                       "optional": false,
                       "nullable": false,
                       "literals": ["taker"]
+                    },
+                    {
+                      "name": "sessionAlignedBars",
+                      "type": "boolean",
+                      "kind": "boolean",
+                      "optional": true,
+                      "nullable": false
                     }
                   ]
                 },
                 {
-                  "type": "{ method: 'closeLocation'; bars: ReadonlyArray<VolumeBar>; } & { anchor: 'none' | SessionCalendar | CalendarAnchor; firstAnchorFromStart?: boolean; barIntervalMs?: number; }",
+                  "type": "{ method: 'closeLocation'; bars: ReadonlyArray<VolumeBar>; } & { anchor: 'none' | SessionCalendar | CalendarAnchor; firstAnchorFromStart?: boolean; barIntervalMs?: number; sessionAlignedBars?: boolean; }",
                   "kind": "object",
                   "nullable": false,
                   "fields": [
@@ -1078810,11 +1078894,18 @@
                       "optional": false,
                       "nullable": false,
                       "literals": ["closeLocation"]
+                    },
+                    {
+                      "name": "sessionAlignedBars",
+                      "type": "boolean",
+                      "kind": "boolean",
+                      "optional": true,
+                      "nullable": false
                     }
                   ]
                 },
                 {
-                  "type": "{ method: 'classified'; bars: ReadonlyArray<TimeBar & { volume: number; } & { buyVolume: number; sellVolume: number; }>; } & { anchor: 'none' | SessionCalendar | CalendarAnchor; firstAnchorFromStart?: boolean; barIntervalMs?: number; }",
+                  "type": "{ method: 'classified'; bars: ReadonlyArray<TimeBar & { volume: number; } & { buyVolume: number; sellVolume: number; }>; } & { anchor: 'none' | SessionCalendar | CalendarAnchor; firstAnchorFromStart?: boolean; barIntervalMs?: number; sessionAlignedBars?: boolean; }",
                   "kind": "object",
                   "nullable": false,
                   "fields": [
@@ -1079283,6 +1079374,13 @@
                       "optional": false,
                       "nullable": false,
                       "literals": ["classified"]
+                    },
+                    {
+                      "name": "sessionAlignedBars",
+                      "type": "boolean",
+                      "kind": "boolean",
+                      "optional": true,
+                      "nullable": false
                     }
                   ]
                 }
@@ -1079292,7 +1079390,7 @@
               "kind": "object"
             }
           ],
-          "returns": "ChartStudyReport<Array<CandleDeltaPoint>, { anchor: CalendarAnchor | 'none' | 'usEquities' | 'exchange'; barIntervalMs: number | null; barsAsSessions: boolean; firstAnchorFromStart: boolean; hours: 'regular' | 'extended' | 'continuous'; method: VolumeMethod; }>"
+          "returns": "ChartStudyReport<Array<CandleDeltaPoint>, { anchor: CalendarAnchor | 'none' | 'usEquities' | 'exchange'; barIntervalMs: number | null; barsAsSessions: boolean; firstAnchorFromStart: boolean; hours: 'regular' | 'extended' | 'continuous'; method: VolumeMethod; sessionAlignedBars: boolean; }>"
         }
       ]
     },
@@ -1137940,6 +1138038,13 @@
                   "kind": "boolean",
                   "optional": true,
                   "nullable": false
+                },
+                {
+                  "name": "sessionAlignedBars",
+                  "type": "boolean",
+                  "kind": "boolean",
+                  "optional": true,
+                  "nullable": false
                 }
               ],
               "optional": false,
@@ -1137947,7 +1138052,7 @@
               "kind": "object"
             }
           ],
-          "returns": "ChartStudyReport<Array<SessionRangePoint>, { barIntervalMs: number | null; barsAsSessions: boolean; calendar: 'utc' | 'exchange' | 'usEquities'; firstPeriodFromOpen: boolean; hours: 'regular' | 'extended' | 'continuous'; period: 'day' | 'week' | 'supplied'; }>"
+          "returns": "ChartStudyReport<Array<SessionRangePoint>, { barIntervalMs: number | null; barsAsSessions: boolean; calendar: 'utc' | 'exchange' | 'usEquities'; firstPeriodFromOpen: boolean; hours: 'regular' | 'extended' | 'continuous'; period: 'day' | 'week' | 'supplied'; sessionAlignedBars: boolean; }>"
         }
       ]
     },

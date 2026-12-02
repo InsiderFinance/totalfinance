@@ -92,9 +92,10 @@ const leanBudgets = {
 // validated every SDK candle field and search returned bound vendor names, then 125.9 KiB once
 // session placement read daily bars as sessions and plain-word search found reports, then
 // 126.5 KiB with a declared bar interval, close-straddle checks and seconds warnings, then
-// 126.8 KiB with session-cutoff checks and declared midpoints; 117.875 → 127.125 KiB leaves at
-// least 300 B. The lean RSI feature import and every unrelated-domain exclusion are unchanged.
-const coarseBudgets = { normal: 42, rsi: 127.125, facade: 97.75 } as const;
+// 126.8 KiB with session-cutoff checks and declared midpoints, then 127.0 KiB with multi-day
+// candles and session-aligned declarations; 117.875 → 127.375 KiB leaves at least 300 B. The lean
+// RSI feature import and every unrelated-domain exclusion are unchanged.
+const coarseBudgets = { normal: 42, rsi: 127.375, facade: 97.75 } as const;
 
 function calculation(
   canary: Exclude<ConsumerCanary, 'unused' | 'dynamic'>,

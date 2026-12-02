@@ -336,7 +336,7 @@
 - `const zScore`: Indicator<{ period?: number; }, number, number>
 - `function aliasesOf`: (canonical: string) => IndicatorAliasRow | undefined
 - `function alignToBars`: (input: AlignToBarsInput) => number[]
-- `function anchoredVolumeDelta`: (input: AnchoredVolumeDeltaInput) => ChartStudyReport<CandleDeltaPoint[], { method: VolumeMethod; anchor: CalendarAnchor | 'none' | 'usEquities' | 'exchange'; hours: 'regular' | 'extended' | 'continuous'; firstAnchorFromStart: boolean; barIntervalMs: number | null; barsAsSessions: boolean; }>
+- `function anchoredVolumeDelta`: (input: AnchoredVolumeDeltaInput) => ChartStudyReport<CandleDeltaPoint[], { method: VolumeMethod; anchor: CalendarAnchor | 'none' | 'usEquities' | 'exchange'; hours: 'regular' | 'extended' | 'continuous'; firstAnchorFromStart: boolean; barIntervalMs: number | null; barsAsSessions: boolean; sessionAlignedBars: boolean; }>
 - `function barsFromColumns`: (columns: BarColumns) => BarInput[]
 - `function between`: (operand: Operand, low: number, high: number) => Condition
 - `function breakouts`: (bars: ArrayLike<BarInput>, options?: { lookback?: number; }) => BreakoutsReport
@@ -417,7 +417,7 @@
 - `function rsiPivotDivergences`: (input: RsiPivotDivergenceInput) => ChartStudyReport<RsiPivotEvent[], RsiPivotRules>
 - `function runBars`: (bars: ArrayLike<BarInput>, parameters: InformationBarParameters) => BarInput[]
 - `function searchIndicators`: (options?: SearchIndicatorsOptions) => SearchIndicatorsResult
-- `function sessionRangeHistory`: (input: SessionRangeInput) => ChartStudyReport<SessionRangePoint[], { calendar: 'utc' | 'exchange' | 'usEquities'; period: 'day' | 'week' | 'supplied'; hours: 'regular' | 'extended' | 'continuous'; firstPeriodFromOpen: boolean; barIntervalMs: number | null; barsAsSessions: boolean; }>
+- `function sessionRangeHistory`: (input: SessionRangeInput) => ChartStudyReport<SessionRangePoint[], { calendar: 'utc' | 'exchange' | 'usEquities'; period: 'day' | 'week' | 'supplied'; hours: 'regular' | 'extended' | 'continuous'; firstPeriodFromOpen: boolean; barIntervalMs: number | null; barsAsSessions: boolean; sessionAlignedBars: boolean; }>
 - `function sessionRanges`: (bars: ArrayLike<BarInput>, sessionIds: ArrayLike<number>) => SessionRange[]
 - `function signal`: (candles: BarInput[]) => SignalBuilder
 - `function snapshotOf`: (kind: string, state: Record<string, unknown>) => TechnicalAnalysisSnapshot

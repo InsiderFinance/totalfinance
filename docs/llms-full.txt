@@ -71037,8 +71037,8 @@ with an O(1) form later.
 - amat.stream(parameters).lookback?: number; default: not declared
 - amat.stream(parameters).movingAverageType?: import('@insiderfinance/totalfinance/technical-analysis').MovingAverageName; default: not declared
 - amat.stream(parameters).slow?: number; default: not declared
-- anchoredVolumeDelta: (input: import('@insiderfinance/totalfinance/technical-analysis').AnchoredVolumeDeltaInput) => import('@insiderfinance/totalfinance/technical-analysis').ChartStudyReport<import('@insiderfinance/totalfinance/technical-analysis').CandleDeltaPoint[], { method: 'taker' | 'closeLocation' | 'classified'; anchor: import('@insiderfinance/totalfinance/technical-analysis').CalendarAnchor | 'none' | 'usEquities' | 'exchange'; hours: 'regular' | 'extended' | 'continuous'; firstAnchorFromStart: boolean; barIntervalMs: number | null; barsAsSessions: boolean; }>; default: not declared — Cumulative signed volume across UTC periods or exchange sessions. The initial partial anchor is explicit.
-- anchoredVolumeDelta().return.assumptions: { method: 'taker' | 'closeLocation' | 'classified'; anchor: import('@insiderfinance/totalfinance/technical-analysis').CalendarAnchor | 'none' | 'usEquities' | 'exchange'; hours: 'regular' | 'extended' | 'continuous'; firstAnchorFromStart: boolean; barIntervalMs: number | null; barsAsSessions: boolean; } & { conventionsVersion: string; }; default: not declared
+- anchoredVolumeDelta: (input: import('@insiderfinance/totalfinance/technical-analysis').AnchoredVolumeDeltaInput) => import('@insiderfinance/totalfinance/technical-analysis').ChartStudyReport<import('@insiderfinance/totalfinance/technical-analysis').CandleDeltaPoint[], { method: 'taker' | 'closeLocation' | 'classified'; anchor: import('@insiderfinance/totalfinance/technical-analysis').CalendarAnchor | 'none' | 'usEquities' | 'exchange'; hours: 'regular' | 'extended' | 'continuous'; firstAnchorFromStart: boolean; barIntervalMs: number | null; barsAsSessions: boolean; sessionAlignedBars: boolean; }>; default: not declared — Cumulative signed volume across UTC periods or exchange sessions. The initial partial anchor is explicit.
+- anchoredVolumeDelta().return.assumptions: { method: 'taker' | 'closeLocation' | 'classified'; anchor: import('@insiderfinance/totalfinance/technical-analysis').CalendarAnchor | 'none' | 'usEquities' | 'exchange'; hours: 'regular' | 'extended' | 'continuous'; firstAnchorFromStart: boolean; barIntervalMs: number | null; barsAsSessions: boolean; sessionAlignedBars: boolean; } & { conventionsVersion: string; }; default: not declared
 - anchoredVolumeDelta().return.assumptions.anchor: 'none' | import('@insiderfinance/totalfinance/technical-analysis').CalendarAnchor | 'usEquities' | 'exchange'; default: not declared
 - anchoredVolumeDelta().return.assumptions.barIntervalMs: number | null; default: not declared — The declared bar interval, or null when none was declared.
 - anchoredVolumeDelta().return.assumptions.barsAsSessions: boolean; default: not declared — True when a declared interval of at least 20 hours read US equities bars as whole sessions.
@@ -71046,6 +71046,7 @@ with an O(1) form later.
 - anchoredVolumeDelta().return.assumptions.firstAnchorFromStart: boolean; default: not declared
 - anchoredVolumeDelta().return.assumptions.hours: 'continuous' | 'regular' | 'extended'; default: not declared
 - anchoredVolumeDelta().return.assumptions.method: 'taker' | 'closeLocation' | 'classified'; default: not declared
+- anchoredVolumeDelta().return.assumptions.sessionAlignedBars: boolean; default: not declared — True when the caller declared that bars end at the session's boundaries.
 - anchoredVolumeDelta().return.diagnostics: { warnings: import('@insiderfinance/totalfinance/core').QuantWarning[]; }; default: not declared
 - anchoredVolumeDelta().return.diagnostics.warnings: import('@insiderfinance/totalfinance/core').QuantWarning[]; default: not declared
 - anchoredVolumeDelta().return.value: import('@insiderfinance/totalfinance/technical-analysis').CandleDeltaPoint[]; default: not declared
@@ -86956,8 +86957,8 @@ See `docs/specs/wave6-quant-moats.md` §4.
 - searchIndicators(options).minScore?: number; default: not declared — Minimum fuzzy similarity in `[0, 1]` (default `0.7`). Only used for fuzzy matching, needs a `query`.
 - searchIndicators(options).offset?: number; default: not declared — Non-negative safe-integer page offset; default 0.
 - searchIndicators(options).query?: string; default: not declared — Case-insensitive substring/fuzzy match of the canonical name OR any alias.
-- sessionRangeHistory: (input: import('@insiderfinance/totalfinance/technical-analysis').SessionRangeInput) => import('@insiderfinance/totalfinance/technical-analysis').ChartStudyReport<import('@insiderfinance/totalfinance/technical-analysis').SessionRangePoint[], { calendar: 'utc' | 'exchange' | 'usEquities'; period: 'day' | 'week' | 'supplied'; hours: 'regular' | 'extended' | 'continuous'; firstPeriodFromOpen: boolean; barIntervalMs: number | null; barsAsSessions: boolean; }>; default: not declared — Prior completed and developing OHLC with cumulative breaks and premarket extremes.
-- sessionRangeHistory().return.assumptions: { calendar: 'utc' | 'exchange' | 'usEquities'; period: 'day' | 'week' | 'supplied'; hours: 'regular' | 'extended' | 'continuous'; firstPeriodFromOpen: boolean; barIntervalMs: number | null; barsAsSessions: boolean; } & { conventionsVersion: string; }; default: not declared
+- sessionRangeHistory: (input: import('@insiderfinance/totalfinance/technical-analysis').SessionRangeInput) => import('@insiderfinance/totalfinance/technical-analysis').ChartStudyReport<import('@insiderfinance/totalfinance/technical-analysis').SessionRangePoint[], { calendar: 'utc' | 'exchange' | 'usEquities'; period: 'day' | 'week' | 'supplied'; hours: 'regular' | 'extended' | 'continuous'; firstPeriodFromOpen: boolean; barIntervalMs: number | null; barsAsSessions: boolean; sessionAlignedBars: boolean; }>; default: not declared — Prior completed and developing OHLC with cumulative breaks and premarket extremes.
+- sessionRangeHistory().return.assumptions: { calendar: 'utc' | 'exchange' | 'usEquities'; period: 'day' | 'week' | 'supplied'; hours: 'regular' | 'extended' | 'continuous'; firstPeriodFromOpen: boolean; barIntervalMs: number | null; barsAsSessions: boolean; sessionAlignedBars: boolean; } & { conventionsVersion: string; }; default: not declared
 - sessionRangeHistory().return.assumptions.barIntervalMs: number | null; default: not declared — The declared bar interval, or null when none was declared.
 - sessionRangeHistory().return.assumptions.barsAsSessions: boolean; default: not declared — True when a declared interval of at least 20 hours read US equities bars as whole sessions.
 - sessionRangeHistory().return.assumptions.calendar: 'usEquities' | 'exchange' | 'utc'; default: not declared
@@ -86965,6 +86966,7 @@ See `docs/specs/wave6-quant-moats.md` §4.
 - sessionRangeHistory().return.assumptions.firstPeriodFromOpen: boolean; default: not declared
 - sessionRangeHistory().return.assumptions.hours: 'continuous' | 'regular' | 'extended'; default: not declared
 - sessionRangeHistory().return.assumptions.period: 'supplied' | 'day' | 'week'; default: not declared
+- sessionRangeHistory().return.assumptions.sessionAlignedBars: boolean; default: not declared — True when the caller declared that bars end at the session's boundaries.
 - sessionRangeHistory().return.diagnostics: { warnings: import('@insiderfinance/totalfinance/core').QuantWarning[]; }; default: not declared
 - sessionRangeHistory().return.diagnostics.warnings: import('@insiderfinance/totalfinance/core').QuantWarning[]; default: not declared
 - sessionRangeHistory().return.value: import('@insiderfinance/totalfinance/technical-analysis').SessionRangePoint[]; default: not declared
@@ -86984,6 +86986,9 @@ period counts as complete only when its first bar shows coverage from the start:
 UTC boundary; a bar at or before the venue open (regular hours) or 04:00 New York (extended
 hours) on the period's first business day; or a bar at `periodStartMs` for exchange
 assignments. A partial first period never becomes a `previous` range.
+- sessionRangeHistory(input).sessionAlignedBars?: boolean; default: not declared — Declare that the feed starts and ends every bar at the session's boundaries (the open, the
+close and, for extended hours, 04:00 and the postmarket end), as session-aligned charts do.
+Without it, a bar whose length crosses a boundary adds a warning. Default false.
 - sessionRanges: (bars: ArrayLike<import('@insiderfinance/totalfinance/technical-analysis').BarInput>, sessionIds: ArrayLike<number>) => import('@insiderfinance/totalfinance/technical-analysis').SessionRange[]; default: not declared — Aggregate bars into per-session OHLCV + range. `sessionIds[i]` is the session a bar belongs to
 (bars carry no timestamp, so the caller supplies the grouping). Sessions appear in first-seen order.
 - sessionRanges(bars): ArrayLike<import('@insiderfinance/totalfinance/technical-analysis').BarInput>; default: not declared
@@ -226352,6 +226357,11 @@ export type AnchoredVolumeDeltaInput = VolumeSource & {
      * each bar by its start time. Default: omitted.
      */
     barIntervalMs?: number;
+    /**
+     * Declare that the feed starts and ends every bar at the session's boundaries, as for
+     * `sessionRangeHistory`. Without it, a bar whose length crosses a boundary adds a warning.
+     */
+    sessionAlignedBars?: boolean;
 };
 ```
 
@@ -232150,6 +232160,12 @@ export interface SessionRangeInput {
      * its start time. Placement never depends on later bars. Default: omitted.
      */
     barIntervalMs?: number;
+    /**
+     * Declare that the feed starts and ends every bar at the session's boundaries (the open, the
+     * close and, for extended hours, 04:00 and the postmarket end), as session-aligned charts do.
+     * Without it, a bar whose length crosses a boundary adds a warning. Default false.
+     */
+    sessionAlignedBars?: boolean;
 }
 ```
 
@@ -232196,6 +232212,9 @@ period counts as complete only when its first bar shows coverage from the start:
 UTC boundary; a bar at or before the venue open (regular hours) or 04:00 New York (extended
 hours) on the period's first business day; or a bar at `periodStartMs` for exchange
 assignments. A partial first period never becomes a `previous` range.
+- sessionAlignedBars?: boolean; default: not declared — Declare that the feed starts and ends every bar at the session's boundaries (the open, the
+close and, for extended hours, 04:00 and the postmarket end), as session-aligned charts do.
+Without it, a bar whose length crosses a boundary adds a warning. Default false.
 
 ### @insiderfinance/totalfinance/technical-analysis#SessionRangePoint
 
@@ -235609,13 +235628,13 @@ Kind: function; stability: stable-by-law (pre-1.0; not a 1.0 stability guarantee
 Cumulative signed volume across UTC periods or exchange sessions. The initial partial anchor is explicit.
 
 ```typescript
-export declare function anchoredVolumeDelta(input: AnchoredVolumeDeltaInput): ChartStudyReport<CandleDeltaPoint[], { method: VolumeMethod; anchor: CalendarAnchor | 'none' | 'usEquities' | 'exchange'; hours: 'regular' | 'extended' | 'continuous'; firstAnchorFromStart: boolean; barIntervalMs: number | null; barsAsSessions: boolean; }>;
+export declare function anchoredVolumeDelta(input: AnchoredVolumeDeltaInput): ChartStudyReport<CandleDeltaPoint[], { method: VolumeMethod; anchor: CalendarAnchor | 'none' | 'usEquities' | 'exchange'; hours: 'regular' | 'extended' | 'continuous'; firstAnchorFromStart: boolean; barIntervalMs: number | null; barsAsSessions: boolean; sessionAlignedBars: boolean; }>;
 ```
 
 Members/parameters (default = JSDoc only; not declared means no documented default):
 
 - (input): AnchoredVolumeDeltaInput; default: not declared
-- return.assumptions: { anchor: CalendarAnchor | 'none' | 'usEquities' | 'exchange'; barIntervalMs: number | null; barsAsSessions: boolean; firstAnchorFromStart: boolean; hours: 'regular' | 'extended' | 'continuous'; method: VolumeMethod; } & { conventionsVersion: string; }; default: not declared
+- return.assumptions: { anchor: CalendarAnchor | 'none' | 'usEquities' | 'exchange'; barIntervalMs: number | null; barsAsSessions: boolean; firstAnchorFromStart: boolean; hours: 'regular' | 'extended' | 'continuous'; method: VolumeMethod; sessionAlignedBars: boolean; } & { conventionsVersion: string; }; default: not declared
 - return.assumptions.anchor: 'none' | CalendarAnchor | 'usEquities' | 'exchange'; default: not declared
 - return.assumptions.barIntervalMs: number | null; default: not declared — The declared bar interval, or null when none was declared.
 - return.assumptions.barsAsSessions: boolean; default: not declared — True when a declared interval of at least 20 hours read US equities bars as whole sessions.
@@ -235623,6 +235642,7 @@ Members/parameters (default = JSDoc only; not declared means no documented defau
 - return.assumptions.firstAnchorFromStart: boolean; default: not declared
 - return.assumptions.hours: 'continuous' | 'regular' | 'extended'; default: not declared
 - return.assumptions.method: 'taker' | 'closeLocation' | 'classified'; default: not declared
+- return.assumptions.sessionAlignedBars: boolean; default: not declared — True when the caller declared that bars end at the session's boundaries.
 - return.diagnostics: { warnings: import('@insiderfinance/totalfinance/core').QuantWarning[]; }; default: not declared
 - return.diagnostics.warnings: import('@insiderfinance/totalfinance/core').QuantWarning[]; default: not declared
 - return.value: CandleDeltaPoint[]; default: not declared
@@ -254840,7 +254860,7 @@ Kind: function; stability: stable-by-law (pre-1.0; not a 1.0 stability guarantee
 Prior completed and developing OHLC with cumulative breaks and premarket extremes.
 
 ```typescript
-export declare function sessionRangeHistory(input: SessionRangeInput): ChartStudyReport<SessionRangePoint[], { calendar: 'utc' | 'exchange' | 'usEquities'; period: 'day' | 'week' | 'supplied'; hours: 'regular' | 'extended' | 'continuous'; firstPeriodFromOpen: boolean; barIntervalMs: number | null; barsAsSessions: boolean; }>;
+export declare function sessionRangeHistory(input: SessionRangeInput): ChartStudyReport<SessionRangePoint[], { calendar: 'utc' | 'exchange' | 'usEquities'; period: 'day' | 'week' | 'supplied'; hours: 'regular' | 'extended' | 'continuous'; firstPeriodFromOpen: boolean; barIntervalMs: number | null; barsAsSessions: boolean; sessionAlignedBars: boolean; }>;
 ```
 
 Members/parameters (default = JSDoc only; not declared means no documented default):
@@ -254861,7 +254881,10 @@ period counts as complete only when its first bar shows coverage from the start:
 UTC boundary; a bar at or before the venue open (regular hours) or 04:00 New York (extended
 hours) on the period's first business day; or a bar at `periodStartMs` for exchange
 assignments. A partial first period never becomes a `previous` range.
-- return.assumptions: { barIntervalMs: number | null; barsAsSessions: boolean; calendar: 'utc' | 'exchange' | 'usEquities'; firstPeriodFromOpen: boolean; hours: 'regular' | 'extended' | 'continuous'; period: 'day' | 'week' | 'supplied'; } & { conventionsVersion: string; }; default: not declared
+- (input).sessionAlignedBars?: boolean; default: not declared — Declare that the feed starts and ends every bar at the session's boundaries (the open, the
+close and, for extended hours, 04:00 and the postmarket end), as session-aligned charts do.
+Without it, a bar whose length crosses a boundary adds a warning. Default false.
+- return.assumptions: { barIntervalMs: number | null; barsAsSessions: boolean; calendar: 'utc' | 'exchange' | 'usEquities'; firstPeriodFromOpen: boolean; hours: 'regular' | 'extended' | 'continuous'; period: 'day' | 'week' | 'supplied'; sessionAlignedBars: boolean; } & { conventionsVersion: string; }; default: not declared
 - return.assumptions.barIntervalMs: number | null; default: not declared — The declared bar interval, or null when none was declared.
 - return.assumptions.barsAsSessions: boolean; default: not declared — True when a declared interval of at least 20 hours read US equities bars as whole sessions.
 - return.assumptions.calendar: 'usEquities' | 'exchange' | 'utc'; default: not declared
@@ -254869,6 +254892,7 @@ assignments. A partial first period never becomes a `previous` range.
 - return.assumptions.firstPeriodFromOpen: boolean; default: not declared
 - return.assumptions.hours: 'continuous' | 'regular' | 'extended'; default: not declared
 - return.assumptions.period: 'supplied' | 'day' | 'week'; default: not declared
+- return.assumptions.sessionAlignedBars: boolean; default: not declared — True when the caller declared that bars end at the session's boundaries.
 - return.diagnostics: { warnings: QuantWarning[]; }; default: not declared
 - return.diagnostics.warnings: QuantWarning[]; default: not declared
 - return.value: SessionRangePoint[]; default: not declared

@@ -1,11 +1,11 @@
 {
   "version": 1,
   "summary": {
-    "identities": 45599,
+    "identities": 45602,
     "unresolved": 0,
     "byDisposition": {
       "canonical-term": 4174,
-      "explicit": 41263,
+      "explicit": 41266,
       "opaque-state": 3,
       "scoped-symbol": 159
     },
@@ -13,7 +13,7 @@
       "code-string": 299,
       "enum-member": 299,
       "export": 7773,
-      "field": 24049,
+      "field": 24052,
       "literal-value": 5246,
       "mcp-field": 1565,
       "mcp-tool": 57,
@@ -43,7 +43,7 @@
       "@totalfinance/scenarios": 1375,
       "@totalfinance/strategy": 1751,
       "@totalfinance/structure": 1132,
-      "@totalfinance/technical-analysis": 5858,
+      "@totalfinance/technical-analysis": 5861,
       "@totalfinance/valuation": 1492,
       "@totalfinance/volatility": 2866,
       "@totalfinance/workflows": 2718,
@@ -218554,6 +218554,13 @@
       "disposition": "explicit"
     },
     {
+      "id": "@totalfinance/technical-analysis|field|AnchoredVolumeDeltaInput.sessionAlignedBars",
+      "name": "sessionAlignedBars",
+      "kind": "field",
+      "position": "request",
+      "disposition": "explicit"
+    },
+    {
       "id": "@totalfinance/technical-analysis|field|anchoredVwap(parameters).anchor",
       "name": "anchor",
       "kind": "field",
@@ -221092,6 +221099,13 @@
     {
       "id": "@totalfinance/technical-analysis|field|ChartStudyReport.assumptions.right",
       "name": "right",
+      "kind": "field",
+      "position": "result",
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/technical-analysis|field|ChartStudyReport.assumptions.sessionAlignedBars",
+      "name": "sessionAlignedBars",
       "kind": "field",
       "position": "result",
       "disposition": "explicit"
@@ -230651,6 +230665,13 @@
     {
       "id": "@totalfinance/technical-analysis|field|SessionRangeInput.firstPeriodFromOpen",
       "name": "firstPeriodFromOpen",
+      "kind": "field",
+      "position": "request",
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/technical-analysis|field|SessionRangeInput.sessionAlignedBars",
+      "name": "sessionAlignedBars",
       "kind": "field",
       "position": "request",
       "disposition": "explicit"

@@ -700,7 +700,7 @@ NAME entries for published notation (VaR/CVaR, R², p-value, stochastic %K/%D, I
 Bollinger %B, greeks partials, Gatheral's `g`, SSVI's `w`, G2++, z-score/Z-spread, k-fold) — names,
 never tokens, since one `r` or `k` token entry would exempt every compound containing that letter.
 
-45,599 public naming identities are walked and 0 are unresolved; 41,263 are `explicit`,
+45,602 public naming identities are walked and 0 are unresolved; 41,266 are `explicit`,
 4,174 allowlisted canonical terms each carry a written rationale — a gate fails if any is
 blank — 159 are scoped notation and 3 are opaque payload interiors. All 115 retired forms have
 executable removal evidence (`tools/naming-removals.test.ts`),

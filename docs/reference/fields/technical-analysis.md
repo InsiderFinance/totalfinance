@@ -4591,6 +4591,7 @@ Each named object type is expanded once; a `→ Type` domain above refers here. 
 | `AnchoredVolumeDeltaInput` | `bars[].volume` | numeric |  |  |  | unitless by name |
 | `AnchoredVolumeDeltaInput` | `firstAnchorFromStart` | boolean |  | yes |  |  |
 | `AnchoredVolumeDeltaInput` | `method` | enum | "classified" \\| "closeLocation" \\| "taker" |  |  |  |
+| `AnchoredVolumeDeltaInput` | `sessionAlignedBars` | boolean |  | yes |  |  |
 | `BarColumns` | `close` | array | array of numeric | yes |  |  |
 | `BarColumns` | `high` | array | array of numeric | yes |  |  |
 | `BarColumns` | `low` | array | array of numeric | yes |  |  |
@@ -4770,6 +4771,7 @@ Each named object type is expanded once; a `→ Type` domain above refers here. 
 | `SessionRangeInput` | `calendar.hours` | enum | "extended" \\| "regular" |  |  |  |
 | `SessionRangeInput` | `calendar.type` | enum | "exchange" |  |  |  |
 | `SessionRangeInput` | `firstPeriodFromOpen` | boolean |  | yes |  |  |
+| `SessionRangeInput` | `sessionAlignedBars` | boolean |  | yes |  |  |
 | `SignalBuilder` | `addRule` | function | callback |  |  |  |
 | `SignalBuilder` | `atr` | function | callback |  |  |  |
 | `SignalBuilder` | `candles` | other |  |  | yes |  |
