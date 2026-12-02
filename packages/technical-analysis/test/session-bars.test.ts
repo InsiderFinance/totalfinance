@@ -158,10 +158,10 @@ describe('bar placement never depends on later bars', () => {
 
 describe('bars that cross the close', () => {
   const calendar = { type: 'usEquities', venue: NYSE, period: 'day', hours: 'extended' } as const;
-  it('warns when a bar spans the close and the feed trades after it that day', () => {
+  it('warns when a bar spans the regular close and the feed trades after it that day', () => {
     // 30-minute bars at 15:45 and 16:15: the first carries a 16:05 postmarket print of 500.
     const bars = [bar(est(5, 15, 15)), bar(est(5, 15, 45), 500), bar(est(5, 16, 15))];
-    const report = ta.sessionRangeHistory({ bars, calendar });
+    const report = ta.sessionRangeHistory({ bars, calendar: { ...calendar, hours: 'regular' } });
     expect(report.diagnostics.warnings).toEqual([
       expect.objectContaining({
         message: expect.stringMatching(/1 bar\(s\) start before the regular close/),
@@ -173,5 +173,60 @@ describe('bars that cross the close', () => {
     // Session-aligned hourly bars: the 15:30 bar ends at 16:00, where the postmarket bar starts.
     const bars = [bar(est(5, 14, 30)), bar(est(5, 15, 30)), bar(est(5, 16)), bar(est(5, 17))];
     expect(ta.sessionRangeHistory({ bars, calendar }).diagnostics.warnings).toEqual([]);
+  });
+});
+
+describe('bars that cross the selected session cutoff', () => {
+  it('flags a candle that spans the extended-hours end, as the reviewer reproduced', () => {
+    // 30-minute candles on March 2: 04:00, then 19:45 holding a 20:05 print at 500, then 20:15.
+    const candles = [bar(est(2, 4)), bar(est(2, 19, 45), 500), bar(est(2, 20, 15))];
+    const calendar = { type: 'usEquities', venue: NYSE, period: 'day', hours: 'extended' } as const;
+    const report = ta.sessionRangeHistory({ bars: candles, calendar, barIntervalMs: 1_800_000 });
+    expect(report.diagnostics.warnings).toEqual([
+      expect.objectContaining({ message: expect.stringMatching(/postmarket end/) }),
+    ]);
+    const delta = ta.anchoredVolumeDelta({
+      bars: candles,
+      method: 'taker',
+      anchor: calendar,
+      barIntervalMs: 1_800_000,
+    });
+    expect(delta.diagnostics.warnings).toHaveLength(1);
+  });
+
+  it('flags the last candle supplied when it may span the regular close', () => {
+    const calendar = { type: 'usEquities', venue: NYSE, period: 'day', hours: 'regular' } as const;
+    const candles = [bar(est(5, 15, 15)), bar(est(5, 15, 45), 500)];
+    expect(ta.sessionRangeHistory({ bars: candles, calendar }).diagnostics.warnings).toEqual([
+      expect.objectContaining({ message: expect.stringMatching(/regular close/) }),
+    ]);
+  });
+});
+
+describe('declared whole-session bars', () => {
+  const calendar = { type: 'usEquities', venue: NYSE, period: 'day', hours: 'regular' } as const;
+  it('dates a bar by the midpoint of its declared length', () => {
+    // A 20-hour bar from Friday 13:00 has its midpoint at Friday 23:00, not Saturday.
+    const friday = bar(est(6, 13), 130);
+    const report = ta.sessionRangeHistory({
+      bars: [friday],
+      calendar,
+      barIntervalMs: 20 * 3_600_000,
+    });
+    expect(report.value[0]!.current).toMatchObject({ high: 130 });
+    expect(report.diagnostics.warnings).toEqual([]);
+  });
+
+  it('refuses bars longer than the requested session period', () => {
+    expect(() =>
+      ta.sessionRangeHistory({ bars: [bar(est(2, 0))], calendar, barIntervalMs: 7 * 86_400_000 }),
+    ).toThrow(/a day session range needs bars no longer than one day/);
+    expect(
+      ta.sessionRangeHistory({
+        bars: [bar(est(2, 0))],
+        calendar: { ...calendar, period: 'week' },
+        barIntervalMs: 7 * 86_400_000,
+      }).value,
+    ).toHaveLength(1);
   });
 });

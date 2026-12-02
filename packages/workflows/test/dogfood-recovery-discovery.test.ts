@@ -113,6 +113,17 @@ describe('first-failure recovery and discovery', () => {
       },
     });
     expect(viaCard.structured['value']).toEqual([null, 20]);
+    // A lowercase TA-Lib name comes back in the spelling calculate accepts.
+    const index = r.run({
+      id: 'totalfinance.technical_analysis.describe',
+      input: { name: 'maxindex' },
+    });
+    expect(index.structured['name']).toBe('MAXINDEX');
+    const position = r.run({
+      id: 'totalfinance.technical_analysis.calculate',
+      input: { indicator: index.structured['name'], closes: [5, 5], parameters: { period: 2 } },
+    });
+    expect(position.structured['value']).toEqual([null, 1]);
   });
   it('bounds repeated row errors and preserves counts and indexed field teaching', () => {
     const r = registry();

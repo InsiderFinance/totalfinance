@@ -104,9 +104,11 @@ function newYorkSession(parameters: {
   period: 'day' | 'week';
   hours: 'regular' | 'extended';
   name: string;
-  wholeSessions: boolean;
+  /** Declared length of whole-session bars, or null for intraday bars placed by their start. */
+  sessionBarMs: number | null;
 }): (timestampMs: number) => NewYorkPlacement {
-  const { venue, period, hours, name, wholeSessions } = parameters;
+  const { venue, period, hours, name, sessionBarMs } = parameters;
+  const wholeSessions = sessionBarMs !== null;
   const local = new Intl.DateTimeFormat('en-CA', {
     timeZone: 'America/New_York',
     year: 'numeric',
@@ -127,9 +129,9 @@ function newYorkSession(parameters: {
     postmarketClose = '',
     firstBusinessDayOfPeriod = false;
   return (timestampMs) => {
-    // A daily bar's stamp varies by vendor (New York or UTC midnight, or the 09:30 open). Its
-    // midpoint falls on the session's New York date for all of them.
-    const reference = wholeSessions ? timestampMs + 12 * 3_600_000 : timestampMs;
+    // A daily bar's stamp varies by vendor (New York or UTC midnight, or the 09:30 open). The
+    // midpoint of its declared length falls on the session's New York date for all of them.
+    const reference = sessionBarMs !== null ? timestampMs + sessionBarMs / 2 : timestampMs;
     if (!Number.isFinite(new Date(timestampMs).valueOf()))
       throw new InputError(name + ': timestamp is outside the calendar date range.', {
         code: ErrorCode.InputOutOfRange,
@@ -223,11 +225,14 @@ export function requireBarInterval(name: string, value: unknown): number | undef
  * `periodStartMs`, because the assignments do not carry the venue's open time.
  *
  * US equities bars are placed by their start time unless the caller declares `barIntervalMs` of at
- * least 20 hours, which reads each bar as a whole session on its New York date. Placement never
- * depends on later bars. The bar spacing only informs warnings: a bar that crosses the regular open
- * (or 04:00 for extended hours), a bar that crosses the close while the feed trades after the close
- * that day, and undeclared bars that look daily. A bar ends at its declared interval, or at the
- * smallest spacing in the feed, or at the next bar's start if that comes first.
+ * least 20 hours, which reads each bar as a whole session on the New York date of its declared
+ * midpoint. A declared interval longer than the requested period is refused. Placement never depends
+ * on later bars. The bar spacing only informs warnings: a bar that crosses the regular open (or
+ * 04:00 for extended hours); a bar that crosses the selected session's cutoff (the regular close, or
+ * the postmarket end) while trading continues past it that day, or as the last bar supplied unless
+ * the feed has shown that it ends bars at the cutoff; and undeclared bars that look daily. A bar
+ * ends at its declared interval, or at the smallest spacing in the feed, or at the next bar's start
+ * if that comes first.
  */
 export function placeSessionBars(parameters: {
   name: string;
@@ -265,6 +270,17 @@ export function placeSessionBars(parameters: {
     calendar.type === 'usEquities' &&
     barIntervalMs !== undefined &&
     barIntervalMs >= WHOLE_SESSION_MS;
+  if (calendar.type === 'usEquities' && barIntervalMs !== undefined) {
+    const periodMs = calendar.period === 'day' ? 24 * 3_600_000 : 7 * 24 * 3_600_000;
+    if (barIntervalMs > periodMs)
+      throw new InputError(
+        `${name}: a ${calendar.period} session range needs bars no longer than one ${calendar.period}, but barIntervalMs is ${barIntervalMs}. Use period: 'week' for weekly bars, or finer bars.`,
+        {
+          code: ErrorCode.InputOutOfRange,
+          context: { field: 'barIntervalMs', value: barIntervalMs, period: calendar.period },
+        },
+      );
+  }
   const usSession =
     calendar.type === 'usEquities'
       ? newYorkSession({
@@ -272,7 +288,7 @@ export function placeSessionBars(parameters: {
           period: calendar.period,
           hours: calendar.hours,
           name,
-          wholeSessions: barsAsSessions,
+          sessionBarMs: barsAsSessions ? barIntervalMs! : null,
         })
       : null;
   let previousStart: number | undefined;
@@ -324,26 +340,43 @@ export function placeSessionBars(parameters: {
   if (calendar.type === 'usEquities' && !barsAsSessions) {
     const interval = barIntervalMs ?? spacing;
     let crossOpen = 0,
-      crossClose = 0;
-    if (interval !== null && interval < WHOLE_SESSION_MS)
+      crossCutoff = 0;
+    if (interval !== null && interval < WHOLE_SESSION_MS) {
+      // The selected session's end: the regular close, or the postmarket end for extended hours.
+      const cutoffOf = (bar: NewYorkPlacement) =>
+        calendar.hours === 'regular' ? bar.closeMinute! : Math.min(24 * 60, bar.closeMinute! + 240);
+      const endOf = (i: number) => {
+        const bar = local[i]!;
+        const gap =
+          i + 1 < local.length ? bars[i + 1]!.timestampMs - bars[i]!.timestampMs : interval;
+        return bar.minute + Math.min(interval, gap) / 60_000;
+      };
+      // A day whose last bar spans the cutoff and is followed only by the next day shows a feed that
+      // ends its bars at the cutoff (or carries no later trading), so its final bar is not flagged.
+      let endsAtCutoff = false;
+      for (let i = 0; i + 1 < local.length; i++) {
+        const bar = local[i]!;
+        if (bar.closeMinute === null) continue;
+        const cutoff = cutoffOf(bar);
+        if (bar.minute < cutoff && cutoff < endOf(i) && local[i + 1]!.date !== bar.date)
+          endsAtCutoff = true;
+      }
       for (let i = 0; i < local.length; i++) {
         const bar = local[i]!;
         if (bar.openMinute === null || bar.closeMinute === null) continue;
-        const next = local[i + 1];
-        const gap = next === undefined ? interval : bars[i + 1]!.timestampMs - bars[i]!.timestampMs;
-        const end = bar.minute + Math.min(interval, gap) / 60_000;
+        const end = endOf(i);
         const crosses = (minute: number) => bar.minute < minute && minute < end;
         const opens = calendar.hours === 'regular' ? [bar.openMinute] : [240, bar.openMinute];
         if (opens.some(crosses)) crossOpen++;
-        // Only a feed that trades after the close that day can put postmarket prints in this bar.
-        if (
-          crosses(bar.closeMinute) &&
-          next !== undefined &&
-          next.date === bar.date &&
-          next.minute >= bar.closeMinute
-        )
-          crossClose++;
+        const cutoff = cutoffOf(bar);
+        if (!crosses(cutoff)) continue;
+        const next = local[i + 1];
+        // Flag a bar that spans the cutoff when trading continues past it that day, or when it is
+        // the last bar supplied and the feed has not shown that it ends bars at the cutoff.
+        if (next === undefined ? !endsAtCutoff : next.date === bar.date && next.minute >= cutoff)
+          crossCutoff++;
       }
+    }
     if (crossOpen > 0)
       warnings.push(
         warning(
@@ -353,13 +386,13 @@ export function placeSessionBars(parameters: {
           { bars: crossOpen, barIntervalMs: interval },
         ),
       );
-    if (crossClose > 0)
+    if (crossCutoff > 0)
       warnings.push(
         warning(
           WarningCode.ModelLimitation,
-          `${name}: ${crossClose} bar(s) start before the regular close and end after it while later bars that day trade after the close. Each bar is assigned to the phase at its start time, so postmarket trading inside it counts as regular. Use bars that end at the close.`,
+          `${name}: ${crossCutoff} bar(s) start before the ${calendar.hours === 'regular' ? 'regular close' : 'postmarket end (20:00, or 17:00 after an early close)'} and may end after it. Each bar is assigned to the phase at its start time, so trading after that cutoff inside it counts in the session. Use bars that end at the cutoff.`,
           'warn',
-          { bars: crossClose, barIntervalMs: interval },
+          { bars: crossCutoff, barIntervalMs: interval },
         ),
       );
     if (barIntervalMs === undefined && spacing !== null && spacing >= WHOLE_SESSION_MS)

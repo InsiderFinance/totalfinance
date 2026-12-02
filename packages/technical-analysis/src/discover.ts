@@ -5,7 +5,7 @@
 
 import { ErrorCode, InputError, ensureKnownKeys } from '@totalfinance/core';
 import { externalNames } from './alias-names.js';
-import { type IndicatorAliasRow, aliasesOf, resolveIndicator } from './aliases.js';
+import { ALIAS_TABLE, type IndicatorAliasRow, aliasesOf, resolveIndicator } from './aliases.js';
 import { parameterBindingOf } from './vendor-bindings.js';
 import { bestSimilarity, type NormalizedName, normalizeName } from './fuzzy.js';
 import type { IndicatorConventions } from './framework.js';
@@ -201,7 +201,7 @@ export function describeIndicator(name: string, probeLength = 512): IndicatorDes
   const vendor = vendorBinding(name, entry);
   const bound = parameterBindingOf(entry) !== undefined;
   return {
-    name: bound && vendor ? vendor.name : entry.name,
+    name: bound ? callableSpelling(name) : entry.name,
     registeredName: entry.name,
     category: entry.category,
     inputs: entry.inputs,
@@ -215,6 +215,14 @@ export function describeIndicator(name: string, probeLength = 512): IndicatorDes
     ...(hasAliases ? { aliases } : {}),
     ...(vendor ? { vendor } : {}),
   };
+}
+
+/** The alias table's own spelling of an external name (`maxindex` → `MAXINDEX`), which calculate accepts. */
+function callableSpelling(name: string): string {
+  const key = name.toLowerCase();
+  for (const row of ALIAS_TABLE)
+    for (const external of externalNames(row)) if (external.toLowerCase() === key) return external;
+  return name;
 }
 
 function vendorBinding(
