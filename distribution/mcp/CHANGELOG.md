@@ -1,5 +1,23 @@
 # @insiderfinance/totalfinance-mcp
 
+## 0.1.8
+
+### Patch Changes
+
+- 030b09f: Prepare the optional MCP server for npm. A successful tool call's text block now repeats the result's
+  diagnostics warnings after the summary (at most five), so a host that shows the model only text still
+  sees cautions such as `volatility=22 implies 2200%`; `structuredContent` is unchanged. The MCP package
+  requires `@modelcontextprotocol/sdk` ^1.29.0, carries its MCP Registry name (`mcpName`), and its README
+  covers installation and per-client setup. VS Code setup uses the portable `mcpServers` format in
+  `.mcp.json`.
+- 45339e5: Publish the MCP server on npm. Each release now uploads `@insiderfinance/totalfinance-mcp` after the SDK
+  it depends on, from the same approved bytes, and checks both from the registry. Run it with
+  `npx -y @insiderfinance/totalfinance-mcp`; the docs, `llms.txt` and the package README use that command.
+- Updated dependencies [030b09f]
+- Updated dependencies [45339e5]
+- Updated dependencies [5e9562c]
+  - @insiderfinance/totalfinance@0.1.8
+
 ## 0.1.7
 
 ### Patch Changes

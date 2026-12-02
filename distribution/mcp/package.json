@@ -1,6 +1,6 @@
 {
   "name": "@insiderfinance/totalfinance-mcp",
-  "version": "0.1.7",
+  "version": "0.1.8",
   "mcpName": "io.github.InsiderFinance/totalfinance",
   "description": "TotalFinance MCP server for AI agents. Read-only by default; explicit capabilities for paper-trading workflows.",
   "license": "Apache-2.0",
@@ -50,7 +50,7 @@
     "totalfinance-mcp": "./dist/bin.js"
   },
   "dependencies": {
-    "@insiderfinance/totalfinance": "0.1.7",
+    "@insiderfinance/totalfinance": "0.1.8",
     "@modelcontextprotocol/sdk": "^1.29.0"
   }
 }

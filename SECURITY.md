@@ -13,11 +13,11 @@ should not. Those are exactly the reports we want.
 
 | Version                                  | Supported                                             |
 | ---------------------------------------- | ----------------------------------------------------- |
-| `0.1.7`                                  | yes — SDK and MCP server fixes ship in patch releases |
+| `0.1.8`                                  | yes — SDK and MCP server fixes ship in patch releases |
 | earlier development or preview artifacts | no — use the current supported release                |
 
 This policy covers `@insiderfinance/totalfinance` and `@insiderfinance/totalfinance-mcp`.
-Version 0.1.7 remains pre-1.0 software, with preview workflow and transport components.
+Version 0.1.8 remains pre-1.0 software, with preview workflow and transport components.
 The SDK and the optional MCP server are published together, at the same version.
 The version in a source checkout does not establish that a public npm release exists.
 

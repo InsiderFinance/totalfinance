@@ -9,7 +9,7 @@ The [TotalFinance](https://github.com/InsiderFinance/totalfinance#readme) calcul
 Requires Node 22.13 or later. There is nothing to install globally; check that it runs:
 
 ```sh
-npx -y @insiderfinance/totalfinance-mcp@0.1.7 doctor
+npx -y @insiderfinance/totalfinance-mcp@0.1.8 doctor
 ```
 
 ## Connect your agent
@@ -21,7 +21,7 @@ The [agents page](https://www.totalfinance.io/docs/totalfinance/agents) has the 
 Run in your terminal:
 
 ```sh
-claude mcp add totalfinance -- npx -y @insiderfinance/totalfinance-mcp@0.1.7
+claude mcp add totalfinance -- npx -y @insiderfinance/totalfinance-mcp@0.1.8
 ```
 
 ### Claude Desktop
@@ -35,7 +35,7 @@ Add to Settings → Developer → Edit Config (`claude_desktop_config.json`):
       "command": "npx",
       "args": [
         "-y",
-        "@insiderfinance/totalfinance-mcp@0.1.7"
+        "@insiderfinance/totalfinance-mcp@0.1.8"
       ]
     }
   }
@@ -55,7 +55,7 @@ Add to your Cursor MCP settings (`~/.cursor/mcp.json`):
       "command": "npx",
       "args": [
         "-y",
-        "@insiderfinance/totalfinance-mcp@0.1.7"
+        "@insiderfinance/totalfinance-mcp@0.1.8"
       ]
     }
   }
@@ -74,7 +74,7 @@ Add to your workspace root (`.mcp.json`):
       "command": "npx",
       "args": [
         "-y",
-        "@insiderfinance/totalfinance-mcp@0.1.7"
+        "@insiderfinance/totalfinance-mcp@0.1.8"
       ],
       "tools": [
         "*"
@@ -91,7 +91,7 @@ To use it in every workspace, put the same entry in ~/.copilot/mcp-config.json.
 Run in your terminal:
 
 ```sh
-codex mcp add totalfinance -- npx -y @insiderfinance/totalfinance-mcp@0.1.7
+codex mcp add totalfinance -- npx -y @insiderfinance/totalfinance-mcp@0.1.8
 ```
 
 Or add to your Codex config (`~/.codex/config.toml`):
@@ -99,7 +99,7 @@ Or add to your Codex config (`~/.codex/config.toml`):
 ```toml
 [mcp_servers.totalfinance]
 command = "npx"
-args = ["-y", "@insiderfinance/totalfinance-mcp@0.1.7"]
+args = ["-y", "@insiderfinance/totalfinance-mcp@0.1.8"]
 ```
 
 ## Choose the tools
@@ -119,8 +119,8 @@ Without options the server lists the **23 default tools**. A profile picks a foc
 | `full` | 42 |
 
 ```sh
-npx -y @insiderfinance/totalfinance-mcp@0.1.7 --profile options
-npx -y @insiderfinance/totalfinance-mcp@0.1.7 doctor --profile full
+npx -y @insiderfinance/totalfinance-mcp@0.1.8 --profile options
+npx -y @insiderfinance/totalfinance-mcp@0.1.8 doctor --profile full
 ```
 
 Some clients limit how many tools they load at once, so prefer a focused profile to `full`. `doctor` reports the Node version check, the tools a configuration exposes and why any are excluded, the attached store and the input budgets. Tool lists and resource lists are paged: follow `nextCursor`.
@@ -134,8 +134,8 @@ These are off unless you turn them on:
 - `--capability <name>` (repeatable) allows write tools. `--capability trade:paper` adds paper-trading tools, which simulate orders locally and never reach a broker. The capabilities you pass replace the defaults (`portfolio:read`, `analytics:run`, `trade:propose`), so list every one you need.
 
 ```sh
-npx -y @insiderfinance/totalfinance-mcp@0.1.7 --profile backtesting --store /absolute/path/to/folder --jobs
-npx -y @insiderfinance/totalfinance-mcp@0.1.7 --profile full --store /absolute/path/to/folder --capability portfolio:read --capability analytics:run --capability trade:propose --capability trade:paper
+npx -y @insiderfinance/totalfinance-mcp@0.1.8 --profile backtesting --store /absolute/path/to/folder --jobs
+npx -y @insiderfinance/totalfinance-mcp@0.1.8 --profile full --store /absolute/path/to/folder --capability portfolio:read --capability analytics:run --capability trade:propose --capability trade:paper
 ```
 
 The [MCP guide](https://github.com/InsiderFinance/totalfinance/blob/main/docs/guides/mcp.md) is the full reference: every tool, resource and prompt, the result envelope, errors, budgets and the job lifecycle.
