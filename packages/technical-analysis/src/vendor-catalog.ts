@@ -150,7 +150,7 @@ const REPORTS: readonly ReportRow[] = [
   [
     'pivotpoints',
     'pivots',
-    "Call `pivots(priorBar, method)` with the prior candle, e.g. `'classic'` or `'fibonacci'`.",
+    "Call `pivots(priorBar, 'traditional')` with the prior candle for R1–R5 and S1–S5, or choose another method such as `'fibonacci'`.",
     ['pivot points', 'floor pivots'],
   ],
   [
@@ -298,7 +298,7 @@ const REPORTS: readonly ReportRow[] = [
   [
     'zigzag',
     'zigzagStructure',
-    'Read timestamped swings, provisional state and structure.',
+    'Read timestamped swings, the bar that confirmed each one, and their structure.',
     ['zigzag', 'swing structure', 'higher high', 'lower low'],
   ],
 ];

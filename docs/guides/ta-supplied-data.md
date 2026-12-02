@@ -1,6 +1,6 @@
 # Calculate the TAAPI catalog on your own data
 
-The December 1, 2026 [TAAPI directory](https://taapi.io/indicators/) lists 263 endpoint names. The SDK has 225 qualified indicator mappings and the 38 supplied-data routes below. The [indicator matrix](./ta-compatibility.md) lists each qualified name. These are calculation and discovery mappings. Matching a vendor's defaults, output fields or event timestamps requires checking the same input history. Outside the dated directory, `volumeprofile` maps to `volumeProfile` and `highVolumeNodes`, and `srl` to `supportResistanceEvidence`.
+The December 1, 2026 [TAAPI directory](https://taapi.io/indicators/) lists 263 endpoint names. The SDK accounts for each one in code: 224 resolve to registered indicators, 37 to the chart reports below, and 2 are withheld because no SDK calculation keeps the vendor's promise. `resolveVendorEndpoint('taapi:fvg')` returns the function, import path and usage for any of them, and `searchIndicators` finds report functions by name or plain words such as "fair value gap". The [indicator matrix](./ta-compatibility.md) lists each qualified indicator name. Each entry records whether its numbers were checked against a published vendor sample or only by definition; catalog coverage alone does not establish identical vendor output. Outside the dated directory, `volumeprofile` maps to `volumeProfile` and `highVolumeNodes`, and `srl` to `supportResistanceEvidence`.
 
 ## First chart
 
@@ -38,49 +38,53 @@ const buyPercent = split[0]!.buyPercent; // 60
 - **Trendlines.** The default trailing window is 200 bars (maximum 512). Candidate rails join two strict same-side pivots and use all subsequent confirmed same-side pivots within the specified tolerance. A pivot or a close beyond the adverse tolerance after the first anchor discards the line, so a sell-off through support removes it before any new pivot forms. Tolerance can be absolute in price units or a multiple of each pivot's Wilder ATR. Results rank by touch count, most recent touch and then anchor order. Wick and closing prices are supported. Output is an as-of snapshot.
 - **Horizontal lines.** Group the lower or upper candle body edges into bands spanning 2% of the respective observed price range, starting at its minimum. Select the longest chain of same-band touches spaced 10–100 bars apart, taking the earliest completion on ties. Support requires two touches, resistance three. The line price is the mean of the qualifying body edges.
 - **Swings.** Fibonacci selects the largest chronological peak-to-trough or trough-to-peak move in the lookback, or the largest move in a requested direction. The selection is an as-of snapshot, so a later bar can extend its end or replace it. A single candle cannot supply both endpoints. Ties retain the earliest completion, then the up move. RSI divergence anchors on strict RSI pivots and compares candle lows or highs at those pivots. The next same-side pivot replaces its predecessor even if the pair is outside the inclusive spacing window. The confirmation bar follows the pivot by the configured right window. ZigZag records `confirmedAt` for every pivot: the bar whose high or low first completed the reversal. A bar cannot both set an extreme and confirm a reversal away from it, because its high and low have no known order. Act on a pivot at `confirmedAt`, never at its own timestamp.
-- **Numerical studies.** `regressionStandardError` returns √(residual sum of squares/(n−2)) for an intercept and slope fitted against consecutive bar indices. `standardError` remains the sample standard error of the mean. `priceDeviationFromMean` returns signed price units and `bias` returns percentage deviation. The `round` study rounds ties toward positive infinity. `openingMarubozu` requires an observed open, a nonzero body and zero opening shadow. `beltHold` retains the adaptive long-body and short-shadow rules.
-- **Price direction.** TAAPI describes `pd` as dispersion yet publishes −0.6. On the archived BTCUSDT candle, the last five close changes have four declines and one advance. The mean sign is −0.6. Our `priceDirectionBalance` implements this signed statistic, counting a flat change as zero. One same-input example cannot distinguish every possible formula. Use the canonical name for this candidate. Standard deviation and mean absolute deviation are available for unsigned dispersion. [Vendor sample](https://taapi.io/indicators/price-direction/)
-- **Vendor parameters.** `taapi:dmi` resolves to our ADX study with ADX and both directional indicators. `taapi:dm` and `taapi:di` use the movement or indicator pair in the DMI result. `taapi:volatility` needs explicit annualization. Read each card for units, seed, warmup and parameters. The [first set of studies](./ta-patterns-and-studies.md) includes the verified ADR, DSS and Alligator comparisons.
+- **Numerical studies.** `regressionStandardError` returns √(residual sum of squares/(n−2)) for an intercept and slope fitted against consecutive bar indices. `standardError` remains the sample standard error of the mean. `priceDeviationFromMean` returns signed price units and `bias` returns percentage deviation. The `round` study rounds ties toward positive infinity. `openingMarubozu` is a candlestick pattern: it needs the same adaptive long body as `beltHold` and `closingMarubozu`, measured against recent candles, plus an observed open with exactly zero shadow at the open. A short-bodied candle with a long wick does not qualify. `beltHold` allows a very short opening shadow.
+- **Price direction.** TAAPI describes `pd` as dispersion yet publishes a signed −0.6. On the archived BTCUSDT candle, the last five close changes have four declines and one advance, so their mean sign is −0.6, but the highs give −0.6 too. One sample cannot fix the formula, input price or units, so `taapi:pd` is withheld. `priceDirectionBalance` implements the signed mean-sign candidate, counting a flat change as zero. Standard deviation and mean absolute deviation are available for unsigned dispersion. [Vendor sample](https://taapi.io/indicators/price-direction/)
+- **Vendor parameters.** A qualified name computes the vendor's quantity. Where TAAPI's defaults or units differ, `resolveIndicator('taapi:…')` binds them, and your parameters override the binding: `taapi:bbw` reports percent, `taapi:stoch` is the slow stochastic, `taapi:minindex` and `taapi:maxindex` return positions in your series, `taapi:mama` uses the close, `taapi:fosc` compares with the forecast made one bar earlier, and `taapi:apo`, `taapi:ppo` and `taapi:vosc` use simple averages. `describeIndicator` shows the bound defaults. `taapi:dmi` resolves to our ADX study with ADX and both directional indicators. `taapi:dm` and `taapi:di` use the movement or indicator pair in the DMI result. `taapi:volatility` needs explicit annualization. The [first set of studies](./ta-patterns-and-studies.md) includes the verified ADR, DSS and Alligator comparisons.
 
 ## Report and projection routes
 
-| Vendor endpoint              | SDK calculation             | How to use it                                                                   |
-| ---------------------------- | --------------------------- | ------------------------------------------------------------------------------- |
-| `advancedpatternsbearish`    | `chartPatterns`             | Select results with direction `bearish`.                                        |
-| `advancedpatternsbullish`    | `chartPatterns`             | Select results with direction `bullish`.                                        |
-| `candles`                    | `ohlcvFromBars`             | Project supplied bars to OHLCV.                                                 |
-| `cupandhandle`               | `chartPatterns`             | Set `patterns: ['cupAndHandle']`.                                               |
-| `cupandhandleinverse`        | `chartPatterns`             | Set `patterns: ['inverseCupAndHandle']`.                                        |
-| `doublebottom`               | `chartPatterns`             | Set `patterns: ['doubleBottom']`.                                               |
-| `doubletop`                  | `chartPatterns`             | Set `patterns: ['doubleTop']`.                                                  |
-| `fibonacciretracement`       | `fibonacciSwingRetracement` | Select an automatic or directed swing and its price levels.                     |
-| `fvg`                        | `fairValueGapHistory`       | Read created, filled, counts and latest open zones on each bar.                 |
-| `headandshoulders`           | `chartPatterns`             | Set `patterns: ['headAndShoulders']`.                                           |
-| `inverseheadandshoulders`    | `chartPatterns`             | Set `patterns: ['inverseHeadAndShoulders']`.                                    |
-| `momentumsr`                 | `momentumLevelSegments`     | Use the RSI pivot method.                                                       |
-| `pd`                         | `priceDirectionBalance`     | Candidate for the published signed example. See the price direction note above. |
-| `pivotpoints`                | `pivots`                    | Select the pivot method and provide the prior candle.                           |
-| `prevhl`                     | `sessionRangeHistory`       | Group by UTC day/week or assign exchange sessions.                              |
-| `price`                      | `ohlcvFromBars`             | Read the latest supplied close.                                                 |
-| `priorswinghigh`             | `priorSwingLevels`          | Read the most recent confirmed high and its candle close.                       |
-| `priorswinglow`              | `priorSwingLevels`          | Read the most recent confirmed low and its candle close.                        |
-| `resistanceline`             | `clusteredPriceLines`       | Read the qualifying upper-body price band.                                      |
-| `resistancesegments`         | `momentumLevelSegments`     | Use thresholds and select resistance segments.                                  |
-| `rsidivergence`              | `rsiPivotDivergences`       | Return all four event kinds.                                                    |
-| `rsidivergencebearish`       | `rsiPivotDivergences`       | Set `kinds: ['bearish']`.                                                       |
-| `rsidivergencebullish`       | `rsiPivotDivergences`       | Set `kinds: ['bullish']`.                                                       |
-| `rsidivergencehiddenbearish` | `rsiPivotDivergences`       | Set `kinds: ['hiddenBearish']`.                                                 |
-| `rsidivergencehiddenbullish` | `rsiPivotDivergences`       | Set `kinds: ['hiddenBullish']`.                                                 |
-| `supportline`                | `clusteredPriceLines`       | Read the qualifying lower-body price band.                                      |
-| `supportresistance`          | `supportResistanceEvidence` | Read confirmed swing clusters, role, proximity, touches and break history.      |
-| `supportsegments`            | `momentumLevelSegments`     | Use thresholds and select support segments.                                     |
-| `tdlines`                    | `pivots`                    | Use the DeMark method with the actual open.                                     |
-| `trendlines`                 | `trendlineEvidence`         | Find confirmed lines with multiple touches.                                     |
-| `triangleascending`          | `chartPatterns`             | Set `patterns: ['ascendingTriangle']`.                                          |
-| `triangledescending`         | `chartPatterns`             | Set `patterns: ['descendingTriangle']`.                                         |
-| `trianglesymmetricalbearish` | `chartPatterns`             | Set `patterns: ['bearishSymmetricalTriangle']`.                                 |
-| `trianglesymmetricalbullish` | `chartPatterns`             | Set `patterns: ['bullishSymmetricalTriangle']`.                                 |
-| `volume`                     | `ohlcvFromBars`             | Read the supplied volume for each candle.                                       |
-| `volumedelta`                | `anchoredVolumeDelta`       | Choose a volume method and a cumulative reset anchor.                           |
-| `volumesplit`                | `candleVolumeSplit`         | Choose reported taker volume, classified volume or an explicit estimate.        |
-| `zigzag`                     | `zigzagStructure`           | Read timestamped swings, their confirmation bars and structure.                 |
+| Vendor endpoint              | SDK calculation             | How to use it                                                                                                                     |
+| ---------------------------- | --------------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
+| `advancedpatternsbearish`    | `chartPatterns`             | Select results with direction `bearish`.                                                                                          |
+| `advancedpatternsbullish`    | `chartPatterns`             | Select results with direction `bullish`.                                                                                          |
+| `candles`                    | `columnsFromBars`           | Read the open, high, low, close and volume columns of your bars.                                                                  |
+| `cupandhandle`               | `chartPatterns`             | Set `patterns: ['cupAndHandle']`.                                                                                                 |
+| `cupandhandleinverse`        | `chartPatterns`             | Set `patterns: ['inverseCupAndHandle']`.                                                                                          |
+| `doublebottom`               | `chartPatterns`             | Set `patterns: ['doubleBottom']`.                                                                                                 |
+| `doubletop`                  | `chartPatterns`             | Set `patterns: ['doubleTop']`.                                                                                                    |
+| `fibonacciretracement`       | `fibonacciSwingRetracement` | Select an automatic or directed swing and its price levels.                                                                       |
+| `fvg`                        | `fairValueGapHistory`       | Read created, filled, counts and latest open zones on each bar.                                                                   |
+| `headandshoulders`           | `chartPatterns`             | Set `patterns: ['headAndShoulders']`.                                                                                             |
+| `inverseheadandshoulders`    | `chartPatterns`             | Set `patterns: ['inverseHeadAndShoulders']`.                                                                                      |
+| `momentumsr`                 | `momentumLevelSegments`     | Use `method: 'rsiPivots'`.                                                                                                        |
+| `pivotpoints`                | `pivots`                    | Call `pivots(priorBar, 'traditional')` with the prior candle for R1–R5 and S1–S5, or choose another method such as `'fibonacci'`. |
+| `prevhl`                     | `sessionRangeHistory`       | Group by UTC day or week, a US equities venue, or supplied exchange sessions.                                                     |
+| `price`                      | `columnsFromBars`           | Read the latest close: `columnsFromBars(bars).close.at(-1)`.                                                                      |
+| `priorswinghigh`             | `priorSwingLevels`          | Read the most recent confirmed high and its candle close.                                                                         |
+| `priorswinglow`              | `priorSwingLevels`          | Read the most recent confirmed low and its candle close.                                                                          |
+| `resistanceline`             | `clusteredPriceLines`       | Read the qualifying upper-body price band.                                                                                        |
+| `resistancesegments`         | `momentumLevelSegments`     | Use `method: 'thresholds'` and select resistance segments.                                                                        |
+| `rsidivergence`              | `rsiPivotDivergences`       | Return all four event kinds.                                                                                                      |
+| `rsidivergencebearish`       | `rsiPivotDivergences`       | Set `kinds: ['bearish']`.                                                                                                         |
+| `rsidivergencebullish`       | `rsiPivotDivergences`       | Set `kinds: ['bullish']`.                                                                                                         |
+| `rsidivergencehiddenbearish` | `rsiPivotDivergences`       | Set `kinds: ['hiddenBearish']`.                                                                                                   |
+| `rsidivergencehiddenbullish` | `rsiPivotDivergences`       | Set `kinds: ['hiddenBullish']`.                                                                                                   |
+| `supportline`                | `clusteredPriceLines`       | Read the qualifying lower-body price band.                                                                                        |
+| `supportresistance`          | `supportResistanceEvidence` | Read confirmed swing clusters, role, proximity, touches and break history.                                                        |
+| `supportsegments`            | `momentumLevelSegments`     | Use `method: 'thresholds'` and select support segments.                                                                           |
+| `tdlines`                    | `pivots`                    | Call `pivots(priorBar, 'demark')` with the prior candle's actual open.                                                            |
+| `trendlines`                 | `trendlineEvidence`         | Find confirmed lines with multiple touches.                                                                                       |
+| `triangleascending`          | `chartPatterns`             | Set `patterns: ['ascendingTriangle']`.                                                                                            |
+| `triangledescending`         | `chartPatterns`             | Set `patterns: ['descendingTriangle']`.                                                                                           |
+| `trianglesymmetricalbearish` | `chartPatterns`             | Set `patterns: ['bearishSymmetricalTriangle']`.                                                                                   |
+| `trianglesymmetricalbullish` | `chartPatterns`             | Set `patterns: ['bullishSymmetricalTriangle']`.                                                                                   |
+| `volume`                     | `columnsFromBars`           | Read the volume column: `columnsFromBars(bars).volume`.                                                                           |
+| `volumedelta`                | `anchoredVolumeDelta`       | Choose a volume method and a cumulative reset anchor.                                                                             |
+| `volumesplit`                | `candleVolumeSplit`         | Choose reported taker volume, classified volume or an explicit estimate.                                                          |
+| `zigzag`                     | `zigzagStructure`           | Read timestamped swings, the bar that confirmed each one, and their structure.                                                    |
+
+## Withheld names
+
+- `pd`: TAAPI describes pd as price dispersion but publishes a signed −0.6. One sample cannot fix its formula, input price or units. Consider `priceDirectionBalance`, `standardDeviation`, `mad`.
+- `vidya`: TAAPI's VIDYA scales an EMA by the ratio of short to long standard deviation (short_period, long_period, alpha). This SDK's vidya scales by the Chande Momentum Oscillator, a different quantity. Consider `vidya`.
