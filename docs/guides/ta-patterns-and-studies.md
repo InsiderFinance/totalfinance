@@ -1,6 +1,6 @@
 # Detect a chart pattern and read the evidence
 
-Use the technical-analysis subpath with your own closed candles in chronological order. Times are integer Unix milliseconds. This six-bar example produces a double top.
+Use the technical-analysis subpath with your own closed candles in chronological order. Each `timestampMs` is the bar's start time in integer Unix milliseconds. A series whose every timestamp looks like Unix seconds is refused. This six-bar example produces a double top.
 
 ```ts
 import { chartPatterns } from '@insiderfinance/totalfinance/technical-analysis';
@@ -66,7 +66,7 @@ const oscillator = mcClellanOscillator(
 );
 ```
 
-All seven studies support aligned batch values, `.explain()`, `.stream()`, `.peek()` on the stream, and snapshot restore. Batch warmup uses NaN. Streams return null until the first output, and a component still warming up is null once the primary result exists. Call `.explain()` for the primary warmup, resolved parameters and conventions. For Alligator, individual lines appear at their plotted positions. Applying another shift would double the displacement.
+All seven studies support aligned batch values, `.explain()`, `.stream()`, `.peek()` on the stream, and snapshot restore. A point exists only once every field exists. Batch warmup rows hold NaN in every field, and streams and `peek` return null. Null inside an ADR point means that percentage is undefined, because the low or the reference range is zero. SMI and its signal are bounded to −100 through 100. Call `.explain()` for the warmup, resolved parameters and conventions. For Alligator, individual lines appear at their plotted positions, and the first point waits for the slowest delayed line. Applying another shift would double the displacement.
 
 | Qualified discovery name  | TotalFinance calculation    | Vendor parameter → SDK parameter                                              | Outputs and conventions                                                                                                                                                                                                                                                                    |
 | ------------------------- | --------------------------- | ----------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |

@@ -8,7 +8,7 @@ import {
   requireFiniteFields,
   type QuantWarning,
 } from '@totalfinance/core';
-import { requireChartBars } from './chart-data.js';
+import { refuseUnixSeconds, requireChartBars } from './chart-data.js';
 import { tickVolumeProfile, type Trade } from './microstructure.js';
 import type { TimeBar } from './resample.js';
 import { requireInRange, requireOneOf, requirePeriod } from './validate.js';
@@ -94,6 +94,11 @@ export function highVolumeNodes(input: HighVolumeNodesInput): HighVolumeNodeRepo
           { code: ErrorCode.InputOutOfRange, context: { index } },
         );
     }
+    refuseUnixSeconds(
+      name,
+      'trades[].time',
+      input.trades.map((trade) => trade.time),
+    );
     const singlePrice = input.trades.every((t) => t.price === input.trades[0]?.price)
       ? input.trades[0]?.price
       : undefined;

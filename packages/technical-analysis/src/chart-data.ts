@@ -24,9 +24,18 @@ export function instant(bars: readonly TimeBar[], index: number): ChartInstant {
 const SECONDS_LIKE_MIN = 1e8;
 const SECONDS_LIKE_MAX = 1e10;
 
+/** Refuse a nonempty time column whose every value looks like Unix seconds rather than milliseconds. */
+export function refuseUnixSeconds(name: string, field: string, times: readonly number[]): void {
+  if (times.length === 0 || !times.every((t) => t >= SECONDS_LIKE_MIN && t < SECONDS_LIKE_MAX))
+    return;
+  throw new InputError(
+    `${name}: ${field} look like Unix seconds (the first is ${times[0]}, which as milliseconds is ${new Date(times[0]!).toISOString()}). Times are Unix milliseconds — multiply seconds by 1000.`,
+    { code: ErrorCode.InputOutOfRange, context: { field, first: times[0], unit: 'milliseconds' } },
+  );
+}
+
 export function requireChartBars(bars: readonly TimeBar[], name: string): void {
   requireBars(bars, name);
-  let secondsLike = bars.length > 0;
   for (let index = 0; index < bars.length; index++) {
     const bar = bars[index]!;
     requireFiniteFields(name, bar, ['open', 'timestampMs'], {
@@ -41,16 +50,12 @@ export function requireChartBars(bars: readonly TimeBar[], name: string): void {
         `${name}: bars[${index}].timestampMs must be an integer epoch millisecond in strictly increasing order.`,
         { code: ErrorCode.InputOutOfRange, context: { index } },
       );
-    secondsLike &&= bar.timestampMs >= SECONDS_LIKE_MIN && bar.timestampMs < SECONDS_LIKE_MAX;
   }
-  if (secondsLike)
-    throw new InputError(
-      `${name}: bars[].timestampMs look like Unix seconds (bars[0].timestampMs is ${bars[0]!.timestampMs}, which as milliseconds is ${new Date(bars[0]!.timestampMs).toISOString()}). Timestamps are Unix milliseconds — multiply seconds by 1000.`,
-      {
-        code: ErrorCode.InputOutOfRange,
-        context: { field: 'timestampMs', first: bars[0]!.timestampMs, unit: 'milliseconds' },
-      },
-    );
+  refuseUnixSeconds(
+    name,
+    'bars[].timestampMs',
+    Array.from(bars, (bar) => bar.timestampMs),
+  );
 }
 
 /** Shared validation and result conventions for timestamped chart reports. */

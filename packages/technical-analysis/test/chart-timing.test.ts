@@ -182,4 +182,18 @@ describe('high-volume nodes', () => {
     expect(report.nodes[0]!.high).toBe(2);
     expect(report.nodes[0]!.volume).toBeCloseTo(30, 12);
   });
+
+  it('refuses trade times in Unix seconds', () => {
+    const trades = [
+      { time: 1_764_547_200, price: 100, size: 2 },
+      { time: 1_764_547_260, price: 101, size: 1 },
+    ];
+    expect(() => ta.highVolumeNodes({ source: 'trades', trades })).toThrow(
+      /trades\[\]\.time look like Unix seconds.*multiply seconds by 1000/,
+    );
+    const milliseconds = trades.map((t) => ({ ...t, time: t.time * 1000 }));
+    expect(ta.highVolumeNodes({ source: 'trades', trades: milliseconds }).window.observations).toBe(
+      2,
+    );
+  });
 });
