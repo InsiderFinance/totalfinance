@@ -445395,8 +445395,23 @@
           "parameters": [
             {
               "name": "bar",
-              "type": "BarInput & { timestampMs?: number; }",
+              "type": "PivotBar",
+              "typeDeclaration": "packages/technical-analysis/dist/price-action.d.ts#PivotBar",
               "fieldTree": [
+                {
+                  "name": "adjusted",
+                  "type": "boolean",
+                  "kind": "boolean",
+                  "optional": true,
+                  "nullable": false
+                },
+                {
+                  "name": "buyVolume",
+                  "type": "number",
+                  "kind": "numeric",
+                  "optional": true,
+                  "nullable": false
+                },
                 {
                   "name": "close",
                   "type": "number",
@@ -445426,6 +445441,27 @@
                   "nullable": false
                 },
                 {
+                  "name": "sellVolume",
+                  "type": "number",
+                  "kind": "numeric",
+                  "optional": true,
+                  "nullable": false
+                },
+                {
+                  "name": "symbol",
+                  "type": "string",
+                  "kind": "string",
+                  "optional": true,
+                  "nullable": false
+                },
+                {
+                  "name": "takerBuyVolume",
+                  "type": "number",
+                  "kind": "numeric",
+                  "optional": true,
+                  "nullable": false
+                },
+                {
                   "name": "timestampMs",
                   "type": "number",
                   "kind": "numeric",
@@ -445434,6 +445470,13 @@
                 },
                 {
                   "name": "volume",
+                  "type": "number",
+                  "kind": "numeric",
+                  "optional": true,
+                  "nullable": false
+                },
+                {
+                  "name": "vwap",
                   "type": "number",
                   "kind": "numeric",
                   "optional": true,
@@ -448149,8 +448192,23 @@
           "parameters": [
             {
               "name": "bar",
-              "type": "BarInput & { timestampMs?: number; }",
+              "type": "PivotBar",
+              "typeDeclaration": "packages/technical-analysis/dist/price-action.d.ts#PivotBar",
               "fieldTree": [
+                {
+                  "name": "adjusted",
+                  "type": "boolean",
+                  "kind": "boolean",
+                  "optional": true,
+                  "nullable": false
+                },
+                {
+                  "name": "buyVolume",
+                  "type": "number",
+                  "kind": "numeric",
+                  "optional": true,
+                  "nullable": false
+                },
                 {
                   "name": "close",
                   "type": "number",
@@ -448180,6 +448238,27 @@
                   "nullable": false
                 },
                 {
+                  "name": "sellVolume",
+                  "type": "number",
+                  "kind": "numeric",
+                  "optional": true,
+                  "nullable": false
+                },
+                {
+                  "name": "symbol",
+                  "type": "string",
+                  "kind": "string",
+                  "optional": true,
+                  "nullable": false
+                },
+                {
+                  "name": "takerBuyVolume",
+                  "type": "number",
+                  "kind": "numeric",
+                  "optional": true,
+                  "nullable": false
+                },
+                {
                   "name": "timestampMs",
                   "type": "number",
                   "kind": "numeric",
@@ -448188,6 +448267,13 @@
                 },
                 {
                   "name": "volume",
+                  "type": "number",
+                  "kind": "numeric",
+                  "optional": true,
+                  "nullable": false
+                },
+                {
+                  "name": "vwap",
                   "type": "number",
                   "kind": "numeric",
                   "optional": true,
@@ -909173,8 +909259,23 @@
           "parameters": [
             {
               "name": "bar",
-              "type": "BarInput & { timestampMs?: number; }",
+              "type": "PivotBar",
+              "typeDeclaration": "packages/technical-analysis/dist/price-action.d.ts#PivotBar",
               "fieldTree": [
+                {
+                  "name": "adjusted",
+                  "type": "boolean",
+                  "kind": "boolean",
+                  "optional": true,
+                  "nullable": false
+                },
+                {
+                  "name": "buyVolume",
+                  "type": "number",
+                  "kind": "numeric",
+                  "optional": true,
+                  "nullable": false
+                },
                 {
                   "name": "close",
                   "type": "number",
@@ -909204,6 +909305,27 @@
                   "nullable": false
                 },
                 {
+                  "name": "sellVolume",
+                  "type": "number",
+                  "kind": "numeric",
+                  "optional": true,
+                  "nullable": false
+                },
+                {
+                  "name": "symbol",
+                  "type": "string",
+                  "kind": "string",
+                  "optional": true,
+                  "nullable": false
+                },
+                {
+                  "name": "takerBuyVolume",
+                  "type": "number",
+                  "kind": "numeric",
+                  "optional": true,
+                  "nullable": false
+                },
+                {
                   "name": "timestampMs",
                   "type": "number",
                   "kind": "numeric",
@@ -909212,6 +909334,13 @@
                 },
                 {
                   "name": "volume",
+                  "type": "number",
+                  "kind": "numeric",
+                  "optional": true,
+                  "nullable": false
+                },
+                {
+                  "name": "vwap",
                   "type": "number",
                   "kind": "numeric",
                   "optional": true,
@@ -958671,8 +958800,23 @@
           "parameters": [
             {
               "name": "bar",
-              "type": "BarInput & { timestampMs?: number; }",
+              "type": "PivotBar",
+              "typeDeclaration": "packages/technical-analysis/dist/price-action.d.ts#PivotBar",
               "fieldTree": [
+                {
+                  "name": "adjusted",
+                  "type": "boolean",
+                  "kind": "boolean",
+                  "optional": true,
+                  "nullable": false
+                },
+                {
+                  "name": "buyVolume",
+                  "type": "number",
+                  "kind": "numeric",
+                  "optional": true,
+                  "nullable": false
+                },
                 {
                   "name": "close",
                   "type": "number",
@@ -958702,6 +958846,27 @@
                   "nullable": false
                 },
                 {
+                  "name": "sellVolume",
+                  "type": "number",
+                  "kind": "numeric",
+                  "optional": true,
+                  "nullable": false
+                },
+                {
+                  "name": "symbol",
+                  "type": "string",
+                  "kind": "string",
+                  "optional": true,
+                  "nullable": false
+                },
+                {
+                  "name": "takerBuyVolume",
+                  "type": "number",
+                  "kind": "numeric",
+                  "optional": true,
+                  "nullable": false
+                },
+                {
                   "name": "timestampMs",
                   "type": "number",
                   "kind": "numeric",
@@ -958710,6 +958875,13 @@
                 },
                 {
                   "name": "volume",
+                  "type": "number",
+                  "kind": "numeric",
+                  "optional": true,
+                  "nullable": false
+                },
+                {
+                  "name": "vwap",
                   "type": "number",
                   "kind": "numeric",
                   "optional": true,
@@ -1122009,8 +1122181,23 @@
           "parameters": [
             {
               "name": "bar",
-              "type": "BarInput & { timestampMs?: number; }",
+              "type": "PivotBar",
+              "typeDeclaration": "packages/technical-analysis/dist/price-action.d.ts#PivotBar",
               "fieldTree": [
+                {
+                  "name": "adjusted",
+                  "type": "boolean",
+                  "kind": "boolean",
+                  "optional": true,
+                  "nullable": false
+                },
+                {
+                  "name": "buyVolume",
+                  "type": "number",
+                  "kind": "numeric",
+                  "optional": true,
+                  "nullable": false
+                },
                 {
                   "name": "close",
                   "type": "number",
@@ -1122040,6 +1122227,27 @@
                   "nullable": false
                 },
                 {
+                  "name": "sellVolume",
+                  "type": "number",
+                  "kind": "numeric",
+                  "optional": true,
+                  "nullable": false
+                },
+                {
+                  "name": "symbol",
+                  "type": "string",
+                  "kind": "string",
+                  "optional": true,
+                  "nullable": false
+                },
+                {
+                  "name": "takerBuyVolume",
+                  "type": "number",
+                  "kind": "numeric",
+                  "optional": true,
+                  "nullable": false
+                },
+                {
                   "name": "timestampMs",
                   "type": "number",
                   "kind": "numeric",
@@ -1122048,6 +1122256,13 @@
                 },
                 {
                   "name": "volume",
+                  "type": "number",
+                  "kind": "numeric",
+                  "optional": true,
+                  "nullable": false
+                },
+                {
+                  "name": "vwap",
                   "type": "number",
                   "kind": "numeric",
                   "optional": true,
@@ -1124588,8 +1124803,23 @@
           "parameters": [
             {
               "name": "bar",
-              "type": "BarInput & { timestampMs?: number; }",
+              "type": "PivotBar",
+              "typeDeclaration": "packages/technical-analysis/dist/price-action.d.ts#PivotBar",
               "fieldTree": [
+                {
+                  "name": "adjusted",
+                  "type": "boolean",
+                  "kind": "boolean",
+                  "optional": true,
+                  "nullable": false
+                },
+                {
+                  "name": "buyVolume",
+                  "type": "number",
+                  "kind": "numeric",
+                  "optional": true,
+                  "nullable": false
+                },
                 {
                   "name": "close",
                   "type": "number",
@@ -1124619,6 +1124849,27 @@
                   "nullable": false
                 },
                 {
+                  "name": "sellVolume",
+                  "type": "number",
+                  "kind": "numeric",
+                  "optional": true,
+                  "nullable": false
+                },
+                {
+                  "name": "symbol",
+                  "type": "string",
+                  "kind": "string",
+                  "optional": true,
+                  "nullable": false
+                },
+                {
+                  "name": "takerBuyVolume",
+                  "type": "number",
+                  "kind": "numeric",
+                  "optional": true,
+                  "nullable": false
+                },
+                {
                   "name": "timestampMs",
                   "type": "number",
                   "kind": "numeric",
@@ -1124627,6 +1124878,13 @@
                 },
                 {
                   "name": "volume",
+                  "type": "number",
+                  "kind": "numeric",
+                  "optional": true,
+                  "nullable": false
+                },
+                {
+                  "name": "vwap",
                   "type": "number",
                   "kind": "numeric",
                   "optional": true,

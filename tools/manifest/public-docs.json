@@ -10,10 +10,10 @@
       "historical": 8,
       "migration-evidence": 2
     },
-    "executableFences": 4806,
+    "executableFences": 4807,
     "checkedUnderTruthfulness": 179,
     "checkedUnderVocabulary": 91,
-    "shippedNamesWatched": 10316,
+    "shippedNamesWatched": 10317,
     "documentedExceptions": 9,
     "findings": 0
   },
@@ -352,7 +352,7 @@
       "class": "generated",
       "owner": "tools/llms-docs.ts",
       "rule": "truthfulness",
-      "codeFences": 4500
+      "codeFences": 4501
     },
     {
       "path": "docs/llms.txt",

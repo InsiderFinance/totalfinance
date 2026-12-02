@@ -1951,7 +1951,54 @@
               "breakaway",
               "hikkake",
               "hikkakeMod",
-              "inside"
+              "inside",
+              "taapi:bbw",
+              "taapi:sma",
+              "taapi:ema",
+              "taapi:wma",
+              "taapi:smma",
+              "taapi:dema",
+              "taapi:tema",
+              "taapi:trima",
+              "taapi:t3",
+              "taapi:kama",
+              "taapi:mama",
+              "taapi:ma",
+              "taapi:midpoint",
+              "taapi:midprice",
+              "taapi:apo",
+              "taapi:ppo",
+              "taapi:stochrsi",
+              "taapi:stoch",
+              "taapi:stochf",
+              "taapi:fosc",
+              "taapi:rvgi",
+              "taapi:supertrend",
+              "taapi:linearreg",
+              "taapi:linearreg_slope",
+              "taapi:linearreg_intercept",
+              "taapi:linearreg_angle",
+              "taapi:tsf",
+              "taapi:stddev",
+              "taapi:var",
+              "taapi:eom",
+              "efi",
+              "kvo",
+              "taapi:vosc",
+              "taapi:beta",
+              "taapi:correl",
+              "taapi:min",
+              "taapi:max",
+              "taapi:sum",
+              "taapi:minindex",
+              "MININDEX",
+              "taapi:maxindex",
+              "MAXINDEX",
+              "taapi:minmax",
+              "taapi:minmaxindex",
+              "MINMAXINDEX",
+              "taapi:avgdev",
+              "taapi:md"
             ]
           },
           "closes": {
@@ -2099,7 +2146,7 @@
         },
         "required": ["indicator", "value", "assumptions", "diagnostics"]
       },
-      "inputSchemaHash": "09b4b9d45e0558f1",
+      "inputSchemaHash": "99ac52994b28d65c",
       "outputSchemaHash": "812ea03cbc7b74a6",
       "inputFields": ["bars", "closes", "indicator", "parameters", "series", "x", "y"],
       "requiredInputFields": ["indicator"],
@@ -2934,11 +2981,11 @@
     },
     "mutationsExecuted": {
       "unknown-key": 2864,
-      "null-when-nonnullable": 27186,
+      "null-when-nonnullable": 27192,
       "omit-required": 13716,
       "wrong-type": 17437,
       "non-finite": 9642,
-      "optional-wrong-type": 8592,
+      "optional-wrong-type": 8598,
       "invalid-literal": 2030,
       "empty-series": 950,
       "non-finite-element": 878,
@@ -2947,11 +2994,11 @@
     },
     "mutationsCovered": {
       "unknown-key": 6817,
-      "null-when-nonnullable": 68476,
+      "null-when-nonnullable": 68494,
       "omit-required": 34980,
       "wrong-type": 44609,
       "non-finite": 25140,
-      "optional-wrong-type": 20539,
+      "optional-wrong-type": 20557,
       "invalid-literal": 5214,
       "empty-series": 2499,
       "non-finite-element": 2261,
@@ -86879,7 +86926,7 @@
           "argumentIndex": 0,
           "field": "close",
           "verdict": "accepted",
-          "returned": "{\"value\":[null,null,null,null,null,null,null,null,null,null,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,"
+          "returned": "{\"value\":[null,null,null,null,null,null,null,null,null,null,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,"
         }
       ]
     },
@@ -90012,7 +90059,7 @@
           "argumentIndex": 0,
           "field": "close",
           "verdict": "accepted",
-          "returned": "[[],[],[],[],[],[],[],[],[],[],[{\"pattern\":\"doji\",\"signal\":100},{\"pattern\":\"longLeggedDoji\",\"signal\":100},{\"pattern\":\"ri"
+          "returned": "[[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[]"
         }
       ]
     },
@@ -101305,20 +101352,20 @@
       "guardReachability": "direct",
       "mutationsExecuted": {
         "unknown-key": 1,
-        "null-when-nonnullable": 6,
+        "null-when-nonnullable": 12,
+        "optional-wrong-type": 7,
         "omit-required": 3,
         "wrong-type": 6,
         "non-finite": 5,
-        "optional-wrong-type": 1,
         "invalid-literal": 1
       },
       "mutationsCovered": {
         "unknown-key": 1,
-        "null-when-nonnullable": 6,
+        "null-when-nonnullable": 12,
+        "optional-wrong-type": 7,
         "omit-required": 3,
         "wrong-type": 6,
         "non-finite": 5,
-        "optional-wrong-type": 1,
         "invalid-literal": 1
       },
       "fixtureSource": "@totalfinance/technical-analysis:pivots"
@@ -154195,7 +154242,7 @@
           "argumentIndex": 0,
           "field": "close",
           "verdict": "accepted",
-          "returned": "[[],[],[],[],[],[],[],[],[],[],[{\"pattern\":\"doji\",\"signal\":100},{\"pattern\":\"longLeggedDoji\",\"signal\":100},{\"pattern\":\"ri"
+          "returned": "[[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[]"
         }
       ],
       "undecided": ["empty-series", "no-authoritative-dimension-tested", "non-finite-element"],
@@ -199685,11 +199732,11 @@
       "guardReachability": "direct",
       "mutationsCovered": {
         "unknown-key": 1,
-        "null-when-nonnullable": 6,
+        "null-when-nonnullable": 12,
+        "optional-wrong-type": 7,
         "omit-required": 3,
         "wrong-type": 6,
         "non-finite": 5,
-        "optional-wrong-type": 1,
         "invalid-literal": 1
       },
       "fixtureSource": "@totalfinance/technical-analysis:pivots"
@@ -242476,7 +242523,7 @@
           "argumentIndex": 0,
           "field": "close",
           "verdict": "accepted",
-          "returned": "{\"value\":[null,null,null,null,null,null,null,null,null,null,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,"
+          "returned": "{\"value\":[null,null,null,null,null,null,null,null,null,null,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,"
         }
       ],
       "undecided": ["empty-series", "non-finite-element"],
@@ -245158,7 +245205,7 @@
           "argumentIndex": 0,
           "field": "close",
           "verdict": "accepted",
-          "returned": "[[],[],[],[],[],[],[],[],[],[],[{\"pattern\":\"doji\",\"signal\":100},{\"pattern\":\"longLeggedDoji\",\"signal\":100},{\"pattern\":\"ri"
+          "returned": "[[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[]"
         }
       ],
       "undecided": ["empty-series", "no-authoritative-dimension-tested", "non-finite-element"],
@@ -254801,11 +254848,11 @@
       "guardReachability": "direct",
       "mutationsCovered": {
         "unknown-key": 1,
-        "null-when-nonnullable": 6,
+        "null-when-nonnullable": 12,
+        "optional-wrong-type": 7,
         "omit-required": 3,
         "wrong-type": 6,
         "non-finite": 5,
-        "optional-wrong-type": 1,
         "invalid-literal": 1
       },
       "fixtureSource": "@totalfinance/technical-analysis:pivots"

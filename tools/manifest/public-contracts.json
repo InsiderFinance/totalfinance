@@ -7830,6 +7830,7 @@
     "@totalfinance/technical-analysis:PatternPivot": ["index", "kind", "price", "timestampMs"],
     "@totalfinance/technical-analysis:PatternRail": ["from", "to"],
     "@totalfinance/technical-analysis:PhasorPoint": ["inPhase", "quadrature"],
+    "@totalfinance/technical-analysis:PivotBar": ["close", "high", "low"],
     "@totalfinance/technical-analysis:PivotLevels": [
       "assumptions",
       "diagnostics",
@@ -13888,6 +13889,7 @@
       "pipValueInBaseCurrency",
       "pipValueInQuoteCurrency"
     ],
+    "totalfinance:PivotBar": ["close", "high", "low"],
     "totalfinance:PivotLevels": ["assumptions", "diagnostics", "pivot", "resistance", "support"],
     "totalfinance:PmaxPoint": ["pmax", "trend"],
     "totalfinance:PnfColumn": ["boxes", "high", "kind", "low"],
@@ -559176,12 +559178,27 @@
           "parameters": [
             {
               "name": "bar",
-              "type": "BarInput & { timestampMs?: number; }",
-              "contract": "@totalfinance/technical-analysis:BarInput & { timestampMs?: number; }",
+              "type": "PivotBar",
+              "contract": "@totalfinance/technical-analysis:PivotBar",
+              "typeDeclaration": "packages/technical-analysis/dist/price-action.d.ts#PivotBar",
               "optional": false,
               "rest": false,
               "kind": "object",
               "fieldTree": [
+                {
+                  "name": "adjusted",
+                  "type": "boolean",
+                  "kind": "boolean",
+                  "optional": true,
+                  "nullable": false
+                },
+                {
+                  "name": "buyVolume",
+                  "type": "number",
+                  "kind": "numeric",
+                  "optional": true,
+                  "nullable": false
+                },
                 {
                   "name": "close",
                   "type": "number",
@@ -559211,6 +559228,27 @@
                   "nullable": false
                 },
                 {
+                  "name": "sellVolume",
+                  "type": "number",
+                  "kind": "numeric",
+                  "optional": true,
+                  "nullable": false
+                },
+                {
+                  "name": "symbol",
+                  "type": "string",
+                  "kind": "string",
+                  "optional": true,
+                  "nullable": false
+                },
+                {
+                  "name": "takerBuyVolume",
+                  "type": "number",
+                  "kind": "numeric",
+                  "optional": true,
+                  "nullable": false
+                },
+                {
                   "name": "timestampMs",
                   "type": "number",
                   "kind": "numeric",
@@ -559219,6 +559257,13 @@
                 },
                 {
                   "name": "volume",
+                  "type": "number",
+                  "kind": "numeric",
+                  "optional": true,
+                  "nullable": false
+                },
+                {
+                  "name": "vwap",
                   "type": "number",
                   "kind": "numeric",
                   "optional": true,
@@ -559240,22 +559285,30 @@
           "resultContract": "@totalfinance/technical-analysis:PivotLevels"
         }
       ],
-      "inputContract": "@totalfinance/technical-analysis:BarInput & { timestampMs?: number; }",
+      "inputContract": "@totalfinance/technical-analysis:PivotBar",
       "resultContract": "@totalfinance/technical-analysis:PivotLevels",
       "validators": [
         "ensureFiniteWhenPresent",
         "ensureKnownKeys",
         "requireArgumentObject",
+        "requireBooleanWhenPresent",
         "requireFiniteFields",
         "requireOneOf"
       ],
       "guardReachability": "direct",
       "fields": [
-        "BarInput.close",
-        "BarInput.high",
-        "BarInput.low",
-        "BarInput.open",
-        "BarInput.volume",
+        "PivotBar.adjusted",
+        "PivotBar.buyVolume",
+        "PivotBar.close",
+        "PivotBar.high",
+        "PivotBar.low",
+        "PivotBar.open",
+        "PivotBar.sellVolume",
+        "PivotBar.symbol",
+        "PivotBar.takerBuyVolume",
+        "PivotBar.timestampMs",
+        "PivotBar.volume",
+        "PivotBar.vwap",
         "PivotLevels.assumptions",
         "PivotLevels.assumptions.conventionsVersion",
         "PivotLevels.assumptions.method",
@@ -562468,12 +562521,27 @@
           "parameters": [
             {
               "name": "bar",
-              "type": "BarInput & { timestampMs?: number; }",
-              "contract": "@totalfinance/technical-analysis:BarInput & { timestampMs?: number; }",
+              "type": "PivotBar",
+              "contract": "@totalfinance/technical-analysis:PivotBar",
+              "typeDeclaration": "packages/technical-analysis/dist/price-action.d.ts#PivotBar",
               "optional": false,
               "rest": false,
               "kind": "object",
               "fieldTree": [
+                {
+                  "name": "adjusted",
+                  "type": "boolean",
+                  "kind": "boolean",
+                  "optional": true,
+                  "nullable": false
+                },
+                {
+                  "name": "buyVolume",
+                  "type": "number",
+                  "kind": "numeric",
+                  "optional": true,
+                  "nullable": false
+                },
                 {
                   "name": "close",
                   "type": "number",
@@ -562503,6 +562571,27 @@
                   "nullable": false
                 },
                 {
+                  "name": "sellVolume",
+                  "type": "number",
+                  "kind": "numeric",
+                  "optional": true,
+                  "nullable": false
+                },
+                {
+                  "name": "symbol",
+                  "type": "string",
+                  "kind": "string",
+                  "optional": true,
+                  "nullable": false
+                },
+                {
+                  "name": "takerBuyVolume",
+                  "type": "number",
+                  "kind": "numeric",
+                  "optional": true,
+                  "nullable": false
+                },
+                {
                   "name": "timestampMs",
                   "type": "number",
                   "kind": "numeric",
@@ -562511,6 +562600,13 @@
                 },
                 {
                   "name": "volume",
+                  "type": "number",
+                  "kind": "numeric",
+                  "optional": true,
+                  "nullable": false
+                },
+                {
+                  "name": "vwap",
                   "type": "number",
                   "kind": "numeric",
                   "optional": true,
@@ -562532,16 +562628,23 @@
           "resultContract": "@totalfinance/technical-analysis:PivotLevels"
         }
       ],
-      "inputContract": "@totalfinance/technical-analysis:BarInput & { timestampMs?: number; }",
+      "inputContract": "@totalfinance/technical-analysis:PivotBar",
       "resultContract": "@totalfinance/technical-analysis:PivotLevels",
       "validators": [],
       "guardReachability": "no-implementation",
       "fields": [
-        "BarInput.close",
-        "BarInput.high",
-        "BarInput.low",
-        "BarInput.open",
-        "BarInput.volume",
+        "PivotBar.adjusted",
+        "PivotBar.buyVolume",
+        "PivotBar.close",
+        "PivotBar.high",
+        "PivotBar.low",
+        "PivotBar.open",
+        "PivotBar.sellVolume",
+        "PivotBar.symbol",
+        "PivotBar.takerBuyVolume",
+        "PivotBar.timestampMs",
+        "PivotBar.volume",
+        "PivotBar.vwap",
         "PivotLevels.assumptions",
         "PivotLevels.assumptions.conventionsVersion",
         "PivotLevels.assumptions.method",
@@ -1081081,12 +1081184,27 @@
           "parameters": [
             {
               "name": "bar",
-              "type": "BarInput & { timestampMs?: number; }",
-              "contract": "totalfinance:BarInput & { timestampMs?: number; }",
+              "type": "PivotBar",
+              "contract": "totalfinance:PivotBar",
+              "typeDeclaration": "packages/technical-analysis/dist/price-action.d.ts#PivotBar",
               "optional": false,
               "rest": false,
               "kind": "object",
               "fieldTree": [
+                {
+                  "name": "adjusted",
+                  "type": "boolean",
+                  "kind": "boolean",
+                  "optional": true,
+                  "nullable": false
+                },
+                {
+                  "name": "buyVolume",
+                  "type": "number",
+                  "kind": "numeric",
+                  "optional": true,
+                  "nullable": false
+                },
                 {
                   "name": "close",
                   "type": "number",
@@ -1081116,6 +1081234,27 @@
                   "nullable": false
                 },
                 {
+                  "name": "sellVolume",
+                  "type": "number",
+                  "kind": "numeric",
+                  "optional": true,
+                  "nullable": false
+                },
+                {
+                  "name": "symbol",
+                  "type": "string",
+                  "kind": "string",
+                  "optional": true,
+                  "nullable": false
+                },
+                {
+                  "name": "takerBuyVolume",
+                  "type": "number",
+                  "kind": "numeric",
+                  "optional": true,
+                  "nullable": false
+                },
+                {
                   "name": "timestampMs",
                   "type": "number",
                   "kind": "numeric",
@@ -1081124,6 +1081263,13 @@
                 },
                 {
                   "name": "volume",
+                  "type": "number",
+                  "kind": "numeric",
+                  "optional": true,
+                  "nullable": false
+                },
+                {
+                  "name": "vwap",
                   "type": "number",
                   "kind": "numeric",
                   "optional": true,
@@ -1081145,22 +1081291,30 @@
           "resultContract": "totalfinance:PivotLevels"
         }
       ],
-      "inputContract": "totalfinance:BarInput & { timestampMs?: number; }",
+      "inputContract": "totalfinance:PivotBar",
       "resultContract": "totalfinance:PivotLevels",
       "validators": [
         "ensureFiniteWhenPresent",
         "ensureKnownKeys",
         "requireArgumentObject",
+        "requireBooleanWhenPresent",
         "requireFiniteFields",
         "requireOneOf"
       ],
       "guardReachability": "direct",
       "fields": [
-        "BarInput.close",
-        "BarInput.high",
-        "BarInput.low",
-        "BarInput.open",
-        "BarInput.volume",
+        "PivotBar.adjusted",
+        "PivotBar.buyVolume",
+        "PivotBar.close",
+        "PivotBar.high",
+        "PivotBar.low",
+        "PivotBar.open",
+        "PivotBar.sellVolume",
+        "PivotBar.symbol",
+        "PivotBar.takerBuyVolume",
+        "PivotBar.timestampMs",
+        "PivotBar.volume",
+        "PivotBar.vwap",
         "PivotLevels.assumptions",
         "PivotLevels.assumptions.conventionsVersion",
         "PivotLevels.assumptions.method",
@@ -1132819,12 +1132973,27 @@
           "parameters": [
             {
               "name": "bar",
-              "type": "BarInput & { timestampMs?: number; }",
-              "contract": "totalfinance:BarInput & { timestampMs?: number; }",
+              "type": "PivotBar",
+              "contract": "totalfinance:PivotBar",
+              "typeDeclaration": "packages/technical-analysis/dist/price-action.d.ts#PivotBar",
               "optional": false,
               "rest": false,
               "kind": "object",
               "fieldTree": [
+                {
+                  "name": "adjusted",
+                  "type": "boolean",
+                  "kind": "boolean",
+                  "optional": true,
+                  "nullable": false
+                },
+                {
+                  "name": "buyVolume",
+                  "type": "number",
+                  "kind": "numeric",
+                  "optional": true,
+                  "nullable": false
+                },
                 {
                   "name": "close",
                   "type": "number",
@@ -1132854,6 +1133023,27 @@
                   "nullable": false
                 },
                 {
+                  "name": "sellVolume",
+                  "type": "number",
+                  "kind": "numeric",
+                  "optional": true,
+                  "nullable": false
+                },
+                {
+                  "name": "symbol",
+                  "type": "string",
+                  "kind": "string",
+                  "optional": true,
+                  "nullable": false
+                },
+                {
+                  "name": "takerBuyVolume",
+                  "type": "number",
+                  "kind": "numeric",
+                  "optional": true,
+                  "nullable": false
+                },
+                {
                   "name": "timestampMs",
                   "type": "number",
                   "kind": "numeric",
@@ -1132862,6 +1133052,13 @@
                 },
                 {
                   "name": "volume",
+                  "type": "number",
+                  "kind": "numeric",
+                  "optional": true,
+                  "nullable": false
+                },
+                {
+                  "name": "vwap",
                   "type": "number",
                   "kind": "numeric",
                   "optional": true,
@@ -1132883,16 +1133080,23 @@
           "resultContract": "totalfinance:PivotLevels"
         }
       ],
-      "inputContract": "totalfinance:BarInput & { timestampMs?: number; }",
+      "inputContract": "totalfinance:PivotBar",
       "resultContract": "totalfinance:PivotLevels",
       "validators": [],
       "guardReachability": "no-implementation",
       "fields": [
-        "BarInput.close",
-        "BarInput.high",
-        "BarInput.low",
-        "BarInput.open",
-        "BarInput.volume",
+        "PivotBar.adjusted",
+        "PivotBar.buyVolume",
+        "PivotBar.close",
+        "PivotBar.high",
+        "PivotBar.low",
+        "PivotBar.open",
+        "PivotBar.sellVolume",
+        "PivotBar.symbol",
+        "PivotBar.takerBuyVolume",
+        "PivotBar.timestampMs",
+        "PivotBar.volume",
+        "PivotBar.vwap",
         "PivotLevels.assumptions",
         "PivotLevels.assumptions.conventionsVersion",
         "PivotLevels.assumptions.method",
@@ -1333451,12 +1333655,27 @@
           "parameters": [
             {
               "name": "bar",
-              "type": "BarInput & { timestampMs?: number; }",
-              "contract": "totalfinance:BarInput & { timestampMs?: number; }",
+              "type": "PivotBar",
+              "contract": "totalfinance:PivotBar",
+              "typeDeclaration": "packages/technical-analysis/dist/price-action.d.ts#PivotBar",
               "optional": false,
               "rest": false,
               "kind": "object",
               "fieldTree": [
+                {
+                  "name": "adjusted",
+                  "type": "boolean",
+                  "kind": "boolean",
+                  "optional": true,
+                  "nullable": false
+                },
+                {
+                  "name": "buyVolume",
+                  "type": "number",
+                  "kind": "numeric",
+                  "optional": true,
+                  "nullable": false
+                },
                 {
                   "name": "close",
                   "type": "number",
@@ -1333486,6 +1333705,27 @@
                   "nullable": false
                 },
                 {
+                  "name": "sellVolume",
+                  "type": "number",
+                  "kind": "numeric",
+                  "optional": true,
+                  "nullable": false
+                },
+                {
+                  "name": "symbol",
+                  "type": "string",
+                  "kind": "string",
+                  "optional": true,
+                  "nullable": false
+                },
+                {
+                  "name": "takerBuyVolume",
+                  "type": "number",
+                  "kind": "numeric",
+                  "optional": true,
+                  "nullable": false
+                },
+                {
                   "name": "timestampMs",
                   "type": "number",
                   "kind": "numeric",
@@ -1333494,6 +1333734,13 @@
                 },
                 {
                   "name": "volume",
+                  "type": "number",
+                  "kind": "numeric",
+                  "optional": true,
+                  "nullable": false
+                },
+                {
+                  "name": "vwap",
                   "type": "number",
                   "kind": "numeric",
                   "optional": true,
@@ -1333515,22 +1333762,30 @@
           "resultContract": "totalfinance:PivotLevels"
         }
       ],
-      "inputContract": "totalfinance:BarInput & { timestampMs?: number; }",
+      "inputContract": "totalfinance:PivotBar",
       "resultContract": "totalfinance:PivotLevels",
       "validators": [
         "ensureFiniteWhenPresent",
         "ensureKnownKeys",
         "requireArgumentObject",
+        "requireBooleanWhenPresent",
         "requireFiniteFields",
         "requireOneOf"
       ],
       "guardReachability": "direct",
       "fields": [
-        "BarInput.close",
-        "BarInput.high",
-        "BarInput.low",
-        "BarInput.open",
-        "BarInput.volume",
+        "PivotBar.adjusted",
+        "PivotBar.buyVolume",
+        "PivotBar.close",
+        "PivotBar.high",
+        "PivotBar.low",
+        "PivotBar.open",
+        "PivotBar.sellVolume",
+        "PivotBar.symbol",
+        "PivotBar.takerBuyVolume",
+        "PivotBar.timestampMs",
+        "PivotBar.volume",
+        "PivotBar.vwap",
         "PivotLevels.assumptions",
         "PivotLevels.assumptions.conventionsVersion",
         "PivotLevels.assumptions.method",
@@ -1336743,12 +1336998,27 @@
           "parameters": [
             {
               "name": "bar",
-              "type": "BarInput & { timestampMs?: number; }",
-              "contract": "totalfinance:BarInput & { timestampMs?: number; }",
+              "type": "PivotBar",
+              "contract": "totalfinance:PivotBar",
+              "typeDeclaration": "packages/technical-analysis/dist/price-action.d.ts#PivotBar",
               "optional": false,
               "rest": false,
               "kind": "object",
               "fieldTree": [
+                {
+                  "name": "adjusted",
+                  "type": "boolean",
+                  "kind": "boolean",
+                  "optional": true,
+                  "nullable": false
+                },
+                {
+                  "name": "buyVolume",
+                  "type": "number",
+                  "kind": "numeric",
+                  "optional": true,
+                  "nullable": false
+                },
                 {
                   "name": "close",
                   "type": "number",
@@ -1336778,6 +1337048,27 @@
                   "nullable": false
                 },
                 {
+                  "name": "sellVolume",
+                  "type": "number",
+                  "kind": "numeric",
+                  "optional": true,
+                  "nullable": false
+                },
+                {
+                  "name": "symbol",
+                  "type": "string",
+                  "kind": "string",
+                  "optional": true,
+                  "nullable": false
+                },
+                {
+                  "name": "takerBuyVolume",
+                  "type": "number",
+                  "kind": "numeric",
+                  "optional": true,
+                  "nullable": false
+                },
+                {
                   "name": "timestampMs",
                   "type": "number",
                   "kind": "numeric",
@@ -1336786,6 +1337077,13 @@
                 },
                 {
                   "name": "volume",
+                  "type": "number",
+                  "kind": "numeric",
+                  "optional": true,
+                  "nullable": false
+                },
+                {
+                  "name": "vwap",
                   "type": "number",
                   "kind": "numeric",
                   "optional": true,
@@ -1336807,16 +1337105,23 @@
           "resultContract": "totalfinance:PivotLevels"
         }
       ],
-      "inputContract": "totalfinance:BarInput & { timestampMs?: number; }",
+      "inputContract": "totalfinance:PivotBar",
       "resultContract": "totalfinance:PivotLevels",
       "validators": [],
       "guardReachability": "no-implementation",
       "fields": [
-        "BarInput.close",
-        "BarInput.high",
-        "BarInput.low",
-        "BarInput.open",
-        "BarInput.volume",
+        "PivotBar.adjusted",
+        "PivotBar.buyVolume",
+        "PivotBar.close",
+        "PivotBar.high",
+        "PivotBar.low",
+        "PivotBar.open",
+        "PivotBar.sellVolume",
+        "PivotBar.symbol",
+        "PivotBar.takerBuyVolume",
+        "PivotBar.timestampMs",
+        "PivotBar.volume",
+        "PivotBar.vwap",
         "PivotLevels.assumptions",
         "PivotLevels.assumptions.conventionsVersion",
         "PivotLevels.assumptions.method",

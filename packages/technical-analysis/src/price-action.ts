@@ -26,6 +26,7 @@ import type { QuantWarning } from '@totalfinance/core';
 import { swingClusters } from './swing-clusters.js';
 import type { BarInput } from './framework.js';
 import {
+  requireBooleanWhenPresent,
   requireFinite,
   requireNonNegative,
   requireOneOf,
@@ -124,6 +125,15 @@ export function pivots(bar: PivotBar, method: PivotMethod = 'classic'): PivotLev
   ensureFiniteWhenPresent((bar as { open?: unknown }).open, 'open', 'pivots');
   ensureFiniteWhenPresent((bar as { volume?: unknown }).volume, 'volume', 'pivots');
   ensureFiniteWhenPresent((bar as { timestampMs?: unknown }).timestampMs, 'timestampMs', 'pivots');
+  for (const field of ['takerBuyVolume', 'buyVolume', 'sellVolume', 'vwap'] as const)
+    ensureFiniteWhenPresent((bar as unknown as Record<string, unknown>)[field], field, 'pivots');
+  requireBooleanWhenPresent((bar as { adjusted?: unknown }).adjusted, 'pivots', 'adjusted');
+  const symbol = (bar as { symbol?: unknown }).symbol;
+  if (symbol !== undefined && typeof symbol !== 'string')
+    throw new InputError(
+      `pivots: symbol must be a string when provided — omit the field otherwise. Received ${symbol === null ? 'null' : typeof symbol}.`,
+      { code: ErrorCode.InputWrongType, context: { field: 'symbol', function: 'pivots' } },
+    );
   const h = bar.high;
   const l = bar.low;
   const c = bar.close;

@@ -20304,7 +20304,54 @@ Input JSON Schema:
         "breakaway",
         "hikkake",
         "hikkakeMod",
-        "inside"
+        "inside",
+        "taapi:bbw",
+        "taapi:sma",
+        "taapi:ema",
+        "taapi:wma",
+        "taapi:smma",
+        "taapi:dema",
+        "taapi:tema",
+        "taapi:trima",
+        "taapi:t3",
+        "taapi:kama",
+        "taapi:mama",
+        "taapi:ma",
+        "taapi:midpoint",
+        "taapi:midprice",
+        "taapi:apo",
+        "taapi:ppo",
+        "taapi:stochrsi",
+        "taapi:stoch",
+        "taapi:stochf",
+        "taapi:fosc",
+        "taapi:rvgi",
+        "taapi:supertrend",
+        "taapi:linearreg",
+        "taapi:linearreg_slope",
+        "taapi:linearreg_intercept",
+        "taapi:linearreg_angle",
+        "taapi:tsf",
+        "taapi:stddev",
+        "taapi:var",
+        "taapi:eom",
+        "efi",
+        "kvo",
+        "taapi:vosc",
+        "taapi:beta",
+        "taapi:correl",
+        "taapi:min",
+        "taapi:max",
+        "taapi:sum",
+        "taapi:minindex",
+        "MININDEX",
+        "taapi:maxindex",
+        "MAXINDEX",
+        "taapi:minmax",
+        "taapi:minmaxindex",
+        "MINMAXINDEX",
+        "taapi:avgdev",
+        "taapi:md"
       ]
     },
     "closes": {
@@ -43177,6 +43224,40 @@ Members/parameters (default = JSDoc only; not declared means no documented defau
 - options.horizonPeriods?: number; default: not declared
 - options.mean?: ArrayLike<number>; default: not declared — Expected per-period returns per asset (for a non-zero mean). Default all zeros.
 - weights: ArrayLike<number>; default: not declared
+
+### @insiderfinance/totalfinance#PivotBar
+
+Kind: type; stability: stable-by-law (pre-1.0; not a 1.0 stability guarantee).
+
+A prior-period candle in any of the SDK's bar shapes. Only OHLC (and the open, for DeMark) is read.
+
+```typescript
+/** A prior-period candle in any of the SDK's bar shapes. Only OHLC (and the open, for DeMark) is read. */
+export type PivotBar = BarInput & {
+    timestampMs?: number;
+    takerBuyVolume?: number;
+    buyVolume?: number;
+    sellVolume?: number;
+    symbol?: string;
+    vwap?: number;
+    adjusted?: boolean;
+};
+```
+
+Members/parameters (default = JSDoc only; not declared means no documented default):
+
+- adjusted?: boolean; default: not declared
+- buyVolume?: number; default: not declared
+- close: number; default: not declared
+- high: number; default: not declared
+- low: number; default: not declared
+- open?: number; default: not declared
+- sellVolume?: number; default: not declared
+- symbol?: string; default: not declared
+- takerBuyVolume?: number; default: not declared
+- timestampMs?: number; default: not declared
+- volume?: number; default: not declared
+- vwap?: number; default: not declared
 
 ### @insiderfinance/totalfinance#PriceBarRecord
 
@@ -81988,8 +82069,8 @@ series must contain one symbol in strictly increasing timestamp order; no sortin
 is performed before identity/time are projected away.
 - ohlcvFromBars(bars): readonly import('@insiderfinance/totalfinance/core').Bar[]; default: not declared
 - openingMarubozu: import('@insiderfinance/totalfinance/technical-analysis').Indicator<{}, import('@insiderfinance/totalfinance/technical-analysis').BarInput & { open: number; }, number>; default: not declared — Opening marubozu: a long body (TA-Lib's adaptive BodyLong rule, as in `beltHold`) that opens
-exactly at its low (bullish, +100) or high (bearish, −100). Like every catalog pattern, a bar
-without an open has no body, so it reads as no pattern rather than a signal.
+exactly at its low (bullish, +100) or high (bearish, −100). Like every catalog pattern, it reads
+as no pattern when any bar in its window, including the averaging bars, has no open.
 - openingMarubozu(input): ArrayLike<import('@insiderfinance/totalfinance/technical-analysis').BarInput & { open: number; }>; default: not declared
 - openingMarubozu(parameters)?: {} | undefined; default: not declared
 - openingMarubozu.explain: (input: ArrayLike<import('@insiderfinance/totalfinance/technical-analysis').BarInput & { open: number; }>, parameters?: {} | undefined) => import('@insiderfinance/totalfinance/technical-analysis').TechnicalAnalysisExplain<number>; default: not declared
@@ -82576,8 +82657,9 @@ with an O(1) form later.
 - pgo.stream().return.value: number | null; default: not declared
 - pgo.stream(parameters)?: { period?: number; } | undefined; default: not declared
 - pgo.stream(parameters).period?: number; default: not declared
-- pivots: (bar: import('@insiderfinance/totalfinance/technical-analysis').BarInput & { timestampMs?: number; }, method?: import('@insiderfinance/totalfinance/technical-analysis').PivotMethod) => import('@insiderfinance/totalfinance/technical-analysis').PivotLevels; default: not declared — Pivot levels for the next period from a prior period's OHLC. A timestamped chart bar can be
-passed directly. Only `demark` reads the open, and it refuses a bar without one.
+- pivots: (bar: import('@insiderfinance/totalfinance/technical-analysis/price-action').PivotBar, method?: import('@insiderfinance/totalfinance/technical-analysis').PivotMethod) => import('@insiderfinance/totalfinance/technical-analysis').PivotLevels; default: not declared — Pivot levels for the next period from a prior period's OHLC. A candle from any SDK bar shape,
+such as a timestamped chart bar with taker volume, can be passed directly. Only `demark` reads
+the open, and it refuses a bar without one.
 - pivots().return.assumptions: { conventionsVersion: string; method: import('@insiderfinance/totalfinance/technical-analysis').PivotMethod; }; default: not declared — Applied conventions, echoed (Law 2 report grammar).
 - pivots().return.assumptions.conventionsVersion: string; default: not declared
 - pivots().return.assumptions.method: import('@insiderfinance/totalfinance/technical-analysis').PivotMethod; default: not declared
@@ -82586,13 +82668,19 @@ passed directly. Only `demark` reads the open, and it refuses a bar without one.
 - pivots().return.pivot: number; default: not declared — Central pivot, in price units.
 - pivots().return.resistance: number[]; default: not declared — R1, R2, … in ascending order, in price units.
 - pivots().return.support: number[]; default: not declared — S1, S2, … in descending order, in price units.
-- pivots(bar): import('@insiderfinance/totalfinance/technical-analysis').BarInput & { timestampMs?: number; }; default: not declared
+- pivots(bar): import('@insiderfinance/totalfinance/technical-analysis/price-action').PivotBar; default: not declared
+- pivots(bar).adjusted?: boolean; default: not declared
+- pivots(bar).buyVolume?: number; default: not declared
 - pivots(bar).close: number; default: not declared
 - pivots(bar).high: number; default: not declared
 - pivots(bar).low: number; default: not declared
 - pivots(bar).open?: number; default: not declared
+- pivots(bar).sellVolume?: number; default: not declared
+- pivots(bar).symbol?: string; default: not declared
+- pivots(bar).takerBuyVolume?: number; default: not declared
 - pivots(bar).timestampMs?: number; default: not declared
 - pivots(bar).volume?: number; default: not declared
+- pivots(bar).vwap?: number; default: not declared
 - pivots(method)?: import('@insiderfinance/totalfinance/technical-analysis').PivotMethod; default: not declared
 - plusDI: import('@insiderfinance/totalfinance/technical-analysis').Indicator<import('@insiderfinance/totalfinance/technical-analysis').WilderPeriodParameters, import('@insiderfinance/totalfinance/technical-analysis').BarInput, number>; default: not declared
 - plusDI(input): ArrayLike<import('@insiderfinance/totalfinance/technical-analysis').BarInput>; default: not declared
@@ -82815,7 +82903,7 @@ pass day ids for "previous day high/low", week ids for "previous week high/low")
 session get NaN levels.
 - previousSessionLevels(bars): ArrayLike<import('@insiderfinance/totalfinance/technical-analysis').BarInput>; default: not declared
 - previousSessionLevels(sessionIds): ArrayLike<number>; default: not declared
-- priceAction: { readonly chartPatterns: (input: import('@insiderfinance/totalfinance/technical-analysis').ChartPatternsInput) => import('@insiderfinance/totalfinance/technical-analysis').ChartPatternReport; readonly momentumLevelSegments: (input: import('@insiderfinance/totalfinance/technical-analysis').MomentumLevelSegmentsInput) => import('@insiderfinance/totalfinance/technical-analysis').MomentumLevelReport; readonly supportResistanceEvidence: (input: import('@insiderfinance/totalfinance/technical-analysis').SupportResistanceEvidenceInput) => import('@insiderfinance/totalfinance/technical-analysis').SupportResistanceEvidenceReport; readonly pivots: (bar: import('@insiderfinance/totalfinance/technical-analysis').BarInput & { timestampMs?: number; }, method?: import('@insiderfinance/totalfinance/technical-analysis').PivotMethod) => import('@insiderfinance/totalfinance/technical-analysis').PivotLevels; readonly swings: (bars: ArrayLike<import('@insiderfinance/totalfinance/technical-analysis').BarInput>, options?: { strength?: number; }) => import('@insiderfinance/totalfinance/technical-analysis').Swings; readonly fractals: (bars: ArrayLike<import('@insiderfinance/totalfinance/technical-analysis').BarInput>) => import('@insiderfinance/totalfinance/technical-analysis/price-action').Fractals; readonly supportResistance: (bars: ArrayLike<import('@insiderfinance/totalfinance/technical-analysis').BarInput>, options?: { strength?: number; tolerance?: number; }) => import('@insiderfinance/totalfinance/technical-analysis').SupportResistance; readonly trendlines: (bars: ArrayLike<import('@insiderfinance/totalfinance/technical-analysis').BarInput>, options?: { strength?: number; }) => import('@insiderfinance/totalfinance/technical-analysis/price-action').TrendlineChannel; readonly channel: (bars: ArrayLike<import('@insiderfinance/totalfinance/technical-analysis').BarInput>, options?: { strength?: number; }) => import('@insiderfinance/totalfinance/technical-analysis/price-action').TrendlineChannel; readonly lineAt: (line: import('@insiderfinance/totalfinance/technical-analysis').Line, index: number) => number; readonly breakouts: (bars: ArrayLike<import('@insiderfinance/totalfinance/technical-analysis').BarInput>, options?: { lookback?: number; }) => import('@insiderfinance/totalfinance/technical-analysis/price-action').BreakoutsReport; readonly gaps: (bars: ArrayLike<import('@insiderfinance/totalfinance/technical-analysis').BarInput>, options?: { minSizeFraction?: number; }) => import('@insiderfinance/totalfinance/technical-analysis/price-action').GapsReport; readonly marketStructure: (bars: ArrayLike<import('@insiderfinance/totalfinance/technical-analysis').BarInput>, options?: { strength?: number; }) => import('@insiderfinance/totalfinance/technical-analysis').MarketStructure; readonly sessionRanges: (bars: ArrayLike<import('@insiderfinance/totalfinance/technical-analysis').BarInput>, sessionIds: ArrayLike<number>) => import('@insiderfinance/totalfinance/technical-analysis').SessionRange[]; readonly openingRange: (bars: ArrayLike<import('@insiderfinance/totalfinance/technical-analysis').BarInput>, options: import('@insiderfinance/totalfinance/technical-analysis/price-action').OpeningRangeParameters) => import('@insiderfinance/totalfinance/technical-analysis').OpeningRange; readonly openingRangeBreakout: (bars: ArrayLike<import('@insiderfinance/totalfinance/technical-analysis').BarInput>, options: import('@insiderfinance/totalfinance/technical-analysis/price-action').OpeningRangeParameters) => number[]; readonly orbRetest: (bars: ArrayLike<import('@insiderfinance/totalfinance/technical-analysis').BarInput>, options: import('@insiderfinance/totalfinance/technical-analysis/price-action').OpeningRangeParameters) => number[]; readonly fibRetracement: (start: number, end: number, levels?: readonly number[]) => import('@insiderfinance/totalfinance/technical-analysis').FibLevel[]; readonly fibExtension: (input: import('@insiderfinance/totalfinance/technical-analysis/price-action').FibExtensionInput) => import('@insiderfinance/totalfinance/technical-analysis').FibLevel[]; readonly previousSessionLevels: (bars: ArrayLike<import('@insiderfinance/totalfinance/technical-analysis').BarInput>, sessionIds: ArrayLike<number>) => (import('@insiderfinance/totalfinance/technical-analysis').PriorSessionLevel | null)[]; readonly gapFill: (bars: ArrayLike<import('@insiderfinance/totalfinance/technical-analysis').BarInput>, options?: { minSizeFraction?: number; }) => import('@insiderfinance/totalfinance/technical-analysis/price-action').GapFillReport; }; default: not declared — Price-action group: swings, structure, ranges, patterns and level detection.
+- priceAction: { readonly chartPatterns: (input: import('@insiderfinance/totalfinance/technical-analysis').ChartPatternsInput) => import('@insiderfinance/totalfinance/technical-analysis').ChartPatternReport; readonly momentumLevelSegments: (input: import('@insiderfinance/totalfinance/technical-analysis').MomentumLevelSegmentsInput) => import('@insiderfinance/totalfinance/technical-analysis').MomentumLevelReport; readonly supportResistanceEvidence: (input: import('@insiderfinance/totalfinance/technical-analysis').SupportResistanceEvidenceInput) => import('@insiderfinance/totalfinance/technical-analysis').SupportResistanceEvidenceReport; readonly pivots: (bar: import('@insiderfinance/totalfinance/technical-analysis/price-action').PivotBar, method?: import('@insiderfinance/totalfinance/technical-analysis').PivotMethod) => import('@insiderfinance/totalfinance/technical-analysis').PivotLevels; readonly swings: (bars: ArrayLike<import('@insiderfinance/totalfinance/technical-analysis').BarInput>, options?: { strength?: number; }) => import('@insiderfinance/totalfinance/technical-analysis').Swings; readonly fractals: (bars: ArrayLike<import('@insiderfinance/totalfinance/technical-analysis').BarInput>) => import('@insiderfinance/totalfinance/technical-analysis/price-action').Fractals; readonly supportResistance: (bars: ArrayLike<import('@insiderfinance/totalfinance/technical-analysis').BarInput>, options?: { strength?: number; tolerance?: number; }) => import('@insiderfinance/totalfinance/technical-analysis').SupportResistance; readonly trendlines: (bars: ArrayLike<import('@insiderfinance/totalfinance/technical-analysis').BarInput>, options?: { strength?: number; }) => import('@insiderfinance/totalfinance/technical-analysis/price-action').TrendlineChannel; readonly channel: (bars: ArrayLike<import('@insiderfinance/totalfinance/technical-analysis').BarInput>, options?: { strength?: number; }) => import('@insiderfinance/totalfinance/technical-analysis/price-action').TrendlineChannel; readonly lineAt: (line: import('@insiderfinance/totalfinance/technical-analysis').Line, index: number) => number; readonly breakouts: (bars: ArrayLike<import('@insiderfinance/totalfinance/technical-analysis').BarInput>, options?: { lookback?: number; }) => import('@insiderfinance/totalfinance/technical-analysis/price-action').BreakoutsReport; readonly gaps: (bars: ArrayLike<import('@insiderfinance/totalfinance/technical-analysis').BarInput>, options?: { minSizeFraction?: number; }) => import('@insiderfinance/totalfinance/technical-analysis/price-action').GapsReport; readonly marketStructure: (bars: ArrayLike<import('@insiderfinance/totalfinance/technical-analysis').BarInput>, options?: { strength?: number; }) => import('@insiderfinance/totalfinance/technical-analysis').MarketStructure; readonly sessionRanges: (bars: ArrayLike<import('@insiderfinance/totalfinance/technical-analysis').BarInput>, sessionIds: ArrayLike<number>) => import('@insiderfinance/totalfinance/technical-analysis').SessionRange[]; readonly openingRange: (bars: ArrayLike<import('@insiderfinance/totalfinance/technical-analysis').BarInput>, options: import('@insiderfinance/totalfinance/technical-analysis/price-action').OpeningRangeParameters) => import('@insiderfinance/totalfinance/technical-analysis').OpeningRange; readonly openingRangeBreakout: (bars: ArrayLike<import('@insiderfinance/totalfinance/technical-analysis').BarInput>, options: import('@insiderfinance/totalfinance/technical-analysis/price-action').OpeningRangeParameters) => number[]; readonly orbRetest: (bars: ArrayLike<import('@insiderfinance/totalfinance/technical-analysis').BarInput>, options: import('@insiderfinance/totalfinance/technical-analysis/price-action').OpeningRangeParameters) => number[]; readonly fibRetracement: (start: number, end: number, levels?: readonly number[]) => import('@insiderfinance/totalfinance/technical-analysis').FibLevel[]; readonly fibExtension: (input: import('@insiderfinance/totalfinance/technical-analysis/price-action').FibExtensionInput) => import('@insiderfinance/totalfinance/technical-analysis').FibLevel[]; readonly previousSessionLevels: (bars: ArrayLike<import('@insiderfinance/totalfinance/technical-analysis').BarInput>, sessionIds: ArrayLike<number>) => (import('@insiderfinance/totalfinance/technical-analysis').PriorSessionLevel | null)[]; readonly gapFill: (bars: ArrayLike<import('@insiderfinance/totalfinance/technical-analysis').BarInput>, options?: { minSizeFraction?: number; }) => import('@insiderfinance/totalfinance/technical-analysis/price-action').GapFillReport; }; default: not declared — Price-action group: swings, structure, ranges, patterns and level detection.
 - priceAction.breakouts: (bars: ArrayLike<import('@insiderfinance/totalfinance/technical-analysis').BarInput>, options?: { lookback?: number; }) => import('@insiderfinance/totalfinance/technical-analysis/price-action').BreakoutsReport; default: not declared
 - priceAction.breakouts().return.assumptions: { conventionsVersion: string; lookback: number; }; default: not declared — Applied conventions, echoed (Law 2 report grammar).
 - priceAction.breakouts().return.assumptions.conventionsVersion: string; default: not declared
@@ -82950,7 +83038,7 @@ bars, `−1` below the lowest low, `0` otherwise — `null` during the lookback 
 - priceAction.orbRetest(bars): ArrayLike<import('@insiderfinance/totalfinance/technical-analysis').BarInput>; default: not declared
 - priceAction.orbRetest(options): import('@insiderfinance/totalfinance/technical-analysis/price-action').OpeningRangeParameters; default: not declared
 - priceAction.orbRetest(options).periods: number; default: not declared
-- priceAction.pivots: (bar: import('@insiderfinance/totalfinance/technical-analysis').BarInput & { timestampMs?: number; }, method?: import('@insiderfinance/totalfinance/technical-analysis').PivotMethod) => import('@insiderfinance/totalfinance/technical-analysis').PivotLevels; default: not declared
+- priceAction.pivots: (bar: import('@insiderfinance/totalfinance/technical-analysis/price-action').PivotBar, method?: import('@insiderfinance/totalfinance/technical-analysis').PivotMethod) => import('@insiderfinance/totalfinance/technical-analysis').PivotLevels; default: not declared
 - priceAction.pivots().return.assumptions: { conventionsVersion: string; method: import('@insiderfinance/totalfinance/technical-analysis').PivotMethod; }; default: not declared — Applied conventions, echoed (Law 2 report grammar).
 - priceAction.pivots().return.assumptions.conventionsVersion: string; default: not declared
 - priceAction.pivots().return.assumptions.method: import('@insiderfinance/totalfinance/technical-analysis').PivotMethod; default: not declared
@@ -82959,13 +83047,19 @@ bars, `−1` below the lowest low, `0` otherwise — `null` during the lookback 
 - priceAction.pivots().return.pivot: number; default: not declared — Central pivot, in price units.
 - priceAction.pivots().return.resistance: number[]; default: not declared — R1, R2, … in ascending order, in price units.
 - priceAction.pivots().return.support: number[]; default: not declared — S1, S2, … in descending order, in price units.
-- priceAction.pivots(bar): import('@insiderfinance/totalfinance/technical-analysis').BarInput & { timestampMs?: number; }; default: not declared
+- priceAction.pivots(bar): import('@insiderfinance/totalfinance/technical-analysis/price-action').PivotBar; default: not declared
+- priceAction.pivots(bar).adjusted?: boolean; default: not declared
+- priceAction.pivots(bar).buyVolume?: number; default: not declared
 - priceAction.pivots(bar).close: number; default: not declared
 - priceAction.pivots(bar).high: number; default: not declared
 - priceAction.pivots(bar).low: number; default: not declared
 - priceAction.pivots(bar).open?: number; default: not declared
+- priceAction.pivots(bar).sellVolume?: number; default: not declared
+- priceAction.pivots(bar).symbol?: string; default: not declared
+- priceAction.pivots(bar).takerBuyVolume?: number; default: not declared
 - priceAction.pivots(bar).timestampMs?: number; default: not declared
 - priceAction.pivots(bar).volume?: number; default: not declared
+- priceAction.pivots(bar).vwap?: number; default: not declared
 - priceAction.pivots(method)?: import('@insiderfinance/totalfinance/technical-analysis').PivotMethod; default: not declared
 - priceAction.previousSessionLevels: (bars: ArrayLike<import('@insiderfinance/totalfinance/technical-analysis').BarInput>, sessionIds: ArrayLike<number>) => (import('@insiderfinance/totalfinance/technical-analysis').PriorSessionLevel | null)[]; default: not declared
 - priceAction.previousSessionLevels(bars): ArrayLike<import('@insiderfinance/totalfinance/technical-analysis').BarInput>; default: not declared
@@ -91742,7 +91836,7 @@ indicator.
 - zigzag().return.provisional: boolean; default: not declared — The last pivot is provisional — a larger move can still extend the final leg.
 - zigzag(bars): ArrayLike<import('@insiderfinance/totalfinance/technical-analysis').BarInput>; default: not declared
 - zigzag(parameters): import('@insiderfinance/totalfinance/technical-analysis').ZigZagParameters; default: not declared
-- zigzag(parameters).deviation: number; default: not declared — Minimum reversal as a percentage of price (e.g. 5 = 5%).
+- zigzag(parameters).deviation: number; default: not declared — Minimum reversal as a percentage of the extreme's absolute price (e.g. 5 = 5%).
 - zigzagStructure: (input: { bars: readonly import('@insiderfinance/totalfinance/technical-analysis').TimeBar[]; deviation: number; }) => import('@insiderfinance/totalfinance/technical-analysis').ChartStudyReport<import('@insiderfinance/totalfinance/technical-analysis').ZigZagStructurePivot[], { deviation: number; }>; default: not declared — ZigZag pivots with calendar timestamps, confirmation bars and comparisons to the previous pivot of
 the same kind. A pivot and its comparison become knowable at `confirmedAt`.
 - zigzagStructure().return.assumptions: { deviation: number; } & { conventionsVersion: string; }; default: not declared
@@ -229377,6 +229471,11 @@ The bulk-list row shape (no warmup — that is a per-`describe` measurement).
 ```typescript
 /** The bulk-list row shape (no warmup — that is a per-`describe` measurement). */
 export interface IndicatorRow {
+    /**
+     * The name to calculate with. Usually the canonical name; when a search matched an external name
+     * that binds the vendor's defaults or units (such as `taapi:bbw`), that name, with `defaults`
+     * showing the binding.
+     */
     name: string;
     category: IndicatorCategory;
     inputs: IndicatorInputs;
@@ -229401,7 +229500,9 @@ Members/parameters (default = JSDoc only; not declared means no documented defau
 - match.matchedOn.source: 'canonical' | 'alias'; default: not declared
 - match.matchedOn.value: string; default: not declared
 - match.score: number; default: not declared — `1` for an exact match; the substring length ratio; or the normalized fuzzy similarity in `[0, 1]`.
-- name: string; default: not declared
+- name: string; default: not declared — The name to calculate with. Usually the canonical name; when a search matched an external name
+that binds the vendor's defaults or units (such as `taapi:bbw`), that name, with `defaults`
+showing the binding.
 - output: IndicatorOutputMetadata; default: not declared — The output metadata — recursive value schema + optional visualization (Wave 6 §4).
 - output.value: import('@insiderfinance/totalfinance/technical-analysis').IndicatorOutputValue; default: not declared
 - output.value.bounds?: readonly [number, number]; default: not declared
@@ -234363,14 +234464,14 @@ Kind: interface; stability: stable-by-law (pre-1.0; not a 1.0 stability guarante
 ```typescript
 // ───────────────────────── ZigZag (batch; final leg provisional) ─────────────────────────
 export interface ZigZagParameters {
-    /** Minimum reversal as a percentage of price (e.g. 5 = 5%). */
+    /** Minimum reversal as a percentage of the extreme's absolute price (e.g. 5 = 5%). */
     deviation: number;
 }
 ```
 
 Members/parameters (default = JSDoc only; not declared means no documented default):
 
-- deviation: number; default: not declared — Minimum reversal as a percentage of price (e.g. 5 = 5%).
+- deviation: number; default: not declared — Minimum reversal as a percentage of the extreme's absolute price (e.g. 5 = 5%).
 
 ### @insiderfinance/totalfinance/technical-analysis#ZigZagPivot
 
@@ -248852,8 +248953,8 @@ Members/parameters (default = JSDoc only; not declared means no documented defau
 Kind: function; stability: stable-by-law (pre-1.0; not a 1.0 stability guarantee).
 
 Opening marubozu: a long body (TA-Lib's adaptive BodyLong rule, as in `beltHold`) that opens
-exactly at its low (bullish, +100) or high (bearish, −100). Like every catalog pattern, a bar
-without an open has no body, so it reads as no pattern rather than a signal.
+exactly at its low (bullish, +100) or high (bearish, −100). Like every catalog pattern, it reads
+as no pattern when any bar in its window, including the averaging bars, has no open.
 
 ```typescript
 export declare const openingMarubozu: Indicator<Empty, BarInput & { open: number; }, number>;
@@ -249574,22 +249675,29 @@ with an O(1) form later.
 
 Kind: function; stability: stable-by-law (pre-1.0; not a 1.0 stability guarantee).
 
-Pivot levels for the next period from a prior period's OHLC. A timestamped chart bar can be
-passed directly. Only `demark` reads the open, and it refuses a bar without one.
+Pivot levels for the next period from a prior period's OHLC. A candle from any SDK bar shape,
+such as a timestamped chart bar with taker volume, can be passed directly. Only `demark` reads
+the open, and it refuses a bar without one.
 
 ```typescript
-export declare function pivots(bar: BarInput & { timestampMs?: number; }, method?: PivotMethod): PivotLevels;
+export declare function pivots(bar: PivotBar, method?: PivotMethod): PivotLevels;
 ```
 
 Members/parameters (default = JSDoc only; not declared means no documented default):
 
-- (bar): BarInput & { timestampMs?: number; }; default: not declared
+- (bar): PivotBar; default: not declared
+- (bar).adjusted?: boolean; default: not declared
+- (bar).buyVolume?: number; default: not declared
 - (bar).close: number; default: not declared
 - (bar).high: number; default: not declared
 - (bar).low: number; default: not declared
 - (bar).open?: number; default: not declared
+- (bar).sellVolume?: number; default: not declared
+- (bar).symbol?: string; default: not declared
+- (bar).takerBuyVolume?: number; default: not declared
 - (bar).timestampMs?: number; default: not declared
 - (bar).volume?: number; default: not declared
+- (bar).vwap?: number; default: not declared
 - (method)?: PivotMethod; default: not declared
 - return.assumptions: { conventionsVersion: string; method: PivotMethod; }; default: not declared — Applied conventions, echoed (Law 2 report grammar).
 - return.assumptions.conventionsVersion: string; default: not declared
@@ -249880,7 +249988,7 @@ Kind: value; stability: stable-by-law (pre-1.0; not a 1.0 stability guarantee).
 Price-action group: swings, structure, ranges, patterns and level detection.
 
 ```typescript
-export declare const priceAction: { readonly breakouts: (bars: ArrayLike<import('@insiderfinance/totalfinance/technical-analysis').BarInput>, options?: { lookback?: number; }) => import('@insiderfinance/totalfinance/technical-analysis/price-action').BreakoutsReport; readonly channel: (bars: ArrayLike<import('@insiderfinance/totalfinance/technical-analysis').BarInput>, options?: { strength?: number; }) => import('@insiderfinance/totalfinance/technical-analysis/price-action').TrendlineChannel; readonly chartPatterns: (input: import('@insiderfinance/totalfinance/technical-analysis').ChartPatternsInput) => import('@insiderfinance/totalfinance/technical-analysis').ChartPatternReport; readonly fibExtension: (input: import('@insiderfinance/totalfinance/technical-analysis/price-action').FibExtensionInput) => import('@insiderfinance/totalfinance/technical-analysis').FibLevel[]; readonly fibRetracement: (start: number, end: number, levels?: readonly number[]) => import('@insiderfinance/totalfinance/technical-analysis').FibLevel[]; readonly fractals: (bars: ArrayLike<import('@insiderfinance/totalfinance/technical-analysis').BarInput>) => import('@insiderfinance/totalfinance/technical-analysis/price-action').Fractals; readonly gapFill: (bars: ArrayLike<import('@insiderfinance/totalfinance/technical-analysis').BarInput>, options?: { minSizeFraction?: number; }) => import('@insiderfinance/totalfinance/technical-analysis/price-action').GapFillReport; readonly gaps: (bars: ArrayLike<import('@insiderfinance/totalfinance/technical-analysis').BarInput>, options?: { minSizeFraction?: number; }) => import('@insiderfinance/totalfinance/technical-analysis/price-action').GapsReport; readonly lineAt: (line: import('@insiderfinance/totalfinance/technical-analysis').Line, index: number) => number; readonly marketStructure: (bars: ArrayLike<import('@insiderfinance/totalfinance/technical-analysis').BarInput>, options?: { strength?: number; }) => import('@insiderfinance/totalfinance/technical-analysis').MarketStructure; readonly momentumLevelSegments: (input: import('@insiderfinance/totalfinance/technical-analysis').MomentumLevelSegmentsInput) => import('@insiderfinance/totalfinance/technical-analysis').MomentumLevelReport; readonly openingRange: (bars: ArrayLike<import('@insiderfinance/totalfinance/technical-analysis').BarInput>, options: import('@insiderfinance/totalfinance/technical-analysis/price-action').OpeningRangeParameters) => import('@insiderfinance/totalfinance/technical-analysis').OpeningRange; readonly openingRangeBreakout: (bars: ArrayLike<import('@insiderfinance/totalfinance/technical-analysis').BarInput>, options: import('@insiderfinance/totalfinance/technical-analysis/price-action').OpeningRangeParameters) => number[]; readonly orbRetest: (bars: ArrayLike<import('@insiderfinance/totalfinance/technical-analysis').BarInput>, options: import('@insiderfinance/totalfinance/technical-analysis/price-action').OpeningRangeParameters) => number[]; readonly pivots: (bar: import('@insiderfinance/totalfinance/technical-analysis').BarInput & { timestampMs?: number; }, method?: import('@insiderfinance/totalfinance/technical-analysis').PivotMethod) => import('@insiderfinance/totalfinance/technical-analysis').PivotLevels; readonly previousSessionLevels: (bars: ArrayLike<import('@insiderfinance/totalfinance/technical-analysis').BarInput>, sessionIds: ArrayLike<number>) => (import('@insiderfinance/totalfinance/technical-analysis').PriorSessionLevel | null)[]; readonly sessionRanges: (bars: ArrayLike<import('@insiderfinance/totalfinance/technical-analysis').BarInput>, sessionIds: ArrayLike<number>) => import('@insiderfinance/totalfinance/technical-analysis').SessionRange[]; readonly supportResistance: (bars: ArrayLike<import('@insiderfinance/totalfinance/technical-analysis').BarInput>, options?: { strength?: number; tolerance?: number; }) => import('@insiderfinance/totalfinance/technical-analysis').SupportResistance; readonly supportResistanceEvidence: (input: import('@insiderfinance/totalfinance/technical-analysis').SupportResistanceEvidenceInput) => import('@insiderfinance/totalfinance/technical-analysis').SupportResistanceEvidenceReport; readonly swings: (bars: ArrayLike<import('@insiderfinance/totalfinance/technical-analysis').BarInput>, options?: { strength?: number; }) => import('@insiderfinance/totalfinance/technical-analysis').Swings; readonly trendlines: (bars: ArrayLike<import('@insiderfinance/totalfinance/technical-analysis').BarInput>, options?: { strength?: number; }) => import('@insiderfinance/totalfinance/technical-analysis/price-action').TrendlineChannel; };
+export declare const priceAction: { readonly breakouts: (bars: ArrayLike<import('@insiderfinance/totalfinance/technical-analysis').BarInput>, options?: { lookback?: number; }) => import('@insiderfinance/totalfinance/technical-analysis/price-action').BreakoutsReport; readonly channel: (bars: ArrayLike<import('@insiderfinance/totalfinance/technical-analysis').BarInput>, options?: { strength?: number; }) => import('@insiderfinance/totalfinance/technical-analysis/price-action').TrendlineChannel; readonly chartPatterns: (input: import('@insiderfinance/totalfinance/technical-analysis').ChartPatternsInput) => import('@insiderfinance/totalfinance/technical-analysis').ChartPatternReport; readonly fibExtension: (input: import('@insiderfinance/totalfinance/technical-analysis/price-action').FibExtensionInput) => import('@insiderfinance/totalfinance/technical-analysis').FibLevel[]; readonly fibRetracement: (start: number, end: number, levels?: readonly number[]) => import('@insiderfinance/totalfinance/technical-analysis').FibLevel[]; readonly fractals: (bars: ArrayLike<import('@insiderfinance/totalfinance/technical-analysis').BarInput>) => import('@insiderfinance/totalfinance/technical-analysis/price-action').Fractals; readonly gapFill: (bars: ArrayLike<import('@insiderfinance/totalfinance/technical-analysis').BarInput>, options?: { minSizeFraction?: number; }) => import('@insiderfinance/totalfinance/technical-analysis/price-action').GapFillReport; readonly gaps: (bars: ArrayLike<import('@insiderfinance/totalfinance/technical-analysis').BarInput>, options?: { minSizeFraction?: number; }) => import('@insiderfinance/totalfinance/technical-analysis/price-action').GapsReport; readonly lineAt: (line: import('@insiderfinance/totalfinance/technical-analysis').Line, index: number) => number; readonly marketStructure: (bars: ArrayLike<import('@insiderfinance/totalfinance/technical-analysis').BarInput>, options?: { strength?: number; }) => import('@insiderfinance/totalfinance/technical-analysis').MarketStructure; readonly momentumLevelSegments: (input: import('@insiderfinance/totalfinance/technical-analysis').MomentumLevelSegmentsInput) => import('@insiderfinance/totalfinance/technical-analysis').MomentumLevelReport; readonly openingRange: (bars: ArrayLike<import('@insiderfinance/totalfinance/technical-analysis').BarInput>, options: import('@insiderfinance/totalfinance/technical-analysis/price-action').OpeningRangeParameters) => import('@insiderfinance/totalfinance/technical-analysis').OpeningRange; readonly openingRangeBreakout: (bars: ArrayLike<import('@insiderfinance/totalfinance/technical-analysis').BarInput>, options: import('@insiderfinance/totalfinance/technical-analysis/price-action').OpeningRangeParameters) => number[]; readonly orbRetest: (bars: ArrayLike<import('@insiderfinance/totalfinance/technical-analysis').BarInput>, options: import('@insiderfinance/totalfinance/technical-analysis/price-action').OpeningRangeParameters) => number[]; readonly pivots: (bar: import('@insiderfinance/totalfinance/technical-analysis/price-action').PivotBar, method?: import('@insiderfinance/totalfinance/technical-analysis').PivotMethod) => import('@insiderfinance/totalfinance/technical-analysis').PivotLevels; readonly previousSessionLevels: (bars: ArrayLike<import('@insiderfinance/totalfinance/technical-analysis').BarInput>, sessionIds: ArrayLike<number>) => (import('@insiderfinance/totalfinance/technical-analysis').PriorSessionLevel | null)[]; readonly sessionRanges: (bars: ArrayLike<import('@insiderfinance/totalfinance/technical-analysis').BarInput>, sessionIds: ArrayLike<number>) => import('@insiderfinance/totalfinance/technical-analysis').SessionRange[]; readonly supportResistance: (bars: ArrayLike<import('@insiderfinance/totalfinance/technical-analysis').BarInput>, options?: { strength?: number; tolerance?: number; }) => import('@insiderfinance/totalfinance/technical-analysis').SupportResistance; readonly supportResistanceEvidence: (input: import('@insiderfinance/totalfinance/technical-analysis').SupportResistanceEvidenceInput) => import('@insiderfinance/totalfinance/technical-analysis').SupportResistanceEvidenceReport; readonly swings: (bars: ArrayLike<import('@insiderfinance/totalfinance/technical-analysis').BarInput>, options?: { strength?: number; }) => import('@insiderfinance/totalfinance/technical-analysis').Swings; readonly trendlines: (bars: ArrayLike<import('@insiderfinance/totalfinance/technical-analysis').BarInput>, options?: { strength?: number; }) => import('@insiderfinance/totalfinance/technical-analysis/price-action').TrendlineChannel; };
 ```
 
 Members/parameters (default = JSDoc only; not declared means no documented default):
@@ -250019,7 +250127,7 @@ bars, `−1` below the lowest low, `0` otherwise — `null` during the lookback 
 - orbRetest(bars): ArrayLike<import('@insiderfinance/totalfinance/technical-analysis').BarInput>; default: not declared
 - orbRetest(options): import('@insiderfinance/totalfinance/technical-analysis/price-action').OpeningRangeParameters; default: not declared
 - orbRetest(options).periods: number; default: not declared
-- pivots: (bar: import('@insiderfinance/totalfinance/technical-analysis').BarInput & { timestampMs?: number; }, method?: import('@insiderfinance/totalfinance/technical-analysis').PivotMethod) => import('@insiderfinance/totalfinance/technical-analysis').PivotLevels; default: not declared
+- pivots: (bar: import('@insiderfinance/totalfinance/technical-analysis/price-action').PivotBar, method?: import('@insiderfinance/totalfinance/technical-analysis').PivotMethod) => import('@insiderfinance/totalfinance/technical-analysis').PivotLevels; default: not declared
 - pivots().return.assumptions: { conventionsVersion: string; method: import('@insiderfinance/totalfinance/technical-analysis').PivotMethod; }; default: not declared — Applied conventions, echoed (Law 2 report grammar).
 - pivots().return.assumptions.conventionsVersion: string; default: not declared
 - pivots().return.assumptions.method: import('@insiderfinance/totalfinance/technical-analysis').PivotMethod; default: not declared
@@ -250028,13 +250136,19 @@ bars, `−1` below the lowest low, `0` otherwise — `null` during the lookback 
 - pivots().return.pivot: number; default: not declared — Central pivot, in price units.
 - pivots().return.resistance: number[]; default: not declared — R1, R2, … in ascending order, in price units.
 - pivots().return.support: number[]; default: not declared — S1, S2, … in descending order, in price units.
-- pivots(bar): import('@insiderfinance/totalfinance/technical-analysis').BarInput & { timestampMs?: number; }; default: not declared
+- pivots(bar): import('@insiderfinance/totalfinance/technical-analysis/price-action').PivotBar; default: not declared
+- pivots(bar).adjusted?: boolean; default: not declared
+- pivots(bar).buyVolume?: number; default: not declared
 - pivots(bar).close: number; default: not declared
 - pivots(bar).high: number; default: not declared
 - pivots(bar).low: number; default: not declared
 - pivots(bar).open?: number; default: not declared
+- pivots(bar).sellVolume?: number; default: not declared
+- pivots(bar).symbol?: string; default: not declared
+- pivots(bar).takerBuyVolume?: number; default: not declared
 - pivots(bar).timestampMs?: number; default: not declared
 - pivots(bar).volume?: number; default: not declared
+- pivots(bar).vwap?: number; default: not declared
 - pivots(method)?: import('@insiderfinance/totalfinance/technical-analysis').PivotMethod; default: not declared
 - previousSessionLevels: (bars: ArrayLike<import('@insiderfinance/totalfinance/technical-analysis').BarInput>, sessionIds: ArrayLike<number>) => (import('@insiderfinance/totalfinance/technical-analysis').PriorSessionLevel | null)[]; default: not declared
 - previousSessionLevels(bars): ArrayLike<import('@insiderfinance/totalfinance/technical-analysis').BarInput>; default: not declared
@@ -260484,7 +260598,7 @@ Members/parameters (default = JSDoc only; not declared means no documented defau
 
 - (bars): ArrayLike<BarInput>; default: not declared
 - (parameters): ZigZagParameters; default: not declared
-- (parameters).deviation: number; default: not declared — Minimum reversal as a percentage of price (e.g. 5 = 5%).
+- (parameters).deviation: number; default: not declared — Minimum reversal as a percentage of the extreme's absolute price (e.g. 5 = 5%).
 - return.assumptions: { conventionsVersion: string; deviation: number; }; default: not declared — Applied conventions, echoed (Law 2 report grammar).
 - return.assumptions.conventionsVersion: string; default: not declared
 - return.assumptions.deviation: number; default: not declared
@@ -268735,6 +268849,10 @@ Same declaration, documentation, members and stability as `@insiderfinance/total
 ### @insiderfinance/totalfinance/technical-analysis/price-action#PatternRail
 
 Same declaration, documentation, members and stability as `@insiderfinance/totalfinance/technical-analysis#PatternRail`.
+
+### @insiderfinance/totalfinance/technical-analysis/price-action#PivotBar
+
+Same declaration, documentation, members and stability as `@insiderfinance/totalfinance#PivotBar`.
 
 ### @insiderfinance/totalfinance/technical-analysis/price-action#PivotLevels
 

@@ -1423,16 +1423,16 @@ identities without adding or removing a public identity; the historical naming p
 
 | Final measure                                            |      Count |
 | -------------------------------------------------------- | ---------: |
-| Public naming identities walked                          |     45,590 |
+| Public naming identities walked                          |     45,592 |
 | **Unresolved (the migration queue)**                     |      **0** |
-| `explicit`                                               |     41,257 |
+| `explicit`                                               |     41,259 |
 | `canonical-term` (allowlisted, each with a rationale)    |      4,171 |
 | `scoped-symbol` (approved notation inside a named scope) |        159 |
 | `opaque-state` (round-trip payload interiors)            |          3 |
 | Retired forms with executable removal evidence           | 115 of 115 |
 | Packages, including the umbrella                         |         25 |
 
-Identity kinds walked: 24,043 fields, 7,771 exports, 4,286 parameters, 5,177 string-literal values, 1,805 methods, 1,564 MCP schema fields, 299 stable codes, 299 enum members, 195 subpaths, 57 MCP tools, 25 packages. The MCP schema
+Identity kinds walked: 24,043 fields, 7,773 exports, 4,286 parameters, 5,177 string-literal values, 1,805 methods, 1,564 MCP schema fields, 299 stable codes, 299 enum members, 195 subpaths, 57 MCP tools, 25 packages. The MCP schema
 fields and the array-element and method-signature walks were added during N7 after the inventory was
 found to be reporting zero unresolved over an incomplete traversal — 18,077 identities became 19,209
 without a single name changing, which is the reason the count is quoted with the walk that produced

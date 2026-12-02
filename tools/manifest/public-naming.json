@@ -1,18 +1,18 @@
 {
   "version": 1,
   "summary": {
-    "identities": 45590,
+    "identities": 45592,
     "unresolved": 0,
     "byDisposition": {
       "canonical-term": 4171,
-      "explicit": 41257,
+      "explicit": 41259,
       "opaque-state": 3,
       "scoped-symbol": 159
     },
     "byKind": {
       "code-string": 299,
       "enum-member": 299,
-      "export": 7771,
+      "export": 7773,
       "field": 24043,
       "literal-value": 5246,
       "mcp-field": 1564,
@@ -43,11 +43,11 @@
       "@totalfinance/scenarios": 1375,
       "@totalfinance/strategy": 1751,
       "@totalfinance/structure": 1132,
-      "@totalfinance/technical-analysis": 5851,
+      "@totalfinance/technical-analysis": 5852,
       "@totalfinance/valuation": 1492,
       "@totalfinance/volatility": 2866,
       "@totalfinance/workflows": 2717,
-      "totalfinance": 3364
+      "totalfinance": 3365
     },
     "byForbiddenToken": {},
     "directions": {}
@@ -214831,6 +214831,14 @@
       "disposition": "explicit"
     },
     {
+      "id": "@totalfinance/technical-analysis|export|PivotBar",
+      "name": "PivotBar",
+      "kind": "export",
+      "position": "module",
+      "entrypoints": ["./price-action"],
+      "disposition": "explicit"
+    },
+    {
       "id": "@totalfinance/technical-analysis|export|PivotLevels",
       "name": "PivotLevels",
       "kind": "export",
@@ -227603,6 +227611,92 @@
       "policy": "Milliseconds - the unit suffix this library uses throughout."
     },
     {
+      "id": "@totalfinance/technical-analysis|field|PivotBar.adjusted",
+      "name": "adjusted",
+      "kind": "field",
+      "position": "request",
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/technical-analysis|field|PivotBar.buyVolume",
+      "name": "buyVolume",
+      "kind": "field",
+      "position": "request",
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/technical-analysis|field|PivotBar.close",
+      "name": "close",
+      "kind": "field",
+      "position": "request",
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/technical-analysis|field|PivotBar.high",
+      "name": "high",
+      "kind": "field",
+      "position": "request",
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/technical-analysis|field|PivotBar.low",
+      "name": "low",
+      "kind": "field",
+      "position": "request",
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/technical-analysis|field|PivotBar.open",
+      "name": "open",
+      "kind": "field",
+      "position": "request",
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/technical-analysis|field|PivotBar.sellVolume",
+      "name": "sellVolume",
+      "kind": "field",
+      "position": "request",
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/technical-analysis|field|PivotBar.symbol",
+      "name": "symbol",
+      "kind": "field",
+      "position": "request",
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/technical-analysis|field|PivotBar.takerBuyVolume",
+      "name": "takerBuyVolume",
+      "kind": "field",
+      "position": "request",
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/technical-analysis|field|PivotBar.timestampMs",
+      "name": "timestampMs",
+      "kind": "field",
+      "position": "request",
+      "disposition": "canonical-term",
+      "policy": "Milliseconds - the unit suffix this library uses throughout."
+    },
+    {
+      "id": "@totalfinance/technical-analysis|field|PivotBar.volume",
+      "name": "volume",
+      "kind": "field",
+      "position": "request",
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/technical-analysis|field|PivotBar.vwap",
+      "name": "vwap",
+      "kind": "field",
+      "position": "request",
+      "disposition": "canonical-term",
+      "policy": "Dominant execution/indicator term."
+    },
+    {
       "id": "@totalfinance/technical-analysis|field|PivotLevels.assumptions",
       "name": "assumptions",
       "kind": "field",
@@ -227656,49 +227750,6 @@
       "name": "support",
       "kind": "field",
       "position": "result",
-      "disposition": "explicit"
-    },
-    {
-      "id": "@totalfinance/technical-analysis|field|pivots(bar).close",
-      "name": "close",
-      "kind": "field",
-      "position": "request",
-      "disposition": "explicit"
-    },
-    {
-      "id": "@totalfinance/technical-analysis|field|pivots(bar).high",
-      "name": "high",
-      "kind": "field",
-      "position": "request",
-      "disposition": "explicit"
-    },
-    {
-      "id": "@totalfinance/technical-analysis|field|pivots(bar).low",
-      "name": "low",
-      "kind": "field",
-      "position": "request",
-      "disposition": "explicit"
-    },
-    {
-      "id": "@totalfinance/technical-analysis|field|pivots(bar).open",
-      "name": "open",
-      "kind": "field",
-      "position": "request",
-      "disposition": "explicit"
-    },
-    {
-      "id": "@totalfinance/technical-analysis|field|pivots(bar).timestampMs",
-      "name": "timestampMs",
-      "kind": "field",
-      "position": "request",
-      "disposition": "canonical-term",
-      "policy": "Milliseconds - the unit suffix this library uses throughout."
-    },
-    {
-      "id": "@totalfinance/technical-analysis|field|pivots(bar).volume",
-      "name": "volume",
-      "kind": "field",
-      "position": "request",
       "disposition": "explicit"
     },
     {
@@ -227986,49 +228037,6 @@
     {
       "id": "@totalfinance/technical-analysis|field|priceAction.marketStructure(options).strength",
       "name": "strength",
-      "kind": "field",
-      "position": "request",
-      "disposition": "explicit"
-    },
-    {
-      "id": "@totalfinance/technical-analysis|field|priceAction.pivots(bar).close",
-      "name": "close",
-      "kind": "field",
-      "position": "request",
-      "disposition": "explicit"
-    },
-    {
-      "id": "@totalfinance/technical-analysis|field|priceAction.pivots(bar).high",
-      "name": "high",
-      "kind": "field",
-      "position": "request",
-      "disposition": "explicit"
-    },
-    {
-      "id": "@totalfinance/technical-analysis|field|priceAction.pivots(bar).low",
-      "name": "low",
-      "kind": "field",
-      "position": "request",
-      "disposition": "explicit"
-    },
-    {
-      "id": "@totalfinance/technical-analysis|field|priceAction.pivots(bar).open",
-      "name": "open",
-      "kind": "field",
-      "position": "request",
-      "disposition": "explicit"
-    },
-    {
-      "id": "@totalfinance/technical-analysis|field|priceAction.pivots(bar).timestampMs",
-      "name": "timestampMs",
-      "kind": "field",
-      "position": "request",
-      "disposition": "canonical-term",
-      "policy": "Milliseconds - the unit suffix this library uses throughout."
-    },
-    {
-      "id": "@totalfinance/technical-analysis|field|priceAction.pivots(bar).volume",
-      "name": "volume",
       "kind": "field",
       "position": "request",
       "disposition": "explicit"
@@ -320812,6 +320820,14 @@
       "entrypoints": ["./foreign-exchange"],
       "disposition": "canonical-term",
       "policy": "Percentage In Point — the FX market's own name for the minimum quote increment (pipValue, pipSize); 'point' alone names a DIFFERENT quantity (forward points)."
+    },
+    {
+      "id": "totalfinance|export|PivotBar",
+      "name": "PivotBar",
+      "kind": "export",
+      "position": "module",
+      "entrypoints": ["."],
+      "disposition": "explicit"
     },
     {
       "id": "totalfinance|export|PivotLevels",

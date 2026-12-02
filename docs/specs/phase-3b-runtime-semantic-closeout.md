@@ -1153,7 +1153,7 @@ resolved it. `summary.mutationsExecuted` now reports what the harness actually R
 | `non-finite`            |    9,642 |  25,140 |
 | `invalid-literal`       |    2,030 |   5,214 |
 | `unknown-key`           |    2,864 |   6,817 |
-| `null-when-nonnullable` |   27,186 |  68,476 |
+| `null-when-nonnullable` |   27,192 |  68,494 |
 
 **EXECUTED and COVERED are different facts, and the table this replaces mixed them.** `executed` is
 what physically ran; `covered` is what a path may claim, directly or attributed from an alias twin.
@@ -1367,7 +1367,7 @@ or a rationale for an API decision.
 
 ### 3B.0 — Post-Wave-6 baseline and inventory design
 
-- [x] Verify Phase 3B.N is closed: 45,590 naming identities, 0 unresolved, gated in CI; the packed
+- [x] Verify Phase 3B.N is closed: 45,592 naming identities, 0 unresolved, gated in CI; the packed
       consumer proves the final package/MCP names and every removed alias has executable evidence.
 - [x] Build every public declaration and regenerate runtime/signature manifests after all Wave 6
       and naming-normalization checkboxes are closed.

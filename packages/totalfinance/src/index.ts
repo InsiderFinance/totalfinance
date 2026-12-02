@@ -105,6 +105,7 @@ export type { DivergencesInput } from '@totalfinance/technical-analysis/divergen
 export type {
   FibExtensionInput,
   OpeningRangeParameters,
+  PivotBar,
 } from '@totalfinance/technical-analysis/price-action';
 export type { MavpInput } from '@totalfinance/technical-analysis/statistics';
 export * as options from '@totalfinance/options';
