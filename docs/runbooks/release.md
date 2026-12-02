@@ -116,6 +116,12 @@ SDK, then stops the publish job with "First MCP publication" before any MCP uplo
 
 Never upload a tarball you built yourself: a version's bytes must be the run's approved bytes.
 
+This manual upload is the one exception to the provenance rule in [SECURITY.md](../../SECURITY.md):
+`@insiderfinance/totalfinance-mcp@0.1.8`, the MCP server's first npm version, has no provenance
+attestation. Its integrity rests on the SHA-256 match in step 1, the publish job's byte
+verification in step 3 and the hash manifest attached to the `totalfinance-v0.1.8` GitHub Release,
+which anyone can check with `shasum -a 256` against `RELEASE_HASHES.json`.
+
 ## Rehearsal and recovery
 
 Ordinary CI rehearses publishing the SDK, then the MCP server, into a disposable Verdaccio registry,

@@ -42,8 +42,11 @@ best report.
 
 ## Scope notes
 
-- Authorized releases must carry `provenance` attestations; verify a tarball against
-  `RELEASE_HASHES.json` on the release before trusting it.
+- Authorized releases must carry `provenance` attestations, with one exception: the MCP server's
+  first npm version. npm trusted publishing needs an existing package, so the release owner uploads
+  that version once, by hand and without provenance, from the release run's approved tarball after
+  matching its SHA-256 to the run's approved hash manifest. Verify any tarball, and that one
+  especially, against `RELEASE_HASHES.json` on its GitHub Release before trusting it.
 - The `totalfinance` CLI's default store lives under `~/.totalfinance/store`; a report that a store can be
   made to read or write outside its directory is in scope.
 - Findings in the private InsiderFinance application that hosts this monorepo are out of scope
