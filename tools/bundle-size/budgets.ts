@@ -528,11 +528,11 @@ export const BUNDLE_BUDGETS: readonly BundleBudget[] = [
   {
     specifier: '@insiderfinance/totalfinance/workflows',
     entry: 'packages/workflows/src/index.ts',
-    budgetKB: 521.625,
+    budgetKB: 522,
     intent:
       'Stage 7A: the protocol-neutral operation registry and the curated operations every transport adapts — bundles the compute it composes; a transport imports it, an application imports the domain packages directly',
     rationale:
-      'PR #44 review fixes (2026-12-02): 514.875 → 521.625 KiB from 533,849 B gzip on Node 22.23.2 / esbuild 0.25.12. The registry now carries the TAAPI catalog in code (all 263 names with usage, keywords, evidence and parameter bindings) so discovery answers report and withheld names, plus session-anchored delta and causal level clustering. Leaf technical-analysis subpaths exclude the catalog; see their own ceilings. ' +
+      'PR #44 review fixes (2026-12-02): 514.875 → 522 KiB from 534,190 B gzip on Node 22.23.2 / esbuild 0.25.12. The registry now carries the TAAPI catalog in code (all 263 names with usage, keywords, evidence and parameter bindings) so discovery answers report and withheld names, plus session-anchored delta and causal level clustering. Leaf technical-analysis subpaths exclude the catalog; see their own ceilings. ' +
       'Named TA studies and chart evidence (2026-12-01): the registry includes the named studies, mathematical transforms, residual error and qualified vendor names. Node 22.23.2 / esbuild 0.25.12 measured 527,077 B gzip. The 514.875 KiB ceiling applies to this whole-entrypoint import. ' +
       'Finite-difference bump policy per owner (issue #37 second review, 2026-11-24): measured 521,762 → 521,814 B gzip (+52 B) on Node 22.23.2/esbuild 0.25.12. All of it is the SABR and Heston extended-Greek bump helpers that pin the reference steps and disclose exactly the bumps used; the per-engine bump policy measured +0 B here. The unchanged 509.625 KiB ceiling leaves 42 B; structural exclusions are unchanged. ' +
       'Scale-aware finite-difference Greek steps (issue #37, 2026-11-24): measured 521,707 → 521,762 B gzip (+55 B) on Node 22.23.2/esbuild 0.25.12. All of it is the shared bump resolver (resolveFdSteps) that Monte-Carlo Greeks use; the Bjerksund–Stensland kernel is not in this graph (it measured unchanged at 521,707 B). The 509.625 KiB ceiling left 94 B; structural exclusions are unchanged. ' +
