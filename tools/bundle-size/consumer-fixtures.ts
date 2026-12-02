@@ -89,10 +89,11 @@ const leanBudgets = {
 // PR #44 review fixes (2026-12-02): esbuild's coarse root TA namespace also retains the TAAPI
 // catalog in code, vendor parameter bindings, session-anchored delta and leaf-declared error
 // names. Node 22.23.2 measured 127,181 B gzip, then about 127,900 B (124.9 KiB) once pivots
-// validated every SDK candle field and search returned bound vendor names; 117.875 → 125.25 KiB
-// leaves at least 300 B. The lean RSI feature import and every unrelated-domain exclusion are
-// unchanged.
-const coarseBudgets = { normal: 42, rsi: 125.25, facade: 97.75 } as const;
+// validated every SDK candle field and search returned bound vendor names, then 125.9 KiB once
+// session placement read daily bars as sessions and plain-word search found reports;
+// 117.875 → 126.25 KiB leaves at least 300 B. The lean RSI feature import and every
+// unrelated-domain exclusion are unchanged.
+const coarseBudgets = { normal: 42, rsi: 126.25, facade: 97.75 } as const;
 
 function calculation(
   canary: Exclude<ConsumerCanary, 'unused' | 'dynamic'>,

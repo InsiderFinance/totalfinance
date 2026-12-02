@@ -475997,12 +475997,12 @@
               ]
             }
           ],
-          "returns": "ChartStudyReport<Array<CandleDeltaPoint>, { anchor: CalendarAnchor | 'none' | 'usEquities' | 'exchange'; firstAnchorFromStart: boolean; hours: 'regular' | 'extended' | 'continuous'; method: VolumeMethod; }>",
-          "resultContract": "@totalfinance/technical-analysis:ChartStudyReport#22d8e838eba6"
+          "returns": "ChartStudyReport<Array<CandleDeltaPoint>, { anchor: CalendarAnchor | 'none' | 'usEquities' | 'exchange'; barIntervalMs: number | null; barsAsSessions: boolean; firstAnchorFromStart: boolean; hours: 'regular' | 'extended' | 'continuous'; method: VolumeMethod; }>",
+          "resultContract": "@totalfinance/technical-analysis:ChartStudyReport#75e5cad73e90"
         }
       ],
       "inputContract": "@totalfinance/technical-analysis:AnchoredVolumeDeltaInput",
-      "resultContract": "@totalfinance/technical-analysis:ChartStudyReport#22d8e838eba6",
+      "resultContract": "@totalfinance/technical-analysis:ChartStudyReport#75e5cad73e90",
       "validators": ["requireBooleanWhenPresent", "requireOneOf"],
       "guardReachability": "direct",
       "fields": [
@@ -476026,6 +476026,8 @@
         "AnchoredVolumeDeltaInput.method",
         "ChartStudyReport.assumptions",
         "ChartStudyReport.assumptions.anchor",
+        "ChartStudyReport.assumptions.barIntervalMs",
+        "ChartStudyReport.assumptions.barsAsSessions",
         "ChartStudyReport.assumptions.calendar",
         "ChartStudyReport.assumptions.conventionsVersion",
         "ChartStudyReport.assumptions.deviation",
@@ -485834,6 +485836,8 @@
         "CandleVolumeSplitInput.window",
         "ChartStudyReport.assumptions",
         "ChartStudyReport.assumptions.anchor",
+        "ChartStudyReport.assumptions.barIntervalMs",
+        "ChartStudyReport.assumptions.barsAsSessions",
         "ChartStudyReport.assumptions.calendar",
         "ChartStudyReport.assumptions.conventionsVersion",
         "ChartStudyReport.assumptions.deviation",
@@ -515985,6 +515989,8 @@
       "fields": [
         "ChartStudyReport.assumptions",
         "ChartStudyReport.assumptions.anchor",
+        "ChartStudyReport.assumptions.barIntervalMs",
+        "ChartStudyReport.assumptions.barsAsSessions",
         "ChartStudyReport.assumptions.calendar",
         "ChartStudyReport.assumptions.conventionsVersion",
         "ChartStudyReport.assumptions.deviation",
@@ -529946,6 +529952,8 @@
       "fields": [
         "ChartStudyReport.assumptions",
         "ChartStudyReport.assumptions.anchor",
+        "ChartStudyReport.assumptions.barIntervalMs",
+        "ChartStudyReport.assumptions.barsAsSessions",
         "ChartStudyReport.assumptions.calendar",
         "ChartStudyReport.assumptions.conventionsVersion",
         "ChartStudyReport.assumptions.deviation",
@@ -530808,6 +530816,8 @@
       "fields": [
         "ChartStudyReport.assumptions",
         "ChartStudyReport.assumptions.anchor",
+        "ChartStudyReport.assumptions.barIntervalMs",
+        "ChartStudyReport.assumptions.barsAsSessions",
         "ChartStudyReport.assumptions.calendar",
         "ChartStudyReport.assumptions.conventionsVersion",
         "ChartStudyReport.assumptions.deviation",
@@ -565107,6 +565117,8 @@
       "fields": [
         "ChartStudyReport.assumptions",
         "ChartStudyReport.assumptions.anchor",
+        "ChartStudyReport.assumptions.barIntervalMs",
+        "ChartStudyReport.assumptions.barsAsSessions",
         "ChartStudyReport.assumptions.calendar",
         "ChartStudyReport.assumptions.conventionsVersion",
         "ChartStudyReport.assumptions.deviation",
@@ -580017,6 +580029,8 @@
       "fields": [
         "ChartStudyReport.assumptions",
         "ChartStudyReport.assumptions.anchor",
+        "ChartStudyReport.assumptions.barIntervalMs",
+        "ChartStudyReport.assumptions.barsAsSessions",
         "ChartStudyReport.assumptions.calendar",
         "ChartStudyReport.assumptions.conventionsVersion",
         "ChartStudyReport.assumptions.deviation",
@@ -581330,12 +581344,12 @@
               ]
             }
           ],
-          "returns": "ChartStudyReport<Array<SessionRangePoint>, { calendar: 'utc' | 'exchange' | 'usEquities'; firstPeriodFromOpen: boolean; hours: 'regular' | 'extended' | 'continuous'; period: 'day' | 'week' | 'supplied'; }>",
-          "resultContract": "@totalfinance/technical-analysis:ChartStudyReport#4876296bc5ca"
+          "returns": "ChartStudyReport<Array<SessionRangePoint>, { barIntervalMs: number | null; barsAsSessions: boolean; calendar: 'utc' | 'exchange' | 'usEquities'; firstPeriodFromOpen: boolean; hours: 'regular' | 'extended' | 'continuous'; period: 'day' | 'week' | 'supplied'; }>",
+          "resultContract": "@totalfinance/technical-analysis:ChartStudyReport#df50f4fd94c0"
         }
       ],
       "inputContract": "@totalfinance/technical-analysis:SessionRangeInput",
-      "resultContract": "@totalfinance/technical-analysis:ChartStudyReport#4876296bc5ca",
+      "resultContract": "@totalfinance/technical-analysis:ChartStudyReport#df50f4fd94c0",
       "validators": [
         "ensureKnownKeys",
         "requireArgumentObject",
@@ -581346,6 +581360,8 @@
       "fields": [
         "ChartStudyReport.assumptions",
         "ChartStudyReport.assumptions.anchor",
+        "ChartStudyReport.assumptions.barIntervalMs",
+        "ChartStudyReport.assumptions.barsAsSessions",
         "ChartStudyReport.assumptions.calendar",
         "ChartStudyReport.assumptions.conventionsVersion",
         "ChartStudyReport.assumptions.deviation",
@@ -593126,6 +593142,8 @@
       "fields": [
         "ChartStudyReport.assumptions",
         "ChartStudyReport.assumptions.anchor",
+        "ChartStudyReport.assumptions.barIntervalMs",
+        "ChartStudyReport.assumptions.barsAsSessions",
         "ChartStudyReport.assumptions.calendar",
         "ChartStudyReport.assumptions.conventionsVersion",
         "ChartStudyReport.assumptions.deviation",
@@ -605311,6 +605329,8 @@
       "fields": [
         "ChartStudyReport.assumptions",
         "ChartStudyReport.assumptions.anchor",
+        "ChartStudyReport.assumptions.barIntervalMs",
+        "ChartStudyReport.assumptions.barsAsSessions",
         "ChartStudyReport.assumptions.calendar",
         "ChartStudyReport.assumptions.conventionsVersion",
         "ChartStudyReport.assumptions.deviation",
@@ -675580,12 +675600,12 @@
               ]
             }
           ],
-          "returns": "ChartStudyReport<Array<CandleDeltaPoint>, { anchor: CalendarAnchor | 'none' | 'usEquities' | 'exchange'; firstAnchorFromStart: boolean; hours: 'regular' | 'extended' | 'continuous'; method: VolumeMethod; }>",
-          "resultContract": "totalfinance:ChartStudyReport#22d8e838eba6"
+          "returns": "ChartStudyReport<Array<CandleDeltaPoint>, { anchor: CalendarAnchor | 'none' | 'usEquities' | 'exchange'; barIntervalMs: number | null; barsAsSessions: boolean; firstAnchorFromStart: boolean; hours: 'regular' | 'extended' | 'continuous'; method: VolumeMethod; }>",
+          "resultContract": "totalfinance:ChartStudyReport#75e5cad73e90"
         }
       ],
       "inputContract": "totalfinance:AnchoredVolumeDeltaInput",
-      "resultContract": "totalfinance:ChartStudyReport#22d8e838eba6",
+      "resultContract": "totalfinance:ChartStudyReport#75e5cad73e90",
       "validators": ["requireBooleanWhenPresent", "requireOneOf"],
       "guardReachability": "direct",
       "fields": [
@@ -675609,6 +675629,8 @@
         "AnchoredVolumeDeltaInput.method",
         "ChartStudyReport.assumptions",
         "ChartStudyReport.assumptions.anchor",
+        "ChartStudyReport.assumptions.barIntervalMs",
+        "ChartStudyReport.assumptions.barsAsSessions",
         "ChartStudyReport.assumptions.calendar",
         "ChartStudyReport.assumptions.conventionsVersion",
         "ChartStudyReport.assumptions.deviation",
@@ -725778,6 +725800,8 @@
         "CandleVolumeSplitInput.window",
         "ChartStudyReport.assumptions",
         "ChartStudyReport.assumptions.anchor",
+        "ChartStudyReport.assumptions.barIntervalMs",
+        "ChartStudyReport.assumptions.barsAsSessions",
         "ChartStudyReport.assumptions.calendar",
         "ChartStudyReport.assumptions.conventionsVersion",
         "ChartStudyReport.assumptions.deviation",
@@ -743215,6 +743239,8 @@
       "fields": [
         "ChartStudyReport.assumptions",
         "ChartStudyReport.assumptions.anchor",
+        "ChartStudyReport.assumptions.barIntervalMs",
+        "ChartStudyReport.assumptions.barsAsSessions",
         "ChartStudyReport.assumptions.calendar",
         "ChartStudyReport.assumptions.conventionsVersion",
         "ChartStudyReport.assumptions.deviation",
@@ -826039,6 +826065,8 @@
       "fields": [
         "ChartStudyReport.assumptions",
         "ChartStudyReport.assumptions.anchor",
+        "ChartStudyReport.assumptions.barIntervalMs",
+        "ChartStudyReport.assumptions.barsAsSessions",
         "ChartStudyReport.assumptions.calendar",
         "ChartStudyReport.assumptions.conventionsVersion",
         "ChartStudyReport.assumptions.deviation",
@@ -826765,6 +826793,8 @@
       "fields": [
         "ChartStudyReport.assumptions",
         "ChartStudyReport.assumptions.anchor",
+        "ChartStudyReport.assumptions.barIntervalMs",
+        "ChartStudyReport.assumptions.barsAsSessions",
         "ChartStudyReport.assumptions.calendar",
         "ChartStudyReport.assumptions.conventionsVersion",
         "ChartStudyReport.assumptions.deviation",
@@ -1139969,6 +1139999,8 @@
       "fields": [
         "ChartStudyReport.assumptions",
         "ChartStudyReport.assumptions.anchor",
+        "ChartStudyReport.assumptions.barIntervalMs",
+        "ChartStudyReport.assumptions.barsAsSessions",
         "ChartStudyReport.assumptions.calendar",
         "ChartStudyReport.assumptions.conventionsVersion",
         "ChartStudyReport.assumptions.deviation",
@@ -1191424,6 +1191456,8 @@
       "fields": [
         "ChartStudyReport.assumptions",
         "ChartStudyReport.assumptions.anchor",
+        "ChartStudyReport.assumptions.barIntervalMs",
+        "ChartStudyReport.assumptions.barsAsSessions",
         "ChartStudyReport.assumptions.calendar",
         "ChartStudyReport.assumptions.conventionsVersion",
         "ChartStudyReport.assumptions.deviation",
@@ -1204868,12 +1204902,12 @@
               ]
             }
           ],
-          "returns": "ChartStudyReport<Array<SessionRangePoint>, { calendar: 'utc' | 'exchange' | 'usEquities'; firstPeriodFromOpen: boolean; hours: 'regular' | 'extended' | 'continuous'; period: 'day' | 'week' | 'supplied'; }>",
-          "resultContract": "totalfinance:ChartStudyReport#4876296bc5ca"
+          "returns": "ChartStudyReport<Array<SessionRangePoint>, { barIntervalMs: number | null; barsAsSessions: boolean; calendar: 'utc' | 'exchange' | 'usEquities'; firstPeriodFromOpen: boolean; hours: 'regular' | 'extended' | 'continuous'; period: 'day' | 'week' | 'supplied'; }>",
+          "resultContract": "totalfinance:ChartStudyReport#df50f4fd94c0"
         }
       ],
       "inputContract": "totalfinance:SessionRangeInput",
-      "resultContract": "totalfinance:ChartStudyReport#4876296bc5ca",
+      "resultContract": "totalfinance:ChartStudyReport#df50f4fd94c0",
       "validators": [
         "ensureKnownKeys",
         "requireArgumentObject",
@@ -1204884,6 +1204918,8 @@
       "fields": [
         "ChartStudyReport.assumptions",
         "ChartStudyReport.assumptions.anchor",
+        "ChartStudyReport.assumptions.barIntervalMs",
+        "ChartStudyReport.assumptions.barsAsSessions",
         "ChartStudyReport.assumptions.calendar",
         "ChartStudyReport.assumptions.conventionsVersion",
         "ChartStudyReport.assumptions.deviation",
@@ -1273021,12 +1273057,12 @@
               ]
             }
           ],
-          "returns": "ChartStudyReport<Array<CandleDeltaPoint>, { anchor: CalendarAnchor | 'none' | 'usEquities' | 'exchange'; firstAnchorFromStart: boolean; hours: 'regular' | 'extended' | 'continuous'; method: VolumeMethod; }>",
-          "resultContract": "totalfinance:ChartStudyReport#22d8e838eba6"
+          "returns": "ChartStudyReport<Array<CandleDeltaPoint>, { anchor: CalendarAnchor | 'none' | 'usEquities' | 'exchange'; barIntervalMs: number | null; barsAsSessions: boolean; firstAnchorFromStart: boolean; hours: 'regular' | 'extended' | 'continuous'; method: VolumeMethod; }>",
+          "resultContract": "totalfinance:ChartStudyReport#75e5cad73e90"
         }
       ],
       "inputContract": "totalfinance:AnchoredVolumeDeltaInput",
-      "resultContract": "totalfinance:ChartStudyReport#22d8e838eba6",
+      "resultContract": "totalfinance:ChartStudyReport#75e5cad73e90",
       "validators": ["requireBooleanWhenPresent", "requireOneOf"],
       "guardReachability": "direct",
       "fields": [
@@ -1273050,6 +1273086,8 @@
         "AnchoredVolumeDeltaInput.method",
         "ChartStudyReport.assumptions",
         "ChartStudyReport.assumptions.anchor",
+        "ChartStudyReport.assumptions.barIntervalMs",
+        "ChartStudyReport.assumptions.barsAsSessions",
         "ChartStudyReport.assumptions.calendar",
         "ChartStudyReport.assumptions.conventionsVersion",
         "ChartStudyReport.assumptions.deviation",
@@ -1282776,6 +1282814,8 @@
         "CandleVolumeSplitInput.window",
         "ChartStudyReport.assumptions",
         "ChartStudyReport.assumptions.anchor",
+        "ChartStudyReport.assumptions.barIntervalMs",
+        "ChartStudyReport.assumptions.barsAsSessions",
         "ChartStudyReport.assumptions.calendar",
         "ChartStudyReport.assumptions.conventionsVersion",
         "ChartStudyReport.assumptions.deviation",
@@ -1290829,6 +1290869,8 @@
       "fields": [
         "ChartStudyReport.assumptions",
         "ChartStudyReport.assumptions.anchor",
+        "ChartStudyReport.assumptions.barIntervalMs",
+        "ChartStudyReport.assumptions.barsAsSessions",
         "ChartStudyReport.assumptions.calendar",
         "ChartStudyReport.assumptions.conventionsVersion",
         "ChartStudyReport.assumptions.deviation",
@@ -1304649,6 +1304691,8 @@
       "fields": [
         "ChartStudyReport.assumptions",
         "ChartStudyReport.assumptions.anchor",
+        "ChartStudyReport.assumptions.barIntervalMs",
+        "ChartStudyReport.assumptions.barsAsSessions",
         "ChartStudyReport.assumptions.calendar",
         "ChartStudyReport.assumptions.conventionsVersion",
         "ChartStudyReport.assumptions.deviation",
@@ -1305511,6 +1305555,8 @@
       "fields": [
         "ChartStudyReport.assumptions",
         "ChartStudyReport.assumptions.anchor",
+        "ChartStudyReport.assumptions.barIntervalMs",
+        "ChartStudyReport.assumptions.barsAsSessions",
         "ChartStudyReport.assumptions.calendar",
         "ChartStudyReport.assumptions.conventionsVersion",
         "ChartStudyReport.assumptions.deviation",
@@ -1339584,6 +1339630,8 @@
       "fields": [
         "ChartStudyReport.assumptions",
         "ChartStudyReport.assumptions.anchor",
+        "ChartStudyReport.assumptions.barIntervalMs",
+        "ChartStudyReport.assumptions.barsAsSessions",
         "ChartStudyReport.assumptions.calendar",
         "ChartStudyReport.assumptions.conventionsVersion",
         "ChartStudyReport.assumptions.deviation",
@@ -1354494,6 +1354542,8 @@
       "fields": [
         "ChartStudyReport.assumptions",
         "ChartStudyReport.assumptions.anchor",
+        "ChartStudyReport.assumptions.barIntervalMs",
+        "ChartStudyReport.assumptions.barsAsSessions",
         "ChartStudyReport.assumptions.calendar",
         "ChartStudyReport.assumptions.conventionsVersion",
         "ChartStudyReport.assumptions.deviation",
@@ -1355807,12 +1355857,12 @@
               ]
             }
           ],
-          "returns": "ChartStudyReport<Array<SessionRangePoint>, { calendar: 'utc' | 'exchange' | 'usEquities'; firstPeriodFromOpen: boolean; hours: 'regular' | 'extended' | 'continuous'; period: 'day' | 'week' | 'supplied'; }>",
-          "resultContract": "totalfinance:ChartStudyReport#4876296bc5ca"
+          "returns": "ChartStudyReport<Array<SessionRangePoint>, { barIntervalMs: number | null; barsAsSessions: boolean; calendar: 'utc' | 'exchange' | 'usEquities'; firstPeriodFromOpen: boolean; hours: 'regular' | 'extended' | 'continuous'; period: 'day' | 'week' | 'supplied'; }>",
+          "resultContract": "totalfinance:ChartStudyReport#df50f4fd94c0"
         }
       ],
       "inputContract": "totalfinance:SessionRangeInput",
-      "resultContract": "totalfinance:ChartStudyReport#4876296bc5ca",
+      "resultContract": "totalfinance:ChartStudyReport#df50f4fd94c0",
       "validators": [
         "ensureKnownKeys",
         "requireArgumentObject",
@@ -1355823,6 +1355873,8 @@
       "fields": [
         "ChartStudyReport.assumptions",
         "ChartStudyReport.assumptions.anchor",
+        "ChartStudyReport.assumptions.barIntervalMs",
+        "ChartStudyReport.assumptions.barsAsSessions",
         "ChartStudyReport.assumptions.calendar",
         "ChartStudyReport.assumptions.conventionsVersion",
         "ChartStudyReport.assumptions.deviation",
@@ -1367597,6 +1367649,8 @@
       "fields": [
         "ChartStudyReport.assumptions",
         "ChartStudyReport.assumptions.anchor",
+        "ChartStudyReport.assumptions.barIntervalMs",
+        "ChartStudyReport.assumptions.barsAsSessions",
         "ChartStudyReport.assumptions.calendar",
         "ChartStudyReport.assumptions.conventionsVersion",
         "ChartStudyReport.assumptions.deviation",
@@ -1379782,6 +1379836,8 @@
       "fields": [
         "ChartStudyReport.assumptions",
         "ChartStudyReport.assumptions.anchor",
+        "ChartStudyReport.assumptions.barIntervalMs",
+        "ChartStudyReport.assumptions.barsAsSessions",
         "ChartStudyReport.assumptions.calendar",
         "ChartStudyReport.assumptions.conventionsVersion",
         "ChartStudyReport.assumptions.deviation",
@@ -1383556,6 +1383612,8 @@
       "fields": [
         "ChartStudyReport.assumptions",
         "ChartStudyReport.assumptions.anchor",
+        "ChartStudyReport.assumptions.barIntervalMs",
+        "ChartStudyReport.assumptions.barsAsSessions",
         "ChartStudyReport.assumptions.calendar",
         "ChartStudyReport.assumptions.conventionsVersion",
         "ChartStudyReport.assumptions.deviation",
@@ -1425352,6 +1425410,8 @@
       "fields": [
         "ChartStudyReport.assumptions",
         "ChartStudyReport.assumptions.anchor",
+        "ChartStudyReport.assumptions.barIntervalMs",
+        "ChartStudyReport.assumptions.barsAsSessions",
         "ChartStudyReport.assumptions.calendar",
         "ChartStudyReport.assumptions.conventionsVersion",
         "ChartStudyReport.assumptions.deviation",

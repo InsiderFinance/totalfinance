@@ -20350,8 +20350,7 @@ Input JSON Schema:
         "taapi:minmax",
         "taapi:minmaxindex",
         "MINMAXINDEX",
-        "taapi:avgdev",
-        "taapi:md"
+        "taapi:avgdev"
       ]
     },
     "closes": {
@@ -71032,9 +71031,11 @@ with an O(1) form later.
 - amat.stream(parameters).lookback?: number; default: not declared
 - amat.stream(parameters).movingAverageType?: import('@insiderfinance/totalfinance/technical-analysis').MovingAverageName; default: not declared
 - amat.stream(parameters).slow?: number; default: not declared
-- anchoredVolumeDelta: (input: import('@insiderfinance/totalfinance/technical-analysis').AnchoredVolumeDeltaInput) => import('@insiderfinance/totalfinance/technical-analysis').ChartStudyReport<import('@insiderfinance/totalfinance/technical-analysis').CandleDeltaPoint[], { method: 'taker' | 'closeLocation' | 'classified'; anchor: import('@insiderfinance/totalfinance/technical-analysis').CalendarAnchor | 'none' | 'usEquities' | 'exchange'; hours: 'regular' | 'extended' | 'continuous'; firstAnchorFromStart: boolean; }>; default: not declared — Cumulative signed volume across UTC periods or exchange sessions. The initial partial anchor is explicit.
-- anchoredVolumeDelta().return.assumptions: { method: 'taker' | 'closeLocation' | 'classified'; anchor: import('@insiderfinance/totalfinance/technical-analysis').CalendarAnchor | 'none' | 'usEquities' | 'exchange'; hours: 'regular' | 'extended' | 'continuous'; firstAnchorFromStart: boolean; } & { conventionsVersion: string; }; default: not declared
+- anchoredVolumeDelta: (input: import('@insiderfinance/totalfinance/technical-analysis').AnchoredVolumeDeltaInput) => import('@insiderfinance/totalfinance/technical-analysis').ChartStudyReport<import('@insiderfinance/totalfinance/technical-analysis').CandleDeltaPoint[], { method: 'taker' | 'closeLocation' | 'classified'; anchor: import('@insiderfinance/totalfinance/technical-analysis').CalendarAnchor | 'none' | 'usEquities' | 'exchange'; hours: 'regular' | 'extended' | 'continuous'; firstAnchorFromStart: boolean; barIntervalMs: number | null; barsAsSessions: boolean; }>; default: not declared — Cumulative signed volume across UTC periods or exchange sessions. The initial partial anchor is explicit.
+- anchoredVolumeDelta().return.assumptions: { method: 'taker' | 'closeLocation' | 'classified'; anchor: import('@insiderfinance/totalfinance/technical-analysis').CalendarAnchor | 'none' | 'usEquities' | 'exchange'; hours: 'regular' | 'extended' | 'continuous'; firstAnchorFromStart: boolean; barIntervalMs: number | null; barsAsSessions: boolean; } & { conventionsVersion: string; }; default: not declared
 - anchoredVolumeDelta().return.assumptions.anchor: 'none' | import('@insiderfinance/totalfinance/technical-analysis').CalendarAnchor | 'usEquities' | 'exchange'; default: not declared
+- anchoredVolumeDelta().return.assumptions.barIntervalMs: number | null; default: not declared — Smallest positive spacing between bars, or null for fewer than two bars.
+- anchoredVolumeDelta().return.assumptions.barsAsSessions: boolean; default: not declared — True when US equities bars at least 20 hours apart were read as whole sessions.
 - anchoredVolumeDelta().return.assumptions.conventionsVersion: string; default: not declared
 - anchoredVolumeDelta().return.assumptions.firstAnchorFromStart: boolean; default: not declared
 - anchoredVolumeDelta().return.assumptions.hours: 'continuous' | 'regular' | 'extended'; default: not declared
@@ -73889,7 +73890,10 @@ with an O(1) form later.
 - choppinessIndex.stream().return.value: number | null; default: not declared
 - choppinessIndex.stream(parameters)?: { period?: number; } | undefined; default: not declared
 - choppinessIndex.stream(parameters).period?: number; default: not declared
-- clusteredPriceLines: (input: { bars: readonly import('@insiderfinance/totalfinance/technical-analysis').TimeBar[]; toleranceFraction?: number; windowBars?: number; }) => import('@insiderfinance/totalfinance/technical-analysis').ChartStudyReport<{ support: { price: number; touches: { price: number; index: number; timestampMs: number; }[]; currentPrice: number; distancePercent: number | null; } | null; resistance: { price: number; touches: { price: number; index: number; timestampMs: number; }[]; currentPrice: number; distancePercent: number | null; } | null; }, { toleranceFraction: number; windowBars: number | null; }>; default: not declared — Find the most frequently retested lower and upper candle-body bands, with 10–100 bars between touches.
+- clusteredPriceLines: (input: { bars: readonly import('@insiderfinance/totalfinance/technical-analysis').TimeBar[]; toleranceFraction?: number; windowBars?: number; }) => import('@insiderfinance/totalfinance/technical-analysis').ChartStudyReport<{ support: { price: number; touches: { price: number; index: number; timestampMs: number; }[]; currentPrice: number; distancePercent: number | null; } | null; resistance: { price: number; touches: { price: number; index: number; timestampMs: number; }[]; currentPrice: number; distancePercent: number | null; } | null; }, { toleranceFraction: number; windowBars: number | null; }>; default: not declared — Find the most frequently retested lower and upper candle-body bands, with 10–100 bars between
+touches. This is an as-of snapshot: the band grid starts at the window's lowest body edge and
+spans its whole range, so a later bar can create, move or remove a line. Recompute it on each bar
+for point-in-time backtests.
 - clusteredPriceLines().return.assumptions: { toleranceFraction: number; windowBars: number | null; } & { conventionsVersion: string; }; default: not declared
 - clusteredPriceLines().return.assumptions.conventionsVersion: string; default: not declared
 - clusteredPriceLines().return.assumptions.toleranceFraction: number; default: not declared
@@ -86935,7 +86939,7 @@ See `docs/specs/wave6-quant-moats.md` §4.
 - searchIndicators().return.offset: number; default: not declared
 - searchIndicators().return.reports?: import('@insiderfinance/totalfinance/technical-analysis').ReportMatch[]; default: not declared — Chart-report functions whose vendor name, function name or keywords match the query
 (`fvg` → `fairValueGapHistory`). Present only for a query with at least one such match.
-- searchIndicators().return.total: number; default: not declared — Matches before pagination.
+- searchIndicators().return.total: number; default: not declared — Indicator matches before pagination. Chart reports are counted separately, in `reports`.
 - searchIndicators(options)?: import('@insiderfinance/totalfinance/technical-analysis').SearchIndicatorsOptions; default: not declared
 - searchIndicators(options).category?: import('@insiderfinance/totalfinance/technical-analysis').IndicatorCategory; default: not declared
 - searchIndicators(options).limit?: number; default: not declared — Non-negative safe-integer page size; omit for all matches.
@@ -86943,8 +86947,10 @@ See `docs/specs/wave6-quant-moats.md` §4.
 - searchIndicators(options).minScore?: number; default: not declared — Minimum fuzzy similarity in `[0, 1]` (default `0.7`). Only used for fuzzy matching, needs a `query`.
 - searchIndicators(options).offset?: number; default: not declared — Non-negative safe-integer page offset; default 0.
 - searchIndicators(options).query?: string; default: not declared — Case-insensitive substring/fuzzy match of the canonical name OR any alias.
-- sessionRangeHistory: (input: import('@insiderfinance/totalfinance/technical-analysis').SessionRangeInput) => import('@insiderfinance/totalfinance/technical-analysis').ChartStudyReport<import('@insiderfinance/totalfinance/technical-analysis').SessionRangePoint[], { calendar: 'utc' | 'exchange' | 'usEquities'; period: 'day' | 'week' | 'supplied'; hours: 'regular' | 'extended' | 'continuous'; firstPeriodFromOpen: boolean; }>; default: not declared — Prior completed and developing OHLC with cumulative breaks and premarket extremes.
-- sessionRangeHistory().return.assumptions: { calendar: 'utc' | 'exchange' | 'usEquities'; period: 'day' | 'week' | 'supplied'; hours: 'regular' | 'extended' | 'continuous'; firstPeriodFromOpen: boolean; } & { conventionsVersion: string; }; default: not declared
+- sessionRangeHistory: (input: import('@insiderfinance/totalfinance/technical-analysis').SessionRangeInput) => import('@insiderfinance/totalfinance/technical-analysis').ChartStudyReport<import('@insiderfinance/totalfinance/technical-analysis').SessionRangePoint[], { calendar: 'utc' | 'exchange' | 'usEquities'; period: 'day' | 'week' | 'supplied'; hours: 'regular' | 'extended' | 'continuous'; firstPeriodFromOpen: boolean; barIntervalMs: number | null; barsAsSessions: boolean; }>; default: not declared — Prior completed and developing OHLC with cumulative breaks and premarket extremes.
+- sessionRangeHistory().return.assumptions: { calendar: 'utc' | 'exchange' | 'usEquities'; period: 'day' | 'week' | 'supplied'; hours: 'regular' | 'extended' | 'continuous'; firstPeriodFromOpen: boolean; barIntervalMs: number | null; barsAsSessions: boolean; } & { conventionsVersion: string; }; default: not declared
+- sessionRangeHistory().return.assumptions.barIntervalMs: number | null; default: not declared — Smallest positive spacing between bars, or null for fewer than two bars.
+- sessionRangeHistory().return.assumptions.barsAsSessions: boolean; default: not declared — True when US equities bars at least 20 hours apart were read as whole sessions.
 - sessionRangeHistory().return.assumptions.calendar: 'usEquities' | 'exchange' | 'utc'; default: not declared
 - sessionRangeHistory().return.assumptions.conventionsVersion: string; default: not declared
 - sessionRangeHistory().return.assumptions.firstPeriodFromOpen: boolean; default: not declared
@@ -231941,7 +231947,7 @@ Result of {@link searchIndicators}.
 ```typescript
 /** Result of {@link searchIndicators}. */
 export interface SearchIndicatorsResult {
-    /** Matches before pagination. */
+    /** Indicator matches before pagination. Chart reports are counted separately, in `reports`. */
     total: number;
     offset: number;
     /** The applied page size (`null` = unbounded). */
@@ -231962,7 +231968,7 @@ Members/parameters (default = JSDoc only; not declared means no documented defau
 - offset: number; default: not declared
 - reports?: ReportMatch[]; default: not declared — Chart-report functions whose vendor name, function name or keywords match the query
 (`fvg` → `fairValueGapHistory`). Present only for a query with at least one such match.
-- total: number; default: not declared — Matches before pagination.
+- total: number; default: not declared — Indicator matches before pagination. Chart reports are counted separately, in `reports`.
 
 ### @insiderfinance/totalfinance/technical-analysis#SearchMatchMode
 
@@ -235562,14 +235568,16 @@ Kind: function; stability: stable-by-law (pre-1.0; not a 1.0 stability guarantee
 Cumulative signed volume across UTC periods or exchange sessions. The initial partial anchor is explicit.
 
 ```typescript
-export declare function anchoredVolumeDelta(input: AnchoredVolumeDeltaInput): ChartStudyReport<CandleDeltaPoint[], { method: VolumeMethod; anchor: CalendarAnchor | 'none' | 'usEquities' | 'exchange'; hours: 'regular' | 'extended' | 'continuous'; firstAnchorFromStart: boolean; }>;
+export declare function anchoredVolumeDelta(input: AnchoredVolumeDeltaInput): ChartStudyReport<CandleDeltaPoint[], { method: VolumeMethod; anchor: CalendarAnchor | 'none' | 'usEquities' | 'exchange'; hours: 'regular' | 'extended' | 'continuous'; firstAnchorFromStart: boolean; barIntervalMs: number | null; barsAsSessions: boolean; }>;
 ```
 
 Members/parameters (default = JSDoc only; not declared means no documented default):
 
 - (input): AnchoredVolumeDeltaInput; default: not declared
-- return.assumptions: { anchor: CalendarAnchor | 'none' | 'usEquities' | 'exchange'; firstAnchorFromStart: boolean; hours: 'regular' | 'extended' | 'continuous'; method: VolumeMethod; } & { conventionsVersion: string; }; default: not declared
+- return.assumptions: { anchor: CalendarAnchor | 'none' | 'usEquities' | 'exchange'; barIntervalMs: number | null; barsAsSessions: boolean; firstAnchorFromStart: boolean; hours: 'regular' | 'extended' | 'continuous'; method: VolumeMethod; } & { conventionsVersion: string; }; default: not declared
 - return.assumptions.anchor: 'none' | CalendarAnchor | 'usEquities' | 'exchange'; default: not declared
+- return.assumptions.barIntervalMs: number | null; default: not declared — Smallest positive spacing between bars, or null for fewer than two bars.
+- return.assumptions.barsAsSessions: boolean; default: not declared — True when US equities bars at least 20 hours apart were read as whole sessions.
 - return.assumptions.conventionsVersion: string; default: not declared
 - return.assumptions.firstAnchorFromStart: boolean; default: not declared
 - return.assumptions.hours: 'continuous' | 'regular' | 'extended'; default: not declared
@@ -239035,7 +239043,10 @@ with an O(1) form later.
 
 Kind: function; stability: stable-by-law (pre-1.0; not a 1.0 stability guarantee).
 
-Find the most frequently retested lower and upper candle-body bands, with 10–100 bars between touches.
+Find the most frequently retested lower and upper candle-body bands, with 10–100 bars between
+touches. This is an as-of snapshot: the band grid starts at the window's lowest body edge and
+spans its whole range, so a later bar can create, move or remove a line. Recompute it on each bar
+for point-in-time backtests.
 
 ```typescript
 export declare function clusteredPriceLines(input: { bars: readonly TimeBar[]; toleranceFraction?: number; windowBars?: number; }): ChartStudyReport<{ resistance: { currentPrice: number; distancePercent: number | null; price: number; touches: { price: number; index: number; timestampMs: number; }[]; } | null; support: { currentPrice: number; distancePercent: number | null; price: number; touches: { price: number; index: number; timestampMs: number; }[]; } | null; }, { toleranceFraction: number; windowBars: number | null; }>;
@@ -254776,7 +254787,7 @@ Members/parameters (default = JSDoc only; not declared means no documented defau
 - return.offset: number; default: not declared
 - return.reports?: ReportMatch[]; default: not declared — Chart-report functions whose vendor name, function name or keywords match the query
 (`fvg` → `fairValueGapHistory`). Present only for a query with at least one such match.
-- return.total: number; default: not declared — Matches before pagination.
+- return.total: number; default: not declared — Indicator matches before pagination. Chart reports are counted separately, in `reports`.
 
 ### @insiderfinance/totalfinance/technical-analysis#sessionRangeHistory
 
@@ -254785,7 +254796,7 @@ Kind: function; stability: stable-by-law (pre-1.0; not a 1.0 stability guarantee
 Prior completed and developing OHLC with cumulative breaks and premarket extremes.
 
 ```typescript
-export declare function sessionRangeHistory(input: SessionRangeInput): ChartStudyReport<SessionRangePoint[], { calendar: 'utc' | 'exchange' | 'usEquities'; period: 'day' | 'week' | 'supplied'; hours: 'regular' | 'extended' | 'continuous'; firstPeriodFromOpen: boolean; }>;
+export declare function sessionRangeHistory(input: SessionRangeInput): ChartStudyReport<SessionRangePoint[], { calendar: 'utc' | 'exchange' | 'usEquities'; period: 'day' | 'week' | 'supplied'; hours: 'regular' | 'extended' | 'continuous'; firstPeriodFromOpen: boolean; barIntervalMs: number | null; barsAsSessions: boolean; }>;
 ```
 
 Members/parameters (default = JSDoc only; not declared means no documented default):
@@ -254803,14 +254814,16 @@ period counts as complete only when its first bar shows coverage from the start:
 UTC boundary; a bar at or before the venue open (regular hours) or 04:00 New York (extended
 hours) on the period's first business day; or a bar at `periodStartMs` for exchange
 assignments. A partial first period never becomes a `previous` range.
-- return.assumptions: { calendar: 'utc' | 'exchange' | 'usEquities'; firstPeriodFromOpen: boolean; hours: 'regular' | 'extended' | 'continuous'; period: 'day' | 'week' | 'supplied'; } & { conventionsVersion: string; }; default: not declared
+- return.assumptions: { barIntervalMs: number | null; barsAsSessions: boolean; calendar: 'utc' | 'exchange' | 'usEquities'; firstPeriodFromOpen: boolean; hours: 'regular' | 'extended' | 'continuous'; period: 'day' | 'week' | 'supplied'; } & { conventionsVersion: string; }; default: not declared
+- return.assumptions.barIntervalMs: number | null; default: not declared — Smallest positive spacing between bars, or null for fewer than two bars.
+- return.assumptions.barsAsSessions: boolean; default: not declared — True when US equities bars at least 20 hours apart were read as whole sessions.
 - return.assumptions.calendar: 'usEquities' | 'exchange' | 'utc'; default: not declared
 - return.assumptions.conventionsVersion: string; default: not declared
 - return.assumptions.firstPeriodFromOpen: boolean; default: not declared
 - return.assumptions.hours: 'continuous' | 'regular' | 'extended'; default: not declared
 - return.assumptions.period: 'supplied' | 'day' | 'week'; default: not declared
-- return.diagnostics: { warnings: import('@insiderfinance/totalfinance/core').QuantWarning[]; }; default: not declared
-- return.diagnostics.warnings: import('@insiderfinance/totalfinance/core').QuantWarning[]; default: not declared
+- return.diagnostics: { warnings: QuantWarning[]; }; default: not declared
+- return.diagnostics.warnings: QuantWarning[]; default: not declared
 - return.value: SessionRangePoint[]; default: not declared
 
 ### @insiderfinance/totalfinance/technical-analysis#sessionRanges

@@ -1997,8 +1997,7 @@
               "taapi:minmax",
               "taapi:minmaxindex",
               "MINMAXINDEX",
-              "taapi:avgdev",
-              "taapi:md"
+              "taapi:avgdev"
             ]
           },
           "closes": {
@@ -2146,7 +2145,7 @@
         },
         "required": ["indicator", "value", "assumptions", "diagnostics"]
       },
-      "inputSchemaHash": "99ac52994b28d65c",
+      "inputSchemaHash": "2e6342f2e613cacc",
       "outputSchemaHash": "812ea03cbc7b74a6",
       "inputFields": ["bars", "closes", "indicator", "parameters", "series", "x", "y"],
       "requiredInputFields": ["indicator"],

@@ -371708,7 +371708,7 @@
               "kind": "object"
             }
           ],
-          "returns": "ChartStudyReport<Array<CandleDeltaPoint>, { anchor: CalendarAnchor | 'none' | 'usEquities' | 'exchange'; firstAnchorFromStart: boolean; hours: 'regular' | 'extended' | 'continuous'; method: VolumeMethod; }>"
+          "returns": "ChartStudyReport<Array<CandleDeltaPoint>, { anchor: CalendarAnchor | 'none' | 'usEquities' | 'exchange'; barIntervalMs: number | null; barsAsSessions: boolean; firstAnchorFromStart: boolean; hours: 'regular' | 'extended' | 'continuous'; method: VolumeMethod; }>"
         }
       ]
     },
@@ -465637,7 +465637,7 @@
               "kind": "object"
             }
           ],
-          "returns": "ChartStudyReport<Array<SessionRangePoint>, { calendar: 'utc' | 'exchange' | 'usEquities'; firstPeriodFromOpen: boolean; hours: 'regular' | 'extended' | 'continuous'; period: 'day' | 'week' | 'supplied'; }>"
+          "returns": "ChartStudyReport<Array<SessionRangePoint>, { barIntervalMs: number | null; barsAsSessions: boolean; calendar: 'utc' | 'exchange' | 'usEquities'; firstPeriodFromOpen: boolean; hours: 'regular' | 'extended' | 'continuous'; period: 'day' | 'week' | 'supplied'; }>"
         }
       ]
     },
@@ -543710,7 +543710,7 @@
               "kind": "object"
             }
           ],
-          "returns": "ChartStudyReport<Array<CandleDeltaPoint>, { anchor: CalendarAnchor | 'none' | 'usEquities' | 'exchange'; firstAnchorFromStart: boolean; hours: 'regular' | 'extended' | 'continuous'; method: VolumeMethod; }>"
+          "returns": "ChartStudyReport<Array<CandleDeltaPoint>, { anchor: CalendarAnchor | 'none' | 'usEquities' | 'exchange'; barIntervalMs: number | null; barsAsSessions: boolean; firstAnchorFromStart: boolean; hours: 'regular' | 'extended' | 'continuous'; method: VolumeMethod; }>"
         }
       ]
     },
@@ -1019559,7 +1019559,7 @@
               "kind": "object"
             }
           ],
-          "returns": "ChartStudyReport<Array<SessionRangePoint>, { calendar: 'utc' | 'exchange' | 'usEquities'; firstPeriodFromOpen: boolean; hours: 'regular' | 'extended' | 'continuous'; period: 'day' | 'week' | 'supplied'; }>"
+          "returns": "ChartStudyReport<Array<SessionRangePoint>, { barIntervalMs: number | null; barsAsSessions: boolean; calendar: 'utc' | 'exchange' | 'usEquities'; firstPeriodFromOpen: boolean; hours: 'regular' | 'extended' | 'continuous'; period: 'day' | 'week' | 'supplied'; }>"
         }
       ]
     },
@@ -1079194,7 +1079194,7 @@
               "kind": "object"
             }
           ],
-          "returns": "ChartStudyReport<Array<CandleDeltaPoint>, { anchor: CalendarAnchor | 'none' | 'usEquities' | 'exchange'; firstAnchorFromStart: boolean; hours: 'regular' | 'extended' | 'continuous'; method: VolumeMethod; }>"
+          "returns": "ChartStudyReport<Array<CandleDeltaPoint>, { anchor: CalendarAnchor | 'none' | 'usEquities' | 'exchange'; barIntervalMs: number | null; barsAsSessions: boolean; firstAnchorFromStart: boolean; hours: 'regular' | 'extended' | 'continuous'; method: VolumeMethod; }>"
         }
       ]
     },
@@ -1137842,7 +1137842,7 @@
               "kind": "object"
             }
           ],
-          "returns": "ChartStudyReport<Array<SessionRangePoint>, { calendar: 'utc' | 'exchange' | 'usEquities'; firstPeriodFromOpen: boolean; hours: 'regular' | 'extended' | 'continuous'; period: 'day' | 'week' | 'supplied'; }>"
+          "returns": "ChartStudyReport<Array<SessionRangePoint>, { barIntervalMs: number | null; barsAsSessions: boolean; calendar: 'utc' | 'exchange' | 'usEquities'; firstPeriodFromOpen: boolean; hours: 'regular' | 'extended' | 'continuous'; period: 'day' | 'week' | 'supplied'; }>"
         }
       ]
     },

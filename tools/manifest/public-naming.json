@@ -1,11 +1,11 @@
 {
   "version": 1,
   "summary": {
-    "identities": 45592,
+    "identities": 45594,
     "unresolved": 0,
     "byDisposition": {
-      "canonical-term": 4171,
-      "explicit": 41259,
+      "canonical-term": 4172,
+      "explicit": 41260,
       "opaque-state": 3,
       "scoped-symbol": 159
     },
@@ -13,7 +13,7 @@
       "code-string": 299,
       "enum-member": 299,
       "export": 7773,
-      "field": 24043,
+      "field": 24045,
       "literal-value": 5246,
       "mcp-field": 1564,
       "mcp-tool": 57,
@@ -43,7 +43,7 @@
       "@totalfinance/scenarios": 1375,
       "@totalfinance/strategy": 1751,
       "@totalfinance/structure": 1132,
-      "@totalfinance/technical-analysis": 5852,
+      "@totalfinance/technical-analysis": 5854,
       "@totalfinance/valuation": 1492,
       "@totalfinance/volatility": 2866,
       "@totalfinance/workflows": 2717,
@@ -220922,6 +220922,21 @@
     {
       "id": "@totalfinance/technical-analysis|field|ChartStudyReport.assumptions.anchor",
       "name": "anchor",
+      "kind": "field",
+      "position": "result",
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/technical-analysis|field|ChartStudyReport.assumptions.barIntervalMs",
+      "name": "barIntervalMs",
+      "kind": "field",
+      "position": "result",
+      "disposition": "canonical-term",
+      "policy": "Milliseconds - the unit suffix this library uses throughout."
+    },
+    {
+      "id": "@totalfinance/technical-analysis|field|ChartStudyReport.assumptions.barsAsSessions",
+      "name": "barsAsSessions",
       "kind": "field",
       "position": "result",
       "disposition": "explicit"

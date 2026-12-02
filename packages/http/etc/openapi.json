@@ -32868,8 +32868,7 @@
               "taapi:minmax",
               "taapi:minmaxindex",
               "MINMAXINDEX",
-              "taapi:avgdev",
-              "taapi:md"
+              "taapi:avgdev"
             ]
           },
           "closes": {
