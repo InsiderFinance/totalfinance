@@ -102,7 +102,7 @@ describe('intraday bars that cross a session boundary', () => {
 
   it('keeps a close warning whatever later bars arrive', () => {
     const monday = [bar(est(2, 9, 30)), bar(est(2, 15, 15)), bar(est(2, 15, 45), 500)];
-    for (const later of [[], [bar(est(3, 9, 30))], [bar(est(3, 9, 30)), bar(est(3, 9, 35))]])
+    for (const later of [[], [bar(est(3, 9, 30))], [bar(est(3, 9, 30)), bar(est(3, 10))]])
       expect(warningsOf([...monday, ...later], us('regular', 30 * minute))).toHaveLength(2);
   });
 
@@ -397,5 +397,52 @@ describe('the reviewer reproductions at 3bc9469', () => {
     expect(followed).toEqual(alone);
     // Monday 15:00 to Tuesday 15:00 holds more of Tuesday's regular session than Monday's.
     expect(alone!.periodStartMs).toBe(est(3, 0));
+  });
+});
+
+describe('overlapping bars', () => {
+  // Sell 1 at 09:30, buy 10 at 10:15, sell 15 at 10:45 on Monday March 2: net delta −6.
+  const candle = (timestampMs: number, volume: number, takerBuyVolume: number) => ({
+    ...bar(timestampMs),
+    volume,
+    takerBuyVolume,
+  });
+  const deltaOf = (bars: ReturnType<typeof candle>[], barIntervalMs: number) => {
+    const report = ta.anchoredVolumeDelta({
+      bars,
+      method: 'taker',
+      anchor: us('regular', barIntervalMs),
+    });
+    return { delta: report.value.at(-1)!.cumulativeDelta, warnings: report.diagnostics.warnings };
+  };
+
+  it('warns when hourly candles overlap, because their shared trading counts twice', () => {
+    const adjacent = deltaOf([candle(est(2, 9, 30), 11, 10), candle(est(2, 10, 30), 15, 0)], hour);
+    expect(adjacent).toEqual({ delta: -6, warnings: [] });
+    const overlapping = deltaOf([candle(est(2, 9, 30), 11, 10), candle(est(2, 10), 25, 10)], hour);
+    expect(overlapping.delta).toBe(4);
+    expect(overlapping.warnings).toEqual([
+      expect.objectContaining({
+        message: expect.stringMatching(/1 bar\(s\) start before the previous bar's span/),
+      }),
+    ]);
+  });
+
+  it('does not warn for the hour daylight saving removes from New York midnight stamps', () => {
+    const weekly = [bar(est(2, 0)), bar(est(9, 0))];
+    expect(est(9, 0) - est(2, 0)).toBe(7 * day - hour);
+    expect(
+      warningsOf(weekly, us('regular', 7 * day, { period: 'week', sessionAlignedBars: true })),
+    ).toEqual([]);
+  });
+
+  it('names the anchor field when anchoredVolumeDelta lacks the bar length', () => {
+    expect(() =>
+      ta.anchoredVolumeDelta({
+        bars: [candle(est(2, 10), 1, 1)],
+        method: 'taker',
+        anchor: { type: 'usEquities', venue: NYSE, period: 'day', hours: 'regular' } as never,
+      }),
+    ).toThrow(/usEquities needs anchor\.barIntervalMs/);
   });
 });

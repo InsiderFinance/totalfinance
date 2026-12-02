@@ -238,6 +238,7 @@ export function anchoredVolumeDelta(input: AnchoredVolumeDeltaInput): ChartStudy
       name,
       bars,
       calendar: anchor,
+      field: 'anchor',
     }));
     anchorName = anchor.type;
     hours = anchor.hours;

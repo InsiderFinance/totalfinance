@@ -282,18 +282,21 @@ export function requireBarInterval(name: string, value: unknown): number | undef
  * it overlaps, belongs to the period it overlaps most, counts as covering a period's open only when
  * it starts by that session's start, warns when it holds sessions from more than one period, and
  * warns that it may hold excluded trading unless `sessionAlignedBars` is declared. A length longer
- * than the requested period is refused.
+ * than the requested period is refused. Consecutive bars whose declared spans share extended-hours
+ * time warn, because that trading counts in both bars.
  */
 export function placeSessionBars(parameters: {
   name: string;
   bars: readonly TimeBar[];
   calendar: SessionCalendar;
+  /** The caller's input field for the calendar, named in errors: `calendar` or `anchor`. */
+  field: 'calendar' | 'anchor';
 }): SessionPlacements {
-  const { name, bars, calendar } = parameters;
+  const { name, bars, calendar, field } = parameters;
   let barIntervalMs: number | undefined;
   let sessionAlignedBars = false;
   if (calendar.type === 'usEquities') {
-    ensureKnownKeys(name, 'calendar', calendar, [
+    ensureKnownKeys(name, field, calendar, [
       'type',
       'venue',
       'period',
@@ -303,11 +306,11 @@ export function placeSessionBars(parameters: {
     ]);
     barIntervalMs = requireBarInterval(name, calendar.barIntervalMs);
     sessionAlignedBars =
-      requireBooleanWhenPresent(calendar.sessionAlignedBars, name, 'calendar.sessionAlignedBars') ??
+      requireBooleanWhenPresent(calendar.sessionAlignedBars, name, field + '.sessionAlignedBars') ??
       false;
-    requireOneOf(calendar.period, ['day', 'week'], name, 'calendar.period');
-    requireOneOf(calendar.hours, ['regular', 'extended'], name, 'calendar.hours');
-    requireArgumentObject(name, 'venue', calendar.venue);
+    requireOneOf(calendar.period, ['day', 'week'], name, field + '.period');
+    requireOneOf(calendar.hours, ['regular', 'extended'], name, field + '.hours');
+    requireArgumentObject(name, field + '.venue', calendar.venue);
     if (
       calendar.venue.timezone !== 'America/New_York' ||
       typeof calendar.venue.session !== 'function' ||
@@ -319,9 +322,9 @@ export function placeSessionBars(parameters: {
         { code: ErrorCode.InputWrongType },
       );
   } else {
-    ensureKnownKeys(name, 'calendar', calendar, ['type', 'assignments', 'hours']);
-    requireOneOf(calendar.hours, ['regular', 'extended'], name, 'calendar.hours');
-    requireArgumentArray(name, 'calendar.assignments', calendar.assignments);
+    ensureKnownKeys(name, field, calendar, ['type', 'assignments', 'hours']);
+    requireOneOf(calendar.hours, ['regular', 'extended'], name, field + '.hours');
+    requireArgumentArray(name, field + '.assignments', calendar.assignments);
     if (calendar.assignments.length !== bars.length)
       throw new InputError(name + ': one session assignment is required per bar.', {
         code: ErrorCode.InputLengthMismatch,
@@ -330,8 +333,8 @@ export function placeSessionBars(parameters: {
   }
   if (calendar.type === 'usEquities' && barIntervalMs === undefined)
     throw new InputError(
-      `${name}: usEquities needs calendar.barIntervalMs, the length of each bar, to place bars in sessions: for example 60_000 for one-minute bars, 3_600_000 for hourly bars or 86_400_000 for daily bars.`,
-      { code: ErrorCode.InputMissingField, context: { field: 'calendar.barIntervalMs' } },
+      `${name}: usEquities needs ${field}.barIntervalMs, the length of each bar, to place bars in sessions: for example 60_000 for one-minute bars, 3_600_000 for hourly bars or 86_400_000 for daily bars.`,
+      { code: ErrorCode.InputMissingField, context: { field: field + '.barIntervalMs' } },
     );
   const barsAsSessions = calendar.type === 'usEquities' && barIntervalMs! >= WHOLE_SESSION_MS;
   if (calendar.type === 'usEquities') {
@@ -367,10 +370,24 @@ export function placeSessionBars(parameters: {
     spanningCandles = 0,
     mixedCandles = 0,
     crossOpen = 0,
-    crossCutoff = 0;
+    crossCutoff = 0,
+    overlapping = 0;
   const placements = bars.map((bar, index) => {
     let assignment: SessionAssignment;
     let coversOpen: boolean;
+    if (windows && index > 0) {
+      // Overlapping spans count their shared trading twice. Shared time with no extended session
+      // in it, such as the hour a New York midnight stamp loses to daylight saving, holds none.
+      const sharedFrom = bar.timestampMs,
+        sharedTo = endOf(index - 1);
+      if (
+        sharedFrom < sharedTo &&
+        windows
+          .windowsTouched(sharedFrom, sharedTo)
+          .some((window) => window.extendedStart < sharedTo && sharedFrom < window.extendedEnd)
+      )
+        overlapping++;
+    }
     if (usSession && windows && barsAsSessions) {
       // A candle holds every selected session it overlaps. It belongs to the period it overlaps
       // most, and it warns when it holds sessions from more than one period.
@@ -462,6 +479,15 @@ export function placeSessionBars(parameters: {
     };
   });
   const warnings: QuantWarning[] = [];
+  if (overlapping > 0)
+    warnings.push(
+      warning(
+        WarningCode.ModelLimitation,
+        `${name}: ${overlapping} bar(s) start before the previous bar's span of barIntervalMs (${barIntervalMs}) ends, so trading in the shared time counts in both bars, including its volume and delta. Pass non-overlapping bars, or set barIntervalMs to the length of each bar.`,
+        'warn',
+        { bars: overlapping, barIntervalMs },
+      ),
+    );
   if (crossOpen > 0)
     warnings.push(
       warning(
@@ -607,6 +633,7 @@ export function sessionRangeHistory(input: SessionRangeInput): ChartStudyReport<
       name,
       bars,
       calendar,
+      field: 'calendar',
     }));
   let id: number | undefined,
     complete = false,
