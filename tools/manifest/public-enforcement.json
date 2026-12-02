@@ -1601,7 +1601,6 @@
           "indicator": {
             "type": "string",
             "enum": [
-              "openingMarubozu",
               "typicalPrice",
               "medianPrice",
               "weightedClose",
@@ -1900,6 +1899,7 @@
               "marubozu",
               "closingMarubozu",
               "beltHold",
+              "openingMarubozu",
               "spinningTop",
               "highWave",
               "longLine",
@@ -2099,7 +2099,7 @@
         },
         "required": ["indicator", "value", "assumptions", "diagnostics"]
       },
-      "inputSchemaHash": "d0590cccd2af2c42",
+      "inputSchemaHash": "09b4b9d45e0558f1",
       "outputSchemaHash": "812ea03cbc7b74a6",
       "inputFields": ["bars", "closes", "indicator", "parameters", "series", "x", "y"],
       "requiredInputFields": ["indicator"],
@@ -2166,12 +2166,36 @@
           "aliases": {
             "type": "object",
             "description": "Cross-library names (TA-Lib, pandas-ta, TradingView, TAAPI), when known"
+          },
+          "vendor": {
+            "type": "object",
+            "description": "Present when the name is a vendor or library name that binds parameters (taapi:bbw → percent units). Pass `parameters` to technical_analysis.calculate with the canonical name to reproduce that vendor; `defaults` and `warmup` above already include them.",
+            "properties": {
+              "name": {
+                "type": "string"
+              },
+              "parameters": {
+                "type": "object"
+              },
+              "parameterNames": {
+                "type": "object",
+                "description": "Vendor parameter name → SDK parameter name, where they differ"
+              },
+              "evidence": {
+                "type": "string",
+                "enum": ["vendorSample", "definition"]
+              },
+              "note": {
+                "type": "string"
+              }
+            },
+            "required": ["name", "parameters"]
           }
         },
         "required": ["name", "category", "inputs", "parameters", "defaults", "required", "warmup"]
       },
       "inputSchemaHash": "e402431321146503",
-      "outputSchemaHash": "6dff66821a755a1d",
+      "outputSchemaHash": "f7137bf4d7bbde85",
       "inputFields": ["name"],
       "requiredInputFields": ["name"],
       "outputFields": [
@@ -2183,6 +2207,7 @@
         "name",
         "parameters",
         "required",
+        "vendor",
         "warmup"
       ],
       "additionalPropertiesAllowed": false,
@@ -2282,15 +2307,37 @@
               },
               "required": ["name", "category", "inputs", "parameters", "defaults", "required"]
             }
+          },
+          "reports": {
+            "type": "array",
+            "description": "Chart-report functions (not streaming indicators) that answer a matching vendor name or keyword, e.g. taapi:fvg → fairValueGapHistory. Present only when the search matches one; call them through the SDK, not technical_analysis.calculate.",
+            "items": {
+              "type": "object",
+              "properties": {
+                "vendorName": {
+                  "type": "string"
+                },
+                "functionName": {
+                  "type": "string"
+                },
+                "importPath": {
+                  "type": "string"
+                },
+                "usage": {
+                  "type": "string"
+                }
+              },
+              "required": ["vendorName", "functionName", "importPath", "usage"]
+            }
           }
         },
         "required": ["count", "indicators"]
       },
       "inputSchemaHash": "91eee241077e713f",
-      "outputSchemaHash": "1548198ddd202b46",
+      "outputSchemaHash": "884f120a4127f7b6",
       "inputFields": ["category", "limit", "offset", "search"],
       "requiredInputFields": [],
-      "outputFields": ["count", "indicators", "offset", "total"],
+      "outputFields": ["count", "indicators", "offset", "reports", "total"],
       "additionalPropertiesAllowed": false,
       "probes": [
         {
@@ -2858,10 +2905,10 @@
     "mcpToolsWithRequiredList": 19,
     "mcpToolsMeasured": 7,
     "mcpToolsDefective": 0,
-    "candidates": 5626,
-    "enforced": 2640,
+    "candidates": 5629,
+    "enforced": 2641,
     "defective": 0,
-    "partial": 2800,
+    "partial": 2802,
     "unmeasured": 186,
     "unmeasuredByReason": {
       "no-input": 48,
@@ -2886,50 +2933,50 @@
       "volatility.snapshot_version_mismatch": 1
     },
     "mutationsExecuted": {
-      "unknown-key": 2862,
-      "null-when-nonnullable": 27152,
+      "unknown-key": 2864,
+      "null-when-nonnullable": 27180,
       "omit-required": 13716,
-      "wrong-type": 17428,
+      "wrong-type": 17437,
       "non-finite": 9642,
-      "optional-wrong-type": 8567,
-      "invalid-literal": 2022,
-      "empty-series": 948,
-      "non-finite-element": 876,
+      "optional-wrong-type": 8586,
+      "invalid-literal": 2030,
+      "empty-series": 950,
+      "non-finite-element": 878,
       "wrong-element-type": 458,
       "ragged-matrix": 59
     },
     "mutationsCovered": {
-      "unknown-key": 6814,
-      "null-when-nonnullable": 68390,
+      "unknown-key": 6817,
+      "null-when-nonnullable": 68470,
       "omit-required": 34980,
-      "wrong-type": 44576,
+      "wrong-type": 44609,
       "non-finite": 25140,
-      "optional-wrong-type": 20486,
-      "invalid-literal": 5184,
-      "empty-series": 2497,
-      "non-finite-element": 2259,
+      "optional-wrong-type": 20533,
+      "invalid-literal": 5214,
+      "empty-series": 2499,
+      "non-finite-element": 2261,
       "wrong-element-type": 1221,
       "ragged-matrix": 204
     },
     "failuresDirect": 0,
     "failuresAttributed": 0,
-    "inherited": 3180,
-    "fromSynthesizedInput": 2069,
+    "inherited": 3181,
+    "fromSynthesizedInput": 2072,
     "alternativeUnmeasuredByReason": {
-      "no-input": 1794,
+      "no-input": 1812,
       "external-callback-contract": 250,
       "branch-not-realized": 615,
-      "baseline-rejected": 3490,
+      "baseline-rejected": 3544,
       "incomplete-baseline": 494,
       "callback-input-required": 21
     },
     "receiverGroupingGaps": 75,
     "alternatives": {
-      "total": 13485,
-      "enforced": 4098,
-      "partial": 2601,
+      "total": 13560,
+      "enforced": 4099,
+      "partial": 2603,
       "defective": 0,
-      "unmeasured": 6786,
+      "unmeasured": 6858,
       "truncated": 0
     },
     "staticFalsePositives": 0,
@@ -80051,30 +80098,54 @@
         "unknown-key": 1,
         "null-when-nonnullable": 4,
         "omit-required": 3,
-        "invalid-literal": 2,
         "wrong-type": 3,
-        "optional-wrong-type": 1
+        "optional-wrong-type": 1,
+        "invalid-literal": 1
       },
       "mutationsCovered": {
         "unknown-key": 1,
         "null-when-nonnullable": 4,
         "omit-required": 3,
-        "invalid-literal": 2,
         "wrong-type": 3,
-        "optional-wrong-type": 1
+        "optional-wrong-type": 1,
+        "invalid-literal": 1
       },
       "undecided": [
-        "alternative arg0:method=taker (unmeasured: baseline-rejected)",
-        "alternative arg0:method=classified (unmeasured: baseline-rejected)"
+        "alternative arg0:method=taker & arg0:method=taker.anchor#0 (unmeasured: baseline-rejected)",
+        "alternative arg0:method=closeLocation & arg0:method=closeLocation.anchor#0 (unmeasured: baseline-rejected)",
+        "alternative arg0:method=classified & arg0:method=classified.anchor#0 (unmeasured: baseline-rejected)",
+        "alternative arg0:method=taker & arg0:method=taker.anchor#1 (unmeasured: baseline-rejected)",
+        "alternative arg0:method=taker & arg0:method=taker.anchor#2 (unmeasured: baseline-rejected)",
+        "alternative arg0:method=taker & arg0:method=taker.anchor:type=exchange (unmeasured: baseline-rejected)",
+        "alternative arg0:method=taker & arg0:method=taker.anchor:period=day,type=usEquities (unmeasured: no-input)",
+        "alternative arg0:method=taker & arg0:method=taker.anchor:period=week,type=usEquities (unmeasured: no-input)",
+        "alternative arg0:method=taker & arg0:method=taker.anchor#5 (unmeasured: baseline-rejected)",
+        "alternative arg0:method=taker & arg0:method=taker.anchor#6 (unmeasured: baseline-rejected)",
+        "alternative arg0:method=taker & arg0:method=taker.anchor#7 (unmeasured: baseline-rejected)",
+        "alternative arg0:method=closeLocation & arg0:method=closeLocation.anchor#2 (unmeasured: baseline-rejected)",
+        "alternative arg0:method=closeLocation & arg0:method=closeLocation.anchor:type=exchange (unmeasured: baseline-rejected)",
+        "alternative arg0:method=closeLocation & arg0:method=closeLocation.anchor:period=day,type=usEquities (unmeasured: no-input)",
+        "alternative arg0:method=closeLocation & arg0:method=closeLocation.anchor:period=week,type=usEquities (unmeasured: no-input)",
+        "alternative arg0:method=closeLocation & arg0:method=closeLocation.anchor#5 (unmeasured: baseline-rejected)",
+        "alternative arg0:method=closeLocation & arg0:method=closeLocation.anchor#6 (unmeasured: baseline-rejected)",
+        "alternative arg0:method=closeLocation & arg0:method=closeLocation.anchor#7 (unmeasured: baseline-rejected)",
+        "alternative arg0:method=classified & arg0:method=classified.anchor#1 (unmeasured: baseline-rejected)",
+        "alternative arg0:method=classified & arg0:method=classified.anchor#2 (unmeasured: baseline-rejected)",
+        "alternative arg0:method=classified & arg0:method=classified.anchor:type=exchange (unmeasured: baseline-rejected)",
+        "alternative arg0:method=classified & arg0:method=classified.anchor:period=day,type=usEquities (unmeasured: no-input)",
+        "alternative arg0:method=classified & arg0:method=classified.anchor:period=week,type=usEquities (unmeasured: no-input)",
+        "alternative arg0:method=classified & arg0:method=classified.anchor#5 (unmeasured: baseline-rejected)",
+        "alternative arg0:method=classified & arg0:method=classified.anchor#6 (unmeasured: baseline-rejected)",
+        "alternative arg0:method=classified & arg0:method=classified.anchor#7 (unmeasured: baseline-rejected)"
       ],
       "alternatives": [
         {
-          "id": "arg0:method=closeLocation",
+          "id": "arg0:method=closeLocation & arg0:method=closeLocation.anchor#1",
           "verdict": "enforced",
           "fixtureSource": "@totalfinance/technical-analysis:anchoredVolumeDelta"
         },
         {
-          "id": "arg0:method=taker",
+          "id": "arg0:method=taker & arg0:method=taker.anchor#0",
           "verdict": "unmeasured",
           "unmeasuredReason": "baseline-rejected",
           "rejection": {
@@ -80085,7 +80156,235 @@
           }
         },
         {
-          "id": "arg0:method=classified",
+          "id": "arg0:method=closeLocation & arg0:method=closeLocation.anchor#0",
+          "verdict": "unmeasured",
+          "unmeasuredReason": "baseline-rejected",
+          "rejection": {
+            "code": "input.out_of_range",
+            "typed": true,
+            "field": "bars[1].timestampMs",
+            "message": "anchoredVolumeDelta: bars[1].timestampMs must be an integer epoch millisecond in strictly increasing order."
+          }
+        },
+        {
+          "id": "arg0:method=classified & arg0:method=classified.anchor#0",
+          "verdict": "unmeasured",
+          "unmeasuredReason": "baseline-rejected",
+          "rejection": {
+            "code": "input.out_of_range",
+            "typed": true,
+            "field": "bars[1].timestampMs",
+            "message": "anchoredVolumeDelta: bars[1].timestampMs must be an integer epoch millisecond in strictly increasing order."
+          }
+        },
+        {
+          "id": "arg0:method=taker & arg0:method=taker.anchor#1",
+          "verdict": "unmeasured",
+          "unmeasuredReason": "baseline-rejected",
+          "rejection": {
+            "code": "input.out_of_range",
+            "typed": true,
+            "field": "bars[1].timestampMs",
+            "message": "anchoredVolumeDelta: bars[1].timestampMs must be an integer epoch millisecond in strictly increasing order."
+          }
+        },
+        {
+          "id": "arg0:method=taker & arg0:method=taker.anchor#2",
+          "verdict": "unmeasured",
+          "unmeasuredReason": "baseline-rejected",
+          "rejection": {
+            "code": "input.out_of_range",
+            "typed": true,
+            "field": "bars[1].timestampMs",
+            "message": "anchoredVolumeDelta: bars[1].timestampMs must be an integer epoch millisecond in strictly increasing order."
+          }
+        },
+        {
+          "id": "arg0:method=taker & arg0:method=taker.anchor:type=exchange",
+          "verdict": "unmeasured",
+          "unmeasuredReason": "baseline-rejected",
+          "rejection": {
+            "code": "input.out_of_range",
+            "typed": true,
+            "field": "bars[1].timestampMs",
+            "message": "anchoredVolumeDelta: bars[1].timestampMs must be an integer epoch millisecond in strictly increasing order."
+          }
+        },
+        {
+          "id": "arg0:method=taker & arg0:method=taker.anchor:period=day,type=usEquities",
+          "verdict": "unmeasured",
+          "unmeasuredReason": "no-input"
+        },
+        {
+          "id": "arg0:method=taker & arg0:method=taker.anchor:period=week,type=usEquities",
+          "verdict": "unmeasured",
+          "unmeasuredReason": "no-input"
+        },
+        {
+          "id": "arg0:method=taker & arg0:method=taker.anchor#5",
+          "verdict": "unmeasured",
+          "unmeasuredReason": "baseline-rejected",
+          "rejection": {
+            "code": "input.out_of_range",
+            "typed": true,
+            "field": "bars[1].timestampMs",
+            "message": "anchoredVolumeDelta: bars[1].timestampMs must be an integer epoch millisecond in strictly increasing order."
+          }
+        },
+        {
+          "id": "arg0:method=taker & arg0:method=taker.anchor#6",
+          "verdict": "unmeasured",
+          "unmeasuredReason": "baseline-rejected",
+          "rejection": {
+            "code": "input.out_of_range",
+            "typed": true,
+            "field": "bars[1].timestampMs",
+            "message": "anchoredVolumeDelta: bars[1].timestampMs must be an integer epoch millisecond in strictly increasing order."
+          }
+        },
+        {
+          "id": "arg0:method=taker & arg0:method=taker.anchor#7",
+          "verdict": "unmeasured",
+          "unmeasuredReason": "baseline-rejected",
+          "rejection": {
+            "code": "input.out_of_range",
+            "typed": true,
+            "field": "bars[1].timestampMs",
+            "message": "anchoredVolumeDelta: bars[1].timestampMs must be an integer epoch millisecond in strictly increasing order."
+          }
+        },
+        {
+          "id": "arg0:method=closeLocation & arg0:method=closeLocation.anchor#2",
+          "verdict": "unmeasured",
+          "unmeasuredReason": "baseline-rejected",
+          "rejection": {
+            "code": "input.out_of_range",
+            "typed": true,
+            "field": "bars[1].timestampMs",
+            "message": "anchoredVolumeDelta: bars[1].timestampMs must be an integer epoch millisecond in strictly increasing order."
+          }
+        },
+        {
+          "id": "arg0:method=closeLocation & arg0:method=closeLocation.anchor:type=exchange",
+          "verdict": "unmeasured",
+          "unmeasuredReason": "baseline-rejected",
+          "rejection": {
+            "code": "input.out_of_range",
+            "typed": true,
+            "field": "bars[1].timestampMs",
+            "message": "anchoredVolumeDelta: bars[1].timestampMs must be an integer epoch millisecond in strictly increasing order."
+          }
+        },
+        {
+          "id": "arg0:method=closeLocation & arg0:method=closeLocation.anchor:period=day,type=usEquities",
+          "verdict": "unmeasured",
+          "unmeasuredReason": "no-input"
+        },
+        {
+          "id": "arg0:method=closeLocation & arg0:method=closeLocation.anchor:period=week,type=usEquities",
+          "verdict": "unmeasured",
+          "unmeasuredReason": "no-input"
+        },
+        {
+          "id": "arg0:method=closeLocation & arg0:method=closeLocation.anchor#5",
+          "verdict": "unmeasured",
+          "unmeasuredReason": "baseline-rejected",
+          "rejection": {
+            "code": "input.out_of_range",
+            "typed": true,
+            "field": "bars[1].timestampMs",
+            "message": "anchoredVolumeDelta: bars[1].timestampMs must be an integer epoch millisecond in strictly increasing order."
+          }
+        },
+        {
+          "id": "arg0:method=closeLocation & arg0:method=closeLocation.anchor#6",
+          "verdict": "unmeasured",
+          "unmeasuredReason": "baseline-rejected",
+          "rejection": {
+            "code": "input.out_of_range",
+            "typed": true,
+            "field": "bars[1].timestampMs",
+            "message": "anchoredVolumeDelta: bars[1].timestampMs must be an integer epoch millisecond in strictly increasing order."
+          }
+        },
+        {
+          "id": "arg0:method=closeLocation & arg0:method=closeLocation.anchor#7",
+          "verdict": "unmeasured",
+          "unmeasuredReason": "baseline-rejected",
+          "rejection": {
+            "code": "input.out_of_range",
+            "typed": true,
+            "field": "bars[1].timestampMs",
+            "message": "anchoredVolumeDelta: bars[1].timestampMs must be an integer epoch millisecond in strictly increasing order."
+          }
+        },
+        {
+          "id": "arg0:method=classified & arg0:method=classified.anchor#1",
+          "verdict": "unmeasured",
+          "unmeasuredReason": "baseline-rejected",
+          "rejection": {
+            "code": "input.out_of_range",
+            "typed": true,
+            "field": "bars[1].timestampMs",
+            "message": "anchoredVolumeDelta: bars[1].timestampMs must be an integer epoch millisecond in strictly increasing order."
+          }
+        },
+        {
+          "id": "arg0:method=classified & arg0:method=classified.anchor#2",
+          "verdict": "unmeasured",
+          "unmeasuredReason": "baseline-rejected",
+          "rejection": {
+            "code": "input.out_of_range",
+            "typed": true,
+            "field": "bars[1].timestampMs",
+            "message": "anchoredVolumeDelta: bars[1].timestampMs must be an integer epoch millisecond in strictly increasing order."
+          }
+        },
+        {
+          "id": "arg0:method=classified & arg0:method=classified.anchor:type=exchange",
+          "verdict": "unmeasured",
+          "unmeasuredReason": "baseline-rejected",
+          "rejection": {
+            "code": "input.out_of_range",
+            "typed": true,
+            "field": "bars[1].timestampMs",
+            "message": "anchoredVolumeDelta: bars[1].timestampMs must be an integer epoch millisecond in strictly increasing order."
+          }
+        },
+        {
+          "id": "arg0:method=classified & arg0:method=classified.anchor:period=day,type=usEquities",
+          "verdict": "unmeasured",
+          "unmeasuredReason": "no-input"
+        },
+        {
+          "id": "arg0:method=classified & arg0:method=classified.anchor:period=week,type=usEquities",
+          "verdict": "unmeasured",
+          "unmeasuredReason": "no-input"
+        },
+        {
+          "id": "arg0:method=classified & arg0:method=classified.anchor#5",
+          "verdict": "unmeasured",
+          "unmeasuredReason": "baseline-rejected",
+          "rejection": {
+            "code": "input.out_of_range",
+            "typed": true,
+            "field": "bars[1].timestampMs",
+            "message": "anchoredVolumeDelta: bars[1].timestampMs must be an integer epoch millisecond in strictly increasing order."
+          }
+        },
+        {
+          "id": "arg0:method=classified & arg0:method=classified.anchor#6",
+          "verdict": "unmeasured",
+          "unmeasuredReason": "baseline-rejected",
+          "rejection": {
+            "code": "input.out_of_range",
+            "typed": true,
+            "field": "bars[1].timestampMs",
+            "message": "anchoredVolumeDelta: bars[1].timestampMs must be an integer epoch millisecond in strictly increasing order."
+          }
+        },
+        {
+          "id": "arg0:method=classified & arg0:method=classified.anchor#7",
           "verdict": "unmeasured",
           "unmeasuredReason": "baseline-rejected",
           "rejection": {
@@ -80097,11 +80396,11 @@
         }
       ],
       "alternativeSummary": {
-        "total": 3,
+        "total": 27,
         "enforced": 1,
         "partial": 0,
         "defective": 0,
-        "unmeasured": 2
+        "unmeasured": 26
       },
       "fixtureSource": "@totalfinance/technical-analysis:anchoredVolumeDelta"
     },
@@ -80223,18 +80522,20 @@
         "wrong-element-type": 1,
         "non-finite-element": 1,
         "unknown-key": 1,
-        "null-when-nonnullable": 2,
-        "wrong-type": 2,
-        "non-finite": 2
+        "null-when-nonnullable": 3,
+        "wrong-type": 3,
+        "non-finite": 2,
+        "invalid-literal": 1
       },
       "mutationsCovered": {
         "empty-series": 1,
         "wrong-element-type": 1,
         "non-finite-element": 1,
         "unknown-key": 1,
-        "null-when-nonnullable": 2,
-        "wrong-type": 2,
-        "non-finite": 2
+        "null-when-nonnullable": 3,
+        "wrong-type": 3,
+        "non-finite": 2,
+        "invalid-literal": 1
       },
       "advisory": [
         {
@@ -80264,16 +80565,16 @@
         "wrong-element-type": 1,
         "non-finite-element": 1,
         "unknown-key": 1,
-        "null-when-nonnullable": 2,
-        "optional-wrong-type": 2
+        "null-when-nonnullable": 3,
+        "optional-wrong-type": 3
       },
       "mutationsCovered": {
         "empty-series": 1,
         "wrong-element-type": 1,
         "non-finite-element": 1,
         "unknown-key": 1,
-        "null-when-nonnullable": 2,
-        "optional-wrong-type": 2
+        "null-when-nonnullable": 3,
+        "optional-wrong-type": 3
       },
       "synthesized": true,
       "advisory": [
@@ -80281,7 +80582,7 @@
           "mutation": "empty-series",
           "argumentIndex": 0,
           "verdict": "accepted",
-          "returned": "{\"value\":[],\"assumptions\":{\"conventionsVersion\":\"0.0.1\",\"indicator\":\"apo\",\"parameters\":{\"fast\":12,\"slow\":26},\"convention"
+          "returned": "{\"value\":[],\"assumptions\":{\"conventionsVersion\":\"0.0.1\",\"indicator\":\"apo\",\"parameters\":{\"fast\":12,\"slow\":26,\"movingAvera"
         },
         {
           "mutation": "non-finite-element",
@@ -80299,13 +80600,13 @@
       "guardReachability": "delegated",
       "mutationsExecuted": {
         "unknown-key": 1,
-        "null-when-nonnullable": 2,
-        "optional-wrong-type": 2
+        "null-when-nonnullable": 3,
+        "optional-wrong-type": 3
       },
       "mutationsCovered": {
         "unknown-key": 1,
-        "null-when-nonnullable": 2,
-        "optional-wrong-type": 2
+        "null-when-nonnullable": 3,
+        "optional-wrong-type": 3
       },
       "synthesized": true
     },
@@ -82561,20 +82862,22 @@
         "wrong-element-type": 1,
         "non-finite-element": 1,
         "unknown-key": 1,
-        "null-when-nonnullable": 2,
+        "null-when-nonnullable": 3,
         "omit-required": 1,
-        "wrong-type": 2,
-        "non-finite": 2
+        "wrong-type": 3,
+        "non-finite": 2,
+        "invalid-literal": 1
       },
       "mutationsCovered": {
         "empty-series": 1,
         "wrong-element-type": 1,
         "non-finite-element": 1,
         "unknown-key": 1,
-        "null-when-nonnullable": 2,
+        "null-when-nonnullable": 3,
         "omit-required": 1,
-        "wrong-type": 2,
-        "non-finite": 2
+        "wrong-type": 3,
+        "non-finite": 2,
+        "invalid-literal": 1
       },
       "advisory": [
         {
@@ -82604,22 +82907,22 @@
         "wrong-element-type": 1,
         "non-finite-element": 1,
         "unknown-key": 1,
-        "null-when-nonnullable": 2,
+        "null-when-nonnullable": 3,
         "omit-required": 1,
         "wrong-type": 1,
         "non-finite": 1,
-        "optional-wrong-type": 1
+        "optional-wrong-type": 2
       },
       "mutationsCovered": {
         "empty-series": 1,
         "wrong-element-type": 1,
         "non-finite-element": 1,
         "unknown-key": 1,
-        "null-when-nonnullable": 2,
+        "null-when-nonnullable": 3,
         "omit-required": 1,
         "wrong-type": 1,
         "non-finite": 1,
-        "optional-wrong-type": 1
+        "optional-wrong-type": 2
       },
       "synthesized": true,
       "advisory": [
@@ -82645,19 +82948,19 @@
       "guardReachability": "delegated",
       "mutationsExecuted": {
         "unknown-key": 1,
-        "null-when-nonnullable": 2,
+        "null-when-nonnullable": 3,
         "omit-required": 1,
         "wrong-type": 1,
         "non-finite": 1,
-        "optional-wrong-type": 1
+        "optional-wrong-type": 2
       },
       "mutationsCovered": {
         "unknown-key": 1,
-        "null-when-nonnullable": 2,
+        "null-when-nonnullable": 3,
         "omit-required": 1,
         "wrong-type": 1,
         "non-finite": 1,
-        "optional-wrong-type": 1
+        "optional-wrong-type": 2
       },
       "synthesized": true
     },
@@ -85178,6 +85481,88 @@
     },
     {
       "id": "@totalfinance/technical-analysis:candlesticks.onNeck.stream",
+      "package": "@totalfinance/technical-analysis",
+      "implementation": "packages/technical-analysis/dist/framework.d.ts#Indicator.stream",
+      "verdict": "enforced",
+      "guardReachability": "delegated",
+      "mutationsExecuted": {
+        "unknown-key": 1
+      },
+      "mutationsCovered": {
+        "unknown-key": 1
+      },
+      "synthesized": true
+    },
+    {
+      "id": "@totalfinance/technical-analysis:candlesticks.openingMarubozu",
+      "package": "@totalfinance/technical-analysis",
+      "implementation": "packages/technical-analysis/dist/candlesticks.d.ts#candlesticks",
+      "verdict": "partial",
+      "guardReachability": "delegated",
+      "undecided": ["empty-series", "non-finite-element"],
+      "mutationsExecuted": {
+        "empty-series": 1,
+        "non-finite-element": 1,
+        "unknown-key": 1
+      },
+      "mutationsCovered": {
+        "empty-series": 1,
+        "non-finite-element": 1,
+        "unknown-key": 1
+      },
+      "synthesized": true,
+      "advisory": [
+        {
+          "mutation": "empty-series",
+          "argumentIndex": 0,
+          "verdict": "accepted",
+          "returned": "[]"
+        },
+        {
+          "mutation": "non-finite-element",
+          "argumentIndex": 0,
+          "field": "close",
+          "verdict": "accepted",
+          "returned": "[null,null,null,null,null,null,null,null,null,null,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0"
+        }
+      ]
+    },
+    {
+      "id": "@totalfinance/technical-analysis:candlesticks.openingMarubozu.explain",
+      "package": "@totalfinance/technical-analysis",
+      "implementation": "packages/technical-analysis/dist/framework.d.ts#Indicator.explain",
+      "verdict": "partial",
+      "guardReachability": "none",
+      "undecided": ["empty-series", "non-finite-element"],
+      "mutationsExecuted": {
+        "empty-series": 1,
+        "non-finite-element": 1,
+        "unknown-key": 1
+      },
+      "mutationsCovered": {
+        "empty-series": 1,
+        "non-finite-element": 1,
+        "unknown-key": 1
+      },
+      "synthesized": true,
+      "advisory": [
+        {
+          "mutation": "empty-series",
+          "argumentIndex": 0,
+          "verdict": "accepted",
+          "returned": "{\"value\":[],\"assumptions\":{\"conventionsVersion\":\"0.0.1\",\"indicator\":\"cdl:openingMarubozu\",\"parameters\":{}},\"diagnostics\""
+        },
+        {
+          "mutation": "non-finite-element",
+          "argumentIndex": 0,
+          "field": "close",
+          "verdict": "accepted",
+          "returned": "{\"value\":[null,null,null,null,null,null,null,null,null,null,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,"
+        }
+      ]
+    },
+    {
+      "id": "@totalfinance/technical-analysis:candlesticks.openingMarubozu.stream",
       "package": "@totalfinance/technical-analysis",
       "implementation": "packages/technical-analysis/dist/framework.d.ts#Indicator.stream",
       "verdict": "enforced",
@@ -91986,7 +92371,7 @@
           "mutation": "non-finite-element",
           "argumentIndex": 0,
           "verdict": "accepted",
-          "returned": "[100,101.864423756,103.636553232,105.22983256,106.568825909,106.568825077,106.76496992,107.063915681,107.06391485,106.99"
+          "returned": "[100,101.864423756,103.636553232,105.22983256,106.568825909,106.093907716,106.76496992,107.063915681,106.995784561,106.5"
         }
       ],
       "fixtureSource": "@totalfinance/technical-analysis:exponentialDecay"
@@ -92020,13 +92405,13 @@
           "mutation": "empty-series",
           "argumentIndex": 0,
           "verdict": "accepted",
-          "returned": "{\"value\":[],\"assumptions\":{\"conventionsVersion\":\"0.0.1\",\"indicator\":\"exponentialDecay\",\"parameters\":{\"period\":5}},\"diagn"
+          "returned": "{\"value\":[],\"assumptions\":{\"conventionsVersion\":\"0.0.1\",\"indicator\":\"exponentialDecay\",\"parameters\":{\"period\":5},\"conven"
         },
         {
           "mutation": "non-finite-element",
           "argumentIndex": 0,
           "verdict": "accepted",
-          "returned": "{\"value\":[100,101.287019796,102.497127693,103.5581938,104.407354924,104.994923097,105.287474933,105.280736986,105.263191"
+          "returned": "{\"value\":[100,101.287019796,102.497127693,103.5581938,104.407354924,104.994923097,105.287474933,105.269929734,104.946487"
         }
       ]
     },
@@ -92590,8 +92975,9 @@
         "wrong-element-type": 1,
         "non-finite-element": 1,
         "unknown-key": 1,
-        "null-when-nonnullable": 1,
-        "wrong-type": 1,
+        "null-when-nonnullable": 2,
+        "invalid-literal": 1,
+        "wrong-type": 2,
         "non-finite": 1
       },
       "mutationsCovered": {
@@ -92599,8 +92985,9 @@
         "wrong-element-type": 1,
         "non-finite-element": 1,
         "unknown-key": 1,
-        "null-when-nonnullable": 1,
-        "wrong-type": 1,
+        "null-when-nonnullable": 2,
+        "invalid-literal": 1,
+        "wrong-type": 2,
         "non-finite": 1
       },
       "advisory": [
@@ -92631,16 +93018,16 @@
         "wrong-element-type": 1,
         "non-finite-element": 1,
         "unknown-key": 1,
-        "null-when-nonnullable": 1,
-        "optional-wrong-type": 1
+        "null-when-nonnullable": 2,
+        "optional-wrong-type": 2
       },
       "mutationsCovered": {
         "empty-series": 1,
         "wrong-element-type": 1,
         "non-finite-element": 1,
         "unknown-key": 1,
-        "null-when-nonnullable": 1,
-        "optional-wrong-type": 1
+        "null-when-nonnullable": 2,
+        "optional-wrong-type": 2
       },
       "synthesized": true,
       "advisory": [
@@ -92648,7 +93035,7 @@
           "mutation": "empty-series",
           "argumentIndex": 0,
           "verdict": "accepted",
-          "returned": "{\"value\":[],\"assumptions\":{\"conventionsVersion\":\"0.0.1\",\"indicator\":\"forecastOscillator\",\"parameters\":{\"period\":14}},\"di"
+          "returned": "{\"value\":[],\"assumptions\":{\"conventionsVersion\":\"0.0.1\",\"indicator\":\"forecastOscillator\",\"parameters\":{\"period\":14,\"fore"
         },
         {
           "mutation": "non-finite-element",
@@ -92666,13 +93053,13 @@
       "guardReachability": "delegated",
       "mutationsExecuted": {
         "unknown-key": 1,
-        "null-when-nonnullable": 1,
-        "optional-wrong-type": 1
+        "null-when-nonnullable": 2,
+        "optional-wrong-type": 2
       },
       "mutationsCovered": {
         "unknown-key": 1,
-        "null-when-nonnullable": 1,
-        "optional-wrong-type": 1
+        "null-when-nonnullable": 2,
+        "optional-wrong-type": 2
       },
       "synthesized": true
     },
@@ -93518,9 +93905,10 @@
         "wrong-element-type": 1,
         "non-finite-element": 1,
         "unknown-key": 1,
-        "null-when-nonnullable": 1,
+        "null-when-nonnullable": 2,
+        "invalid-literal": 1,
+        "wrong-type": 2,
         "omit-required": 1,
-        "wrong-type": 1,
         "non-finite": 1
       },
       "mutationsCovered": {
@@ -93528,9 +93916,10 @@
         "wrong-element-type": 1,
         "non-finite-element": 1,
         "unknown-key": 1,
-        "null-when-nonnullable": 1,
+        "null-when-nonnullable": 2,
+        "invalid-literal": 1,
+        "wrong-type": 2,
         "omit-required": 1,
-        "wrong-type": 1,
         "non-finite": 1
       },
       "advisory": [
@@ -93561,7 +93950,8 @@
         "wrong-element-type": 1,
         "non-finite-element": 1,
         "unknown-key": 1,
-        "null-when-nonnullable": 1,
+        "null-when-nonnullable": 2,
+        "optional-wrong-type": 1,
         "omit-required": 1,
         "wrong-type": 1,
         "non-finite": 1
@@ -93571,7 +93961,8 @@
         "wrong-element-type": 1,
         "non-finite-element": 1,
         "unknown-key": 1,
-        "null-when-nonnullable": 1,
+        "null-when-nonnullable": 2,
+        "optional-wrong-type": 1,
         "omit-required": 1,
         "wrong-type": 1,
         "non-finite": 1
@@ -93582,7 +93973,7 @@
           "mutation": "empty-series",
           "argumentIndex": 0,
           "verdict": "accepted",
-          "returned": "{\"value\":[],\"assumptions\":{\"conventionsVersion\":\"0.0.1\",\"indicator\":\"roll:maxIndex\",\"parameters\":{\"period\":14},\"conventi"
+          "returned": "{\"value\":[],\"assumptions\":{\"conventionsVersion\":\"0.0.1\",\"indicator\":\"roll:maxIndex\",\"parameters\":{\"indexBasis\":\"barsAgo\""
         },
         {
           "mutation": "non-finite-element",
@@ -93600,14 +93991,16 @@
       "guardReachability": "delegated",
       "mutationsExecuted": {
         "unknown-key": 1,
-        "null-when-nonnullable": 1,
+        "null-when-nonnullable": 2,
+        "optional-wrong-type": 1,
         "omit-required": 1,
         "wrong-type": 1,
         "non-finite": 1
       },
       "mutationsCovered": {
         "unknown-key": 1,
-        "null-when-nonnullable": 1,
+        "null-when-nonnullable": 2,
+        "optional-wrong-type": 1,
         "omit-required": 1,
         "wrong-type": 1,
         "non-finite": 1
@@ -96326,7 +96719,7 @@
           "mutation": "empty-series",
           "argumentIndex": 0,
           "verdict": "accepted",
-          "returned": "{\"value\":[],\"assumptions\":{\"conventionsVersion\":\"0.0.1\",\"indicator\":\"linearDecay\",\"parameters\":{\"period\":5}},\"diagnostic"
+          "returned": "{\"value\":[],\"assumptions\":{\"conventionsVersion\":\"0.0.1\",\"indicator\":\"linearDecay\",\"parameters\":{\"period\":5},\"conventions"
         },
         {
           "mutation": "non-finite-element",
@@ -97316,9 +97709,10 @@
         "wrong-element-type": 1,
         "non-finite-element": 1,
         "unknown-key": 1,
-        "null-when-nonnullable": 1,
+        "null-when-nonnullable": 2,
+        "invalid-literal": 1,
+        "wrong-type": 2,
         "omit-required": 1,
-        "wrong-type": 1,
         "non-finite": 1
       },
       "mutationsCovered": {
@@ -97326,9 +97720,10 @@
         "wrong-element-type": 1,
         "non-finite-element": 1,
         "unknown-key": 1,
-        "null-when-nonnullable": 1,
+        "null-when-nonnullable": 2,
+        "invalid-literal": 1,
+        "wrong-type": 2,
         "omit-required": 1,
-        "wrong-type": 1,
         "non-finite": 1
       },
       "advisory": [
@@ -97359,7 +97754,8 @@
         "wrong-element-type": 1,
         "non-finite-element": 1,
         "unknown-key": 1,
-        "null-when-nonnullable": 1,
+        "null-when-nonnullable": 2,
+        "optional-wrong-type": 1,
         "omit-required": 1,
         "wrong-type": 1,
         "non-finite": 1
@@ -97369,7 +97765,8 @@
         "wrong-element-type": 1,
         "non-finite-element": 1,
         "unknown-key": 1,
-        "null-when-nonnullable": 1,
+        "null-when-nonnullable": 2,
+        "optional-wrong-type": 1,
         "omit-required": 1,
         "wrong-type": 1,
         "non-finite": 1
@@ -97380,7 +97777,7 @@
           "mutation": "empty-series",
           "argumentIndex": 0,
           "verdict": "accepted",
-          "returned": "{\"value\":[],\"assumptions\":{\"conventionsVersion\":\"0.0.1\",\"indicator\":\"roll:minIndex\",\"parameters\":{\"period\":14},\"conventi"
+          "returned": "{\"value\":[],\"assumptions\":{\"conventionsVersion\":\"0.0.1\",\"indicator\":\"roll:minIndex\",\"parameters\":{\"indexBasis\":\"barsAgo\""
         },
         {
           "mutation": "non-finite-element",
@@ -97398,14 +97795,16 @@
       "guardReachability": "delegated",
       "mutationsExecuted": {
         "unknown-key": 1,
-        "null-when-nonnullable": 1,
+        "null-when-nonnullable": 2,
+        "optional-wrong-type": 1,
         "omit-required": 1,
         "wrong-type": 1,
         "non-finite": 1
       },
       "mutationsCovered": {
         "unknown-key": 1,
-        "null-when-nonnullable": 1,
+        "null-when-nonnullable": 2,
+        "optional-wrong-type": 1,
         "omit-required": 1,
         "wrong-type": 1,
         "non-finite": 1
@@ -97727,17 +98126,19 @@
         "empty-series": 1,
         "non-finite-element": 1,
         "unknown-key": 1,
-        "null-when-nonnullable": 2,
-        "wrong-type": 2,
-        "non-finite": 2
+        "null-when-nonnullable": 3,
+        "wrong-type": 3,
+        "non-finite": 2,
+        "invalid-literal": 1
       },
       "mutationsCovered": {
         "empty-series": 1,
         "non-finite-element": 1,
         "unknown-key": 1,
-        "null-when-nonnullable": 2,
-        "wrong-type": 2,
-        "non-finite": 2
+        "null-when-nonnullable": 3,
+        "wrong-type": 3,
+        "non-finite": 2,
+        "invalid-literal": 1
       },
       "advisory": [
         {
@@ -97767,15 +98168,15 @@
         "empty-series": 1,
         "non-finite-element": 1,
         "unknown-key": 1,
-        "null-when-nonnullable": 2,
-        "optional-wrong-type": 2
+        "null-when-nonnullable": 3,
+        "optional-wrong-type": 3
       },
       "mutationsCovered": {
         "empty-series": 1,
         "non-finite-element": 1,
         "unknown-key": 1,
-        "null-when-nonnullable": 2,
-        "optional-wrong-type": 2
+        "null-when-nonnullable": 3,
+        "optional-wrong-type": 3
       },
       "synthesized": true,
       "advisory": [
@@ -97802,13 +98203,13 @@
       "guardReachability": "delegated",
       "mutationsExecuted": {
         "unknown-key": 1,
-        "null-when-nonnullable": 2,
-        "optional-wrong-type": 2
+        "null-when-nonnullable": 3,
+        "optional-wrong-type": 3
       },
       "mutationsCovered": {
         "unknown-key": 1,
-        "null-when-nonnullable": 2,
-        "optional-wrong-type": 2
+        "null-when-nonnullable": 3,
+        "optional-wrong-type": 3
       },
       "synthesized": true
     },
@@ -99899,10 +100300,10 @@
     {
       "id": "@totalfinance/technical-analysis:openingMarubozu",
       "package": "@totalfinance/technical-analysis",
-      "implementation": "packages/technical-analysis/dist/named-studies.d.ts#openingMarubozu",
+      "implementation": "packages/technical-analysis/dist/candlesticks.d.ts#openingMarubozu",
       "verdict": "partial",
-      "guardReachability": "direct",
-      "undecided": ["empty-series", "no-authoritative-dimension-tested"],
+      "guardReachability": "none",
+      "undecided": ["empty-series", "no-authoritative-dimension-tested", "non-finite-element"],
       "mutationsExecuted": {
         "empty-series": 1,
         "non-finite-element": 1
@@ -99917,6 +100318,13 @@
           "argumentIndex": 0,
           "verdict": "accepted",
           "returned": "[]"
+        },
+        {
+          "mutation": "non-finite-element",
+          "argumentIndex": 0,
+          "field": "open",
+          "verdict": "accepted",
+          "returned": "[null,null,null,null,null,null,null,null,null,null,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0"
         }
       ],
       "fixtureSource": "@totalfinance/technical-analysis:openingMarubozu"
@@ -99926,8 +100334,8 @@
       "package": "@totalfinance/technical-analysis",
       "implementation": "packages/technical-analysis/dist/framework.d.ts#Indicator.explain",
       "verdict": "partial",
-      "guardReachability": "direct",
-      "undecided": ["empty-series"],
+      "guardReachability": "none",
+      "undecided": ["empty-series", "non-finite-element"],
       "mutationsExecuted": {
         "empty-series": 1,
         "non-finite-element": 1,
@@ -99944,7 +100352,14 @@
           "mutation": "empty-series",
           "argumentIndex": 0,
           "verdict": "accepted",
-          "returned": "{\"value\":[],\"assumptions\":{\"conventionsVersion\":\"0.0.1\",\"indicator\":\"openingMarubozu\",\"parameters\":{},\"conventions\":{\"re"
+          "returned": "{\"value\":[],\"assumptions\":{\"conventionsVersion\":\"0.0.1\",\"indicator\":\"cdl:openingMarubozu\",\"parameters\":{}},\"diagnostics\""
+        },
+        {
+          "mutation": "non-finite-element",
+          "argumentIndex": 0,
+          "field": "open",
+          "verdict": "accepted",
+          "returned": "{\"value\":[null,null,null,null,null,null,null,null,null,null,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,"
         }
       ]
     },
@@ -99953,10 +100368,9 @@
       "package": "@totalfinance/technical-analysis",
       "implementation": "packages/technical-analysis/dist/framework.d.ts#Indicator.stream",
       "verdict": "enforced",
+      "measurementSource": "@totalfinance/technical-analysis:candlesticks.openingMarubozu.stream",
+      "inheritedFrom": "@totalfinance/technical-analysis:candlesticks.openingMarubozu.stream",
       "guardReachability": "delegated",
-      "mutationsExecuted": {
-        "unknown-key": 1
-      },
       "mutationsCovered": {
         "unknown-key": 1
       },
@@ -100879,18 +101293,20 @@
       "guardReachability": "direct",
       "mutationsExecuted": {
         "unknown-key": 1,
-        "null-when-nonnullable": 5,
+        "null-when-nonnullable": 6,
         "omit-required": 3,
         "wrong-type": 6,
         "non-finite": 5,
+        "optional-wrong-type": 1,
         "invalid-literal": 1
       },
       "mutationsCovered": {
         "unknown-key": 1,
-        "null-when-nonnullable": 5,
+        "null-when-nonnullable": 6,
         "omit-required": 3,
         "wrong-type": 6,
         "non-finite": 5,
+        "optional-wrong-type": 1,
         "invalid-literal": 1
       },
       "fixtureSource": "@totalfinance/technical-analysis:pivots"
@@ -101141,18 +101557,20 @@
         "wrong-element-type": 1,
         "non-finite-element": 1,
         "unknown-key": 1,
-        "null-when-nonnullable": 3,
-        "wrong-type": 3,
-        "non-finite": 3
+        "null-when-nonnullable": 4,
+        "wrong-type": 4,
+        "non-finite": 3,
+        "invalid-literal": 1
       },
       "mutationsCovered": {
         "empty-series": 1,
         "wrong-element-type": 1,
         "non-finite-element": 1,
         "unknown-key": 1,
-        "null-when-nonnullable": 3,
-        "wrong-type": 3,
-        "non-finite": 3
+        "null-when-nonnullable": 4,
+        "wrong-type": 4,
+        "non-finite": 3,
+        "invalid-literal": 1
       },
       "advisory": [
         {
@@ -101182,16 +101600,16 @@
         "wrong-element-type": 1,
         "non-finite-element": 1,
         "unknown-key": 1,
-        "null-when-nonnullable": 3,
-        "optional-wrong-type": 3
+        "null-when-nonnullable": 4,
+        "optional-wrong-type": 4
       },
       "mutationsCovered": {
         "empty-series": 1,
         "wrong-element-type": 1,
         "non-finite-element": 1,
         "unknown-key": 1,
-        "null-when-nonnullable": 3,
-        "optional-wrong-type": 3
+        "null-when-nonnullable": 4,
+        "optional-wrong-type": 4
       },
       "synthesized": true,
       "advisory": [
@@ -101199,7 +101617,7 @@
           "mutation": "empty-series",
           "argumentIndex": 0,
           "verdict": "accepted",
-          "returned": "{\"value\":[],\"assumptions\":{\"conventionsVersion\":\"0.0.1\",\"indicator\":\"ppo\",\"parameters\":{\"fast\":12,\"slow\":26,\"signal\":9},"
+          "returned": "{\"value\":[],\"assumptions\":{\"conventionsVersion\":\"0.0.1\",\"indicator\":\"ppo\",\"parameters\":{\"fast\":12,\"slow\":26,\"signal\":9,\""
         },
         {
           "mutation": "non-finite-element",
@@ -101217,13 +101635,13 @@
       "guardReachability": "delegated",
       "mutationsExecuted": {
         "unknown-key": 1,
-        "null-when-nonnullable": 3,
-        "optional-wrong-type": 3
+        "null-when-nonnullable": 4,
+        "optional-wrong-type": 4
       },
       "mutationsCovered": {
         "unknown-key": 1,
-        "null-when-nonnullable": 3,
-        "optional-wrong-type": 3
+        "null-when-nonnullable": 4,
+        "optional-wrong-type": 4
       },
       "synthesized": true
     },
@@ -104939,9 +105357,10 @@
         "wrong-element-type": 1,
         "non-finite-element": 1,
         "unknown-key": 1,
-        "null-when-nonnullable": 1,
+        "null-when-nonnullable": 2,
+        "invalid-literal": 1,
+        "wrong-type": 2,
         "omit-required": 1,
-        "wrong-type": 1,
         "non-finite": 1
       },
       "fixtureSource": "@totalfinance/technical-analysis:highestBars"
@@ -104959,7 +105378,7 @@
           "mutation": "empty-series",
           "argumentIndex": 0,
           "verdict": "accepted",
-          "returned": "{\"value\":[],\"assumptions\":{\"conventionsVersion\":\"0.0.1\",\"indicator\":\"roll:maxIndex\",\"parameters\":{\"period\":14},\"conventi"
+          "returned": "{\"value\":[],\"assumptions\":{\"conventionsVersion\":\"0.0.1\",\"indicator\":\"roll:maxIndex\",\"parameters\":{\"indexBasis\":\"barsAgo\""
         },
         {
           "mutation": "non-finite-element",
@@ -104974,7 +105393,8 @@
         "wrong-element-type": 1,
         "non-finite-element": 1,
         "unknown-key": 1,
-        "null-when-nonnullable": 1,
+        "null-when-nonnullable": 2,
+        "optional-wrong-type": 1,
         "omit-required": 1,
         "wrong-type": 1,
         "non-finite": 1
@@ -104991,7 +105411,8 @@
       "guardReachability": "delegated",
       "mutationsCovered": {
         "unknown-key": 1,
-        "null-when-nonnullable": 1,
+        "null-when-nonnullable": 2,
+        "optional-wrong-type": 1,
         "omit-required": 1,
         "wrong-type": 1,
         "non-finite": 1
@@ -105438,9 +105859,10 @@
         "wrong-element-type": 1,
         "non-finite-element": 1,
         "unknown-key": 1,
-        "null-when-nonnullable": 1,
+        "null-when-nonnullable": 2,
+        "invalid-literal": 1,
+        "wrong-type": 2,
         "omit-required": 1,
-        "wrong-type": 1,
         "non-finite": 1
       },
       "fixtureSource": "@totalfinance/technical-analysis:lowestBars"
@@ -105458,7 +105880,7 @@
           "mutation": "empty-series",
           "argumentIndex": 0,
           "verdict": "accepted",
-          "returned": "{\"value\":[],\"assumptions\":{\"conventionsVersion\":\"0.0.1\",\"indicator\":\"roll:minIndex\",\"parameters\":{\"period\":14},\"conventi"
+          "returned": "{\"value\":[],\"assumptions\":{\"conventionsVersion\":\"0.0.1\",\"indicator\":\"roll:minIndex\",\"parameters\":{\"indexBasis\":\"barsAgo\""
         },
         {
           "mutation": "non-finite-element",
@@ -105473,7 +105895,8 @@
         "wrong-element-type": 1,
         "non-finite-element": 1,
         "unknown-key": 1,
-        "null-when-nonnullable": 1,
+        "null-when-nonnullable": 2,
+        "optional-wrong-type": 1,
         "omit-required": 1,
         "wrong-type": 1,
         "non-finite": 1
@@ -105490,7 +105913,8 @@
       "guardReachability": "delegated",
       "mutationsCovered": {
         "unknown-key": 1,
-        "null-when-nonnullable": 1,
+        "null-when-nonnullable": 2,
+        "optional-wrong-type": 1,
         "omit-required": 1,
         "wrong-type": 1,
         "non-finite": 1
@@ -105617,9 +106041,10 @@
         "wrong-element-type": 1,
         "non-finite-element": 1,
         "unknown-key": 1,
-        "null-when-nonnullable": 1,
+        "null-when-nonnullable": 2,
+        "invalid-literal": 1,
+        "wrong-type": 2,
         "omit-required": 1,
-        "wrong-type": 1,
         "non-finite": 1
       },
       "mutationsCovered": {
@@ -105627,9 +106052,10 @@
         "wrong-element-type": 1,
         "non-finite-element": 1,
         "unknown-key": 1,
-        "null-when-nonnullable": 1,
+        "null-when-nonnullable": 2,
+        "invalid-literal": 1,
+        "wrong-type": 2,
         "omit-required": 1,
-        "wrong-type": 1,
         "non-finite": 1
       },
       "advisory": [
@@ -105660,7 +106086,8 @@
         "wrong-element-type": 1,
         "non-finite-element": 1,
         "unknown-key": 1,
-        "null-when-nonnullable": 1,
+        "null-when-nonnullable": 2,
+        "optional-wrong-type": 1,
         "omit-required": 1,
         "wrong-type": 1,
         "non-finite": 1
@@ -105670,7 +106097,8 @@
         "wrong-element-type": 1,
         "non-finite-element": 1,
         "unknown-key": 1,
-        "null-when-nonnullable": 1,
+        "null-when-nonnullable": 2,
+        "optional-wrong-type": 1,
         "omit-required": 1,
         "wrong-type": 1,
         "non-finite": 1
@@ -105681,7 +106109,7 @@
           "mutation": "empty-series",
           "argumentIndex": 0,
           "verdict": "accepted",
-          "returned": "{\"value\":[],\"assumptions\":{\"conventionsVersion\":\"0.0.1\",\"indicator\":\"rollingMinMaxIndex\",\"parameters\":{\"period\":14},\"con"
+          "returned": "{\"value\":[],\"assumptions\":{\"conventionsVersion\":\"0.0.1\",\"indicator\":\"rollingMinMaxIndex\",\"parameters\":{\"indexBasis\":\"bar"
         },
         {
           "mutation": "non-finite-element",
@@ -105699,14 +106127,16 @@
       "guardReachability": "delegated",
       "mutationsExecuted": {
         "unknown-key": 1,
-        "null-when-nonnullable": 1,
+        "null-when-nonnullable": 2,
+        "optional-wrong-type": 1,
         "omit-required": 1,
         "wrong-type": 1,
         "non-finite": 1
       },
       "mutationsCovered": {
         "unknown-key": 1,
-        "null-when-nonnullable": 1,
+        "null-when-nonnullable": 2,
+        "optional-wrong-type": 1,
         "omit-required": 1,
         "wrong-type": 1,
         "non-finite": 1
@@ -106812,30 +107242,19 @@
         "optional-wrong-type": 1
       },
       "undecided": [
-        "alternative arg0.calendar:period=week,type=utc (unmeasured: baseline-rejected)",
         "alternative arg0.calendar:hours=extended,type=exchange (unmeasured: baseline-rejected)",
         "alternative arg0.calendar:hours=regular,type=exchange (unmeasured: baseline-rejected)",
         "alternative arg0.calendar:hours=extended,period=day,type=usEquities (unmeasured: no-input)",
         "alternative arg0.calendar:hours=extended,period=week,type=usEquities (unmeasured: no-input)",
         "alternative arg0.calendar:hours=regular,period=day,type=usEquities (unmeasured: no-input)",
-        "alternative arg0.calendar:hours=regular,period=week,type=usEquities (unmeasured: no-input)"
+        "alternative arg0.calendar:hours=regular,period=week,type=usEquities (unmeasured: no-input)",
+        "alternative arg0.calendar:period=week,type=utc (unmeasured: baseline-rejected)"
       ],
       "alternatives": [
         {
           "id": "arg0.calendar:period=day,type=utc",
           "verdict": "enforced",
           "fixtureSource": "@totalfinance/technical-analysis:sessionRangeHistory"
-        },
-        {
-          "id": "arg0.calendar:period=week,type=utc",
-          "verdict": "unmeasured",
-          "unmeasuredReason": "baseline-rejected",
-          "rejection": {
-            "code": "input.out_of_range",
-            "typed": true,
-            "field": "bars[1].timestampMs",
-            "message": "sessionRangeHistory: bars[1].timestampMs must be an integer epoch millisecond in strictly increasing order."
-          }
         },
         {
           "id": "arg0.calendar:hours=extended,type=exchange",
@@ -106878,6 +107297,17 @@
           "id": "arg0.calendar:hours=regular,period=week,type=usEquities",
           "verdict": "unmeasured",
           "unmeasuredReason": "no-input"
+        },
+        {
+          "id": "arg0.calendar:period=week,type=utc",
+          "verdict": "unmeasured",
+          "unmeasuredReason": "baseline-rejected",
+          "rejection": {
+            "code": "input.out_of_range",
+            "typed": true,
+            "field": "bars[1].timestampMs",
+            "message": "sessionRangeHistory: bars[1].timestampMs must be an integer epoch millisecond in strictly increasing order."
+          }
         }
       ],
       "alternativeSummary": {
@@ -112236,16 +112666,18 @@
         "empty-series": 1,
         "non-finite-element": 1,
         "unknown-key": 1,
-        "null-when-nonnullable": 2,
-        "wrong-type": 2,
+        "null-when-nonnullable": 3,
+        "invalid-literal": 1,
+        "wrong-type": 3,
         "non-finite": 2
       },
       "mutationsCovered": {
         "empty-series": 1,
         "non-finite-element": 1,
         "unknown-key": 1,
-        "null-when-nonnullable": 2,
-        "wrong-type": 2,
+        "null-when-nonnullable": 3,
+        "invalid-literal": 1,
+        "wrong-type": 3,
         "non-finite": 2
       },
       "advisory": [
@@ -112276,15 +112708,15 @@
         "empty-series": 1,
         "non-finite-element": 1,
         "unknown-key": 1,
-        "null-when-nonnullable": 2,
-        "optional-wrong-type": 2
+        "null-when-nonnullable": 3,
+        "optional-wrong-type": 3
       },
       "mutationsCovered": {
         "empty-series": 1,
         "non-finite-element": 1,
         "unknown-key": 1,
-        "null-when-nonnullable": 2,
-        "optional-wrong-type": 2
+        "null-when-nonnullable": 3,
+        "optional-wrong-type": 3
       },
       "synthesized": true,
       "advisory": [
@@ -112292,7 +112724,7 @@
           "mutation": "empty-series",
           "argumentIndex": 0,
           "verdict": "accepted",
-          "returned": "{\"value\":[],\"assumptions\":{\"conventionsVersion\":\"0.0.1\",\"indicator\":\"volumeOscillator\",\"parameters\":{\"fast\":5,\"slow\":10}"
+          "returned": "{\"value\":[],\"assumptions\":{\"conventionsVersion\":\"0.0.1\",\"indicator\":\"volumeOscillator\",\"parameters\":{\"fast\":5,\"slow\":10,"
         },
         {
           "mutation": "non-finite-element",
@@ -112311,13 +112743,13 @@
       "guardReachability": "delegated",
       "mutationsExecuted": {
         "unknown-key": 1,
-        "null-when-nonnullable": 2,
-        "optional-wrong-type": 2
+        "null-when-nonnullable": 3,
+        "optional-wrong-type": 3
       },
       "mutationsCovered": {
         "unknown-key": 1,
-        "null-when-nonnullable": 2,
-        "optional-wrong-type": 2
+        "null-when-nonnullable": 3,
+        "optional-wrong-type": 3
       },
       "synthesized": true
     },
@@ -128306,25 +128738,49 @@
       "inheritedFrom": "@totalfinance/technical-analysis:anchoredVolumeDelta",
       "guardReachability": "direct",
       "undecided": [
-        "alternative arg0:method=taker (unmeasured: baseline-rejected)",
-        "alternative arg0:method=classified (unmeasured: baseline-rejected)"
+        "alternative arg0:method=taker & arg0:method=taker.anchor#0 (unmeasured: baseline-rejected)",
+        "alternative arg0:method=closeLocation & arg0:method=closeLocation.anchor#0 (unmeasured: baseline-rejected)",
+        "alternative arg0:method=classified & arg0:method=classified.anchor#0 (unmeasured: baseline-rejected)",
+        "alternative arg0:method=taker & arg0:method=taker.anchor#1 (unmeasured: baseline-rejected)",
+        "alternative arg0:method=taker & arg0:method=taker.anchor#2 (unmeasured: baseline-rejected)",
+        "alternative arg0:method=taker & arg0:method=taker.anchor:type=exchange (unmeasured: baseline-rejected)",
+        "alternative arg0:method=taker & arg0:method=taker.anchor:period=day,type=usEquities (unmeasured: no-input)",
+        "alternative arg0:method=taker & arg0:method=taker.anchor:period=week,type=usEquities (unmeasured: no-input)",
+        "alternative arg0:method=taker & arg0:method=taker.anchor#5 (unmeasured: baseline-rejected)",
+        "alternative arg0:method=taker & arg0:method=taker.anchor#6 (unmeasured: baseline-rejected)",
+        "alternative arg0:method=taker & arg0:method=taker.anchor#7 (unmeasured: baseline-rejected)",
+        "alternative arg0:method=closeLocation & arg0:method=closeLocation.anchor#2 (unmeasured: baseline-rejected)",
+        "alternative arg0:method=closeLocation & arg0:method=closeLocation.anchor:type=exchange (unmeasured: baseline-rejected)",
+        "alternative arg0:method=closeLocation & arg0:method=closeLocation.anchor:period=day,type=usEquities (unmeasured: no-input)",
+        "alternative arg0:method=closeLocation & arg0:method=closeLocation.anchor:period=week,type=usEquities (unmeasured: no-input)",
+        "alternative arg0:method=closeLocation & arg0:method=closeLocation.anchor#5 (unmeasured: baseline-rejected)",
+        "alternative arg0:method=closeLocation & arg0:method=closeLocation.anchor#6 (unmeasured: baseline-rejected)",
+        "alternative arg0:method=closeLocation & arg0:method=closeLocation.anchor#7 (unmeasured: baseline-rejected)",
+        "alternative arg0:method=classified & arg0:method=classified.anchor#1 (unmeasured: baseline-rejected)",
+        "alternative arg0:method=classified & arg0:method=classified.anchor#2 (unmeasured: baseline-rejected)",
+        "alternative arg0:method=classified & arg0:method=classified.anchor:type=exchange (unmeasured: baseline-rejected)",
+        "alternative arg0:method=classified & arg0:method=classified.anchor:period=day,type=usEquities (unmeasured: no-input)",
+        "alternative arg0:method=classified & arg0:method=classified.anchor:period=week,type=usEquities (unmeasured: no-input)",
+        "alternative arg0:method=classified & arg0:method=classified.anchor#5 (unmeasured: baseline-rejected)",
+        "alternative arg0:method=classified & arg0:method=classified.anchor#6 (unmeasured: baseline-rejected)",
+        "alternative arg0:method=classified & arg0:method=classified.anchor#7 (unmeasured: baseline-rejected)"
       ],
       "mutationsCovered": {
         "unknown-key": 1,
         "null-when-nonnullable": 4,
         "omit-required": 3,
-        "invalid-literal": 2,
         "wrong-type": 3,
-        "optional-wrong-type": 1
+        "optional-wrong-type": 1,
+        "invalid-literal": 1
       },
       "alternatives": [
         {
-          "id": "arg0:method=closeLocation",
+          "id": "arg0:method=closeLocation & arg0:method=closeLocation.anchor#1",
           "verdict": "enforced",
           "fixtureSource": "@totalfinance/technical-analysis:anchoredVolumeDelta"
         },
         {
-          "id": "arg0:method=taker",
+          "id": "arg0:method=taker & arg0:method=taker.anchor#0",
           "verdict": "unmeasured",
           "unmeasuredReason": "baseline-rejected",
           "rejection": {
@@ -128335,7 +128791,235 @@
           }
         },
         {
-          "id": "arg0:method=classified",
+          "id": "arg0:method=closeLocation & arg0:method=closeLocation.anchor#0",
+          "verdict": "unmeasured",
+          "unmeasuredReason": "baseline-rejected",
+          "rejection": {
+            "code": "input.out_of_range",
+            "typed": true,
+            "field": "bars[1].timestampMs",
+            "message": "anchoredVolumeDelta: bars[1].timestampMs must be an integer epoch millisecond in strictly increasing order."
+          }
+        },
+        {
+          "id": "arg0:method=classified & arg0:method=classified.anchor#0",
+          "verdict": "unmeasured",
+          "unmeasuredReason": "baseline-rejected",
+          "rejection": {
+            "code": "input.out_of_range",
+            "typed": true,
+            "field": "bars[1].timestampMs",
+            "message": "anchoredVolumeDelta: bars[1].timestampMs must be an integer epoch millisecond in strictly increasing order."
+          }
+        },
+        {
+          "id": "arg0:method=taker & arg0:method=taker.anchor#1",
+          "verdict": "unmeasured",
+          "unmeasuredReason": "baseline-rejected",
+          "rejection": {
+            "code": "input.out_of_range",
+            "typed": true,
+            "field": "bars[1].timestampMs",
+            "message": "anchoredVolumeDelta: bars[1].timestampMs must be an integer epoch millisecond in strictly increasing order."
+          }
+        },
+        {
+          "id": "arg0:method=taker & arg0:method=taker.anchor#2",
+          "verdict": "unmeasured",
+          "unmeasuredReason": "baseline-rejected",
+          "rejection": {
+            "code": "input.out_of_range",
+            "typed": true,
+            "field": "bars[1].timestampMs",
+            "message": "anchoredVolumeDelta: bars[1].timestampMs must be an integer epoch millisecond in strictly increasing order."
+          }
+        },
+        {
+          "id": "arg0:method=taker & arg0:method=taker.anchor:type=exchange",
+          "verdict": "unmeasured",
+          "unmeasuredReason": "baseline-rejected",
+          "rejection": {
+            "code": "input.out_of_range",
+            "typed": true,
+            "field": "bars[1].timestampMs",
+            "message": "anchoredVolumeDelta: bars[1].timestampMs must be an integer epoch millisecond in strictly increasing order."
+          }
+        },
+        {
+          "id": "arg0:method=taker & arg0:method=taker.anchor:period=day,type=usEquities",
+          "verdict": "unmeasured",
+          "unmeasuredReason": "no-input"
+        },
+        {
+          "id": "arg0:method=taker & arg0:method=taker.anchor:period=week,type=usEquities",
+          "verdict": "unmeasured",
+          "unmeasuredReason": "no-input"
+        },
+        {
+          "id": "arg0:method=taker & arg0:method=taker.anchor#5",
+          "verdict": "unmeasured",
+          "unmeasuredReason": "baseline-rejected",
+          "rejection": {
+            "code": "input.out_of_range",
+            "typed": true,
+            "field": "bars[1].timestampMs",
+            "message": "anchoredVolumeDelta: bars[1].timestampMs must be an integer epoch millisecond in strictly increasing order."
+          }
+        },
+        {
+          "id": "arg0:method=taker & arg0:method=taker.anchor#6",
+          "verdict": "unmeasured",
+          "unmeasuredReason": "baseline-rejected",
+          "rejection": {
+            "code": "input.out_of_range",
+            "typed": true,
+            "field": "bars[1].timestampMs",
+            "message": "anchoredVolumeDelta: bars[1].timestampMs must be an integer epoch millisecond in strictly increasing order."
+          }
+        },
+        {
+          "id": "arg0:method=taker & arg0:method=taker.anchor#7",
+          "verdict": "unmeasured",
+          "unmeasuredReason": "baseline-rejected",
+          "rejection": {
+            "code": "input.out_of_range",
+            "typed": true,
+            "field": "bars[1].timestampMs",
+            "message": "anchoredVolumeDelta: bars[1].timestampMs must be an integer epoch millisecond in strictly increasing order."
+          }
+        },
+        {
+          "id": "arg0:method=closeLocation & arg0:method=closeLocation.anchor#2",
+          "verdict": "unmeasured",
+          "unmeasuredReason": "baseline-rejected",
+          "rejection": {
+            "code": "input.out_of_range",
+            "typed": true,
+            "field": "bars[1].timestampMs",
+            "message": "anchoredVolumeDelta: bars[1].timestampMs must be an integer epoch millisecond in strictly increasing order."
+          }
+        },
+        {
+          "id": "arg0:method=closeLocation & arg0:method=closeLocation.anchor:type=exchange",
+          "verdict": "unmeasured",
+          "unmeasuredReason": "baseline-rejected",
+          "rejection": {
+            "code": "input.out_of_range",
+            "typed": true,
+            "field": "bars[1].timestampMs",
+            "message": "anchoredVolumeDelta: bars[1].timestampMs must be an integer epoch millisecond in strictly increasing order."
+          }
+        },
+        {
+          "id": "arg0:method=closeLocation & arg0:method=closeLocation.anchor:period=day,type=usEquities",
+          "verdict": "unmeasured",
+          "unmeasuredReason": "no-input"
+        },
+        {
+          "id": "arg0:method=closeLocation & arg0:method=closeLocation.anchor:period=week,type=usEquities",
+          "verdict": "unmeasured",
+          "unmeasuredReason": "no-input"
+        },
+        {
+          "id": "arg0:method=closeLocation & arg0:method=closeLocation.anchor#5",
+          "verdict": "unmeasured",
+          "unmeasuredReason": "baseline-rejected",
+          "rejection": {
+            "code": "input.out_of_range",
+            "typed": true,
+            "field": "bars[1].timestampMs",
+            "message": "anchoredVolumeDelta: bars[1].timestampMs must be an integer epoch millisecond in strictly increasing order."
+          }
+        },
+        {
+          "id": "arg0:method=closeLocation & arg0:method=closeLocation.anchor#6",
+          "verdict": "unmeasured",
+          "unmeasuredReason": "baseline-rejected",
+          "rejection": {
+            "code": "input.out_of_range",
+            "typed": true,
+            "field": "bars[1].timestampMs",
+            "message": "anchoredVolumeDelta: bars[1].timestampMs must be an integer epoch millisecond in strictly increasing order."
+          }
+        },
+        {
+          "id": "arg0:method=closeLocation & arg0:method=closeLocation.anchor#7",
+          "verdict": "unmeasured",
+          "unmeasuredReason": "baseline-rejected",
+          "rejection": {
+            "code": "input.out_of_range",
+            "typed": true,
+            "field": "bars[1].timestampMs",
+            "message": "anchoredVolumeDelta: bars[1].timestampMs must be an integer epoch millisecond in strictly increasing order."
+          }
+        },
+        {
+          "id": "arg0:method=classified & arg0:method=classified.anchor#1",
+          "verdict": "unmeasured",
+          "unmeasuredReason": "baseline-rejected",
+          "rejection": {
+            "code": "input.out_of_range",
+            "typed": true,
+            "field": "bars[1].timestampMs",
+            "message": "anchoredVolumeDelta: bars[1].timestampMs must be an integer epoch millisecond in strictly increasing order."
+          }
+        },
+        {
+          "id": "arg0:method=classified & arg0:method=classified.anchor#2",
+          "verdict": "unmeasured",
+          "unmeasuredReason": "baseline-rejected",
+          "rejection": {
+            "code": "input.out_of_range",
+            "typed": true,
+            "field": "bars[1].timestampMs",
+            "message": "anchoredVolumeDelta: bars[1].timestampMs must be an integer epoch millisecond in strictly increasing order."
+          }
+        },
+        {
+          "id": "arg0:method=classified & arg0:method=classified.anchor:type=exchange",
+          "verdict": "unmeasured",
+          "unmeasuredReason": "baseline-rejected",
+          "rejection": {
+            "code": "input.out_of_range",
+            "typed": true,
+            "field": "bars[1].timestampMs",
+            "message": "anchoredVolumeDelta: bars[1].timestampMs must be an integer epoch millisecond in strictly increasing order."
+          }
+        },
+        {
+          "id": "arg0:method=classified & arg0:method=classified.anchor:period=day,type=usEquities",
+          "verdict": "unmeasured",
+          "unmeasuredReason": "no-input"
+        },
+        {
+          "id": "arg0:method=classified & arg0:method=classified.anchor:period=week,type=usEquities",
+          "verdict": "unmeasured",
+          "unmeasuredReason": "no-input"
+        },
+        {
+          "id": "arg0:method=classified & arg0:method=classified.anchor#5",
+          "verdict": "unmeasured",
+          "unmeasuredReason": "baseline-rejected",
+          "rejection": {
+            "code": "input.out_of_range",
+            "typed": true,
+            "field": "bars[1].timestampMs",
+            "message": "anchoredVolumeDelta: bars[1].timestampMs must be an integer epoch millisecond in strictly increasing order."
+          }
+        },
+        {
+          "id": "arg0:method=classified & arg0:method=classified.anchor#6",
+          "verdict": "unmeasured",
+          "unmeasuredReason": "baseline-rejected",
+          "rejection": {
+            "code": "input.out_of_range",
+            "typed": true,
+            "field": "bars[1].timestampMs",
+            "message": "anchoredVolumeDelta: bars[1].timestampMs must be an integer epoch millisecond in strictly increasing order."
+          }
+        },
+        {
+          "id": "arg0:method=classified & arg0:method=classified.anchor#7",
           "verdict": "unmeasured",
           "unmeasuredReason": "baseline-rejected",
           "rejection": {
@@ -128347,11 +129031,11 @@
         }
       ],
       "alternativeSummary": {
-        "total": 3,
+        "total": 27,
         "enforced": 1,
         "partial": 0,
         "defective": 0,
-        "unmeasured": 2
+        "unmeasured": 26
       },
       "fixtureSource": "@totalfinance/technical-analysis:anchoredVolumeDelta"
     },
@@ -128493,9 +129177,10 @@
         "wrong-element-type": 1,
         "non-finite-element": 1,
         "unknown-key": 1,
-        "null-when-nonnullable": 2,
-        "wrong-type": 2,
-        "non-finite": 2
+        "null-when-nonnullable": 3,
+        "wrong-type": 3,
+        "non-finite": 2,
+        "invalid-literal": 1
       },
       "fixtureSource": "@totalfinance/technical-analysis:apo"
     },
@@ -135984,10 +136669,11 @@
         "wrong-element-type": 1,
         "non-finite-element": 1,
         "unknown-key": 1,
-        "null-when-nonnullable": 2,
+        "null-when-nonnullable": 3,
         "omit-required": 1,
-        "wrong-type": 2,
-        "non-finite": 2
+        "wrong-type": 3,
+        "non-finite": 2,
+        "invalid-literal": 1
       },
       "fixtureSource": "@totalfinance/technical-analysis:bollingerBandWidth"
     },
@@ -158328,7 +159014,7 @@
           "mutation": "non-finite-element",
           "argumentIndex": 0,
           "verdict": "accepted",
-          "returned": "[100,101.864423756,103.636553232,105.22983256,106.568825909,106.568825077,106.76496992,107.063915681,107.06391485,106.99"
+          "returned": "[100,101.864423756,103.636553232,105.22983256,106.568825909,106.093907716,106.76496992,107.063915681,106.995784561,106.5"
         }
       ],
       "undecided": ["empty-series", "non-finite-element"],
@@ -174247,8 +174933,9 @@
         "wrong-element-type": 1,
         "non-finite-element": 1,
         "unknown-key": 1,
-        "null-when-nonnullable": 1,
-        "wrong-type": 1,
+        "null-when-nonnullable": 2,
+        "invalid-literal": 1,
+        "wrong-type": 2,
         "non-finite": 1
       },
       "fixtureSource": "@totalfinance/technical-analysis:forecastOscillator"
@@ -179482,9 +180169,10 @@
         "wrong-element-type": 1,
         "non-finite-element": 1,
         "unknown-key": 1,
-        "null-when-nonnullable": 1,
+        "null-when-nonnullable": 2,
+        "invalid-literal": 1,
+        "wrong-type": 2,
         "omit-required": 1,
-        "wrong-type": 1,
         "non-finite": 1
       },
       "fixtureSource": "@totalfinance/technical-analysis:highestBars"
@@ -184938,9 +185626,10 @@
         "wrong-element-type": 1,
         "non-finite-element": 1,
         "unknown-key": 1,
-        "null-when-nonnullable": 1,
+        "null-when-nonnullable": 2,
+        "invalid-literal": 1,
+        "wrong-type": 2,
         "omit-required": 1,
-        "wrong-type": 1,
         "non-finite": 1
       },
       "fixtureSource": "@totalfinance/technical-analysis:lowestBars"
@@ -185264,9 +185953,10 @@
         "empty-series": 1,
         "non-finite-element": 1,
         "unknown-key": 1,
-        "null-when-nonnullable": 2,
-        "wrong-type": 2,
-        "non-finite": 2
+        "null-when-nonnullable": 3,
+        "wrong-type": 3,
+        "non-finite": 2,
+        "invalid-literal": 1
       },
       "fixtureSource": "@totalfinance/technical-analysis:mama"
     },
@@ -191214,20 +191904,27 @@
     {
       "id": "totalfinance:openingMarubozu",
       "package": "totalfinance",
-      "implementation": "packages/technical-analysis/dist/named-studies.d.ts#openingMarubozu",
+      "implementation": "packages/technical-analysis/dist/candlesticks.d.ts#openingMarubozu",
       "verdict": "partial",
       "measurementSource": "@totalfinance/technical-analysis:openingMarubozu",
       "inheritedFrom": "@totalfinance/technical-analysis:openingMarubozu",
-      "guardReachability": "direct",
+      "guardReachability": "none",
       "advisory": [
         {
           "mutation": "empty-series",
           "argumentIndex": 0,
           "verdict": "accepted",
           "returned": "[]"
+        },
+        {
+          "mutation": "non-finite-element",
+          "argumentIndex": 0,
+          "field": "open",
+          "verdict": "accepted",
+          "returned": "[null,null,null,null,null,null,null,null,null,null,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0"
         }
       ],
-      "undecided": ["empty-series", "no-authoritative-dimension-tested"],
+      "undecided": ["empty-series", "no-authoritative-dimension-tested", "non-finite-element"],
       "mutationsCovered": {
         "empty-series": 1,
         "non-finite-element": 1
@@ -198976,10 +199673,11 @@
       "guardReachability": "direct",
       "mutationsCovered": {
         "unknown-key": 1,
-        "null-when-nonnullable": 5,
+        "null-when-nonnullable": 6,
         "omit-required": 3,
         "wrong-type": 6,
         "non-finite": 5,
+        "optional-wrong-type": 1,
         "invalid-literal": 1
       },
       "fixtureSource": "@totalfinance/technical-analysis:pivots"
@@ -211058,9 +211756,10 @@
         "wrong-element-type": 1,
         "non-finite-element": 1,
         "unknown-key": 1,
-        "null-when-nonnullable": 3,
-        "wrong-type": 3,
-        "non-finite": 3
+        "null-when-nonnullable": 4,
+        "wrong-type": 4,
+        "non-finite": 3,
+        "invalid-literal": 1
       },
       "fixtureSource": "@totalfinance/technical-analysis:ppo"
     },
@@ -221151,9 +221850,10 @@
         "wrong-element-type": 1,
         "non-finite-element": 1,
         "unknown-key": 1,
-        "null-when-nonnullable": 1,
+        "null-when-nonnullable": 2,
+        "invalid-literal": 1,
+        "wrong-type": 2,
         "omit-required": 1,
-        "wrong-type": 1,
         "non-finite": 1
       },
       "fixtureSource": "@totalfinance/technical-analysis:highestBars"
@@ -221289,9 +221989,10 @@
         "wrong-element-type": 1,
         "non-finite-element": 1,
         "unknown-key": 1,
-        "null-when-nonnullable": 1,
+        "null-when-nonnullable": 2,
+        "invalid-literal": 1,
+        "wrong-type": 2,
         "omit-required": 1,
-        "wrong-type": 1,
         "non-finite": 1
       },
       "fixtureSource": "@totalfinance/technical-analysis:lowestBars"
@@ -221359,9 +222060,10 @@
         "wrong-element-type": 1,
         "non-finite-element": 1,
         "unknown-key": 1,
-        "null-when-nonnullable": 1,
+        "null-when-nonnullable": 2,
+        "invalid-literal": 1,
+        "wrong-type": 2,
         "omit-required": 1,
-        "wrong-type": 1,
         "non-finite": 1
       },
       "fixtureSource": "@totalfinance/technical-analysis:rollingMinMaxIndex"
@@ -222872,13 +223574,13 @@
       "inheritedFrom": "@totalfinance/technical-analysis:sessionRangeHistory",
       "guardReachability": "direct",
       "undecided": [
-        "alternative arg0.calendar:period=week,type=utc (unmeasured: baseline-rejected)",
         "alternative arg0.calendar:hours=extended,type=exchange (unmeasured: baseline-rejected)",
         "alternative arg0.calendar:hours=regular,type=exchange (unmeasured: baseline-rejected)",
         "alternative arg0.calendar:hours=extended,period=day,type=usEquities (unmeasured: no-input)",
         "alternative arg0.calendar:hours=extended,period=week,type=usEquities (unmeasured: no-input)",
         "alternative arg0.calendar:hours=regular,period=day,type=usEquities (unmeasured: no-input)",
-        "alternative arg0.calendar:hours=regular,period=week,type=usEquities (unmeasured: no-input)"
+        "alternative arg0.calendar:hours=regular,period=week,type=usEquities (unmeasured: no-input)",
+        "alternative arg0.calendar:period=week,type=utc (unmeasured: baseline-rejected)"
       ],
       "mutationsCovered": {
         "unknown-key": 1,
@@ -222893,17 +223595,6 @@
           "id": "arg0.calendar:period=day,type=utc",
           "verdict": "enforced",
           "fixtureSource": "@totalfinance/technical-analysis:sessionRangeHistory"
-        },
-        {
-          "id": "arg0.calendar:period=week,type=utc",
-          "verdict": "unmeasured",
-          "unmeasuredReason": "baseline-rejected",
-          "rejection": {
-            "code": "input.out_of_range",
-            "typed": true,
-            "field": "bars[1].timestampMs",
-            "message": "sessionRangeHistory: bars[1].timestampMs must be an integer epoch millisecond in strictly increasing order."
-          }
         },
         {
           "id": "arg0.calendar:hours=extended,type=exchange",
@@ -222946,6 +223637,17 @@
           "id": "arg0.calendar:hours=regular,period=week,type=usEquities",
           "verdict": "unmeasured",
           "unmeasuredReason": "no-input"
+        },
+        {
+          "id": "arg0.calendar:period=week,type=utc",
+          "verdict": "unmeasured",
+          "unmeasuredReason": "baseline-rejected",
+          "rejection": {
+            "code": "input.out_of_range",
+            "typed": true,
+            "field": "bars[1].timestampMs",
+            "message": "sessionRangeHistory: bars[1].timestampMs must be an integer epoch millisecond in strictly increasing order."
+          }
         }
       ],
       "alternativeSummary": {
@@ -238480,25 +239182,49 @@
       "inheritedFrom": "@totalfinance/technical-analysis:anchoredVolumeDelta",
       "guardReachability": "direct",
       "undecided": [
-        "alternative arg0:method=taker (unmeasured: baseline-rejected)",
-        "alternative arg0:method=classified (unmeasured: baseline-rejected)"
+        "alternative arg0:method=taker & arg0:method=taker.anchor#0 (unmeasured: baseline-rejected)",
+        "alternative arg0:method=closeLocation & arg0:method=closeLocation.anchor#0 (unmeasured: baseline-rejected)",
+        "alternative arg0:method=classified & arg0:method=classified.anchor#0 (unmeasured: baseline-rejected)",
+        "alternative arg0:method=taker & arg0:method=taker.anchor#1 (unmeasured: baseline-rejected)",
+        "alternative arg0:method=taker & arg0:method=taker.anchor#2 (unmeasured: baseline-rejected)",
+        "alternative arg0:method=taker & arg0:method=taker.anchor:type=exchange (unmeasured: baseline-rejected)",
+        "alternative arg0:method=taker & arg0:method=taker.anchor:period=day,type=usEquities (unmeasured: no-input)",
+        "alternative arg0:method=taker & arg0:method=taker.anchor:period=week,type=usEquities (unmeasured: no-input)",
+        "alternative arg0:method=taker & arg0:method=taker.anchor#5 (unmeasured: baseline-rejected)",
+        "alternative arg0:method=taker & arg0:method=taker.anchor#6 (unmeasured: baseline-rejected)",
+        "alternative arg0:method=taker & arg0:method=taker.anchor#7 (unmeasured: baseline-rejected)",
+        "alternative arg0:method=closeLocation & arg0:method=closeLocation.anchor#2 (unmeasured: baseline-rejected)",
+        "alternative arg0:method=closeLocation & arg0:method=closeLocation.anchor:type=exchange (unmeasured: baseline-rejected)",
+        "alternative arg0:method=closeLocation & arg0:method=closeLocation.anchor:period=day,type=usEquities (unmeasured: no-input)",
+        "alternative arg0:method=closeLocation & arg0:method=closeLocation.anchor:period=week,type=usEquities (unmeasured: no-input)",
+        "alternative arg0:method=closeLocation & arg0:method=closeLocation.anchor#5 (unmeasured: baseline-rejected)",
+        "alternative arg0:method=closeLocation & arg0:method=closeLocation.anchor#6 (unmeasured: baseline-rejected)",
+        "alternative arg0:method=closeLocation & arg0:method=closeLocation.anchor#7 (unmeasured: baseline-rejected)",
+        "alternative arg0:method=classified & arg0:method=classified.anchor#1 (unmeasured: baseline-rejected)",
+        "alternative arg0:method=classified & arg0:method=classified.anchor#2 (unmeasured: baseline-rejected)",
+        "alternative arg0:method=classified & arg0:method=classified.anchor:type=exchange (unmeasured: baseline-rejected)",
+        "alternative arg0:method=classified & arg0:method=classified.anchor:period=day,type=usEquities (unmeasured: no-input)",
+        "alternative arg0:method=classified & arg0:method=classified.anchor:period=week,type=usEquities (unmeasured: no-input)",
+        "alternative arg0:method=classified & arg0:method=classified.anchor#5 (unmeasured: baseline-rejected)",
+        "alternative arg0:method=classified & arg0:method=classified.anchor#6 (unmeasured: baseline-rejected)",
+        "alternative arg0:method=classified & arg0:method=classified.anchor#7 (unmeasured: baseline-rejected)"
       ],
       "mutationsCovered": {
         "unknown-key": 1,
         "null-when-nonnullable": 4,
         "omit-required": 3,
-        "invalid-literal": 2,
         "wrong-type": 3,
-        "optional-wrong-type": 1
+        "optional-wrong-type": 1,
+        "invalid-literal": 1
       },
       "alternatives": [
         {
-          "id": "arg0:method=closeLocation",
+          "id": "arg0:method=closeLocation & arg0:method=closeLocation.anchor#1",
           "verdict": "enforced",
           "fixtureSource": "@totalfinance/technical-analysis:anchoredVolumeDelta"
         },
         {
-          "id": "arg0:method=taker",
+          "id": "arg0:method=taker & arg0:method=taker.anchor#0",
           "verdict": "unmeasured",
           "unmeasuredReason": "baseline-rejected",
           "rejection": {
@@ -238509,7 +239235,235 @@
           }
         },
         {
-          "id": "arg0:method=classified",
+          "id": "arg0:method=closeLocation & arg0:method=closeLocation.anchor#0",
+          "verdict": "unmeasured",
+          "unmeasuredReason": "baseline-rejected",
+          "rejection": {
+            "code": "input.out_of_range",
+            "typed": true,
+            "field": "bars[1].timestampMs",
+            "message": "anchoredVolumeDelta: bars[1].timestampMs must be an integer epoch millisecond in strictly increasing order."
+          }
+        },
+        {
+          "id": "arg0:method=classified & arg0:method=classified.anchor#0",
+          "verdict": "unmeasured",
+          "unmeasuredReason": "baseline-rejected",
+          "rejection": {
+            "code": "input.out_of_range",
+            "typed": true,
+            "field": "bars[1].timestampMs",
+            "message": "anchoredVolumeDelta: bars[1].timestampMs must be an integer epoch millisecond in strictly increasing order."
+          }
+        },
+        {
+          "id": "arg0:method=taker & arg0:method=taker.anchor#1",
+          "verdict": "unmeasured",
+          "unmeasuredReason": "baseline-rejected",
+          "rejection": {
+            "code": "input.out_of_range",
+            "typed": true,
+            "field": "bars[1].timestampMs",
+            "message": "anchoredVolumeDelta: bars[1].timestampMs must be an integer epoch millisecond in strictly increasing order."
+          }
+        },
+        {
+          "id": "arg0:method=taker & arg0:method=taker.anchor#2",
+          "verdict": "unmeasured",
+          "unmeasuredReason": "baseline-rejected",
+          "rejection": {
+            "code": "input.out_of_range",
+            "typed": true,
+            "field": "bars[1].timestampMs",
+            "message": "anchoredVolumeDelta: bars[1].timestampMs must be an integer epoch millisecond in strictly increasing order."
+          }
+        },
+        {
+          "id": "arg0:method=taker & arg0:method=taker.anchor:type=exchange",
+          "verdict": "unmeasured",
+          "unmeasuredReason": "baseline-rejected",
+          "rejection": {
+            "code": "input.out_of_range",
+            "typed": true,
+            "field": "bars[1].timestampMs",
+            "message": "anchoredVolumeDelta: bars[1].timestampMs must be an integer epoch millisecond in strictly increasing order."
+          }
+        },
+        {
+          "id": "arg0:method=taker & arg0:method=taker.anchor:period=day,type=usEquities",
+          "verdict": "unmeasured",
+          "unmeasuredReason": "no-input"
+        },
+        {
+          "id": "arg0:method=taker & arg0:method=taker.anchor:period=week,type=usEquities",
+          "verdict": "unmeasured",
+          "unmeasuredReason": "no-input"
+        },
+        {
+          "id": "arg0:method=taker & arg0:method=taker.anchor#5",
+          "verdict": "unmeasured",
+          "unmeasuredReason": "baseline-rejected",
+          "rejection": {
+            "code": "input.out_of_range",
+            "typed": true,
+            "field": "bars[1].timestampMs",
+            "message": "anchoredVolumeDelta: bars[1].timestampMs must be an integer epoch millisecond in strictly increasing order."
+          }
+        },
+        {
+          "id": "arg0:method=taker & arg0:method=taker.anchor#6",
+          "verdict": "unmeasured",
+          "unmeasuredReason": "baseline-rejected",
+          "rejection": {
+            "code": "input.out_of_range",
+            "typed": true,
+            "field": "bars[1].timestampMs",
+            "message": "anchoredVolumeDelta: bars[1].timestampMs must be an integer epoch millisecond in strictly increasing order."
+          }
+        },
+        {
+          "id": "arg0:method=taker & arg0:method=taker.anchor#7",
+          "verdict": "unmeasured",
+          "unmeasuredReason": "baseline-rejected",
+          "rejection": {
+            "code": "input.out_of_range",
+            "typed": true,
+            "field": "bars[1].timestampMs",
+            "message": "anchoredVolumeDelta: bars[1].timestampMs must be an integer epoch millisecond in strictly increasing order."
+          }
+        },
+        {
+          "id": "arg0:method=closeLocation & arg0:method=closeLocation.anchor#2",
+          "verdict": "unmeasured",
+          "unmeasuredReason": "baseline-rejected",
+          "rejection": {
+            "code": "input.out_of_range",
+            "typed": true,
+            "field": "bars[1].timestampMs",
+            "message": "anchoredVolumeDelta: bars[1].timestampMs must be an integer epoch millisecond in strictly increasing order."
+          }
+        },
+        {
+          "id": "arg0:method=closeLocation & arg0:method=closeLocation.anchor:type=exchange",
+          "verdict": "unmeasured",
+          "unmeasuredReason": "baseline-rejected",
+          "rejection": {
+            "code": "input.out_of_range",
+            "typed": true,
+            "field": "bars[1].timestampMs",
+            "message": "anchoredVolumeDelta: bars[1].timestampMs must be an integer epoch millisecond in strictly increasing order."
+          }
+        },
+        {
+          "id": "arg0:method=closeLocation & arg0:method=closeLocation.anchor:period=day,type=usEquities",
+          "verdict": "unmeasured",
+          "unmeasuredReason": "no-input"
+        },
+        {
+          "id": "arg0:method=closeLocation & arg0:method=closeLocation.anchor:period=week,type=usEquities",
+          "verdict": "unmeasured",
+          "unmeasuredReason": "no-input"
+        },
+        {
+          "id": "arg0:method=closeLocation & arg0:method=closeLocation.anchor#5",
+          "verdict": "unmeasured",
+          "unmeasuredReason": "baseline-rejected",
+          "rejection": {
+            "code": "input.out_of_range",
+            "typed": true,
+            "field": "bars[1].timestampMs",
+            "message": "anchoredVolumeDelta: bars[1].timestampMs must be an integer epoch millisecond in strictly increasing order."
+          }
+        },
+        {
+          "id": "arg0:method=closeLocation & arg0:method=closeLocation.anchor#6",
+          "verdict": "unmeasured",
+          "unmeasuredReason": "baseline-rejected",
+          "rejection": {
+            "code": "input.out_of_range",
+            "typed": true,
+            "field": "bars[1].timestampMs",
+            "message": "anchoredVolumeDelta: bars[1].timestampMs must be an integer epoch millisecond in strictly increasing order."
+          }
+        },
+        {
+          "id": "arg0:method=closeLocation & arg0:method=closeLocation.anchor#7",
+          "verdict": "unmeasured",
+          "unmeasuredReason": "baseline-rejected",
+          "rejection": {
+            "code": "input.out_of_range",
+            "typed": true,
+            "field": "bars[1].timestampMs",
+            "message": "anchoredVolumeDelta: bars[1].timestampMs must be an integer epoch millisecond in strictly increasing order."
+          }
+        },
+        {
+          "id": "arg0:method=classified & arg0:method=classified.anchor#1",
+          "verdict": "unmeasured",
+          "unmeasuredReason": "baseline-rejected",
+          "rejection": {
+            "code": "input.out_of_range",
+            "typed": true,
+            "field": "bars[1].timestampMs",
+            "message": "anchoredVolumeDelta: bars[1].timestampMs must be an integer epoch millisecond in strictly increasing order."
+          }
+        },
+        {
+          "id": "arg0:method=classified & arg0:method=classified.anchor#2",
+          "verdict": "unmeasured",
+          "unmeasuredReason": "baseline-rejected",
+          "rejection": {
+            "code": "input.out_of_range",
+            "typed": true,
+            "field": "bars[1].timestampMs",
+            "message": "anchoredVolumeDelta: bars[1].timestampMs must be an integer epoch millisecond in strictly increasing order."
+          }
+        },
+        {
+          "id": "arg0:method=classified & arg0:method=classified.anchor:type=exchange",
+          "verdict": "unmeasured",
+          "unmeasuredReason": "baseline-rejected",
+          "rejection": {
+            "code": "input.out_of_range",
+            "typed": true,
+            "field": "bars[1].timestampMs",
+            "message": "anchoredVolumeDelta: bars[1].timestampMs must be an integer epoch millisecond in strictly increasing order."
+          }
+        },
+        {
+          "id": "arg0:method=classified & arg0:method=classified.anchor:period=day,type=usEquities",
+          "verdict": "unmeasured",
+          "unmeasuredReason": "no-input"
+        },
+        {
+          "id": "arg0:method=classified & arg0:method=classified.anchor:period=week,type=usEquities",
+          "verdict": "unmeasured",
+          "unmeasuredReason": "no-input"
+        },
+        {
+          "id": "arg0:method=classified & arg0:method=classified.anchor#5",
+          "verdict": "unmeasured",
+          "unmeasuredReason": "baseline-rejected",
+          "rejection": {
+            "code": "input.out_of_range",
+            "typed": true,
+            "field": "bars[1].timestampMs",
+            "message": "anchoredVolumeDelta: bars[1].timestampMs must be an integer epoch millisecond in strictly increasing order."
+          }
+        },
+        {
+          "id": "arg0:method=classified & arg0:method=classified.anchor#6",
+          "verdict": "unmeasured",
+          "unmeasuredReason": "baseline-rejected",
+          "rejection": {
+            "code": "input.out_of_range",
+            "typed": true,
+            "field": "bars[1].timestampMs",
+            "message": "anchoredVolumeDelta: bars[1].timestampMs must be an integer epoch millisecond in strictly increasing order."
+          }
+        },
+        {
+          "id": "arg0:method=classified & arg0:method=classified.anchor#7",
           "verdict": "unmeasured",
           "unmeasuredReason": "baseline-rejected",
           "rejection": {
@@ -238521,11 +239475,11 @@
         }
       ],
       "alternativeSummary": {
-        "total": 3,
+        "total": 27,
         "enforced": 1,
         "partial": 0,
         "defective": 0,
-        "unmeasured": 2
+        "unmeasured": 26
       },
       "fixtureSource": "@totalfinance/technical-analysis:anchoredVolumeDelta"
     },
@@ -238644,9 +239598,10 @@
         "wrong-element-type": 1,
         "non-finite-element": 1,
         "unknown-key": 1,
-        "null-when-nonnullable": 2,
-        "wrong-type": 2,
-        "non-finite": 2
+        "null-when-nonnullable": 3,
+        "wrong-type": 3,
+        "non-finite": 2,
+        "invalid-literal": 1
       },
       "fixtureSource": "@totalfinance/technical-analysis:apo"
     },
@@ -238663,7 +239618,7 @@
           "mutation": "empty-series",
           "argumentIndex": 0,
           "verdict": "accepted",
-          "returned": "{\"value\":[],\"assumptions\":{\"conventionsVersion\":\"0.0.1\",\"indicator\":\"apo\",\"parameters\":{\"fast\":12,\"slow\":26},\"convention"
+          "returned": "{\"value\":[],\"assumptions\":{\"conventionsVersion\":\"0.0.1\",\"indicator\":\"apo\",\"parameters\":{\"fast\":12,\"slow\":26,\"movingAvera"
         },
         {
           "mutation": "non-finite-element",
@@ -238678,8 +239633,8 @@
         "wrong-element-type": 1,
         "non-finite-element": 1,
         "unknown-key": 1,
-        "null-when-nonnullable": 2,
-        "optional-wrong-type": 2
+        "null-when-nonnullable": 3,
+        "optional-wrong-type": 3
       },
       "synthesized": true
     },
@@ -238693,8 +239648,8 @@
       "guardReachability": "delegated",
       "mutationsCovered": {
         "unknown-key": 1,
-        "null-when-nonnullable": 2,
-        "optional-wrong-type": 2
+        "null-when-nonnullable": 3,
+        "optional-wrong-type": 3
       },
       "synthesized": true
     },
@@ -240701,10 +241656,11 @@
         "wrong-element-type": 1,
         "non-finite-element": 1,
         "unknown-key": 1,
-        "null-when-nonnullable": 2,
+        "null-when-nonnullable": 3,
         "omit-required": 1,
-        "wrong-type": 2,
-        "non-finite": 2
+        "wrong-type": 3,
+        "non-finite": 2,
+        "invalid-literal": 1
       },
       "fixtureSource": "@totalfinance/technical-analysis:bollingerBandWidth"
     },
@@ -240736,11 +241692,11 @@
         "wrong-element-type": 1,
         "non-finite-element": 1,
         "unknown-key": 1,
-        "null-when-nonnullable": 2,
+        "null-when-nonnullable": 3,
         "omit-required": 1,
         "wrong-type": 1,
         "non-finite": 1,
-        "optional-wrong-type": 1
+        "optional-wrong-type": 2
       },
       "synthesized": true
     },
@@ -240754,11 +241710,11 @@
       "guardReachability": "delegated",
       "mutationsCovered": {
         "unknown-key": 1,
-        "null-when-nonnullable": 2,
+        "null-when-nonnullable": 3,
         "omit-required": 1,
         "wrong-type": 1,
         "non-finite": 1,
-        "optional-wrong-type": 1
+        "optional-wrong-type": 2
       },
       "synthesized": true
     },
@@ -246217,7 +247173,7 @@
           "mutation": "non-finite-element",
           "argumentIndex": 0,
           "verdict": "accepted",
-          "returned": "[100,101.864423756,103.636553232,105.22983256,106.568825909,106.568825077,106.76496992,107.063915681,107.06391485,106.99"
+          "returned": "[100,101.864423756,103.636553232,105.22983256,106.568825909,106.093907716,106.76496992,107.063915681,106.995784561,106.5"
         }
       ],
       "undecided": ["empty-series", "non-finite-element"],
@@ -246245,13 +247201,13 @@
           "mutation": "empty-series",
           "argumentIndex": 0,
           "verdict": "accepted",
-          "returned": "{\"value\":[],\"assumptions\":{\"conventionsVersion\":\"0.0.1\",\"indicator\":\"exponentialDecay\",\"parameters\":{\"period\":5}},\"diagn"
+          "returned": "{\"value\":[],\"assumptions\":{\"conventionsVersion\":\"0.0.1\",\"indicator\":\"exponentialDecay\",\"parameters\":{\"period\":5},\"conven"
         },
         {
           "mutation": "non-finite-element",
           "argumentIndex": 0,
           "verdict": "accepted",
-          "returned": "{\"value\":[100,101.287019796,102.497127693,103.5581938,104.407354924,104.994923097,105.287474933,105.280736986,105.263191"
+          "returned": "{\"value\":[100,101.287019796,102.497127693,103.5581938,104.407354924,104.994923097,105.287474933,105.269929734,104.946487"
         }
       ],
       "undecided": ["empty-series", "non-finite-element"],
@@ -246768,8 +247724,9 @@
         "wrong-element-type": 1,
         "non-finite-element": 1,
         "unknown-key": 1,
-        "null-when-nonnullable": 1,
-        "wrong-type": 1,
+        "null-when-nonnullable": 2,
+        "invalid-literal": 1,
+        "wrong-type": 2,
         "non-finite": 1
       },
       "fixtureSource": "@totalfinance/technical-analysis:forecastOscillator"
@@ -246787,7 +247744,7 @@
           "mutation": "empty-series",
           "argumentIndex": 0,
           "verdict": "accepted",
-          "returned": "{\"value\":[],\"assumptions\":{\"conventionsVersion\":\"0.0.1\",\"indicator\":\"forecastOscillator\",\"parameters\":{\"period\":14}},\"di"
+          "returned": "{\"value\":[],\"assumptions\":{\"conventionsVersion\":\"0.0.1\",\"indicator\":\"forecastOscillator\",\"parameters\":{\"period\":14,\"fore"
         },
         {
           "mutation": "non-finite-element",
@@ -246802,8 +247759,8 @@
         "wrong-element-type": 1,
         "non-finite-element": 1,
         "unknown-key": 1,
-        "null-when-nonnullable": 1,
-        "optional-wrong-type": 1
+        "null-when-nonnullable": 2,
+        "optional-wrong-type": 2
       },
       "synthesized": true
     },
@@ -246817,8 +247774,8 @@
       "guardReachability": "delegated",
       "mutationsCovered": {
         "unknown-key": 1,
-        "null-when-nonnullable": 1,
-        "optional-wrong-type": 1
+        "null-when-nonnullable": 2,
+        "optional-wrong-type": 2
       },
       "synthesized": true
     },
@@ -247558,9 +248515,10 @@
         "wrong-element-type": 1,
         "non-finite-element": 1,
         "unknown-key": 1,
-        "null-when-nonnullable": 1,
+        "null-when-nonnullable": 2,
+        "invalid-literal": 1,
+        "wrong-type": 2,
         "omit-required": 1,
-        "wrong-type": 1,
         "non-finite": 1
       },
       "fixtureSource": "@totalfinance/technical-analysis:highestBars"
@@ -247578,7 +248536,7 @@
           "mutation": "empty-series",
           "argumentIndex": 0,
           "verdict": "accepted",
-          "returned": "{\"value\":[],\"assumptions\":{\"conventionsVersion\":\"0.0.1\",\"indicator\":\"roll:maxIndex\",\"parameters\":{\"period\":14},\"conventi"
+          "returned": "{\"value\":[],\"assumptions\":{\"conventionsVersion\":\"0.0.1\",\"indicator\":\"roll:maxIndex\",\"parameters\":{\"indexBasis\":\"barsAgo\""
         },
         {
           "mutation": "non-finite-element",
@@ -247593,7 +248551,8 @@
         "wrong-element-type": 1,
         "non-finite-element": 1,
         "unknown-key": 1,
-        "null-when-nonnullable": 1,
+        "null-when-nonnullable": 2,
+        "optional-wrong-type": 1,
         "omit-required": 1,
         "wrong-type": 1,
         "non-finite": 1
@@ -247610,7 +248569,8 @@
       "guardReachability": "delegated",
       "mutationsCovered": {
         "unknown-key": 1,
-        "null-when-nonnullable": 1,
+        "null-when-nonnullable": 2,
+        "optional-wrong-type": 1,
         "omit-required": 1,
         "wrong-type": 1,
         "non-finite": 1
@@ -249933,7 +250893,7 @@
           "mutation": "empty-series",
           "argumentIndex": 0,
           "verdict": "accepted",
-          "returned": "{\"value\":[],\"assumptions\":{\"conventionsVersion\":\"0.0.1\",\"indicator\":\"linearDecay\",\"parameters\":{\"period\":5}},\"diagnostic"
+          "returned": "{\"value\":[],\"assumptions\":{\"conventionsVersion\":\"0.0.1\",\"indicator\":\"linearDecay\",\"parameters\":{\"period\":5},\"conventions"
         },
         {
           "mutation": "non-finite-element",
@@ -250804,9 +251764,10 @@
         "wrong-element-type": 1,
         "non-finite-element": 1,
         "unknown-key": 1,
-        "null-when-nonnullable": 1,
+        "null-when-nonnullable": 2,
+        "invalid-literal": 1,
+        "wrong-type": 2,
         "omit-required": 1,
-        "wrong-type": 1,
         "non-finite": 1
       },
       "fixtureSource": "@totalfinance/technical-analysis:lowestBars"
@@ -250824,7 +251785,7 @@
           "mutation": "empty-series",
           "argumentIndex": 0,
           "verdict": "accepted",
-          "returned": "{\"value\":[],\"assumptions\":{\"conventionsVersion\":\"0.0.1\",\"indicator\":\"roll:minIndex\",\"parameters\":{\"period\":14},\"conventi"
+          "returned": "{\"value\":[],\"assumptions\":{\"conventionsVersion\":\"0.0.1\",\"indicator\":\"roll:minIndex\",\"parameters\":{\"indexBasis\":\"barsAgo\""
         },
         {
           "mutation": "non-finite-element",
@@ -250839,7 +251800,8 @@
         "wrong-element-type": 1,
         "non-finite-element": 1,
         "unknown-key": 1,
-        "null-when-nonnullable": 1,
+        "null-when-nonnullable": 2,
+        "optional-wrong-type": 1,
         "omit-required": 1,
         "wrong-type": 1,
         "non-finite": 1
@@ -250856,7 +251818,8 @@
       "guardReachability": "delegated",
       "mutationsCovered": {
         "unknown-key": 1,
-        "null-when-nonnullable": 1,
+        "null-when-nonnullable": 2,
+        "optional-wrong-type": 1,
         "omit-required": 1,
         "wrong-type": 1,
         "non-finite": 1
@@ -251138,9 +252101,10 @@
         "empty-series": 1,
         "non-finite-element": 1,
         "unknown-key": 1,
-        "null-when-nonnullable": 2,
-        "wrong-type": 2,
-        "non-finite": 2
+        "null-when-nonnullable": 3,
+        "wrong-type": 3,
+        "non-finite": 2,
+        "invalid-literal": 1
       },
       "fixtureSource": "@totalfinance/technical-analysis:mama"
     },
@@ -251172,8 +252136,8 @@
         "empty-series": 1,
         "non-finite-element": 1,
         "unknown-key": 1,
-        "null-when-nonnullable": 2,
-        "optional-wrong-type": 2
+        "null-when-nonnullable": 3,
+        "optional-wrong-type": 3
       },
       "synthesized": true
     },
@@ -251187,8 +252151,8 @@
       "guardReachability": "delegated",
       "mutationsCovered": {
         "unknown-key": 1,
-        "null-when-nonnullable": 2,
-        "optional-wrong-type": 2
+        "null-when-nonnullable": 3,
+        "optional-wrong-type": 3
       },
       "synthesized": true
     },
@@ -252981,20 +253945,27 @@
     {
       "id": "totalfinance:technicalAnalysis.openingMarubozu",
       "package": "totalfinance",
-      "implementation": "packages/technical-analysis/dist/named-studies.d.ts#openingMarubozu",
+      "implementation": "packages/technical-analysis/dist/candlesticks.d.ts#openingMarubozu",
       "verdict": "partial",
       "measurementSource": "@totalfinance/technical-analysis:openingMarubozu",
       "inheritedFrom": "@totalfinance/technical-analysis:openingMarubozu",
-      "guardReachability": "direct",
+      "guardReachability": "none",
       "advisory": [
         {
           "mutation": "empty-series",
           "argumentIndex": 0,
           "verdict": "accepted",
           "returned": "[]"
+        },
+        {
+          "mutation": "non-finite-element",
+          "argumentIndex": 0,
+          "field": "open",
+          "verdict": "accepted",
+          "returned": "[null,null,null,null,null,null,null,null,null,null,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0"
         }
       ],
-      "undecided": ["empty-series", "no-authoritative-dimension-tested"],
+      "undecided": ["empty-series", "no-authoritative-dimension-tested", "non-finite-element"],
       "mutationsCovered": {
         "empty-series": 1,
         "non-finite-element": 1
@@ -253008,16 +253979,23 @@
       "verdict": "partial",
       "measurementSource": "@totalfinance/technical-analysis:openingMarubozu.explain",
       "inheritedFrom": "@totalfinance/technical-analysis:openingMarubozu.explain",
-      "guardReachability": "direct",
+      "guardReachability": "none",
       "advisory": [
         {
           "mutation": "empty-series",
           "argumentIndex": 0,
           "verdict": "accepted",
-          "returned": "{\"value\":[],\"assumptions\":{\"conventionsVersion\":\"0.0.1\",\"indicator\":\"openingMarubozu\",\"parameters\":{},\"conventions\":{\"re"
+          "returned": "{\"value\":[],\"assumptions\":{\"conventionsVersion\":\"0.0.1\",\"indicator\":\"cdl:openingMarubozu\",\"parameters\":{}},\"diagnostics\""
+        },
+        {
+          "mutation": "non-finite-element",
+          "argumentIndex": 0,
+          "field": "open",
+          "verdict": "accepted",
+          "returned": "{\"value\":[null,null,null,null,null,null,null,null,null,null,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,"
         }
       ],
-      "undecided": ["empty-series"],
+      "undecided": ["empty-series", "non-finite-element"],
       "mutationsCovered": {
         "empty-series": 1,
         "non-finite-element": 1,
@@ -253030,8 +254008,8 @@
       "package": "totalfinance",
       "implementation": "packages/technical-analysis/dist/framework.d.ts#Indicator.stream",
       "verdict": "enforced",
-      "measurementSource": "@totalfinance/technical-analysis:openingMarubozu.stream",
-      "inheritedFrom": "@totalfinance/technical-analysis:openingMarubozu.stream",
+      "measurementSource": "@totalfinance/technical-analysis:candlesticks.openingMarubozu.stream",
+      "inheritedFrom": "@totalfinance/technical-analysis:candlesticks.openingMarubozu.stream",
       "guardReachability": "delegated",
       "mutationsCovered": {
         "unknown-key": 1
@@ -253811,10 +254789,11 @@
       "guardReachability": "direct",
       "mutationsCovered": {
         "unknown-key": 1,
-        "null-when-nonnullable": 5,
+        "null-when-nonnullable": 6,
         "omit-required": 3,
         "wrong-type": 6,
         "non-finite": 5,
+        "optional-wrong-type": 1,
         "invalid-literal": 1
       },
       "fixtureSource": "@totalfinance/technical-analysis:pivots"
@@ -254046,9 +255025,10 @@
         "wrong-element-type": 1,
         "non-finite-element": 1,
         "unknown-key": 1,
-        "null-when-nonnullable": 3,
-        "wrong-type": 3,
-        "non-finite": 3
+        "null-when-nonnullable": 4,
+        "wrong-type": 4,
+        "non-finite": 3,
+        "invalid-literal": 1
       },
       "fixtureSource": "@totalfinance/technical-analysis:ppo"
     },
@@ -254065,7 +255045,7 @@
           "mutation": "empty-series",
           "argumentIndex": 0,
           "verdict": "accepted",
-          "returned": "{\"value\":[],\"assumptions\":{\"conventionsVersion\":\"0.0.1\",\"indicator\":\"ppo\",\"parameters\":{\"fast\":12,\"slow\":26,\"signal\":9},"
+          "returned": "{\"value\":[],\"assumptions\":{\"conventionsVersion\":\"0.0.1\",\"indicator\":\"ppo\",\"parameters\":{\"fast\":12,\"slow\":26,\"signal\":9,\""
         },
         {
           "mutation": "non-finite-element",
@@ -254080,8 +255060,8 @@
         "wrong-element-type": 1,
         "non-finite-element": 1,
         "unknown-key": 1,
-        "null-when-nonnullable": 3,
-        "optional-wrong-type": 3
+        "null-when-nonnullable": 4,
+        "optional-wrong-type": 4
       },
       "synthesized": true
     },
@@ -254095,8 +255075,8 @@
       "guardReachability": "delegated",
       "mutationsCovered": {
         "unknown-key": 1,
-        "null-when-nonnullable": 3,
-        "optional-wrong-type": 3
+        "null-when-nonnullable": 4,
+        "optional-wrong-type": 4
       },
       "synthesized": true
     },
@@ -257298,9 +258278,10 @@
         "wrong-element-type": 1,
         "non-finite-element": 1,
         "unknown-key": 1,
-        "null-when-nonnullable": 1,
+        "null-when-nonnullable": 2,
+        "invalid-literal": 1,
+        "wrong-type": 2,
         "omit-required": 1,
-        "wrong-type": 1,
         "non-finite": 1
       },
       "fixtureSource": "@totalfinance/technical-analysis:highestBars"
@@ -257318,7 +258299,7 @@
           "mutation": "empty-series",
           "argumentIndex": 0,
           "verdict": "accepted",
-          "returned": "{\"value\":[],\"assumptions\":{\"conventionsVersion\":\"0.0.1\",\"indicator\":\"roll:maxIndex\",\"parameters\":{\"period\":14},\"conventi"
+          "returned": "{\"value\":[],\"assumptions\":{\"conventionsVersion\":\"0.0.1\",\"indicator\":\"roll:maxIndex\",\"parameters\":{\"indexBasis\":\"barsAgo\""
         },
         {
           "mutation": "non-finite-element",
@@ -257333,7 +258314,8 @@
         "wrong-element-type": 1,
         "non-finite-element": 1,
         "unknown-key": 1,
-        "null-when-nonnullable": 1,
+        "null-when-nonnullable": 2,
+        "optional-wrong-type": 1,
         "omit-required": 1,
         "wrong-type": 1,
         "non-finite": 1
@@ -257350,7 +258332,8 @@
       "guardReachability": "delegated",
       "mutationsCovered": {
         "unknown-key": 1,
-        "null-when-nonnullable": 1,
+        "null-when-nonnullable": 2,
+        "optional-wrong-type": 1,
         "omit-required": 1,
         "wrong-type": 1,
         "non-finite": 1
@@ -257723,9 +258706,10 @@
         "wrong-element-type": 1,
         "non-finite-element": 1,
         "unknown-key": 1,
-        "null-when-nonnullable": 1,
+        "null-when-nonnullable": 2,
+        "invalid-literal": 1,
+        "wrong-type": 2,
         "omit-required": 1,
-        "wrong-type": 1,
         "non-finite": 1
       },
       "fixtureSource": "@totalfinance/technical-analysis:lowestBars"
@@ -257743,7 +258727,7 @@
           "mutation": "empty-series",
           "argumentIndex": 0,
           "verdict": "accepted",
-          "returned": "{\"value\":[],\"assumptions\":{\"conventionsVersion\":\"0.0.1\",\"indicator\":\"roll:minIndex\",\"parameters\":{\"period\":14},\"conventi"
+          "returned": "{\"value\":[],\"assumptions\":{\"conventionsVersion\":\"0.0.1\",\"indicator\":\"roll:minIndex\",\"parameters\":{\"indexBasis\":\"barsAgo\""
         },
         {
           "mutation": "non-finite-element",
@@ -257758,7 +258742,8 @@
         "wrong-element-type": 1,
         "non-finite-element": 1,
         "unknown-key": 1,
-        "null-when-nonnullable": 1,
+        "null-when-nonnullable": 2,
+        "optional-wrong-type": 1,
         "omit-required": 1,
         "wrong-type": 1,
         "non-finite": 1
@@ -257775,7 +258760,8 @@
       "guardReachability": "delegated",
       "mutationsCovered": {
         "unknown-key": 1,
-        "null-when-nonnullable": 1,
+        "null-when-nonnullable": 2,
+        "optional-wrong-type": 1,
         "omit-required": 1,
         "wrong-type": 1,
         "non-finite": 1
@@ -257897,9 +258883,10 @@
         "wrong-element-type": 1,
         "non-finite-element": 1,
         "unknown-key": 1,
-        "null-when-nonnullable": 1,
+        "null-when-nonnullable": 2,
+        "invalid-literal": 1,
+        "wrong-type": 2,
         "omit-required": 1,
-        "wrong-type": 1,
         "non-finite": 1
       },
       "fixtureSource": "@totalfinance/technical-analysis:rollingMinMaxIndex"
@@ -257917,7 +258904,7 @@
           "mutation": "empty-series",
           "argumentIndex": 0,
           "verdict": "accepted",
-          "returned": "{\"value\":[],\"assumptions\":{\"conventionsVersion\":\"0.0.1\",\"indicator\":\"rollingMinMaxIndex\",\"parameters\":{\"period\":14},\"con"
+          "returned": "{\"value\":[],\"assumptions\":{\"conventionsVersion\":\"0.0.1\",\"indicator\":\"rollingMinMaxIndex\",\"parameters\":{\"indexBasis\":\"bar"
         },
         {
           "mutation": "non-finite-element",
@@ -257932,7 +258919,8 @@
         "wrong-element-type": 1,
         "non-finite-element": 1,
         "unknown-key": 1,
-        "null-when-nonnullable": 1,
+        "null-when-nonnullable": 2,
+        "optional-wrong-type": 1,
         "omit-required": 1,
         "wrong-type": 1,
         "non-finite": 1
@@ -257949,7 +258937,8 @@
       "guardReachability": "delegated",
       "mutationsCovered": {
         "unknown-key": 1,
-        "null-when-nonnullable": 1,
+        "null-when-nonnullable": 2,
+        "optional-wrong-type": 1,
         "omit-required": 1,
         "wrong-type": 1,
         "non-finite": 1
@@ -258861,13 +259850,13 @@
       "inheritedFrom": "@totalfinance/technical-analysis:sessionRangeHistory",
       "guardReachability": "direct",
       "undecided": [
-        "alternative arg0.calendar:period=week,type=utc (unmeasured: baseline-rejected)",
         "alternative arg0.calendar:hours=extended,type=exchange (unmeasured: baseline-rejected)",
         "alternative arg0.calendar:hours=regular,type=exchange (unmeasured: baseline-rejected)",
         "alternative arg0.calendar:hours=extended,period=day,type=usEquities (unmeasured: no-input)",
         "alternative arg0.calendar:hours=extended,period=week,type=usEquities (unmeasured: no-input)",
         "alternative arg0.calendar:hours=regular,period=day,type=usEquities (unmeasured: no-input)",
-        "alternative arg0.calendar:hours=regular,period=week,type=usEquities (unmeasured: no-input)"
+        "alternative arg0.calendar:hours=regular,period=week,type=usEquities (unmeasured: no-input)",
+        "alternative arg0.calendar:period=week,type=utc (unmeasured: baseline-rejected)"
       ],
       "mutationsCovered": {
         "unknown-key": 1,
@@ -258882,17 +259871,6 @@
           "id": "arg0.calendar:period=day,type=utc",
           "verdict": "enforced",
           "fixtureSource": "@totalfinance/technical-analysis:sessionRangeHistory"
-        },
-        {
-          "id": "arg0.calendar:period=week,type=utc",
-          "verdict": "unmeasured",
-          "unmeasuredReason": "baseline-rejected",
-          "rejection": {
-            "code": "input.out_of_range",
-            "typed": true,
-            "field": "bars[1].timestampMs",
-            "message": "sessionRangeHistory: bars[1].timestampMs must be an integer epoch millisecond in strictly increasing order."
-          }
         },
         {
           "id": "arg0.calendar:hours=extended,type=exchange",
@@ -258935,6 +259913,17 @@
           "id": "arg0.calendar:hours=regular,period=week,type=usEquities",
           "verdict": "unmeasured",
           "unmeasuredReason": "no-input"
+        },
+        {
+          "id": "arg0.calendar:period=week,type=utc",
+          "verdict": "unmeasured",
+          "unmeasuredReason": "baseline-rejected",
+          "rejection": {
+            "code": "input.out_of_range",
+            "typed": true,
+            "field": "bars[1].timestampMs",
+            "message": "sessionRangeHistory: bars[1].timestampMs must be an integer epoch millisecond in strictly increasing order."
+          }
         }
       ],
       "alternativeSummary": {
@@ -263564,8 +264553,9 @@
         "empty-series": 1,
         "non-finite-element": 1,
         "unknown-key": 1,
-        "null-when-nonnullable": 2,
-        "wrong-type": 2,
+        "null-when-nonnullable": 3,
+        "invalid-literal": 1,
+        "wrong-type": 3,
         "non-finite": 2
       },
       "fixtureSource": "@totalfinance/technical-analysis:volumeOscillator"
@@ -263583,7 +264573,7 @@
           "mutation": "empty-series",
           "argumentIndex": 0,
           "verdict": "accepted",
-          "returned": "{\"value\":[],\"assumptions\":{\"conventionsVersion\":\"0.0.1\",\"indicator\":\"volumeOscillator\",\"parameters\":{\"fast\":5,\"slow\":10}"
+          "returned": "{\"value\":[],\"assumptions\":{\"conventionsVersion\":\"0.0.1\",\"indicator\":\"volumeOscillator\",\"parameters\":{\"fast\":5,\"slow\":10,"
         },
         {
           "mutation": "non-finite-element",
@@ -263598,8 +264588,8 @@
         "empty-series": 1,
         "non-finite-element": 1,
         "unknown-key": 1,
-        "null-when-nonnullable": 2,
-        "optional-wrong-type": 2
+        "null-when-nonnullable": 3,
+        "optional-wrong-type": 3
       },
       "synthesized": true
     },
@@ -263613,8 +264603,8 @@
       "guardReachability": "delegated",
       "mutationsCovered": {
         "unknown-key": 1,
-        "null-when-nonnullable": 2,
-        "optional-wrong-type": 2
+        "null-when-nonnullable": 3,
+        "optional-wrong-type": 3
       },
       "synthesized": true
     },
@@ -272626,8 +273616,9 @@
         "empty-series": 1,
         "non-finite-element": 1,
         "unknown-key": 1,
-        "null-when-nonnullable": 2,
-        "wrong-type": 2,
+        "null-when-nonnullable": 3,
+        "invalid-literal": 1,
+        "wrong-type": 3,
         "non-finite": 2
       },
       "fixtureSource": "@totalfinance/technical-analysis:volumeOscillator"

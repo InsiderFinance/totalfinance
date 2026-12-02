@@ -2,19 +2,18 @@
 
 TotalFinance names and aliases from TA-Lib, pandas-ta, TradingView and TAAPI. Any name below resolves via `resolveIndicator` (case-insensitive). 303 of 351 registered indicators are mapped.
 
-## transform (9)
+## transform (8)
 
-| TotalFinance      | TA-Lib     | pandas-ta           | TradingView    | TAAPI (qualified)         |
-| ----------------- | ---------- | ------------------- | -------------- | ------------------------- |
-| `averagePrice`    | `AVGPRICE` | `avgprice`, `ohlc4` | Average Price  | `taapi:avgprice`          |
-| `heikinAshi`      | —          | `ha`                | Heikin Ashi    | `taapi:heikinashicandles` |
-| `logReturns`      | —          | `log_return`        | —              | —                         |
-| `medianPrice`     | `MEDPRICE` | `hl2`, `medprice`   | Median Price   | `taapi:medprice`          |
-| `openingMarubozu` | —          | —                   | —              | `taapi:openingmarubozu`   |
-| `returns`         | —          | `percent_return`    | —              | —                         |
-| `trueRange`       | `TRANGE`   | `true_range`        | —              | `taapi:trange`            |
-| `typicalPrice`    | `TYPPRICE` | `hlc3`, `typprice`  | Typical Price  | `taapi:typprice`          |
-| `weightedClose`   | `WCLPRICE` | `wcp`               | Weighted Close | `taapi:wclprice`          |
+| TotalFinance    | TA-Lib     | pandas-ta           | TradingView    | TAAPI (qualified)         |
+| --------------- | ---------- | ------------------- | -------------- | ------------------------- |
+| `averagePrice`  | `AVGPRICE` | `avgprice`, `ohlc4` | Average Price  | `taapi:avgprice`          |
+| `heikinAshi`    | —          | `ha`                | Heikin Ashi    | `taapi:heikinashicandles` |
+| `logReturns`    | —          | `log_return`        | —              | —                         |
+| `medianPrice`   | `MEDPRICE` | `hl2`, `medprice`   | Median Price   | `taapi:medprice`          |
+| `returns`       | —          | `percent_return`    | —              | —                         |
+| `trueRange`     | `TRANGE`   | `true_range`        | —              | `taapi:trange`            |
+| `typicalPrice`  | `TYPPRICE` | `hlc3`, `typprice`  | Typical Price  | `taapi:typprice`          |
+| `weightedClose` | `WCLPRICE` | `wcp`               | Weighted Close | `taapi:wclprice`          |
 
 ## moving-average (29)
 
@@ -45,73 +44,73 @@ TotalFinance names and aliases from TA-Lib, pandas-ta, TradingView and TAAPI. An
 | `t3`                      | `T3`       | `t3`       | —                   | `taapi:t3`                    |
 | `tema`                    | `TEMA`     | `tema`     | —                   | `taapi:tema`                  |
 | `trima`                   | `TRIMA`    | `trima`    | —                   | `taapi:trima`                 |
-| `vidya`                   | —          | `vidya`    | VIDYA               | `taapi:vidya`                 |
+| `vidya`                   | —          | `vidya`    | VIDYA               | —                             |
 | `vwma`                    | —          | `vwma`     | VWMA                | `taapi:vwma`                  |
 | `wma`                     | `WMA`      | `wma`      | WMA                 | `taapi:wma`                   |
 | `zlema`                   | —          | `zlma`     | ZLEMA               | `taapi:zlema`                 |
 
 ## momentum (58)
 
-| TotalFinance                | TA-Lib     | pandas-ta     | TradingView        | TAAPI (qualified)    |
-| --------------------------- | ---------- | ------------- | ------------------ | -------------------- |
-| `acceleratorOscillator`     | —          | —             | —                  | `taapi:accosc`       |
-| `apo`                       | `APO`      | `apo`         | —                  | `taapi:apo`          |
-| `awesomeOscillator`         | —          | `ao`          | Awesome Oscillator | `taapi:ao`           |
-| `bias`                      | —          | `bias`        | —                  | —                    |
-| `bop`                       | `BOP`      | `bop`         | —                  | `taapi:bop`          |
-| `brar`                      | —          | `brar`        | —                  | —                    |
-| `cci`                       | `CCI`      | `cci`         | CCI                | `taapi:cci`          |
-| `centerOfGravity`           | —          | `cg`          | —                  | —                    |
-| `cfo`                       | —          | `cfo`         | —                  | —                    |
-| `cmo`                       | `CMO`      | `cmo`         | —                  | `taapi:cmo`          |
-| `coppock`                   | —          | `coppock`     | Coppock Curve      | `taapi:coppockcurve` |
-| `cti`                       | —          | `cti`         | —                  | —                    |
-| `doubleSmoothedStochastics` | —          | —             | —                  | `taapi:dss`          |
-| `dpo`                       | —          | `dpo`         | —                  | `taapi:dpo`          |
-| `efficiencyRatio`           | —          | `er`          | —                  | —                    |
-| `elderRay`                  | —          | `eri`         | Elder Ray          | —                    |
-| `fisherTransform`           | —          | `fisher`      | Fisher Transform   | `taapi:fisher`       |
-| `forecastOscillator`        | —          | `fosc`        | —                  | `taapi:fosc`         |
-| `inertia`                   | —          | `inertia`     | —                  | —                    |
-| `intradayMomentumIndex`     | —          | —             | —                  | `taapi:imi`          |
-| `kdj`                       | —          | `kdj`         | KDJ                | `taapi:kdj`          |
-| `kst`                       | —          | `kst`         | KST                | —                    |
-| `laguerreRsi`               | —          | `lrsi`        | —                  | —                    |
-| `macd`                      | `MACD`     | `macd`        | MACD               | `taapi:macd`         |
-| `macdExt`                   | `MACDEXT`  | `macdext`     | —                  | `taapi:macdext`      |
-| `macdFix`                   | `MACDFIX`  | `macdfix`     | —                  | —                    |
-| `mcClellanOscillator`       | —          | —             | —                  | `taapi:mcclellan`    |
-| `momentum`                  | `MOM`      | `mom`         | —                  | `taapi:mom`          |
-| `pgo`                       | —          | `pgo`         | —                  | —                    |
-| `ppo`                       | `PPO`      | `ppo`         | —                  | `taapi:ppo`          |
-| `projectionOscillator`      | —          | `po`          | —                  | —                    |
-| `psychologicalLine`         | —          | `psl`         | —                  | —                    |
-| `pvo`                       | —          | `pvo`         | —                  | —                    |
-| `qqe`                       | —          | `qqe`         | QQE                | —                    |
-| `relativeVigorIndex`        | —          | `rvgi`        | RVGI               | `taapi:rvgi`         |
-| `roc`                       | `ROC`      | `roc`         | —                  | `taapi:roc`          |
-| `rocp`                      | `ROCP`     | `rocp`        | —                  | `taapi:rocp`         |
-| `rocr`                      | `ROCR`     | `rocr`        | —                  | `taapi:rocr`         |
-| `rocr100`                   | `ROCR100`  | `rocr100`     | —                  | `taapi:rocr100`      |
-| `rsi`                       | `RSI`      | `rsi`         | RSI                | `taapi:rsi`          |
-| `rsx`                       | —          | `rsx`         | —                  | —                    |
-| `schaffTrendCycle`          | —          | `stc`         | Schaff Trend Cycle | `taapi:stc`          |
-| `slope`                     | —          | `slope`       | —                  | —                    |
-| `smcSweep`                  | —          | `smc_sweep`   | —                  | —                    |
-| `smiErgodic`                | —          | `smi`         | SMI Ergodic        | —                    |
-| `squeeze`                   | —          | `squeeze`     | TTM Squeeze        | `taapi:squeeze`      |
-| `squeezePro`                | —          | `squeeze_pro` | —                  | —                    |
-| `stochastic`                | `STOCH`    | `stoch`       | Stochastic         | `taapi:stoch`        |
-| `stochasticMomentumIndex`   | —          | —             | —                  | `taapi:smi`          |
-| `stochFast`                 | `STOCHF`   | `stochf`      | —                  | `taapi:stochf`       |
-| `stochRsi`                  | `STOCHRSI` | `stochrsi`    | Stochastic RSI     | `taapi:stochrsi`     |
-| `tdSequential`              | —          | `td_seq`      | TD Sequential      | `taapi:tdsequential` |
-| `trix`                      | `TRIX`     | `trix`        | —                  | `taapi:trix`         |
-| `trixHistogram`             | —          | `trixh`       | —                  | —                    |
-| `tsi`                       | —          | `tsi`         | TSI                | `taapi:tsi`          |
-| `ultimateOscillator`        | `ULTOSC`   | `uo`          | —                  | `taapi:ultosc`       |
-| `volumeWeightedMacd`        | —          | `vwmacd`      | —                  | —                    |
-| `williamsR`                 | `WILLR`    | `willr`       | Williams %R        | `taapi:willr`        |
+| TotalFinance                | TA-Lib     | pandas-ta     | TradingView               | TAAPI (qualified)    |
+| --------------------------- | ---------- | ------------- | ------------------------- | -------------------- |
+| `acceleratorOscillator`     | —          | —             | —                         | `taapi:accosc`       |
+| `apo`                       | `APO`      | `apo`         | —                         | `taapi:apo`          |
+| `awesomeOscillator`         | —          | `ao`          | Awesome Oscillator        | `taapi:ao`           |
+| `bias`                      | —          | `bias`        | —                         | —                    |
+| `bop`                       | `BOP`      | `bop`         | —                         | `taapi:bop`          |
+| `brar`                      | —          | `brar`        | —                         | —                    |
+| `cci`                       | `CCI`      | `cci`         | CCI                       | `taapi:cci`          |
+| `centerOfGravity`           | —          | `cg`          | —                         | —                    |
+| `cfo`                       | —          | `cfo`         | —                         | —                    |
+| `cmo`                       | `CMO`      | `cmo`         | —                         | `taapi:cmo`          |
+| `coppock`                   | —          | `coppock`     | Coppock Curve             | `taapi:coppockcurve` |
+| `cti`                       | —          | `cti`         | —                         | —                    |
+| `doubleSmoothedStochastics` | —          | —             | —                         | `taapi:dss`          |
+| `dpo`                       | —          | `dpo`         | —                         | `taapi:dpo`          |
+| `efficiencyRatio`           | —          | `er`          | —                         | —                    |
+| `elderRay`                  | —          | `eri`         | Elder Ray                 | —                    |
+| `fisherTransform`           | —          | `fisher`      | Fisher Transform          | `taapi:fisher`       |
+| `forecastOscillator`        | —          | `fosc`        | —                         | `taapi:fosc`         |
+| `inertia`                   | —          | `inertia`     | —                         | —                    |
+| `intradayMomentumIndex`     | —          | —             | —                         | `taapi:imi`          |
+| `kdj`                       | —          | `kdj`         | KDJ                       | `taapi:kdj`          |
+| `kst`                       | —          | `kst`         | KST                       | —                    |
+| `laguerreRsi`               | —          | `lrsi`        | —                         | —                    |
+| `macd`                      | `MACD`     | `macd`        | MACD                      | `taapi:macd`         |
+| `macdExt`                   | `MACDEXT`  | `macdext`     | —                         | `taapi:macdext`      |
+| `macdFix`                   | `MACDFIX`  | `macdfix`     | —                         | —                    |
+| `mcClellanOscillator`       | —          | —             | —                         | `taapi:mcclellan`    |
+| `momentum`                  | `MOM`      | `mom`         | —                         | `taapi:mom`          |
+| `pgo`                       | —          | `pgo`         | —                         | —                    |
+| `ppo`                       | `PPO`      | `ppo`         | —                         | `taapi:ppo`          |
+| `projectionOscillator`      | —          | `po`          | —                         | —                    |
+| `psychologicalLine`         | —          | `psl`         | —                         | —                    |
+| `pvo`                       | —          | `pvo`         | —                         | —                    |
+| `qqe`                       | —          | `qqe`         | QQE                       | —                    |
+| `relativeVigorIndex`        | —          | `rvgi`        | RVGI                      | `taapi:rvgi`         |
+| `roc`                       | `ROC`      | `roc`         | —                         | `taapi:roc`          |
+| `rocp`                      | `ROCP`     | `rocp`        | —                         | `taapi:rocp`         |
+| `rocr`                      | `ROCR`     | `rocr`        | —                         | `taapi:rocr`         |
+| `rocr100`                   | `ROCR100`  | `rocr100`     | —                         | `taapi:rocr100`      |
+| `rsi`                       | `RSI`      | `rsi`         | RSI                       | `taapi:rsi`          |
+| `rsx`                       | —          | `rsx`         | —                         | —                    |
+| `schaffTrendCycle`          | —          | `stc`         | Schaff Trend Cycle        | `taapi:stc`          |
+| `slope`                     | —          | `slope`       | —                         | —                    |
+| `smcSweep`                  | —          | `smc_sweep`   | —                         | —                    |
+| `smiErgodic`                | —          | `smi`         | SMI Ergodic               | —                    |
+| `squeeze`                   | —          | `squeeze`     | TTM Squeeze               | `taapi:squeeze`      |
+| `squeezePro`                | —          | `squeeze_pro` | —                         | —                    |
+| `stochastic`                | `STOCH`    | `stoch`       | Stochastic                | `taapi:stoch`        |
+| `stochasticMomentumIndex`   | —          | —             | Stochastic Momentum Index | `taapi:smi`          |
+| `stochFast`                 | `STOCHF`   | `stochf`      | —                         | `taapi:stochf`       |
+| `stochRsi`                  | `STOCHRSI` | `stochrsi`    | Stochastic RSI            | `taapi:stochrsi`     |
+| `tdSequential`              | —          | `td_seq`      | TD Sequential             | `taapi:tdsequential` |
+| `trix`                      | `TRIX`     | `trix`        | —                         | `taapi:trix`         |
+| `trixHistogram`             | —          | `trixh`       | —                         | —                    |
+| `tsi`                       | —          | `tsi`         | TSI                       | `taapi:tsi`          |
+| `ultimateOscillator`        | `ULTOSC`   | `uo`          | —                         | `taapi:ultosc`       |
+| `volumeWeightedMacd`        | —          | `vwmacd`      | —                         | —                    |
+| `williamsR`                 | `WILLR`    | `willr`       | Williams %R               | `taapi:willr`        |
 
 ## trend (38)
 
@@ -284,7 +283,7 @@ TotalFinance names and aliases from TA-Lib, pandas-ta, TradingView and TAAPI. An
 | `valueWhen`               | —             | —              | ValueWhen   | —                          |
 | `zScore`                  | —             | `zscore`       | —           | —                          |
 
-## candlestick (64)
+## candlestick (65)
 
 | TotalFinance           | TA-Lib | pandas-ta    | TradingView | TAAPI (qualified)        |
 | ---------------------- | ------ | ------------ | ----------- | ------------------------ |
@@ -329,6 +328,7 @@ TotalFinance names and aliases from TA-Lib, pandas-ta, TradingView and TAAPI. An
 | `morningDojiStar`      | —      | —            | —           | `taapi:morningdojistar`  |
 | `morningStar`          | —      | —            | —           | `taapi:morningstar`      |
 | `onNeck`               | —      | —            | —           | `taapi:onneck`           |
+| `openingMarubozu`      | —      | —            | —           | `taapi:openingmarubozu`  |
 | `piercing`             | —      | —            | —           | `taapi:piercing`         |
 | `rickshawMan`          | —      | —            | —           | `taapi:rickshawman`      |
 | `riseFallThreeMethods` | —      | —            | —           | `taapi:risefall3methods` |

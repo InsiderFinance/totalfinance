@@ -2,7 +2,7 @@
 
 Auto-generated from `@insiderfinance/totalfinance/technical-analysis` — 351 registered indicators.
 
-## transform (15)
+## transform (14)
 
 | Indicator           | Inputs | Parameters                | Output                         |
 | ------------------- | ------ | ------------------------- | ------------------------------ |
@@ -13,7 +13,6 @@ Auto-generated from `@insiderfinance/totalfinance/technical-analysis` — 351 re
 | `logReturns`        | series | —                         | number                         |
 | `lowerShadow`       | bars   | —                         | number                         |
 | `medianPrice`       | bars   | —                         | number                         |
-| `openingMarubozu`   | bars   | —                         | number                         |
 | `realBody`          | bars   | —                         | number                         |
 | `returns`           | series | —                         | number                         |
 | `rollingVolatility` | series | `period`, `annualization` | number                         |
@@ -37,7 +36,7 @@ Auto-generated from `@insiderfinance/totalfinance/technical-analysis` — 351 re
 | `holtWinterMovingAverage` | series | `levelSmoothing`, `trendSmoothing`, `accelerationSmoothing` | number                      |
 | `jma`                     | series | `period`, `phase`, `power`                                  | number                      |
 | `kama`                    | series | `period`, `fast`, `slow`                                    | number                      |
-| `mama`                    | bars   | `fastLimit`, `slowLimit`                                    | record{fama, mama}          |
+| `mama`                    | bars   | `fastLimit`, `slowLimit`, `source`                          | record{fama, mama}          |
 | `mcginley`                | series | `period`                                                    | number                      |
 | `midpoint`                | series | `period`                                                    | number                      |
 | `midprice`                | bars   | `period`                                                    | number                      |
@@ -67,7 +66,7 @@ Auto-generated from `@insiderfinance/totalfinance/technical-analysis` — 351 re
 | Indicator                   | Inputs | Parameters                                                                                                                                                                       | Output                                                               |
 | --------------------------- | ------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------- |
 | `acceleratorOscillator`     | bars   | `fast`, `slow`, `signal`                                                                                                                                                         | number                                                               |
-| `apo`                       | series | `fast`, `slow`                                                                                                                                                                   | number                                                               |
+| `apo`                       | series | `fast`, `slow`, `movingAverageType`                                                                                                                                              | number                                                               |
 | `awesomeOscillator`         | bars   | `fast`, `slow`                                                                                                                                                                   | number                                                               |
 | `bias`                      | series | `period`                                                                                                                                                                         | number                                                               |
 | `bop`                       | bars   | —                                                                                                                                                                                | number                                                               |
@@ -84,7 +83,7 @@ Auto-generated from `@insiderfinance/totalfinance/technical-analysis` — 351 re
 | `efficiencyRatio`           | series | `period`                                                                                                                                                                         | number                                                               |
 | `elderRay`                  | bars   | `period`                                                                                                                                                                         | record{bear, bull}                                                   |
 | `fisherTransform`           | bars   | `period`                                                                                                                                                                         | record{fisher, trigger}                                              |
-| `forecastOscillator`        | series | `period`                                                                                                                                                                         | number                                                               |
+| `forecastOscillator`        | series | `period`, `forecastOrigin`                                                                                                                                                       | number                                                               |
 | `inertia`                   | series | `period`, `rviPeriod`                                                                                                                                                            | number                                                               |
 | `intradayMomentumIndex`     | bars   | `period`                                                                                                                                                                         | number                                                               |
 | `kdj`                       | bars   | `period`, `signal`                                                                                                                                                               | record{d, j, k}                                                      |
@@ -96,7 +95,7 @@ Auto-generated from `@insiderfinance/totalfinance/technical-analysis` — 351 re
 | `mcClellanOscillator`       | series | `fast`, `slow`                                                                                                                                                                   | number                                                               |
 | `momentum`                  | series | `period`                                                                                                                                                                         | number                                                               |
 | `pgo`                       | bars   | `period`                                                                                                                                                                         | number                                                               |
-| `ppo`                       | series | `fast`, `slow`, `signal`                                                                                                                                                         | record{histogram, ppo, signal}                                       |
+| `ppo`                       | series | `fast`, `slow`, `signal`, `movingAverageType`                                                                                                                                    | record{histogram, ppo, signal}                                       |
 | `priceDirectionBalance`     | series | `period`                                                                                                                                                                         | number                                                               |
 | `projectionOscillator`      | bars   | `period`                                                                                                                                                                         | record{lower, po, upper}                                             |
 | `psychologicalLine`         | series | `period`                                                                                                                                                                         | number                                                               |
@@ -181,7 +180,7 @@ Auto-generated from `@insiderfinance/totalfinance/technical-analysis` — 351 re
 | `atrBands`                | bars   | `period`, `multiplier`                                                                     | record{lower, middle, upper}                                              |
 | `averageDailyRange`       | bars   | `period`                                                                                   | record{averageRange, averageRangePercent, currentRange, rangeUsedPercent} |
 | `bbands`                  | series | `period`, `standardDeviation`                                                              | record{bandwidth, lower, middle, percentB, upper}                         |
-| `bollingerBandWidth`      | series | `period`, `standardDeviation`                                                              | number                                                                    |
+| `bollingerBandWidth`      | series | `period`, `standardDeviation`, `unit`                                                      | number                                                                    |
 | `bollingerPercentB`       | series | `period`, `standardDeviation`                                                              | number                                                                    |
 | `chaikinVolatility`       | bars   | `period`, `rocPeriod`                                                                      | number                                                                    |
 | `donchian`                | bars   | `period`                                                                                   | record{lower, middle, upper}                                              |
@@ -234,7 +233,7 @@ wrong by √252.
 | `pvt`                     | bars   | —                                                 | number                               |
 | `relativeVolume`          | bars   | `period`                                          | number                               |
 | `vfi`                     | bars   | `period`, `coefficient`, `volumeCutoff`, `smooth` | number                               |
-| `volumeOscillator`        | bars   | `fast`, `slow`                                    | number                               |
+| `volumeOscillator`        | bars   | `fast`, `slow`, `average`                         | number                               |
 | `vwap`                    | bars   | —                                                 | number                               |
 | `williamsAd`              | bars   | —                                                 | number                               |
 
@@ -302,10 +301,10 @@ wrong by √252.
 | `diff`                    | series | `period`                   | number                             |
 | `entropy`                 | series | `period`                   | number                             |
 | `fractionalChange`        | series | `period`                   | number                             |
-| `highestBars`             | series | `period`                   | number                             |
+| `highestBars`             | series | `period`, `indexBasis`     | number                             |
 | `kurtosis`                | series | `period`                   | number                             |
 | `lag`                     | series | `period`                   | number                             |
-| `lowestBars`              | series | `period`                   | number                             |
+| `lowestBars`              | series | `period`, `indexBasis`     | number                             |
 | `mad`                     | series | `period`                   | number                             |
 | `normalize`               | series | `period`                   | number                             |
 | `percentRank`             | series | `period`                   | number                             |
@@ -315,13 +314,13 @@ wrong by √252.
 | `rollingBeta`             | pair   | `period`                   | number                             |
 | `rollingCorrelation`      | pair   | `period`                   | number                             |
 | `rollingMax`              | series | `period`                   | number                             |
-| `rollingMaxIndex`         | series | `period`                   | number                             |
+| `rollingMaxIndex`         | series | `period`, `indexBasis`     | number                             |
 | `rollingMean`             | series | `period`                   | number                             |
 | `rollingMedian`           | series | `period`                   | number                             |
 | `rollingMin`              | series | `period`                   | number                             |
-| `rollingMinIndex`         | series | `period`                   | number                             |
+| `rollingMinIndex`         | series | `period`, `indexBasis`     | number                             |
 | `rollingMinMax`           | series | `period`                   | record{max, min}                   |
-| `rollingMinMaxIndex`      | series | `period`                   | record{maxIndex, minIndex}         |
+| `rollingMinMaxIndex`      | series | `period`, `indexBasis`     | record{maxIndex, minIndex}         |
 | `rollingQuantile`         | series | `period`, `quantile`       | number                             |
 | `rollingRank`             | series | `period`                   | number                             |
 | `rollingRegression`       | pair   | `period`                   | record{intercept, rSquared, slope} |
@@ -335,7 +334,7 @@ wrong by √252.
 | `winsorize`               | series | `period`, `lower`, `upper` | number                             |
 | `zScore`                  | series | `period`                   | number                             |
 
-## candlestick (65)
+## candlestick (66)
 
 | Indicator              | Inputs | Parameters       | Output                         |
 | ---------------------- | ------ | ---------------- | ------------------------------ |
@@ -381,6 +380,7 @@ wrong by √252.
 | `morningDojiStar`      | bars   | —                | number                         |
 | `morningStar`          | bars   | —                | number                         |
 | `onNeck`               | bars   | —                | number                         |
+| `openingMarubozu`      | bars   | —                | number                         |
 | `piercing`             | bars   | —                | number                         |
 | `rickshawMan`          | bars   | —                | number                         |
 | `riseFallThreeMethods` | bars   | —                | number                         |
