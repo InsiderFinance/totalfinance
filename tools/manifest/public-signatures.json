@@ -369760,10 +369760,17 @@
                       ]
                     },
                     {
-                      "type": "{ type: 'usEquities'; venue: Calendar; period: 'day' | 'week'; hours: 'regular' | 'extended'; }",
+                      "type": "{ type: 'usEquities'; venue: Calendar; period: 'day' | 'week'; hours: 'regular' | 'extended'; barIntervalMs: number; sessionAlignedBars?: boolean; }",
                       "kind": "object",
                       "nullable": false,
                       "fields": [
+                        {
+                          "name": "barIntervalMs",
+                          "type": "number",
+                          "kind": "numeric",
+                          "optional": false,
+                          "nullable": false
+                        },
                         {
                           "name": "hours",
                           "type": "'regular' | 'extended'",
@@ -369779,6 +369786,13 @@
                           "optional": false,
                           "nullable": false,
                           "literals": ["day", "week"]
+                        },
+                        {
+                          "name": "sessionAlignedBars",
+                          "type": "boolean",
+                          "kind": "boolean",
+                          "optional": true,
+                          "nullable": false
                         },
                         {
                           "name": "type",
@@ -370053,13 +370067,6 @@
                   ]
                 },
                 {
-                  "name": "barIntervalMs",
-                  "type": "number",
-                  "kind": "numeric",
-                  "optional": true,
-                  "nullable": false
-                },
-                {
                   "name": "bars",
                   "type": "ReadonlyArray<TimeBar & { volume: number; } & { takerBuyVolume: number; }> | ReadonlyArray<VolumeBar> | ReadonlyArray<TimeBar & { volume: number; } & { buyVolume: number; sellVolume: number; }>",
                   "kind": "array",
@@ -370329,18 +370336,11 @@
                   "optional": false,
                   "nullable": false,
                   "literals": ["classified", "closeLocation", "taker"]
-                },
-                {
-                  "name": "sessionAlignedBars",
-                  "type": "boolean",
-                  "kind": "boolean",
-                  "optional": true,
-                  "nullable": false
                 }
               ],
               "branches": [
                 {
-                  "type": "{ method: 'taker'; bars: ReadonlyArray<TimeBar & { volume: number; } & { takerBuyVolume: number; }>; } & { anchor: 'none' | SessionCalendar | CalendarAnchor; firstAnchorFromStart?: boolean; barIntervalMs?: number; sessionAlignedBars?: boolean; }",
+                  "type": "{ method: 'taker'; bars: ReadonlyArray<TimeBar & { volume: number; } & { takerBuyVolume: number; }>; } & { anchor: 'none' | SessionCalendar | CalendarAnchor; firstAnchorFromStart?: boolean; }",
                   "kind": "object",
                   "nullable": false,
                   "fields": [
@@ -370424,10 +370424,17 @@
                           ]
                         },
                         {
-                          "type": "{ type: 'usEquities'; venue: Calendar; period: 'day' | 'week'; hours: 'regular' | 'extended'; }",
+                          "type": "{ type: 'usEquities'; venue: Calendar; period: 'day' | 'week'; hours: 'regular' | 'extended'; barIntervalMs: number; sessionAlignedBars?: boolean; }",
                           "kind": "object",
                           "nullable": false,
                           "fields": [
+                            {
+                              "name": "barIntervalMs",
+                              "type": "number",
+                              "kind": "numeric",
+                              "optional": false,
+                              "nullable": false
+                            },
                             {
                               "name": "hours",
                               "type": "'regular' | 'extended'",
@@ -370443,6 +370450,13 @@
                               "optional": false,
                               "nullable": false,
                               "literals": ["day", "week"]
+                            },
+                            {
+                              "name": "sessionAlignedBars",
+                              "type": "boolean",
+                              "kind": "boolean",
+                              "optional": true,
+                              "nullable": false
                             },
                             {
                               "name": "type",
@@ -370715,13 +370729,6 @@
                           "literals": ["month"]
                         }
                       ]
-                    },
-                    {
-                      "name": "barIntervalMs",
-                      "type": "number",
-                      "kind": "numeric",
-                      "optional": true,
-                      "nullable": false
                     },
                     {
                       "name": "bars",
@@ -370802,18 +370809,11 @@
                       "optional": false,
                       "nullable": false,
                       "literals": ["taker"]
-                    },
-                    {
-                      "name": "sessionAlignedBars",
-                      "type": "boolean",
-                      "kind": "boolean",
-                      "optional": true,
-                      "nullable": false
                     }
                   ]
                 },
                 {
-                  "type": "{ method: 'closeLocation'; bars: ReadonlyArray<VolumeBar>; } & { anchor: 'none' | SessionCalendar | CalendarAnchor; firstAnchorFromStart?: boolean; barIntervalMs?: number; sessionAlignedBars?: boolean; }",
+                  "type": "{ method: 'closeLocation'; bars: ReadonlyArray<VolumeBar>; } & { anchor: 'none' | SessionCalendar | CalendarAnchor; firstAnchorFromStart?: boolean; }",
                   "kind": "object",
                   "nullable": false,
                   "fields": [
@@ -370897,10 +370897,17 @@
                           ]
                         },
                         {
-                          "type": "{ type: 'usEquities'; venue: Calendar; period: 'day' | 'week'; hours: 'regular' | 'extended'; }",
+                          "type": "{ type: 'usEquities'; venue: Calendar; period: 'day' | 'week'; hours: 'regular' | 'extended'; barIntervalMs: number; sessionAlignedBars?: boolean; }",
                           "kind": "object",
                           "nullable": false,
                           "fields": [
+                            {
+                              "name": "barIntervalMs",
+                              "type": "number",
+                              "kind": "numeric",
+                              "optional": false,
+                              "nullable": false
+                            },
                             {
                               "name": "hours",
                               "type": "'regular' | 'extended'",
@@ -370916,6 +370923,13 @@
                               "optional": false,
                               "nullable": false,
                               "literals": ["day", "week"]
+                            },
+                            {
+                              "name": "sessionAlignedBars",
+                              "type": "boolean",
+                              "kind": "boolean",
+                              "optional": true,
+                              "nullable": false
                             },
                             {
                               "name": "type",
@@ -371188,13 +371202,6 @@
                           "literals": ["month"]
                         }
                       ]
-                    },
-                    {
-                      "name": "barIntervalMs",
-                      "type": "number",
-                      "kind": "numeric",
-                      "optional": true,
-                      "nullable": false
                     },
                     {
                       "name": "bars",
@@ -371268,18 +371275,11 @@
                       "optional": false,
                       "nullable": false,
                       "literals": ["closeLocation"]
-                    },
-                    {
-                      "name": "sessionAlignedBars",
-                      "type": "boolean",
-                      "kind": "boolean",
-                      "optional": true,
-                      "nullable": false
                     }
                   ]
                 },
                 {
-                  "type": "{ method: 'classified'; bars: ReadonlyArray<TimeBar & { volume: number; } & { buyVolume: number; sellVolume: number; }>; } & { anchor: 'none' | SessionCalendar | CalendarAnchor; firstAnchorFromStart?: boolean; barIntervalMs?: number; sessionAlignedBars?: boolean; }",
+                  "type": "{ method: 'classified'; bars: ReadonlyArray<TimeBar & { volume: number; } & { buyVolume: number; sellVolume: number; }>; } & { anchor: 'none' | SessionCalendar | CalendarAnchor; firstAnchorFromStart?: boolean; }",
                   "kind": "object",
                   "nullable": false,
                   "fields": [
@@ -371363,10 +371363,17 @@
                           ]
                         },
                         {
-                          "type": "{ type: 'usEquities'; venue: Calendar; period: 'day' | 'week'; hours: 'regular' | 'extended'; }",
+                          "type": "{ type: 'usEquities'; venue: Calendar; period: 'day' | 'week'; hours: 'regular' | 'extended'; barIntervalMs: number; sessionAlignedBars?: boolean; }",
                           "kind": "object",
                           "nullable": false,
                           "fields": [
+                            {
+                              "name": "barIntervalMs",
+                              "type": "number",
+                              "kind": "numeric",
+                              "optional": false,
+                              "nullable": false
+                            },
                             {
                               "name": "hours",
                               "type": "'regular' | 'extended'",
@@ -371382,6 +371389,13 @@
                               "optional": false,
                               "nullable": false,
                               "literals": ["day", "week"]
+                            },
+                            {
+                              "name": "sessionAlignedBars",
+                              "type": "boolean",
+                              "kind": "boolean",
+                              "optional": true,
+                              "nullable": false
                             },
                             {
                               "name": "type",
@@ -371654,13 +371668,6 @@
                           "literals": ["month"]
                         }
                       ]
-                    },
-                    {
-                      "name": "barIntervalMs",
-                      "type": "number",
-                      "kind": "numeric",
-                      "optional": true,
-                      "nullable": false
                     },
                     {
                       "name": "bars",
@@ -371748,13 +371755,6 @@
                       "optional": false,
                       "nullable": false,
                       "literals": ["classified"]
-                    },
-                    {
-                      "name": "sessionAlignedBars",
-                      "type": "boolean",
-                      "kind": "boolean",
-                      "optional": true,
-                      "nullable": false
                     }
                   ]
                 }
@@ -465246,13 +465246,6 @@
               "typeDeclaration": "packages/technical-analysis/dist/session-history.d.ts#SessionRangeInput",
               "checkerFieldTree": [
                 {
-                  "name": "barIntervalMs",
-                  "type": "number",
-                  "kind": "numeric",
-                  "optional": true,
-                  "nullable": false
-                },
-                {
                   "name": "bars",
                   "type": "ReadonlyArray<TimeBar>",
                   "kind": "array",
@@ -465395,10 +465388,17 @@
                       ]
                     },
                     {
-                      "type": "{ type: 'usEquities'; venue: Calendar; period: 'day' | 'week'; hours: 'regular' | 'extended'; }",
+                      "type": "{ type: 'usEquities'; venue: Calendar; period: 'day' | 'week'; hours: 'regular' | 'extended'; barIntervalMs: number; sessionAlignedBars?: boolean; }",
                       "kind": "object",
                       "nullable": false,
                       "fields": [
+                        {
+                          "name": "barIntervalMs",
+                          "type": "number",
+                          "kind": "numeric",
+                          "optional": false,
+                          "nullable": false
+                        },
                         {
                           "name": "hours",
                           "type": "'regular' | 'extended'",
@@ -465414,6 +465414,13 @@
                           "optional": false,
                           "nullable": false,
                           "literals": ["day", "week"]
+                        },
+                        {
+                          "name": "sessionAlignedBars",
+                          "type": "boolean",
+                          "kind": "boolean",
+                          "optional": true,
+                          "nullable": false
                         },
                         {
                           "name": "type",
@@ -465689,13 +465696,6 @@
                 },
                 {
                   "name": "firstPeriodFromOpen",
-                  "type": "boolean",
-                  "kind": "boolean",
-                  "optional": true,
-                  "nullable": false
-                },
-                {
-                  "name": "sessionAlignedBars",
                   "type": "boolean",
                   "kind": "boolean",
                   "optional": true,
@@ -541832,10 +541832,17 @@
                       ]
                     },
                     {
-                      "type": "{ type: 'usEquities'; venue: Calendar; period: 'day' | 'week'; hours: 'regular' | 'extended'; }",
+                      "type": "{ type: 'usEquities'; venue: Calendar; period: 'day' | 'week'; hours: 'regular' | 'extended'; barIntervalMs: number; sessionAlignedBars?: boolean; }",
                       "kind": "object",
                       "nullable": false,
                       "fields": [
+                        {
+                          "name": "barIntervalMs",
+                          "type": "number",
+                          "kind": "numeric",
+                          "optional": false,
+                          "nullable": false
+                        },
                         {
                           "name": "hours",
                           "type": "'regular' | 'extended'",
@@ -541851,6 +541858,13 @@
                           "optional": false,
                           "nullable": false,
                           "literals": ["day", "week"]
+                        },
+                        {
+                          "name": "sessionAlignedBars",
+                          "type": "boolean",
+                          "kind": "boolean",
+                          "optional": true,
+                          "nullable": false
                         },
                         {
                           "name": "type",
@@ -542125,13 +542139,6 @@
                   ]
                 },
                 {
-                  "name": "barIntervalMs",
-                  "type": "number",
-                  "kind": "numeric",
-                  "optional": true,
-                  "nullable": false
-                },
-                {
                   "name": "bars",
                   "type": "ReadonlyArray<TimeBar & { volume: number; } & { takerBuyVolume: number; }> | ReadonlyArray<VolumeBar> | ReadonlyArray<TimeBar & { volume: number; } & { buyVolume: number; sellVolume: number; }>",
                   "kind": "array",
@@ -542401,18 +542408,11 @@
                   "optional": false,
                   "nullable": false,
                   "literals": ["classified", "closeLocation", "taker"]
-                },
-                {
-                  "name": "sessionAlignedBars",
-                  "type": "boolean",
-                  "kind": "boolean",
-                  "optional": true,
-                  "nullable": false
                 }
               ],
               "branches": [
                 {
-                  "type": "{ method: 'taker'; bars: ReadonlyArray<TimeBar & { volume: number; } & { takerBuyVolume: number; }>; } & { anchor: 'none' | SessionCalendar | CalendarAnchor; firstAnchorFromStart?: boolean; barIntervalMs?: number; sessionAlignedBars?: boolean; }",
+                  "type": "{ method: 'taker'; bars: ReadonlyArray<TimeBar & { volume: number; } & { takerBuyVolume: number; }>; } & { anchor: 'none' | SessionCalendar | CalendarAnchor; firstAnchorFromStart?: boolean; }",
                   "kind": "object",
                   "nullable": false,
                   "fields": [
@@ -542496,10 +542496,17 @@
                           ]
                         },
                         {
-                          "type": "{ type: 'usEquities'; venue: Calendar; period: 'day' | 'week'; hours: 'regular' | 'extended'; }",
+                          "type": "{ type: 'usEquities'; venue: Calendar; period: 'day' | 'week'; hours: 'regular' | 'extended'; barIntervalMs: number; sessionAlignedBars?: boolean; }",
                           "kind": "object",
                           "nullable": false,
                           "fields": [
+                            {
+                              "name": "barIntervalMs",
+                              "type": "number",
+                              "kind": "numeric",
+                              "optional": false,
+                              "nullable": false
+                            },
                             {
                               "name": "hours",
                               "type": "'regular' | 'extended'",
@@ -542515,6 +542522,13 @@
                               "optional": false,
                               "nullable": false,
                               "literals": ["day", "week"]
+                            },
+                            {
+                              "name": "sessionAlignedBars",
+                              "type": "boolean",
+                              "kind": "boolean",
+                              "optional": true,
+                              "nullable": false
                             },
                             {
                               "name": "type",
@@ -542787,13 +542801,6 @@
                           "literals": ["month"]
                         }
                       ]
-                    },
-                    {
-                      "name": "barIntervalMs",
-                      "type": "number",
-                      "kind": "numeric",
-                      "optional": true,
-                      "nullable": false
                     },
                     {
                       "name": "bars",
@@ -542874,18 +542881,11 @@
                       "optional": false,
                       "nullable": false,
                       "literals": ["taker"]
-                    },
-                    {
-                      "name": "sessionAlignedBars",
-                      "type": "boolean",
-                      "kind": "boolean",
-                      "optional": true,
-                      "nullable": false
                     }
                   ]
                 },
                 {
-                  "type": "{ method: 'closeLocation'; bars: ReadonlyArray<VolumeBar>; } & { anchor: 'none' | SessionCalendar | CalendarAnchor; firstAnchorFromStart?: boolean; barIntervalMs?: number; sessionAlignedBars?: boolean; }",
+                  "type": "{ method: 'closeLocation'; bars: ReadonlyArray<VolumeBar>; } & { anchor: 'none' | SessionCalendar | CalendarAnchor; firstAnchorFromStart?: boolean; }",
                   "kind": "object",
                   "nullable": false,
                   "fields": [
@@ -542969,10 +542969,17 @@
                           ]
                         },
                         {
-                          "type": "{ type: 'usEquities'; venue: Calendar; period: 'day' | 'week'; hours: 'regular' | 'extended'; }",
+                          "type": "{ type: 'usEquities'; venue: Calendar; period: 'day' | 'week'; hours: 'regular' | 'extended'; barIntervalMs: number; sessionAlignedBars?: boolean; }",
                           "kind": "object",
                           "nullable": false,
                           "fields": [
+                            {
+                              "name": "barIntervalMs",
+                              "type": "number",
+                              "kind": "numeric",
+                              "optional": false,
+                              "nullable": false
+                            },
                             {
                               "name": "hours",
                               "type": "'regular' | 'extended'",
@@ -542988,6 +542995,13 @@
                               "optional": false,
                               "nullable": false,
                               "literals": ["day", "week"]
+                            },
+                            {
+                              "name": "sessionAlignedBars",
+                              "type": "boolean",
+                              "kind": "boolean",
+                              "optional": true,
+                              "nullable": false
                             },
                             {
                               "name": "type",
@@ -543260,13 +543274,6 @@
                           "literals": ["month"]
                         }
                       ]
-                    },
-                    {
-                      "name": "barIntervalMs",
-                      "type": "number",
-                      "kind": "numeric",
-                      "optional": true,
-                      "nullable": false
                     },
                     {
                       "name": "bars",
@@ -543340,18 +543347,11 @@
                       "optional": false,
                       "nullable": false,
                       "literals": ["closeLocation"]
-                    },
-                    {
-                      "name": "sessionAlignedBars",
-                      "type": "boolean",
-                      "kind": "boolean",
-                      "optional": true,
-                      "nullable": false
                     }
                   ]
                 },
                 {
-                  "type": "{ method: 'classified'; bars: ReadonlyArray<TimeBar & { volume: number; } & { buyVolume: number; sellVolume: number; }>; } & { anchor: 'none' | SessionCalendar | CalendarAnchor; firstAnchorFromStart?: boolean; barIntervalMs?: number; sessionAlignedBars?: boolean; }",
+                  "type": "{ method: 'classified'; bars: ReadonlyArray<TimeBar & { volume: number; } & { buyVolume: number; sellVolume: number; }>; } & { anchor: 'none' | SessionCalendar | CalendarAnchor; firstAnchorFromStart?: boolean; }",
                   "kind": "object",
                   "nullable": false,
                   "fields": [
@@ -543435,10 +543435,17 @@
                           ]
                         },
                         {
-                          "type": "{ type: 'usEquities'; venue: Calendar; period: 'day' | 'week'; hours: 'regular' | 'extended'; }",
+                          "type": "{ type: 'usEquities'; venue: Calendar; period: 'day' | 'week'; hours: 'regular' | 'extended'; barIntervalMs: number; sessionAlignedBars?: boolean; }",
                           "kind": "object",
                           "nullable": false,
                           "fields": [
+                            {
+                              "name": "barIntervalMs",
+                              "type": "number",
+                              "kind": "numeric",
+                              "optional": false,
+                              "nullable": false
+                            },
                             {
                               "name": "hours",
                               "type": "'regular' | 'extended'",
@@ -543454,6 +543461,13 @@
                               "optional": false,
                               "nullable": false,
                               "literals": ["day", "week"]
+                            },
+                            {
+                              "name": "sessionAlignedBars",
+                              "type": "boolean",
+                              "kind": "boolean",
+                              "optional": true,
+                              "nullable": false
                             },
                             {
                               "name": "type",
@@ -543726,13 +543740,6 @@
                           "literals": ["month"]
                         }
                       ]
-                    },
-                    {
-                      "name": "barIntervalMs",
-                      "type": "number",
-                      "kind": "numeric",
-                      "optional": true,
-                      "nullable": false
                     },
                     {
                       "name": "bars",
@@ -543820,13 +543827,6 @@
                       "optional": false,
                       "nullable": false,
                       "literals": ["classified"]
-                    },
-                    {
-                      "name": "sessionAlignedBars",
-                      "type": "boolean",
-                      "kind": "boolean",
-                      "optional": true,
-                      "nullable": false
                     }
                   ]
                 }
@@ -1019238,13 +1019238,6 @@
               "typeDeclaration": "packages/technical-analysis/dist/session-history.d.ts#SessionRangeInput",
               "checkerFieldTree": [
                 {
-                  "name": "barIntervalMs",
-                  "type": "number",
-                  "kind": "numeric",
-                  "optional": true,
-                  "nullable": false
-                },
-                {
                   "name": "bars",
                   "type": "ReadonlyArray<TimeBar>",
                   "kind": "array",
@@ -1019387,10 +1019380,17 @@
                       ]
                     },
                     {
-                      "type": "{ type: 'usEquities'; venue: Calendar; period: 'day' | 'week'; hours: 'regular' | 'extended'; }",
+                      "type": "{ type: 'usEquities'; venue: Calendar; period: 'day' | 'week'; hours: 'regular' | 'extended'; barIntervalMs: number; sessionAlignedBars?: boolean; }",
                       "kind": "object",
                       "nullable": false,
                       "fields": [
+                        {
+                          "name": "barIntervalMs",
+                          "type": "number",
+                          "kind": "numeric",
+                          "optional": false,
+                          "nullable": false
+                        },
                         {
                           "name": "hours",
                           "type": "'regular' | 'extended'",
@@ -1019406,6 +1019406,13 @@
                           "optional": false,
                           "nullable": false,
                           "literals": ["day", "week"]
+                        },
+                        {
+                          "name": "sessionAlignedBars",
+                          "type": "boolean",
+                          "kind": "boolean",
+                          "optional": true,
+                          "nullable": false
                         },
                         {
                           "name": "type",
@@ -1019681,13 +1019688,6 @@
                 },
                 {
                   "name": "firstPeriodFromOpen",
-                  "type": "boolean",
-                  "kind": "boolean",
-                  "optional": true,
-                  "nullable": false
-                },
-                {
-                  "name": "sessionAlignedBars",
                   "type": "boolean",
                   "kind": "boolean",
                   "optional": true,
@@ -1077386,10 +1077386,17 @@
                       ]
                     },
                     {
-                      "type": "{ type: 'usEquities'; venue: Calendar; period: 'day' | 'week'; hours: 'regular' | 'extended'; }",
+                      "type": "{ type: 'usEquities'; venue: Calendar; period: 'day' | 'week'; hours: 'regular' | 'extended'; barIntervalMs: number; sessionAlignedBars?: boolean; }",
                       "kind": "object",
                       "nullable": false,
                       "fields": [
+                        {
+                          "name": "barIntervalMs",
+                          "type": "number",
+                          "kind": "numeric",
+                          "optional": false,
+                          "nullable": false
+                        },
                         {
                           "name": "hours",
                           "type": "'regular' | 'extended'",
@@ -1077405,6 +1077412,13 @@
                           "optional": false,
                           "nullable": false,
                           "literals": ["day", "week"]
+                        },
+                        {
+                          "name": "sessionAlignedBars",
+                          "type": "boolean",
+                          "kind": "boolean",
+                          "optional": true,
+                          "nullable": false
                         },
                         {
                           "name": "type",
@@ -1077679,13 +1077693,6 @@
                   ]
                 },
                 {
-                  "name": "barIntervalMs",
-                  "type": "number",
-                  "kind": "numeric",
-                  "optional": true,
-                  "nullable": false
-                },
-                {
                   "name": "bars",
                   "type": "ReadonlyArray<TimeBar & { volume: number; } & { takerBuyVolume: number; }> | ReadonlyArray<VolumeBar> | ReadonlyArray<TimeBar & { volume: number; } & { buyVolume: number; sellVolume: number; }>",
                   "kind": "array",
@@ -1077955,18 +1077962,11 @@
                   "optional": false,
                   "nullable": false,
                   "literals": ["classified", "closeLocation", "taker"]
-                },
-                {
-                  "name": "sessionAlignedBars",
-                  "type": "boolean",
-                  "kind": "boolean",
-                  "optional": true,
-                  "nullable": false
                 }
               ],
               "branches": [
                 {
-                  "type": "{ method: 'taker'; bars: ReadonlyArray<TimeBar & { volume: number; } & { takerBuyVolume: number; }>; } & { anchor: 'none' | SessionCalendar | CalendarAnchor; firstAnchorFromStart?: boolean; barIntervalMs?: number; sessionAlignedBars?: boolean; }",
+                  "type": "{ method: 'taker'; bars: ReadonlyArray<TimeBar & { volume: number; } & { takerBuyVolume: number; }>; } & { anchor: 'none' | SessionCalendar | CalendarAnchor; firstAnchorFromStart?: boolean; }",
                   "kind": "object",
                   "nullable": false,
                   "fields": [
@@ -1078050,10 +1078050,17 @@
                           ]
                         },
                         {
-                          "type": "{ type: 'usEquities'; venue: Calendar; period: 'day' | 'week'; hours: 'regular' | 'extended'; }",
+                          "type": "{ type: 'usEquities'; venue: Calendar; period: 'day' | 'week'; hours: 'regular' | 'extended'; barIntervalMs: number; sessionAlignedBars?: boolean; }",
                           "kind": "object",
                           "nullable": false,
                           "fields": [
+                            {
+                              "name": "barIntervalMs",
+                              "type": "number",
+                              "kind": "numeric",
+                              "optional": false,
+                              "nullable": false
+                            },
                             {
                               "name": "hours",
                               "type": "'regular' | 'extended'",
@@ -1078069,6 +1078076,13 @@
                               "optional": false,
                               "nullable": false,
                               "literals": ["day", "week"]
+                            },
+                            {
+                              "name": "sessionAlignedBars",
+                              "type": "boolean",
+                              "kind": "boolean",
+                              "optional": true,
+                              "nullable": false
                             },
                             {
                               "name": "type",
@@ -1078341,13 +1078355,6 @@
                           "literals": ["month"]
                         }
                       ]
-                    },
-                    {
-                      "name": "barIntervalMs",
-                      "type": "number",
-                      "kind": "numeric",
-                      "optional": true,
-                      "nullable": false
                     },
                     {
                       "name": "bars",
@@ -1078428,18 +1078435,11 @@
                       "optional": false,
                       "nullable": false,
                       "literals": ["taker"]
-                    },
-                    {
-                      "name": "sessionAlignedBars",
-                      "type": "boolean",
-                      "kind": "boolean",
-                      "optional": true,
-                      "nullable": false
                     }
                   ]
                 },
                 {
-                  "type": "{ method: 'closeLocation'; bars: ReadonlyArray<VolumeBar>; } & { anchor: 'none' | SessionCalendar | CalendarAnchor; firstAnchorFromStart?: boolean; barIntervalMs?: number; sessionAlignedBars?: boolean; }",
+                  "type": "{ method: 'closeLocation'; bars: ReadonlyArray<VolumeBar>; } & { anchor: 'none' | SessionCalendar | CalendarAnchor; firstAnchorFromStart?: boolean; }",
                   "kind": "object",
                   "nullable": false,
                   "fields": [
@@ -1078523,10 +1078523,17 @@
                           ]
                         },
                         {
-                          "type": "{ type: 'usEquities'; venue: Calendar; period: 'day' | 'week'; hours: 'regular' | 'extended'; }",
+                          "type": "{ type: 'usEquities'; venue: Calendar; period: 'day' | 'week'; hours: 'regular' | 'extended'; barIntervalMs: number; sessionAlignedBars?: boolean; }",
                           "kind": "object",
                           "nullable": false,
                           "fields": [
+                            {
+                              "name": "barIntervalMs",
+                              "type": "number",
+                              "kind": "numeric",
+                              "optional": false,
+                              "nullable": false
+                            },
                             {
                               "name": "hours",
                               "type": "'regular' | 'extended'",
@@ -1078542,6 +1078549,13 @@
                               "optional": false,
                               "nullable": false,
                               "literals": ["day", "week"]
+                            },
+                            {
+                              "name": "sessionAlignedBars",
+                              "type": "boolean",
+                              "kind": "boolean",
+                              "optional": true,
+                              "nullable": false
                             },
                             {
                               "name": "type",
@@ -1078814,13 +1078828,6 @@
                           "literals": ["month"]
                         }
                       ]
-                    },
-                    {
-                      "name": "barIntervalMs",
-                      "type": "number",
-                      "kind": "numeric",
-                      "optional": true,
-                      "nullable": false
                     },
                     {
                       "name": "bars",
@@ -1078894,18 +1078901,11 @@
                       "optional": false,
                       "nullable": false,
                       "literals": ["closeLocation"]
-                    },
-                    {
-                      "name": "sessionAlignedBars",
-                      "type": "boolean",
-                      "kind": "boolean",
-                      "optional": true,
-                      "nullable": false
                     }
                   ]
                 },
                 {
-                  "type": "{ method: 'classified'; bars: ReadonlyArray<TimeBar & { volume: number; } & { buyVolume: number; sellVolume: number; }>; } & { anchor: 'none' | SessionCalendar | CalendarAnchor; firstAnchorFromStart?: boolean; barIntervalMs?: number; sessionAlignedBars?: boolean; }",
+                  "type": "{ method: 'classified'; bars: ReadonlyArray<TimeBar & { volume: number; } & { buyVolume: number; sellVolume: number; }>; } & { anchor: 'none' | SessionCalendar | CalendarAnchor; firstAnchorFromStart?: boolean; }",
                   "kind": "object",
                   "nullable": false,
                   "fields": [
@@ -1078989,10 +1078989,17 @@
                           ]
                         },
                         {
-                          "type": "{ type: 'usEquities'; venue: Calendar; period: 'day' | 'week'; hours: 'regular' | 'extended'; }",
+                          "type": "{ type: 'usEquities'; venue: Calendar; period: 'day' | 'week'; hours: 'regular' | 'extended'; barIntervalMs: number; sessionAlignedBars?: boolean; }",
                           "kind": "object",
                           "nullable": false,
                           "fields": [
+                            {
+                              "name": "barIntervalMs",
+                              "type": "number",
+                              "kind": "numeric",
+                              "optional": false,
+                              "nullable": false
+                            },
                             {
                               "name": "hours",
                               "type": "'regular' | 'extended'",
@@ -1079008,6 +1079015,13 @@
                               "optional": false,
                               "nullable": false,
                               "literals": ["day", "week"]
+                            },
+                            {
+                              "name": "sessionAlignedBars",
+                              "type": "boolean",
+                              "kind": "boolean",
+                              "optional": true,
+                              "nullable": false
                             },
                             {
                               "name": "type",
@@ -1079280,13 +1079294,6 @@
                           "literals": ["month"]
                         }
                       ]
-                    },
-                    {
-                      "name": "barIntervalMs",
-                      "type": "number",
-                      "kind": "numeric",
-                      "optional": true,
-                      "nullable": false
                     },
                     {
                       "name": "bars",
@@ -1079374,13 +1079381,6 @@
                       "optional": false,
                       "nullable": false,
                       "literals": ["classified"]
-                    },
-                    {
-                      "name": "sessionAlignedBars",
-                      "type": "boolean",
-                      "kind": "boolean",
-                      "optional": true,
-                      "nullable": false
                     }
                   ]
                 }
@@ -1137591,13 +1137591,6 @@
               "typeDeclaration": "packages/technical-analysis/dist/session-history.d.ts#SessionRangeInput",
               "checkerFieldTree": [
                 {
-                  "name": "barIntervalMs",
-                  "type": "number",
-                  "kind": "numeric",
-                  "optional": true,
-                  "nullable": false
-                },
-                {
                   "name": "bars",
                   "type": "ReadonlyArray<TimeBar>",
                   "kind": "array",
@@ -1137740,10 +1137733,17 @@
                       ]
                     },
                     {
-                      "type": "{ type: 'usEquities'; venue: Calendar; period: 'day' | 'week'; hours: 'regular' | 'extended'; }",
+                      "type": "{ type: 'usEquities'; venue: Calendar; period: 'day' | 'week'; hours: 'regular' | 'extended'; barIntervalMs: number; sessionAlignedBars?: boolean; }",
                       "kind": "object",
                       "nullable": false,
                       "fields": [
+                        {
+                          "name": "barIntervalMs",
+                          "type": "number",
+                          "kind": "numeric",
+                          "optional": false,
+                          "nullable": false
+                        },
                         {
                           "name": "hours",
                           "type": "'regular' | 'extended'",
@@ -1137759,6 +1137759,13 @@
                           "optional": false,
                           "nullable": false,
                           "literals": ["day", "week"]
+                        },
+                        {
+                          "name": "sessionAlignedBars",
+                          "type": "boolean",
+                          "kind": "boolean",
+                          "optional": true,
+                          "nullable": false
                         },
                         {
                           "name": "type",
@@ -1138034,13 +1138041,6 @@
                 },
                 {
                   "name": "firstPeriodFromOpen",
-                  "type": "boolean",
-                  "kind": "boolean",
-                  "optional": true,
-                  "nullable": false
-                },
-                {
-                  "name": "sessionAlignedBars",
                   "type": "boolean",
                   "kind": "boolean",
                   "optional": true,

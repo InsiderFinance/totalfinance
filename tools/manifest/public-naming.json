@@ -1,11 +1,11 @@
 {
   "version": 1,
   "summary": {
-    "identities": 45602,
+    "identities": 45604,
     "unresolved": 0,
     "byDisposition": {
-      "canonical-term": 4174,
-      "explicit": 41266,
+      "canonical-term": 4175,
+      "explicit": 41267,
       "opaque-state": 3,
       "scoped-symbol": 159
     },
@@ -13,7 +13,7 @@
       "code-string": 299,
       "enum-member": 299,
       "export": 7773,
-      "field": 24052,
+      "field": 24054,
       "literal-value": 5246,
       "mcp-field": 1565,
       "mcp-tool": 57,
@@ -43,7 +43,7 @@
       "@totalfinance/scenarios": 1375,
       "@totalfinance/strategy": 1751,
       "@totalfinance/structure": 1132,
-      "@totalfinance/technical-analysis": 5861,
+      "@totalfinance/technical-analysis": 5863,
       "@totalfinance/valuation": 1492,
       "@totalfinance/volatility": 2866,
       "@totalfinance/workflows": 2718,
@@ -218433,6 +218433,14 @@
       "disposition": "explicit"
     },
     {
+      "id": "@totalfinance/technical-analysis|field|AnchoredVolumeDeltaInput.anchor.barIntervalMs",
+      "name": "barIntervalMs",
+      "kind": "field",
+      "position": "request",
+      "disposition": "canonical-term",
+      "policy": "Milliseconds - the unit suffix this library uses throughout."
+    },
+    {
       "id": "@totalfinance/technical-analysis|field|AnchoredVolumeDeltaInput.anchor.hours",
       "name": "hours",
       "kind": "field",
@@ -218442,6 +218450,13 @@
     {
       "id": "@totalfinance/technical-analysis|field|AnchoredVolumeDeltaInput.anchor.period",
       "name": "period",
+      "kind": "field",
+      "position": "request",
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/technical-analysis|field|AnchoredVolumeDeltaInput.anchor.sessionAlignedBars",
+      "name": "sessionAlignedBars",
       "kind": "field",
       "position": "request",
       "disposition": "explicit"
@@ -218459,14 +218474,6 @@
       "kind": "field",
       "position": "request",
       "disposition": "explicit"
-    },
-    {
-      "id": "@totalfinance/technical-analysis|field|AnchoredVolumeDeltaInput.barIntervalMs",
-      "name": "barIntervalMs",
-      "kind": "field",
-      "position": "request",
-      "disposition": "canonical-term",
-      "policy": "Milliseconds - the unit suffix this library uses throughout."
     },
     {
       "id": "@totalfinance/technical-analysis|field|AnchoredVolumeDeltaInput.bars",
@@ -218549,13 +218556,6 @@
     {
       "id": "@totalfinance/technical-analysis|field|AnchoredVolumeDeltaInput.method",
       "name": "method",
-      "kind": "field",
-      "position": "request",
-      "disposition": "explicit"
-    },
-    {
-      "id": "@totalfinance/technical-analysis|field|AnchoredVolumeDeltaInput.sessionAlignedBars",
-      "name": "sessionAlignedBars",
       "kind": "field",
       "position": "request",
       "disposition": "explicit"
@@ -230529,6 +230529,14 @@
       "disposition": "explicit"
     },
     {
+      "id": "@totalfinance/technical-analysis|field|SessionCalendar.barIntervalMs",
+      "name": "barIntervalMs",
+      "kind": "field",
+      "position": "artifact",
+      "disposition": "canonical-term",
+      "policy": "Milliseconds - the unit suffix this library uses throughout."
+    },
+    {
       "id": "@totalfinance/technical-analysis|field|SessionCalendar.hours",
       "name": "hours",
       "kind": "field",
@@ -230538,6 +230546,13 @@
     {
       "id": "@totalfinance/technical-analysis|field|SessionCalendar.period",
       "name": "period",
+      "kind": "field",
+      "position": "artifact",
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/technical-analysis|field|SessionCalendar.sessionAlignedBars",
+      "name": "sessionAlignedBars",
       "kind": "field",
       "position": "artifact",
       "disposition": "explicit"
@@ -230606,14 +230621,6 @@
       "disposition": "explicit"
     },
     {
-      "id": "@totalfinance/technical-analysis|field|SessionRangeInput.barIntervalMs",
-      "name": "barIntervalMs",
-      "kind": "field",
-      "position": "request",
-      "disposition": "canonical-term",
-      "policy": "Milliseconds - the unit suffix this library uses throughout."
-    },
-    {
       "id": "@totalfinance/technical-analysis|field|SessionRangeInput.bars",
       "name": "bars",
       "kind": "field",
@@ -230635,6 +230642,14 @@
       "disposition": "explicit"
     },
     {
+      "id": "@totalfinance/technical-analysis|field|SessionRangeInput.calendar.barIntervalMs",
+      "name": "barIntervalMs",
+      "kind": "field",
+      "position": "request",
+      "disposition": "canonical-term",
+      "policy": "Milliseconds - the unit suffix this library uses throughout."
+    },
+    {
       "id": "@totalfinance/technical-analysis|field|SessionRangeInput.calendar.hours",
       "name": "hours",
       "kind": "field",
@@ -230644,6 +230659,13 @@
     {
       "id": "@totalfinance/technical-analysis|field|SessionRangeInput.calendar.period",
       "name": "period",
+      "kind": "field",
+      "position": "request",
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/technical-analysis|field|SessionRangeInput.calendar.sessionAlignedBars",
+      "name": "sessionAlignedBars",
       "kind": "field",
       "position": "request",
       "disposition": "explicit"
@@ -230665,13 +230687,6 @@
     {
       "id": "@totalfinance/technical-analysis|field|SessionRangeInput.firstPeriodFromOpen",
       "name": "firstPeriodFromOpen",
-      "kind": "field",
-      "position": "request",
-      "disposition": "explicit"
-    },
-    {
-      "id": "@totalfinance/technical-analysis|field|SessionRangeInput.sessionAlignedBars",
-      "name": "sessionAlignedBars",
       "kind": "field",
       "position": "request",
       "disposition": "explicit"

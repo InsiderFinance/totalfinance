@@ -728,12 +728,12 @@ artifacts (`public-contracts.json`, `public-enforcement.json`, `public-naming.js
 gate — a manual checkbox cannot waive drift.
 
 **Surface:** 8,184 public paths / 2,770 implementations / 1,676 input contracts / 2,034 result
-contracts / 388 validator identities. **Enforcement:** 2,641 enforced · 2,802 partial (every open
+contracts / 387 validator identities. **Enforcement:** 2,641 enforced · 2,802 partial (every open
 dimension named) · 0 defective · 186 unmeasured (each with a recorded reason) of 5,629 measured
 candidates. **Ledgers:** helper quant-answers 0 of an initial 36 (all 27 H-decisions implemented);
 34 positional pairs retained with per-entry rationale, 0 migrated; unnameable parameter contracts 8
 (all foreign, none unreachable, as recorded by the current contract inventory);
-naming identities 45,602 with 0 unresolved. These live counts include the September MCP experience
+naming identities 45,604 with 0 unresolved. These live counts include the September MCP experience
 surface, the public `optionFlowDrift` and `observedSkew` APIs, the September 9 signed-leg
 simplification (six direction-specific helpers replaced by three instrument-first constructors),
 the September 16 valuation-instant law (the strict `resolveValuationAsOf` door, the shared US session
