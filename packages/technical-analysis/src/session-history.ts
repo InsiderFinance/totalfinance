@@ -40,14 +40,45 @@ export function utcPeriodStart(
   return date.getTime();
 }
 export interface SessionAssignment {
+  /** Start of the period the bar belongs to, in Unix milliseconds. Nondecreasing across bars. */
   periodStartMs: number;
   phase: 'premarket' | 'regular' | 'postmarket' | 'closed';
 }
+/**
+ * An exchange session calendar. `usEquities` derives New York sessions from a venue `Calendar`,
+ * including holidays and early closes: premarket runs from 04:00 to the open, regular hours from
+ * the open to the close, and postmarket until four hours after the close (20:00, or 17:00 after a
+ * 13:00 early close). Other bars are `closed`. `exchange` takes one caller-supplied assignment per
+ * bar. `hours: 'regular'` uses regular-phase bars only; `'extended'` also uses premarket and
+ * postmarket bars.
+ */
+export type SessionCalendar =
+  | { type: 'exchange'; assignments: readonly SessionAssignment[]; hours: 'regular' | 'extended' }
+  | {
+      type: 'usEquities';
+      venue: Calendar;
+      period: 'day' | 'week';
+      hours: 'regular' | 'extended';
+    };
+/**
+ * One bar's session placement. `coversOpen` is true when a feed starting at this bar observes its
+ * period from the period's first eligible open.
+ */
+export interface SessionPlacement extends SessionAssignment {
+  eligible: boolean;
+  coversOpen: boolean;
+}
+const minutesOf = (time: string): number =>
+  Number(time.slice(0, 2)) * 60 + Number(time.slice(3, 5));
+const clockOf = (minutes: number): string =>
+  String(Math.floor(minutes / 60)).padStart(2, '0') + ':' + String(minutes % 60).padStart(2, '0');
 // Exchange holidays and shortened sessions come from the supplied calendar. Intl converts bar instants to venue wall time.
 function newYorkSession(
   venue: Calendar,
   period: 'day' | 'week',
-): (timestampMs: number) => SessionAssignment {
+  hours: 'regular' | 'extended',
+  name: string,
+): (timestampMs: number) => SessionAssignment & { coversOpen: boolean } {
   const local = new Intl.DateTimeFormat('en-CA', {
     timeZone: 'America/New_York',
     year: 'numeric',
@@ -64,10 +95,12 @@ function newYorkSession(
   let previousDate = '',
     periodStartMs = 0,
     open = '',
-    close = '';
+    close = '',
+    postmarketClose = '',
+    firstBusinessDayOfPeriod = false;
   return (timestampMs) => {
     if (!Number.isFinite(new Date(timestampMs).valueOf()))
-      throw new InputError('sessionRangeHistory: timestamp is outside the calendar date range.', {
+      throw new InputError(name + ': timestamp is outside the calendar date range.', {
         code: ErrorCode.InputOutOfRange,
       });
     const parts = Object.fromEntries(
@@ -83,43 +116,133 @@ function newYorkSession(
         (!/^\d{2}:\d{2}$/.test(open) || !/^\d{2}:\d{2}$/.test(close) || open >= close)
       )
         throw new InputError(
-          'sessionRangeHistory: venue must supply ordered local open and close times for each business day.',
+          name + ': venue must supply ordered local open and close times for each business day.',
           { code: ErrorCode.InputOutOfRange },
         );
-      const civil = utcPeriodStart(Date.parse(date + 'T00:00:00Z'), period, 'sessionRangeHistory');
+      // US extended trading ends four hours after the close: 20:00, or 17:00 after an early close.
+      postmarketClose = open ? clockOf(Math.min(24 * 60, minutesOf(close) + 240)) : '';
+      const civil = utcPeriodStart(Date.parse(date + 'T00:00:00Z'), period, name);
+      firstBusinessDayOfPeriod =
+        period === 'day' || Date.parse(venue.previousBusinessDay(date) + 'T00:00:00Z') < civil;
       // 04:00 UTC is at or just before midnight in New York, before a Sunday DST transition.
       const label = offset
         .formatToParts(civil + 4 * 3_600_000)
         .find((p) => p.type === 'timeZoneName')!.value;
-      const hours = Number(label.slice(3, 6));
-      periodStartMs = civil - hours * 3_600_000;
+      const hoursOffset = Number(label.slice(3, 6));
+      periodStartMs = civil - hoursOffset * 3_600_000;
       previousDate = date;
     }
     const time = parts['hour'] + ':' + parts['minute'];
     const phase =
-      !open || time < '04:00' || time >= '20:00'
+      !open || time < '04:00' || time >= postmarketClose
         ? 'closed'
         : time < open
           ? 'premarket'
           : time < close
             ? 'regular'
             : 'postmarket';
-    return { periodStartMs, phase };
+    // A feed that starts on the period's first business day at or before its eligible open
+    // observes the whole period. Wall-clock minutes compare as strings.
+    const eligibleOpen = hours === 'regular' ? open : '04:00';
+    const coversOpen =
+      firstBusinessDayOfPeriod &&
+      eligibleOpen !== '' &&
+      (time < eligibleOpen || (time === eligibleOpen && timestampMs % 60_000 === 0));
+    return { periodStartMs, phase, coversOpen };
   };
 }
+
+/**
+ * Validate a session calendar and place every bar. Exchange assignments must be ordered and at or
+ * before their bar. A supplied period counts as starting at its open only when the bar time equals
+ * `periodStartMs`, because the assignments do not carry the venue's open time.
+ */
+export function placeSessionBars(
+  name: string,
+  bars: readonly TimeBar[],
+  calendar: SessionCalendar,
+): SessionPlacement[] {
+  if (calendar.type === 'usEquities') {
+    ensureKnownKeys(name, 'calendar', calendar, ['type', 'venue', 'period', 'hours']);
+    requireOneOf(calendar.period, ['day', 'week'], name, 'calendar.period');
+    requireOneOf(calendar.hours, ['regular', 'extended'], name, 'calendar.hours');
+    requireArgumentObject(name, 'venue', calendar.venue);
+    if (
+      calendar.venue.timezone !== 'America/New_York' ||
+      typeof calendar.venue.session !== 'function' ||
+      typeof calendar.venue.previousBusinessDay !== 'function'
+    )
+      throw new InputError(
+        name +
+          ": usEquities requires a New York exchange Calendar such as NYSE from '@insiderfinance/totalfinance/calendars'.",
+        { code: ErrorCode.InputWrongType },
+      );
+  } else {
+    ensureKnownKeys(name, 'calendar', calendar, ['type', 'assignments', 'hours']);
+    requireOneOf(calendar.hours, ['regular', 'extended'], name, 'calendar.hours');
+    requireArgumentArray(name, 'calendar.assignments', calendar.assignments);
+    if (calendar.assignments.length !== bars.length)
+      throw new InputError(name + ': one session assignment is required per bar.', {
+        code: ErrorCode.InputLengthMismatch,
+        context: { bars: bars.length, assignments: calendar.assignments.length },
+      });
+  }
+  const usSession =
+    calendar.type === 'usEquities'
+      ? newYorkSession(calendar.venue, calendar.period, calendar.hours, name)
+      : null;
+  let previousStart: number | undefined;
+  return bars.map((bar, index) => {
+    let assignment: SessionAssignment;
+    let coversOpen: boolean;
+    if (usSession) {
+      const placed = usSession(bar.timestampMs);
+      assignment = placed;
+      coversOpen = placed.coversOpen;
+    } else {
+      assignment = (calendar as { assignments: readonly SessionAssignment[] }).assignments[index]!;
+      requireArgumentObject(name, 'assignment', assignment);
+      ensureKnownKeys(name, 'assignment', assignment, ['periodStartMs', 'phase']);
+      coversOpen = assignment.periodStartMs === bar.timestampMs;
+    }
+    const phase = requireOneOf(
+      assignment.phase,
+      ['premarket', 'regular', 'postmarket', 'closed'] as const,
+      name,
+      'phase',
+    );
+    const start = assignment.periodStartMs;
+    if (
+      !Number.isSafeInteger(start) ||
+      start > bar.timestampMs ||
+      (previousStart !== undefined && start < previousStart)
+    )
+      throw new InputError(name + ': periodStartMs must be ordered and at or before the bar.', {
+        code: ErrorCode.InputOutOfRange,
+        context: { index },
+      });
+    previousStart = start;
+    return {
+      periodStartMs: start,
+      phase,
+      eligible: phase === 'regular' || (calendar.hours === 'extended' && phase !== 'closed'),
+      coversOpen,
+    };
+  });
+}
+
 export interface SessionRangeInput {
+  /** Closed bars in strictly increasing `timestampMs` (each bar's start time, Unix milliseconds). */
   bars: readonly TimeBar[];
-  /** Supply exchange assignments for local dates, holidays, early closes and premarket. */
-  calendar:
-    | { type: 'utc'; period: 'day' | 'week' }
-    | { type: 'exchange'; assignments: readonly SessionAssignment[]; hours: 'regular' | 'extended' }
-    | {
-        type: 'usEquities';
-        venue: Calendar;
-        period: 'day' | 'week';
-        hours: 'regular' | 'extended';
-      };
-  /** Set when the supplied first period is known complete from its first eligible bar. */
+  /** UTC days or weeks (weeks start on Monday), or an exchange session calendar. */
+  calendar: { type: 'utc'; period: 'day' | 'week' } | SessionCalendar;
+  /**
+   * Declare that the first supplied period is complete from its open. Without it, the first
+   * period counts as complete only when its first bar shows coverage from the start: a bar at the
+   * UTC boundary; a bar at or before the venue open (regular hours) or 04:00 New York (extended
+   * hours) on the period's first business day; or a bar at `periodStartMs` for exchange
+   * assignments. A partial first period never becomes a `previous` range.
+   */
   firstPeriodFromOpen?: boolean;
 }
 export interface ObservedRange {
@@ -169,33 +292,20 @@ export function sessionRangeHistory(input: SessionRangeInput): ChartStudyReport<
   requireBooleanWhenPresent(firstPeriodFromOpen, name, 'firstPeriodFromOpen');
   requireArgumentObject(name, 'calendar', calendar);
   requireOneOf(calendar.type, ['utc', 'exchange', 'usEquities'], name, 'calendar.type');
+  let placements: readonly SessionPlacement[];
   if (calendar.type === 'utc') {
     ensureKnownKeys(name, 'calendar', calendar, ['type', 'period']);
     requireOneOf(calendar.period, ['day', 'week'], name, 'calendar.period');
-  } else if (calendar.type === 'usEquities') {
-    ensureKnownKeys(name, 'calendar', calendar, ['type', 'venue', 'period', 'hours']);
-    requireOneOf(calendar.period, ['day', 'week'], name, 'calendar.period');
-    requireOneOf(calendar.hours, ['regular', 'extended'], name, 'calendar.hours');
-    requireArgumentObject(name, 'venue', calendar.venue);
-    if (
-      calendar.venue.timezone !== 'America/New_York' ||
-      typeof calendar.venue.session !== 'function'
-    )
-      throw new InputError(
-        name + ': usEquities requires a New York exchange Calendar with session(date).',
-        { code: ErrorCode.InputWrongType },
-      );
-  } else {
-    ensureKnownKeys(name, 'calendar', calendar, ['type', 'assignments', 'hours']);
-    requireOneOf(calendar.hours, ['regular', 'extended'], name, 'calendar.hours');
-    requireArgumentArray(name, 'calendar.assignments', calendar.assignments);
-    if (calendar.assignments.length !== bars.length)
-      throw new InputError(name + ': one session assignment is required per bar.', {
-        code: ErrorCode.InputLengthMismatch,
-      });
-  }
-  const usSession =
-    calendar.type === 'usEquities' ? newYorkSession(calendar.venue, calendar.period) : null;
+    placements = bars.map((bar) => {
+      const periodStartMs = utcPeriodStart(bar.timestampMs, calendar.period, name);
+      return {
+        periodStartMs,
+        phase: 'regular',
+        eligible: true,
+        coversOpen: periodStartMs === bar.timestampMs,
+      };
+    });
+  } else placements = placeSessionBars(name, bars, calendar);
   let id: number | undefined,
     complete = false,
     previous: ObservedRange | null = null,
@@ -204,34 +314,10 @@ export function sessionRangeHistory(input: SessionRangeInput): ChartStudyReport<
     brokeHigh = false,
     brokeLow = false;
   const points = bars.map((bar, index) => {
-    let phase: SessionAssignment['phase'] = 'regular',
-      start: number;
-    if (calendar.type === 'utc') start = utcPeriodStart(bar.timestampMs, calendar.period, name);
-    else {
-      const assignment =
-        calendar.type === 'usEquities' ? usSession!(bar.timestampMs) : calendar.assignments[index]!;
-      requireArgumentObject(name, 'assignment', assignment);
-      ensureKnownKeys(name, 'assignment', assignment, ['periodStartMs', 'phase']);
-      phase = requireOneOf(
-        assignment.phase,
-        ['premarket', 'regular', 'postmarket', 'closed'] as const,
-        name,
-        'phase',
-      );
-      start = assignment.periodStartMs;
-      if (
-        !Number.isSafeInteger(start) ||
-        start > bar.timestampMs ||
-        (id !== undefined && start < id)
-      )
-        throw new InputError(name + ': periodStartMs must be ordered and at or before the bar.', {
-          code: ErrorCode.InputOutOfRange,
-          context: { index },
-        });
-    }
+    const { periodStartMs: start, phase, eligible, coversOpen } = placements[index]!;
     if (id !== start) {
       if (current !== null) previous = complete ? current : null;
-      complete = id !== undefined || firstPeriodFromOpen || start === bar.timestampMs;
+      complete = id !== undefined || firstPeriodFromOpen || coversOpen;
       id = start;
       current = null;
       premarket = null;
@@ -244,10 +330,7 @@ export function sessionRangeHistory(input: SessionRangeInput): ChartStudyReport<
         high: Math.max(premarket?.high ?? bar.high, bar.high),
         low: Math.min(premarket?.low ?? bar.low, bar.low),
       };
-    if (
-      phase === 'regular' ||
-      (calendar.type !== 'utc' && calendar.hours === 'extended' && phase !== 'closed')
-    ) {
+    if (eligible) {
       current = extendRange(current, bar, at);
       if (previous) {
         brokeHigh ||= bar.high > previous.high;

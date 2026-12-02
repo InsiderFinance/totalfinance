@@ -6,7 +6,12 @@ import {
   type ChartInstant,
   type ChartStudyReport,
 } from './chart-data.js';
-import { utcPeriodStart, type CalendarAnchor } from './session-history.js';
+import {
+  placeSessionBars,
+  utcPeriodStart,
+  type CalendarAnchor,
+  type SessionCalendar,
+} from './session-history.js';
 import type { TimeBar } from './resample.js';
 import {
   requireBooleanWhenPresent,
@@ -16,7 +21,18 @@ import {
   requirePeriod,
 } from './validate.js';
 
+/** Relative tolerance for classified buy + sell volume against the bar total. */
+const CLASSIFIED_TOLERANCE = 1e-9;
+
 type VolumeBar = TimeBar & { volume: number };
+/**
+ * Where the buy/sell split comes from. Volumes are in the feed's own units (shares, contracts or
+ * base-asset quantity).
+ * - `taker`: each bar's reported aggressor-buy quantity (`takerBuyVolume`, 0 to `volume`).
+ * - `classified`: each bar's `buyVolume` and `sellVolume`, which must sum to `volume` within a
+ *   relative tolerance of 1e-9.
+ * - `closeLocation`: an estimate, buy fraction (close − low) / (high − low), even on a flat bar.
+ */
 type VolumeSource =
   | { method: 'taker'; bars: readonly (VolumeBar & { takerBuyVolume: number })[] }
   | { method: 'closeLocation'; bars: readonly VolumeBar[] }
@@ -25,18 +41,35 @@ type VolumeSource =
       bars: readonly (VolumeBar & { buyVolume: number; sellVolume: number })[];
     };
 interface SideVolumes {
+  /** Total volume in the feed's units. */
   totalVolume: number;
+  /** Aggressor-buy (or estimated buy) volume. */
   buyVolume: number;
+  /** Aggressor-sell (or estimated sell) volume. */
   sellVolume: number;
 }
 interface SplitVolumes extends SideVolumes {
+  /** Buy share of total volume, 0 to 100. Zero total volume gives 50. */
   buyPercent: number;
+  /** Sell share of total volume, 0 to 100; `100 − buyPercent`. */
   sellPercent: number;
 }
+/** Rolling window over bars. `sum` reports window totals, `mean` per-bar averages; shares are volume-weighted either way. */
 type VolumeWindow = { aggregation: 'sum' | 'mean'; period: number };
 export type CandleVolumeSplitInput = VolumeSource & { window?: VolumeWindow };
 export type AnchoredVolumeDeltaInput = VolumeSource & {
-  anchor: CalendarAnchor | 'none';
+  /**
+   * Where the cumulative delta restarts: `'none'` never, a UTC boundary (`'hour'`, `'day'`,
+   * `'week'` from Monday, `'month'`, `'year'`), or an exchange session calendar in the same form as
+   * `sessionRangeHistory`. With a session calendar, only bars in the selected hours add to the sum;
+   * other bars report their own delta and a null `cumulativeDelta`.
+   */
+  anchor: CalendarAnchor | 'none' | SessionCalendar;
+  /**
+   * Declare that the first anchor period is complete from its start. Otherwise its cumulative
+   * delta is null until the next boundary, unless its first bar shows coverage from the start
+   * (the same rule as `sessionRangeHistory`'s `firstPeriodFromOpen`).
+   */
   firstAnchorFromStart?: boolean;
 };
 type VolumeMethod = VolumeSource['method'];
@@ -44,25 +77,31 @@ type VolumeMethod = VolumeSource['method'];
 function sides(input: VolumeSource, name: string): SideVolumes[] {
   requireOneOf(input.method, ['taker', 'classified', 'closeLocation'], name, 'method');
   return input.bars.map((bar, index) => {
-    const totalVolume = requireNonNegative(bar.volume, name, 'volume');
+    const path = `bars[${index}]`;
+    const totalVolume = requireNonNegative(bar.volume, name, `${path}.volume`);
     let buyVolume: number;
     let sellVolume: number | undefined;
-    if (input.method === 'taker')
-      buyVolume = requireInRange(
-        input.bars[index]!.takerBuyVolume,
-        name,
-        'takerBuyVolume',
-        0,
-        totalVolume,
-      );
-    else if (input.method === 'classified') {
-      const row = input.bars[index]!;
-      buyVolume = requireInRange(row.buyVolume, name, 'buyVolume', 0, totalVolume);
-      sellVolume = requireInRange(row.sellVolume, name, 'sellVolume', 0, totalVolume);
-      if (Math.abs(buyVolume + sellVolume - totalVolume) > Number.EPSILON * 4 * totalVolume)
+    if (input.method === 'taker') {
+      const taker = input.bars[index]!.takerBuyVolume;
+      if (taker === undefined || taker === null)
         throw new InputError(
-          name + ': classified buyVolume and sellVolume must account for all supplied volume.',
-          { code: ErrorCode.InputOutOfRange, context: { index } },
+          `${name}: ${path}.takerBuyVolume is missing. The taker method needs the reported aggressor-buy quantity on every bar; use method: 'classified' with buyVolume and sellVolume, or method: 'closeLocation' to estimate the split from the candle.`,
+          { code: ErrorCode.InputMissingField, context: { index, field: 'takerBuyVolume' } },
+        );
+      buyVolume = requireInRange(taker, name, `${path}.takerBuyVolume`, 0, totalVolume);
+    } else if (input.method === 'classified') {
+      const row = input.bars[index]!;
+      buyVolume = requireInRange(row.buyVolume, name, `${path}.buyVolume`, 0, totalVolume);
+      sellVolume = requireInRange(row.sellVolume, name, `${path}.sellVolume`, 0, totalVolume);
+      const residual = buyVolume + sellVolume - totalVolume;
+      const tolerance = CLASSIFIED_TOLERANCE * totalVolume;
+      if (Math.abs(residual) > tolerance)
+        throw new InputError(
+          `${name}: ${path} buyVolume + sellVolume must equal volume within a relative tolerance of 1e-9. Residual ${residual} exceeds ${tolerance}.`,
+          {
+            code: ErrorCode.InputOutOfRange,
+            context: { index, residual, tolerance, volume: totalVolume },
+          },
         );
     } else
       buyVolume =
@@ -74,7 +113,10 @@ function proportions(row: SideVolumes): SplitVolumes {
   const buyPercent = row.totalVolume === 0 ? 50 : 100 * (row.buyVolume / row.totalVolume);
   return { ...row, buyPercent, sellPercent: 100 - buyPercent };
 }
-/** Per-bar or rolling volume-weighted split, with an explicit source for aggressor side. */
+/**
+ * Per-bar or rolling volume-weighted split, with an explicit source for aggressor side. Without a
+ * window every row is a split. With one, rows are null until `period` bars exist.
+ */
 export function candleVolumeSplit(
   input: CandleVolumeSplitInput,
 ): ChartStudyReport<
@@ -124,44 +166,99 @@ export function candleVolumeSplit(
 }
 export interface CandleDeltaPoint extends SideVolumes {
   at: ChartInstant;
+  /** `buyVolume − sellVolume` for this bar, in volume units. */
   delta: number;
+  /** `delta` as a percentage of this bar's volume, −100 to 100; zero volume gives 0. */
   deltaPercent: number;
+  /**
+   * Running sum of `delta` since the anchor's start, in volume units. Null during a partial first
+   * anchor period, and for bars outside the selected hours of a session calendar.
+   */
   cumulativeDelta: number | null;
+  /** Start of this bar's anchor period in Unix milliseconds; null with `anchor: 'none'`. */
   anchorStartMs: number | null;
 }
-/** Cumulative signed volume across UTC calendar periods. The initial partial anchor is explicit. */
-export function anchoredVolumeDelta(
-  input: AnchoredVolumeDeltaInput,
-): ChartStudyReport<
+/** Cumulative signed volume across UTC periods or exchange sessions. The initial partial anchor is explicit. */
+export function anchoredVolumeDelta(input: AnchoredVolumeDeltaInput): ChartStudyReport<
   CandleDeltaPoint[],
-  { method: VolumeMethod; anchor: CalendarAnchor | 'none'; firstAnchorFromStart: boolean }
+  {
+    method: VolumeMethod;
+    anchor: CalendarAnchor | 'none' | 'usEquities' | 'exchange';
+    hours: 'regular' | 'extended' | 'continuous';
+    firstAnchorFromStart: boolean;
+  }
 > {
   const name = 'anchoredVolumeDelta';
   validateChartInput(name, input, ['method', 'anchor', 'firstAnchorFromStart']);
   const { anchor, firstAnchorFromStart = false } = input;
-  requireOneOf(anchor, ['none', 'hour', 'day', 'week', 'month', 'year'], name, 'anchor');
   requireBooleanWhenPresent(firstAnchorFromStart, name, 'firstAnchorFromStart');
-  let previous: number | null = null,
-    known = anchor === 'none',
+  const bars = input.bars as readonly TimeBar[];
+  let placements: readonly {
+    periodStartMs: number | null;
+    eligible: boolean;
+    coversOpen: boolean;
+  }[];
+  let anchorName: CalendarAnchor | 'none' | 'usEquities' | 'exchange';
+  let hours: 'regular' | 'extended' | 'continuous' = 'continuous';
+  if (typeof anchor === 'object' && anchor !== null) {
+    requireOneOf(
+      (anchor as { type: string }).type,
+      ['usEquities', 'exchange'],
+      name,
+      'anchor.type',
+    );
+    placements = placeSessionBars(name, bars, anchor);
+    anchorName = anchor.type;
+    hours = anchor.hours;
+  } else {
+    const utc = requireOneOf(
+      anchor as string,
+      ['none', 'hour', 'day', 'week', 'month', 'year'] as const,
+      name,
+      'anchor',
+    );
+    anchorName = utc;
+    placements = bars.map((bar) => {
+      const periodStartMs = utc === 'none' ? null : utcPeriodStart(bar.timestampMs, utc, name);
+      return {
+        periodStartMs,
+        eligible: true,
+        coversOpen: periodStartMs === null || periodStartMs === bar.timestampMs,
+      };
+    });
+  }
+  let started = false,
+    period: number | null = null,
+    known = false,
     sum = 0;
   const points = sides(input, name).map((row, i) => {
-    const at = instant(input.bars, i),
-      anchorStartMs = anchor === 'none' ? null : utcPeriodStart(at.timestampMs, anchor, name);
-    if (anchorStartMs !== previous) {
-      known = i > 0 || firstAnchorFromStart || anchorStartMs === at.timestampMs;
+    const at = instant(bars, i);
+    const { periodStartMs, eligible, coversOpen } = placements[i]!;
+    if (!started || periodStartMs !== period) {
+      known = started || firstAnchorFromStart || coversOpen;
+      started = true;
+      period = periodStartMs;
       sum = 0;
-      previous = anchorStartMs;
     }
     const delta = row.buyVolume - row.sellVolume;
-    sum += delta;
+    let cumulativeDelta: number | null = null;
+    if (eligible) {
+      sum += delta;
+      if (known) cumulativeDelta = sum;
+    }
     return {
       ...row,
       at,
       delta,
       deltaPercent: row.totalVolume === 0 ? 0 : 100 * (delta / row.totalVolume),
-      cumulativeDelta: known ? sum : null,
-      anchorStartMs,
+      cumulativeDelta,
+      anchorStartMs: periodStartMs,
     };
   });
-  return chartStudyReport(name, points, { method: input.method, anchor, firstAnchorFromStart });
+  return chartStudyReport(name, points, {
+    method: input.method,
+    anchor: anchorName,
+    hours,
+    firstAnchorFromStart,
+  });
 }

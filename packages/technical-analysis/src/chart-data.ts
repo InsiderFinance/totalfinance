@@ -20,8 +20,13 @@ export function instant(bars: readonly TimeBar[], index: number): ChartInstant {
   return { index, timestampMs: bars[index]!.timestampMs };
 }
 
+/** Unix seconds for 1973–2286 fall here; as milliseconds they would all be January–April 1970. */
+const SECONDS_LIKE_MIN = 1e8;
+const SECONDS_LIKE_MAX = 1e10;
+
 export function requireChartBars(bars: readonly TimeBar[], name: string): void {
   requireBars(bars, name);
+  let secondsLike = bars.length > 0;
   for (let index = 0; index < bars.length; index++) {
     const bar = bars[index]!;
     requireFiniteFields(name, bar, ['open', 'timestampMs'], {
@@ -36,7 +41,16 @@ export function requireChartBars(bars: readonly TimeBar[], name: string): void {
         `${name}: bars[${index}].timestampMs must be an integer epoch millisecond in strictly increasing order.`,
         { code: ErrorCode.InputOutOfRange, context: { index } },
       );
+    secondsLike &&= bar.timestampMs >= SECONDS_LIKE_MIN && bar.timestampMs < SECONDS_LIKE_MAX;
   }
+  if (secondsLike)
+    throw new InputError(
+      `${name}: bars[].timestampMs look like Unix seconds (bars[0].timestampMs is ${bars[0]!.timestampMs}, which as milliseconds is ${new Date(bars[0]!.timestampMs).toISOString()}). Timestamps are Unix milliseconds — multiply seconds by 1000.`,
+      {
+        code: ErrorCode.InputOutOfRange,
+        context: { field: 'timestampMs', first: bars[0]!.timestampMs, unit: 'milliseconds' },
+      },
+    );
 }
 
 /** Shared validation and result conventions for timestamped chart reports. */

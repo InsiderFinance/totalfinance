@@ -18,6 +18,11 @@ import { requireSnapshotArrayCardinality } from './snapshot-cardinality.js';
 import { awesomeOscillator } from './oscillators.js';
 import { requireBar, requireFinite, requirePeriod } from './validate.js';
 
+/** Rounding in a ratio of smoothed sums can leave a bounded percentage one ulp outside ±100. */
+function clampPercent(value: number): number {
+  return Math.min(100, Math.max(-100, value));
+}
+
 function stochasticPercent(
   value: number,
   { min: low, max: high }: { min: number; max: number },
@@ -132,13 +137,23 @@ function composedStudy<P extends object, I, O>(
 }
 
 export interface StochasticMomentumIndexParameters {
+  /** Bars in the highest-high / lowest-low window (%K length). Integer ≥ 1, default 10. */
   period?: number;
+  /** EMA length applied twice to the midpoint distance and the half-range (%D length). Integer ≥ 1, default 3. */
   smooth?: number;
+  /** EMA length of the signal line. Integer ≥ 1, default 3. */
   signal?: number;
 }
+/**
+ * One SMI observation. Both fields are percentages of the smoothed half-range, bounded to
+ * [−100, 100]; a flat window gives 0. A point exists only once both fields exist: streams and
+ * `peek` return null before that, and batch rows hold NaN in every field during warmup.
+ */
 export interface StochasticMomentumIndexPoint {
+  /** Smoothed close distance from the window midpoint, as a percentage of the smoothed half-range. */
   smi: number;
-  signal: number | null;
+  /** EMA of `smi`, same scale. */
+  signal: number;
 }
 
 /** Classic Blau SMI in percent of half-range; signal is an EMA of the SMI. */
@@ -177,27 +192,39 @@ export const stochasticMomentumIndex = /* @__PURE__ */ composedStudy<
       const high = highestStream.next(bar.high);
       const low = lowestStream.next(bar.low);
       if (high === null || low === null) return null;
-      const midpoint = high / 2 + low / 2;
-      const distance = distanceStream.next(bar.close - midpoint);
-      const range = rangeStream.next(high / 2 - low / 2);
+      // Differences from the window low keep a one-ulp range exact; a rounded midpoint would not.
+      const halfRange = (high - low) / 2;
+      const distance = distanceStream.next(bar.close - low - halfRange);
+      const range = rangeStream.next(halfRange);
       if (distance === null || range === null) return null;
       const numerator = distanceAgainStream.next(distance);
       const denominator = rangeAgainStream.next(range);
       if (numerator === null || denominator === null) return null;
-      const smi = denominator === 0 ? 0 : (numerator / denominator) * 100;
-      return { smi, signal: signalStream.next(smi) };
+      const smi = denominator === 0 ? 0 : clampPercent((numerator / denominator) * 100);
+      const smoothed = signalStream.next(smi);
+      return smoothed === null ? null : { smi, signal: clampPercent(smoothed) };
     };
   },
 );
 
 export interface DoubleSmoothedStochasticsParameters {
+  /** Bars in both stochastic windows. Integer ≥ 1, default 10. */
   period?: number;
+  /** EMA length after each stochastic stage. Integer ≥ 1, default 9. */
   smooth?: number;
+  /** EMA length of the trigger line. Integer ≥ 1, default 5. */
   trigger?: number;
 }
+/**
+ * One DSS observation on the 0–100 stochastic scale; a flat window gives 50. A point exists only
+ * once both fields exist: streams and `peek` return null before that, and batch rows hold NaN
+ * in every field during warmup.
+ */
 export interface DoubleSmoothedStochasticsPoint {
+  /** Double-smoothed stochastic, 0 to 100. */
   dss: number;
-  trigger: number | null;
+  /** EMA of `dss`, 0 to 100. */
+  trigger: number;
 }
 
 /** Bressert double-smoothed stochastics (0–100) and EMA trigger. */
@@ -240,16 +267,23 @@ export const doubleSmoothedStochastics = /* @__PURE__ */ composedStudy<
       const range = rangeStream.next(first);
       if (range === null) return null;
       const dss = secondStream.next(stochasticPercent(first, range));
-      return dss === null ? null : { dss, trigger: triggerStream.next(dss) };
+      if (dss === null) return null;
+      const smoothed = triggerStream.next(dss);
+      return smoothed === null ? null : { dss, trigger: smoothed };
     };
   },
 );
 
 export interface IntradayMomentumIndexParameters {
+  /** Candles in the rolling window. Integer ≥ 1, default 14. */
   period?: number;
 }
 
-/** Chande IMI from rolling candle-body gains and losses; open is required. */
+/**
+ * Chande IMI from rolling candle-body gains and losses; open is required. Each value is the
+ * percentage (0 to 100) of absolute body movement that was upward; a window with no body
+ * movement gives 50. Batch warmup rows are NaN; streams return null until the window fills.
+ */
 export const intradayMomentumIndex = /* @__PURE__ */ composedStudy<
   IntradayMomentumIndexParameters,
   BarInput & { open: number },
@@ -280,12 +314,18 @@ export const intradayMomentumIndex = /* @__PURE__ */ composedStudy<
 );
 
 export interface AcceleratorOscillatorParameters {
+  /** Fast SMA length of the Awesome Oscillator's median price. Integer ≥ 1, default 5. */
   fast?: number;
+  /** Slow SMA length of the Awesome Oscillator's median price; must exceed `fast`. Default 34. */
   slow?: number;
+  /** SMA length subtracted from the Awesome Oscillator. Integer ≥ 1, default 5. */
   signal?: number;
 }
 
-/** Bill Williams Accelerator Oscillator, in price units. */
+/**
+ * Bill Williams Accelerator Oscillator in price units: Awesome Oscillator minus its trailing
+ * `signal`-bar SMA. Batch warmup rows are NaN; streams return null until both SMAs exist.
+ */
 export const acceleratorOscillator = /* @__PURE__ */ composedStudy<
   AcceleratorOscillatorParameters,
   BarInput,
@@ -326,12 +366,22 @@ export const acceleratorOscillator = /* @__PURE__ */ composedStudy<
 );
 
 export interface AverageDailyRangeParameters {
+  /** Prior completed sessions averaged. Integer ≥ 1, default 14. Supply one bar per session. */
   period?: number;
 }
+/**
+ * One ADR observation. Streams and `peek` return null until `period` prior sessions exist, and
+ * batch rows hold NaN in every field during that warmup. Null inside a point means the value is
+ * mathematically undefined, never that it is still warming up.
+ */
 export interface AverageDailyRangePoint {
+  /** Mean high − low of the previous `period` sessions, in price units. The current bar is excluded. */
   averageRange: number;
+  /** Mean of each previous session's (high − low) / low × 100. Null while a zero low is in the window. */
   averageRangePercent: number | null;
+  /** This bar's high − low, in price units. */
   currentRange: number;
+  /** `currentRange` / `averageRange` × 100. Null when the average range is zero. */
   rangeUsedPercent: number | null;
 }
 
@@ -370,17 +420,30 @@ export const averageDailyRange = /* @__PURE__ */ composedStudy<
 );
 
 export interface WilliamsAlligatorParameters {
+  /** Wilder SMMA length of the jaw. Integer ≥ 1, default 13. */
   jawPeriod?: number;
+  /** Wilder SMMA length of the teeth. Integer ≥ 1, default 8. */
   teethPeriod?: number;
+  /** Wilder SMMA length of the lips. Integer ≥ 1, default 5. */
   lipsPeriod?: number;
+  /** Bars the jaw is delayed to its plotted position. Integer ≥ 0, default 8. */
   jawOffset?: number;
+  /** Bars the teeth are delayed to their plotted position. Integer ≥ 0, default 5. */
   teethOffset?: number;
+  /** Bars the lips are delayed to their plotted position. Integer ≥ 0, default 3. */
   lipsOffset?: number;
 }
+/**
+ * Alligator lines in price units at their plotted bars. A point exists only once all three lines
+ * exist: streams and `peek` return null before that, and batch rows hold NaN in every field.
+ */
 export interface WilliamsAlligatorPoint {
-  jaw: number | null;
-  teeth: number | null;
-  lips: number | null;
+  /** Median-price SMMA(`jawPeriod`) computed `jawOffset` bars earlier. */
+  jaw: number;
+  /** Median-price SMMA(`teethPeriod`) computed `teethOffset` bars earlier. */
+  teeth: number;
+  /** Median-price SMMA(`lipsPeriod`) computed `lipsOffset` bars earlier. */
+  lips: number;
 }
 
 /** Williams Alligator jaw, teeth and lips, aligned to the plotted bar using only prior observations. */
@@ -437,18 +500,23 @@ export const williamsAlligator = /* @__PURE__ */ composedStudy<
       const jaw = jawStream.next(median);
       const teeth = teethStream.next(median);
       const lips = lipsStream.next(median);
-      if (jaw === null && teeth === null && lips === null) return null;
-      return { jaw, teeth, lips };
+      return jaw === null || teeth === null || lips === null ? null : { jaw, teeth, lips };
     };
   },
 );
 
 export interface McClellanOscillatorParameters {
+  /** Fast EMA length (19 ≈ the classic 10% trend). Integer ≥ 1, default 19. */
   fast?: number;
+  /** Slow EMA length (39 ≈ the classic 5% trend); must exceed `fast`. Default 39. */
   slow?: number;
 }
 
-/** McClellan breadth oscillator from a supplied daily net-advances series. */
+/**
+ * McClellan breadth oscillator from a supplied daily net-advances series, in the input's units
+ * (advancing minus declining issues, or 1000-scaled ratio units from `netAdvances`). Batch warmup
+ * rows are NaN; streams return null until the slow EMA exists.
+ */
 export const mcClellanOscillator = /* @__PURE__ */ composedStudy<
   McClellanOscillatorParameters,
   number,
@@ -482,9 +550,18 @@ export const mcClellanOscillator = /* @__PURE__ */ composedStudy<
   },
 );
 
-/** Average direction of consecutive changes, from −1 to 1. */
+export interface PriceDirectionBalanceParameters {
+  /** Consecutive changes averaged. Integer ≥ 1, default 5. */
+  period?: number;
+}
+
+/**
+ * Average sign of the last `period` consecutive changes, from −1 (all declines) to 1 (all
+ * advances); an unchanged value counts as zero. Batch warmup rows are NaN; streams return null
+ * until `period` changes exist.
+ */
 export const priceDirectionBalance = /* @__PURE__ */ composedStudy<
-  { period?: number },
+  PriceDirectionBalanceParameters,
   number,
   number
 >(
@@ -492,7 +569,11 @@ export const priceDirectionBalance = /* @__PURE__ */ composedStudy<
   metadata.priceDirectionBalanceMetadata,
   () => NaN,
   (p, use) => {
-    const period = requirePeriod(p.period ?? 5, 'priceDirectionBalance', 'period');
+    const period = requirePeriod(
+      p.period ?? metadata.priceDirectionBalanceMetadata.defaults.period,
+      'priceDirectionBalance',
+      'period',
+    );
     const changes = use('change', difference, { period: 1 });
     const average = use('average', sma, { period });
     return (value) => {
