@@ -19,7 +19,9 @@ jobs:
     name: verify release source
     if: ${{ github.event.release.prerelease == false }}
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    # Full CI plus a second coverage pass took 47 minutes for 0.1.8 and passed 60 on a slower runner
+    # for 0.1.9, which cancelled that release before it published anything.
+    timeout-minutes: 120
     permissions:
       contents: read
       actions: read
