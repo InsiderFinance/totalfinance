@@ -61,9 +61,12 @@ export interface ZeroGammaInput {
 
 /** The crossings {@link zeroGammaLevels} finds. */
 export interface ZeroGammaLevels {
-  /** The crossing nearest the current spot, on either side; null when net GEX never changes sign. */
+  /**
+   * The crossing nearest the current spot, on either side, where net GEX turns from NEGATIVE BELOW
+   * to POSITIVE ABOVE; null when there is none.
+   */
   zeroGamma: number | null;
-  /** Every crossing in the profile, ascending. */
+  /** Every crossing in the profile, in both directions, ascending. */
   gammaFlips: number[];
 }
 
@@ -136,8 +139,11 @@ export function selectZeroGamma({ spot, profile }: ZeroGammaInput): ZeroGammaLev
         zeroAt ??
         before.spot + ((here.spot - before.spot) * (0 - before.gex)) / (here.gex - before.gex);
       gammaFlips.push(flip);
-      // Ascending, so the lower price keeps a tie.
-      if (zeroGamma === null || Math.abs(flip - spot) < Math.abs(zeroGamma - spot)) {
+      // Zero gamma is a turn UP through zero. Flips ascend, so the lower price keeps a tie.
+      if (
+        here.gex > 0 &&
+        (zeroGamma === null || Math.abs(flip - spot) < Math.abs(zeroGamma - spot))
+      ) {
         zeroGamma = flip;
       }
     }
@@ -171,8 +177,12 @@ export function gammaWalls(input: GammaWallsInput): GammaWalls {
 /**
  * Zero-gamma crossings of a spot profile — the selection `exposure().levels()` makes, for a caller
  * who already has net GEX at a grid of spot prices. Each change of sign is interpolated linearly
- * between its two points; `zeroGamma` is the one nearest the current spot, the lower on a tie. Only
- * the supplied prices are searched: nothing is extrapolated beyond them.
+ * between its two points and listed in `gammaFlips`. `zeroGamma` is the one nearest the current spot,
+ * the lower on a tie, where net GEX turns from negative below to positive above. Only the supplied
+ * prices are searched: nothing is extrapolated beyond them.
+ *
+ * That direction is what "zero gamma" is read as: short gamma below it, long gamma above. It assumes
+ * positive GEX means long gamma, so a sign convention that reverses GEX reverses which flips qualify.
  *
  * @example
  * const { zeroGamma } = zeroGammaLevels({ spot: 100, profile: [

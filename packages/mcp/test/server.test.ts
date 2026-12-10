@@ -830,6 +830,36 @@ describe('TotalFinance MCP server', () => {
     expect((out.structured as { topStrikes: unknown[] }).topStrikes.length).toBeLessThanOrEqual(2);
   });
 
+  it('structure.exposures searches zeroGammaRange either side of spot for zero gamma', () => {
+    const tool = defaultTools().find((t) => t.name === 'totalfinance_structure_exposures')!;
+    const row = { expiry: '2026-09-18', openInterest: 1000, impliedVolatility: 0.25 };
+    const run = (range: { zeroGammaRange?: number }) =>
+      tool.run({
+        // Puts far below spot and calls at it: net GEX turns positive 20% to 50% below spot.
+        chain: [
+          { ...row, strike: 60, type: 'put' as const },
+          { ...row, strike: 100, type: 'call' as const },
+        ],
+        spot: 100,
+        riskFreeRate: 0.045,
+        asOf: '2026-07-13T00:00:00Z',
+        underlying: 'XYZ',
+        style: 'american',
+        convention: 'callsPositivePutsNegative',
+        ...range,
+      }).structured as Record<'levels' | 'netDrift', { zeroGamma: number | null }>;
+    const wide = run({});
+    expect(wide.levels.zeroGamma).toBeGreaterThan(50);
+    expect(wide.levels.zeroGamma).toBeLessThan(80);
+    expect(wide.netDrift.zeroGamma).toBe(wide.levels.zeroGamma);
+    const narrow = run({ zeroGammaRange: 0.2 });
+    expect(narrow.levels.zeroGamma).toBeNull();
+    expect(narrow.netDrift.zeroGamma).toBeNull();
+    for (const zeroGammaRange of [0, 1, -0.2]) {
+      expect(() => run({ zeroGammaRange })).toThrow(/zeroGammaRange/);
+    }
+  });
+
   it('structure.exposures caps the chain length (no unbounded compute, specification §18.5)', () => {
     const tool = defaultTools().find((t) => t.name === 'totalfinance_structure_exposures')!;
     const chain = Array.from({ length: 6000 }, () => ({

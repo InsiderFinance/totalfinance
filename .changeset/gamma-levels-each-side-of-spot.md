@@ -4,15 +4,20 @@
 ---
 
 **Behavior change: `callWall`, `putWall` and `zeroGamma` from `exposure().levels()` change meaning.**
-The structure-exposures operation and MCP tool return the same new levels.
+`netDrift()`, the structure-exposures operation and the MCP tool report the same new levels.
 
 - `callWall` is now the strike strictly above spot where |call GEX| most exceeds |put GEX|, and
   `putWall` the strike strictly below spot where |put GEX| most exceeds |call GEX|, each summed across
   expiries. Before, each was the strike with the largest call or put GEX anywhere, so both walls were
   often one strike, and a wall could sit on the wrong side of spot. Either is now `null` when no strike
   on its side qualifies. The lower strike wins a tie.
-- `zeroGamma` (also in `netDrift()`) is the nearest net-GEX sign change within 50% of spot; it was
-  within 20%. Levels that were `null` can now be a price. `gammaFlips` covers the same wider range.
+- `zeroGamma` is now the price nearest spot where net GEX turns from negative below to positive above.
+  It was the nearest sign change in either direction, which could have long gamma below it and short
+  gamma above. This reads positive GEX as long gamma, so a convention that reverses the signs
+  reverses which prices qualify. `gammaFlips` still lists every sign change in both directions.
+- `zeroGamma` and `gammaFlips` now search 50% either side of spot instead of 20%, so a level that was
+  `null` can now be a price. `levels({ zeroGammaRange })`, `netDrift({ zeroGammaRange })` and the
+  operation's `zeroGammaRange` input set another fraction, above 0 and below 1.
 - Net GEX that only fades to, or touches, exactly zero is no longer counted as a flip. A flip needs
   opposite signs on its two sides.
 

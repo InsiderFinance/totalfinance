@@ -115,7 +115,8 @@ function withReleasedColor(
  *   call-heavy strike above spot and the most put-heavy strike below it. The expected strikes are
  *   read off 0.1.0's own by-strike rows here, independently of the library's selection.
  * - `gammaFlips` now searches 0.5× to 1.5× spot instead of 0.8× to 1.2×. Inside 0.1.0's range the
- *   flips must be 0.1.0's exactly, and `zeroGamma`, the nearest, must not have moved.
+ *   flips must be 0.1.0's exactly. `zeroGamma` is now the nearest that turns positive rather than the
+ *   nearest of either direction; for these chains those are the same flip, so it must not have moved.
  */
 function expectReleasedLevels(
   actual: Levels,

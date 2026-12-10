@@ -28,6 +28,7 @@ import {
   WarningCode,
   ensureFinite,
   ensureKnownKeys,
+  ensurePositive,
   optionExpiryToMs,
   resolveValuationAsOf,
   selectQuotePrice,
@@ -156,14 +157,17 @@ const EXPOSURE_CONFIG_KEYS = [
 const SCENARIO_MAP_OPTIONS_KEYS = ['spot', 'volatilityShock', 'timeAdvance', 'metrics'] as const;
 
 /** EXACT `levels()` option fields (Law 12). */
-const LEVELS_OPTIONS_KEYS = ['pinRiskBand'] as const;
+const LEVELS_OPTIONS_KEYS = ['pinRiskBand', 'zeroGammaRange'] as const;
+
+/** EXACT `netDrift()` option fields (Law 12). */
+const NET_DRIFT_OPTIONS_KEYS = ['zeroGammaRange'] as const;
 
 /**
- * How far either side of spot the zero-gamma sweep searches, and the distance between its points,
- * as fractions of spot. {@link Levels.zeroGamma} documents the range.
+ * How far either side of spot the zero-gamma sweep searches unless `zeroGammaRange` says otherwise,
+ * and the widest distance between its points, as fractions of spot.
  */
-const ZERO_GAMMA_SEARCH_RANGE = 0.5;
-const ZERO_GAMMA_SEARCH_STEP = 0.005;
+const DEFAULT_ZERO_GAMMA_RANGE = 0.5;
+const ZERO_GAMMA_STEP = 0.005;
 
 export interface ContractExposure {
   expiry: string;
@@ -282,11 +286,19 @@ export type AtSpotExposure<
 
 export interface Levels {
   /**
-   * Spot level where net GEX flips sign: the interpolated flip NEAREST spot, on either side, within
-   * 50% of spot (0.5× to 1.5×). The lower level wins a tie; null when nothing flips in that range.
+   * Spot level where net GEX turns from NEGATIVE BELOW to POSITIVE ABOVE: the interpolated flip of
+   * that direction NEAREST spot, on either side, within `zeroGammaRange` of it (by default 50%, so
+   * 0.5× to 1.5× spot). The lower level wins a tie; null when there is none in that range.
+   *
+   * That direction is what "zero gamma" is read as: short gamma below it, long gamma above. It
+   * assumes positive GEX means long gamma, so a convention that reverses the signs reverses which
+   * flips qualify. A nearer flip in the other direction appears only in `gammaFlips`.
    */
   zeroGamma: number | null;
-  /** All interpolated gamma-flip levels within 50% of spot, sorted ascending (may be empty). */
+  /**
+   * All interpolated gamma-flip levels in the same range, in BOTH directions, sorted ascending (may
+   * be empty).
+   */
   gammaFlips: number[];
   /**
    * The sign of net GEX at the current spot, however far away `zeroGamma` is: `positive`
@@ -336,8 +348,9 @@ export interface NetDrift {
   /** Sign of net GEX at spot: `positive` (mean-reverting/pinning) or `negative` (trending), or null. */
   gammaRegime: 'positive' | 'negative' | null;
   /**
-   * The zero-gamma level (gamma flip) nearest spot, within 50% of it — the attractor in positive
-   * gamma, repeller in negative; null when there is none. See {@link Levels.zeroGamma}.
+   * The zero-gamma level nearest spot, where net GEX turns from negative below to positive above,
+   * within `zeroGammaRange` (by default 50%) of spot — the attractor in positive gamma, repeller in
+   * negative; null when there is none. See {@link Levels.zeroGamma}.
    */
   zeroGamma: number | null;
   /** Signed distance from spot to zero-gamma as a fraction of spot (positive ⇒ flip is above spot). */
@@ -1209,8 +1222,12 @@ export class ExposureProfile<
    * Dealer-positioning levels (walls, zero-gamma, max pain, pin risk). On a selective profile this
    * computes what it reads — per-contract gex, gamma, vanna and charm at the profile's spot, plus a
    * gamma-only zero-gamma sweep — and returns exactly what a full profile returns.
+   *
+   * `pinRiskBand` is how close to spot, as a fraction of it, a strike must be to flag pin risk
+   * (default 0.005). `zeroGammaRange` is how far either side of spot, as a fraction of it, to search
+   * for `zeroGamma` and `gammaFlips`: above 0, below 1, default 0.5.
    */
-  levels(options: { pinRiskBand?: number } = {}): Levels {
+  levels(options: { pinRiskBand?: number; zeroGammaRange?: number } = {}): Levels {
     // Law 12 at every knob-bearing entry: `pinRiskBnd: 0.01` must teach, not silently fall back to
     // the 0.5% default and report a different pin-risk flag than the caller asked for.
     requireArgumentObject('exposure.levels', 'options', options);
@@ -1218,6 +1235,7 @@ export class ExposureProfile<
     if (options.pinRiskBand !== undefined) {
       ensureFinite(options.pinRiskBand, 'pinRiskBand', 'exposure.levels');
     }
+    const range = requireZeroGammaRange('exposure.levels', options.zeroGammaRange);
     if (this.resolved.length === 0) {
       return {
         zeroGamma: null,
@@ -1272,7 +1290,7 @@ export class ExposureProfile<
     };
 
     return {
-      ...this.gammaProfileLevels(),
+      ...this.gammaProfileLevels(range),
       ...walls,
       maxGammaStrike: extreme(gexByStrike, (a, b) => a > b),
       minGammaStrike: extreme(gexByStrike, (a, b) => a < b),
@@ -1320,9 +1338,14 @@ export class ExposureProfile<
    * identically-zero book has no gamma structure: `zeroGamma`/`distanceToZeroGamma`/`gammaRegime`/
    * `bias` are all `null` (never fabricated), and the charm/vanna flows echo the (zero) aggregate.
    * On a selective profile the charm and vanna aggregates are computed here if they were not selected.
+   * `zeroGammaRange` is the fraction of spot either side to search for `zeroGamma`, as in `levels()`.
    */
-  netDrift(): NetDrift {
-    const { zeroGamma, gammaRegime } = this.gammaProfileLevels();
+  netDrift(options: { zeroGammaRange?: number } = {}): NetDrift {
+    requireArgumentObject('exposure.netDrift', 'options', options);
+    ensureKnownKeys('exposure.netDrift', 'options', options, NET_DRIFT_OPTIONS_KEYS);
+    const { zeroGamma, gammaRegime } = this.gammaProfileLevels(
+      requireZeroGammaRange('exposure.netDrift', options.zeroGammaRange),
+    );
     const distanceToZeroGamma = zeroGamma === null ? null : (zeroGamma - this.spot) / this.spot;
     const bias = gammaRegime === 'positive' ? 'pin' : gammaRegime === 'negative' ? 'trend' : null;
     return {
@@ -1336,21 +1359,23 @@ export class ExposureProfile<
   }
 
   /**
-   * Zero-gamma (gamma flip) by scanning net GEX across the {@link ZERO_GAMMA_SEARCH_RANGE} either side
-   * of spot. Collects ALL sign-change roots (books can have several); `zeroGamma` is the one NEAREST
-   * spot, `gammaFlips` is the full sorted list. IV is held fixed per contract during the scan
-   * (sticky-strike, echoed in `assumptions.scanVolatilityPolicy`). Each grid point evaluates gamma
-   * ALONE.
+   * Zero-gamma (gamma flip) by scanning net GEX across `range`, a fraction of spot, either side of
+   * spot. Collects ALL sign-change roots (books can have several); `zeroGamma` is the NEAREST to spot
+   * of those that turn positive, `gammaFlips` is the full sorted list. IV is held fixed per contract
+   * during the scan (sticky-strike, echoed in `assumptions.scanVolatilityPolicy`). Each grid point
+   * evaluates gamma ALONE.
    *
    * Honesty guard (review finding): an EMPTY resolved book has no gamma structure, so it returns nulls
    * rather than fabricating a flip (it once reported `zeroGamma: spot`), and only a change of sign is a
    * flip, so neither does a profile that is zero everywhere or fades to exactly zero.
    */
-  private gammaProfileLevels(): Pick<Levels, 'zeroGamma' | 'gammaFlips' | 'gammaRegime'> {
+  private gammaProfileLevels(
+    range: number,
+  ): Pick<Levels, 'zeroGamma' | 'gammaFlips' | 'gammaRegime'> {
     if (this.resolved.length === 0) return { zeroGamma: null, gammaFlips: [], gammaRegime: null };
-    const lo = this.spot * (1 - ZERO_GAMMA_SEARCH_RANGE);
-    const hi = this.spot * (1 + ZERO_GAMMA_SEARCH_RANGE);
-    const steps = Math.round((2 * ZERO_GAMMA_SEARCH_RANGE) / ZERO_GAMMA_SEARCH_STEP);
+    const lo = this.spot * (1 - range);
+    const hi = this.spot * (1 + range);
+    const steps = 2 * Math.ceil(range / ZERO_GAMMA_STEP);
     const profile: GammaProfilePoint[] = [];
     for (let i = 0; i <= steps; i++) {
       const S = lo + ((hi - lo) * i) / steps;
@@ -1635,6 +1660,18 @@ function accumulateMetric(
   let total = 0;
   for (let i = 0; i < rows; i++) total += into[i]!;
   return total;
+}
+
+/** The zero-gamma search range as a fraction of spot: the default when omitted, else in (0, 1). */
+function requireZeroGammaRange(functionName: string, range = DEFAULT_ZERO_GAMMA_RANGE): number {
+  ensurePositive(range, 'zeroGammaRange', functionName);
+  if (range >= 1) {
+    throw new InputError(
+      `${functionName}: zeroGammaRange must be < 1 (a fraction of spot). Received ${range}.`,
+      { code: ErrorCode.InputOutOfRange, context: { field: 'zeroGammaRange', value: range } },
+    );
+  }
+  return range;
 }
 
 /** The strike with the largest magnitude, the first entry winning a tie; null for an empty map. */

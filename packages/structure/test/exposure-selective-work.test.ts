@@ -89,6 +89,7 @@ describe('exposure evaluates only what was asked', () => {
     const profile = exposure(input);
     const sweep = record(() => profile.netDrift());
     expect(sweep).toHaveLength(202);
+    expect(record(() => profile.netDrift({ zeroGammaRange: 0.2 }))).toHaveLength(82);
     expect(sweep.every((outputs) => outputs.join() === 'gamma')).toBe(true);
   });
 

@@ -5,12 +5,13 @@
 > If another document calls a different phase "current," this sequence wins until that document is
 > synchronized.
 
-### Active: gamma walls on each side of spot and the ±50% zero-gamma range (2026-12-10)
+### Active: gamma walls on each side of spot and directional zero gamma (2026-12-10)
 
 The maintainer directed a change to what `exposure().levels()` reports. The call wall is the strike
 above spot where |call GEX| most exceeds |put GEX|; the put wall is the strike below spot where |put
-GEX| most exceeds |call GEX|; zero gamma is the nearest net-GEX sign change within 50% of spot. The
-previous walls were often one strike for both, or on the wrong side of spot. `gammaWalls` and
+GEX| most exceeds |call GEX|; zero gamma is the price nearest spot where net GEX turns from negative
+below to positive above, within 50% of spot unless the caller passes `zeroGammaRange`. The previous
+walls were often one strike for both, or on the wrong side of spot. `gammaWalls` and
 `zeroGammaLevels` export the same selections for exposures the caller already has. No merge, version
 bump, publication or deployment is authorized.
 

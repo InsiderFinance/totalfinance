@@ -123,21 +123,33 @@ describe('zeroGammaLevels', () => {
   const profile = (...points: [spot: number, gex: number][]) =>
     points.map(([spot, gex]) => ({ spot, gex }));
 
-  it('interpolates every sign change and picks the nearest to spot, on either side', () => {
+  it('picks the nearest turn from negative below to positive above, on either side', () => {
     const points = profile([60, -4], [80, 4], [100, 6], [120, -2], [140, 2]);
+    // 115 turns the other way: listed in gammaFlips, never zeroGamma, however near it is.
     const gammaFlips = [70, 115, 130];
-    expect(zeroGammaLevels({ spot: 100, profile: points })).toStrictEqual({
-      zeroGamma: 115,
-      gammaFlips,
+    for (const [spot, zeroGamma] of [
+      [80, 70],
+      [99, 70],
+      [101, 130],
+      [115, 130],
+      [140, 130],
+    ] as const) {
+      expect(zeroGammaLevels({ spot, profile: points })).toStrictEqual({ zeroGamma, gammaFlips });
+    }
+  });
+
+  it('is null when the only sign change is from positive below to negative above', () => {
+    expect(zeroGammaLevels({ spot: 100, profile: profile([90, 2], [110, -2]) })).toStrictEqual({
+      zeroGamma: null,
+      gammaFlips: [100],
     });
-    expect(zeroGammaLevels({ spot: 80, profile: points }).zeroGamma).toBe(70);
   });
 
   it('gives a tie to the lower price', () => {
-    const points = profile([80, -1], [100, 1], [120, -1]);
+    const points = profile([80, -1], [90, 1], [110, -1], [120, 1]);
     expect(zeroGammaLevels({ spot: 100, profile: points })).toStrictEqual({
-      zeroGamma: 90,
-      gammaFlips: [90, 110],
+      zeroGamma: 85,
+      gammaFlips: [85, 100, 115],
     });
   });
 
@@ -165,7 +177,7 @@ describe('zeroGammaLevels', () => {
     ).toStrictEqual({ zeroGamma: null, gammaFlips: [] });
     // … and a real change after it is placed where it happens, not at the earlier zero.
     expect(
-      zeroGammaLevels({ spot: 100, profile: profile([80, 3], [90, 0], [100, 3], [110, -3]) }),
+      zeroGammaLevels({ spot: 100, profile: profile([80, -3], [90, 0], [100, -3], [110, 3]) }),
     ).toStrictEqual({ zeroGamma: 105, gammaFlips: [105] });
   });
 
@@ -173,6 +185,9 @@ describe('zeroGammaLevels', () => {
     expect(
       zeroGammaLevels({ spot: 100, profile: profile([80, -3], [90, 0], [100, 0], [110, 3]) }),
     ).toStrictEqual({ zeroGamma: 90, gammaFlips: [90] });
+    expect(
+      zeroGammaLevels({ spot: 100, profile: profile([80, 3], [90, 0], [100, 0], [110, -3]) }),
+    ).toStrictEqual({ zeroGamma: null, gammaFlips: [90] });
   });
 
   it('refuses malformed input with typed errors', () => {

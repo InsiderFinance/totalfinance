@@ -119,7 +119,7 @@ The default server exposes 23 read-only tools, grouped into ten domain packs (`o
 decomposition + variance risk premium)
 
 **Structure** — `totalfinance_structure_exposures` (GEX/DEX, the call wall above spot and put wall
-below it, the nearest zero-gamma flip within 50% of spot, max pain),
+below it, the nearest zero gamma within 50% of spot or a given `zeroGammaRange`, max pain),
 `totalfinance_structure_flow` (sweeps/blocks/spreads with honest NBBO-estimation caveats)
 
 **TA** — `totalfinance_technical_analysis_calculate` (any of the ~300 registered indicators; the structured output is

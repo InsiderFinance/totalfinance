@@ -224,9 +224,12 @@ reading `byStrike` from a `breakdowns: false` report is a compile error.
   `null`. With calls signed + and puts −, these are the largest positive net GEX above spot and the
   most negative below it. The comparison uses magnitudes, so the walls are the same strikes under
   every sign convention.
-- **Zero gamma** is the spot price nearest the current one, on either side and within 50% of it,
-  where net GEX changes sign. `gammaFlips` lists every such price in that range. `gammaRegime` is
-  the sign of net GEX at the current spot, with or without a flip.
+- **Zero gamma** is the spot price nearest the current one, on either side, where net GEX turns
+  from negative below to positive above: short gamma below it, long gamma above. That assumes
+  positive GEX means long gamma, so a convention that reverses the signs reverses which prices
+  qualify. `gammaFlips` lists every sign change, in both directions. Both search 50% either side of
+  spot unless `levels({ zeroGammaRange })` gives another fraction. `gammaRegime` is the sign of net
+  GEX at the current spot, with or without a flip.
 
 `gammaWalls` and `zeroGammaLevels` make the same choices from exposures you already have, so
 supplied Greeks never need to be recomputed to find their walls.
@@ -255,7 +258,7 @@ const { zeroGamma } = zeroGammaLevels({
     { spot: 100, gex: 2_000 },
   ],
 });
-if (zeroGamma !== 97.5) throw new Error('interpolated where net GEX changes sign');
+if (zeroGamma !== 97.5) throw new Error('interpolated where net GEX turns positive');
 ```
 
 ## What does not change

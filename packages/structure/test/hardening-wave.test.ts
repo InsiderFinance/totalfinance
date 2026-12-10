@@ -98,7 +98,6 @@ describe('convention sign-flip property', () => {
       'callWall',
       'putWall',
       'maxPain',
-      'zeroGamma',
       'vannaWall',
       'charmWall',
       'largestCallOpenInterest',
@@ -110,6 +109,13 @@ describe('convention sign-flip property', () => {
     for (const key of locations) expect(b[key], String(key)).toEqual(a[key]);
     expect(b.gammaFlips).toEqual(a.gammaFlips);
     expect(b.pinRisk).toEqual(a.pinRisk);
+  });
+
+  it('zeroGamma follows the sign: only a flip from negative below to positive above qualifies', () => {
+    // Puts below, calls above: one flip, which turns positive under calls +, negative reversed.
+    expect(a.gammaFlips).toHaveLength(1);
+    expect(a.zeroGamma).toBe(a.gammaFlips[0]);
+    expect(b.zeroGamma).toBeNull();
   });
 
   it('SIGN/REGIME fields are covariant — they flip with the convention', () => {

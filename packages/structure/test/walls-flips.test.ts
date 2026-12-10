@@ -1,9 +1,9 @@
 /**
  * WS1.1 (per-strike wall aggregation) + WS1.15 (nearest-spot gamma flip, gammaFlips list), and the
- * net, side-of-spot wall rule and ±50% flip search that superseded the 0.1.x definitions.
+ * net, side-of-spot wall rule and directional ±50% zero gamma that superseded the 0.1.x definitions.
  */
 
-import { resolvedExpiry } from '@totalfinance/core';
+import { InputError, resolvedExpiry } from '@totalfinance/core';
 import { describe, expect, it } from 'vitest';
 import type { OptionQuote, OptionType } from '@totalfinance/core';
 import { exposure, type ExposureConvention } from '@totalfinance/structure';
@@ -120,7 +120,7 @@ describe('walls are the net call-heavy strike above spot and put-heavy strike be
   });
 });
 
-describe('zero gamma is the nearest change of sign within 50% of spot', () => {
+describe('zero gamma is the nearest turn up through zero within 50% of spot', () => {
   const profile = (rows: OptionQuote[], spot = 100) =>
     exposure({
       quotes: rows,
@@ -131,7 +131,7 @@ describe('zero gamma is the nearest change of sign within 50% of spot', () => {
   it('finds a flip 20% to 50% away, and none beyond', () => {
     const at = (put: number) =>
       profile([qw('call', 100, 1000, later[2]!, 100), qw('put', put, 1000, later[2]!, 100)]);
-    const found = at(60).levels();
+    const found = at(60).levels(); // puts below, calls above: negative below, positive above
     expect(found.zeroGamma).toBeGreaterThan(70);
     expect(found.zeroGamma).toBeLessThan(80);
     expect(found.gammaFlips).toEqual([found.zeroGamma]);
@@ -141,6 +141,50 @@ describe('zero gamma is the nearest change of sign within 50% of spot', () => {
     // The regime is the sign at spot, with or without a flip in range.
     expect(beyond.levels().gammaRegime).toBe('positive');
     expect(beyond.aggregate.gex).toBeGreaterThan(0);
+  });
+
+  it('searches as far as zeroGammaRange says, at least every 0.5% of spot', () => {
+    const book = profile([
+      qw('call', 100, 1000, later[2]!, 100),
+      qw('put', 60, 1000, later[2]!, 100),
+    ]);
+    const far = book.levels().zeroGamma!; // between 70 and 80, so 20% to 30% below spot
+    const none = { zeroGamma: null, gammaFlips: [], gammaRegime: 'positive' };
+    expect(book.levels({ zeroGammaRange: 0.2 })).toMatchObject(none);
+    expect(book.netDrift({ zeroGammaRange: 0.2 })).toMatchObject({
+      zeroGamma: null,
+      distanceToZeroGamma: null,
+      gammaRegime: 'positive',
+    });
+    for (const zeroGammaRange of [0.3, 0.333, 0.5, 0.75, 0.999]) {
+      const { zeroGamma } = book.levels({ zeroGammaRange });
+      expect(Math.abs(zeroGamma! - far)).toBeLessThan(0.01);
+      expect(book.netDrift({ zeroGammaRange }).zeroGamma).toBe(zeroGamma);
+    }
+    expect(book.levels({ zeroGammaRange: 0.5 })).toStrictEqual(book.levels());
+    // Widening the range never moves the other levels.
+    expect(book.levels({ zeroGammaRange: 0.2, pinRiskBand: 0.02 })).toStrictEqual({
+      ...book.levels({ pinRiskBand: 0.02 }),
+      zeroGamma: null,
+      gammaFlips: [],
+    });
+  });
+
+  it('refuses a zeroGammaRange that is not a fraction of spot', () => {
+    for (const book of [profile([qw('call', 100, 1000, later[2]!, 100)]), profile([])]) {
+      for (const call of [
+        (options: object) => book.levels(options),
+        (options: object) => book.netDrift(options),
+      ]) {
+        for (const value of [0, -0.1, 1, 20, Number.NaN, Number.POSITIVE_INFINITY, '0.2', null]) {
+          expect(() => call({ zeroGammaRange: value }), String(value)).toThrow(InputError);
+          expect(() => call({ zeroGammaRange: value }), String(value)).toThrow(/zeroGammaRange/);
+        }
+        expect(() => call({ zeroGamaRange: 0.2 })).toThrow(/did you mean "zeroGammaRange"/);
+      }
+      expect(() => book.netDrift({ pinRiskBand: 0.01 } as never)).toThrow(/unknown field/);
+      expect(() => book.netDrift(null as never)).toThrow(InputError);
+    }
   });
 
   it('is null for a small short-dated book whose gamma fades to exactly zero away from spot', () => {
@@ -235,9 +279,9 @@ describe('walls & gamma flips aggregate correctly (WS1.1 / WS1.15)', () => {
     expect(lv.zeroDaysToExpiryWall).toBe(102);
   });
 
-  it('zeroGamma is the gamma flip NEAREST spot, and gammaFlips lists them all', () => {
+  it('zeroGamma is the NEAREST flip that turns positive, and gammaFlips lists them all', () => {
     // Positive-gamma bump centered BELOW spot (calls @94) between two put walls (@82, @108) ⇒ two
-    // flips: a lower one (far from spot) and an upper one (nearest spot).
+    // flips: a lower one that turns positive, and an upper one, nearer spot, that turns negative.
     const rows: OptionQuote[] = [
       qw('put', 82, 6000, later[0]!),
       qw('call', 94, 7000, later[0]!),
@@ -254,10 +298,33 @@ describe('walls & gamma flips aggregate correctly (WS1.1 / WS1.15)', () => {
         convention: 'callsPositivePutsNegative',
       },
     }).levels();
-    expect(lv.gammaFlips.length).toBeGreaterThanOrEqual(2);
-    const nearest = lv.gammaFlips.reduce((b, f) => (Math.abs(f - 100) < Math.abs(b - 100) ? f : b));
-    expect(lv.zeroGamma).toBeCloseTo(nearest, 6);
-    // The old scan returned the lowest flip; the fix returns a DIFFERENT (nearer) level.
-    expect(lv.zeroGamma).not.toBeCloseTo(Math.min(...lv.gammaFlips), 6);
+    expect(lv.gammaFlips).toHaveLength(2);
+    const [turnsPositive, turnsNegative] = lv.gammaFlips as [number, number];
+    expect(Math.abs(turnsNegative - 100)).toBeLessThan(Math.abs(turnsPositive - 100));
+    expect(lv.zeroGamma).toBe(turnsPositive);
+  });
+
+  it('picks the nearer of two flips that turn positive, not the first from the bottom', () => {
+    const rows: OptionQuote[] = [
+      qw('put', 70, 6000, later[0]!),
+      qw('call', 82, 7000, later[0]!),
+      qw('put', 92, 9000, later[0]!),
+      qw('call', 106, 9000, later[0]!),
+    ];
+    const lv = exposure({
+      quotes: rows,
+      market: { spot: 100, riskFreeRate: rate, asOf: wAsOf },
+      config: { convention: 'callsPositivePutsNegative' },
+    }).levels();
+    expect(lv.gammaFlips).toHaveLength(3);
+    expect(lv.zeroGamma).toBe(lv.gammaFlips[2]);
+    // Reversing the signs reverses which flips qualify: now only the middle one turns positive.
+    const reversed = exposure({
+      quotes: rows,
+      market: { spot: 100, riskFreeRate: rate, asOf: wAsOf },
+      config: { convention: { calls: -1, puts: 1 } },
+    }).levels();
+    expect(reversed.gammaFlips).toEqual(lv.gammaFlips);
+    expect(reversed.zeroGamma).toBe(lv.gammaFlips[1]);
   });
 });
