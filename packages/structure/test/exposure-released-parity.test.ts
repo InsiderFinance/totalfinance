@@ -1,6 +1,11 @@
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { exposure, type ExposureMetric } from '@totalfinance/structure';
+import {
+  exposure,
+  type ExposureMetric,
+  type Levels,
+  type StrikeRow,
+} from '@totalfinance/structure';
 import type { ExposureInput } from '@totalfinance/structure/exposure';
 import inputs from './golden/exposure-0.1.0.inputs.json';
 
@@ -19,7 +24,9 @@ import inputs from './golden/exposure-0.1.0.inputs.json';
  * platform keeps the comparison exact everywhere: `exposure-0.1.0.inputs.json` holds the cases and
  * `exposure-0.1.0.<platform>-<arch>.json` what 0.1.0 returned for them on that platform.
  *
- * One documented correction is not parity: per-point color exposure (see `withReleasedColor`).
+ * Two documented changes are not parity: per-point color exposure (see `withReleasedColor`), and
+ * the call/put walls and zero-gamma range (see `expectReleasedLevels`). The goldens stay exactly what
+ * 0.1.0 returned; the checks below say how the current values differ from them.
  */
 
 const PLATFORM = `${process.platform}-${process.arch}`;
@@ -100,6 +107,42 @@ function withReleasedColor(
   return result;
 }
 
+/**
+ * DOCUMENTED CHANGES to `levels()`. Every other field is compared exactly, field order included.
+ *
+ * - `callWall`/`putWall`: 0.1.0 returned the strike with the largest |call GEX| and |put GEX|
+ *   anywhere, which for these chains is 6500 for BOTH, exactly at spot. They are now the most
+ *   call-heavy strike above spot and the most put-heavy strike below it. The expected strikes are
+ *   read off 0.1.0's own by-strike rows here, independently of the library's selection.
+ * - `gammaFlips` now searches 0.5× to 1.5× spot instead of 0.8× to 1.2×. Inside 0.1.0's range the
+ *   flips must be 0.1.0's exactly, and `zeroGamma`, the nearest, must not have moved.
+ */
+function expectReleasedLevels(
+  actual: Levels,
+  released: Levels,
+  byStrike: readonly { strike: number; callGex: number; putGex: number }[],
+  spot: number,
+): void {
+  expect(Object.keys(actual)).toEqual(Object.keys(released));
+  const { callWall, putWall, gammaFlips, ...rest } = actual;
+  const { callWall: oldCallWall, putWall: oldPutWall, gammaFlips: oldFlips, ...before } = released;
+  expect(rest).toStrictEqual(before);
+  expect({ oldCallWall, oldPutWall }).toEqual({ oldCallWall: spot, oldPutWall: spot });
+  const imbalance = byStrike.map((r) => ({
+    strike: r.strike,
+    value: Math.abs(r.callGex) - Math.abs(r.putGex),
+  }));
+  const above = imbalance.filter((r) => r.strike > spot).sort((a, b) => b.value - a.value);
+  const below = imbalance.filter((r) => r.strike < spot).sort((a, b) => a.value - b.value);
+  expect(above[0]!.value).toBeGreaterThan(0);
+  expect(below[0]!.value).toBeLessThan(0);
+  expect({ callWall, putWall }).toEqual({
+    callWall: above[0]!.strike,
+    putWall: below[0]!.strike,
+  });
+  expect(gammaFlips.filter((f) => f >= spot * 0.8 && f <= spot * 1.2)).toStrictEqual(oldFlips);
+}
+
 describe('exposure() without metrics reproduces the published 0.1.0 results exactly', () => {
   const file = `exposure-0.1.0.${PLATFORM}.json`;
   if (!existsSync(new URL(file, GOLDEN_DIRECTORY))) {
@@ -147,8 +190,17 @@ describe('exposure() without metrics reproduces the published 0.1.0 results exac
       });
 
       it('levels and net drift', () => {
-        expect(profile.levels()).toStrictEqual(expected['levels']);
-        expect(profile.levels({ pinRiskBand: 0.02 })).toStrictEqual(expected['levelsWideBand']);
+        for (const [levels, key] of [
+          [profile.levels(), 'levels'],
+          [profile.levels({ pinRiskBand: 0.02 }), 'levelsWideBand'],
+        ] as const) {
+          expectReleasedLevels(
+            levels,
+            expected[key] as Levels,
+            expected['byStrikeGex'] as StrikeRow<'gex'>[],
+            profile.spot,
+          );
+        }
         expect(profile.netDrift()).toStrictEqual(expected['netDrift']);
       });
 

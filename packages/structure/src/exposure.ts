@@ -47,6 +47,7 @@ import {
   type OptionBatchColumns,
 } from '@totalfinance/options/batch';
 import { blackScholesGreeks } from '@totalfinance/options/black-scholes';
+import { selectGammaWalls, selectZeroGamma, type GammaProfilePoint } from './gamma-levels.js';
 import { asOfMarketDayIndex, marketDateUtcMs, marketDayIndex } from './market-day.js';
 
 export type ExposureConvention =
@@ -156,6 +157,13 @@ const SCENARIO_MAP_OPTIONS_KEYS = ['spot', 'volatilityShock', 'timeAdvance', 'me
 
 /** EXACT `levels()` option fields (Law 12). */
 const LEVELS_OPTIONS_KEYS = ['pinRiskBand'] as const;
+
+/**
+ * How far either side of spot the zero-gamma sweep searches, and the distance between its points,
+ * as fractions of spot. {@link Levels.zeroGamma} documents the range.
+ */
+const ZERO_GAMMA_SEARCH_RANGE = 0.5;
+const ZERO_GAMMA_SEARCH_STEP = 0.005;
 
 export interface ContractExposure {
   expiry: string;
@@ -274,21 +282,29 @@ export type AtSpotExposure<
 
 export interface Levels {
   /**
-   * Spot level where net GEX flips sign, chosen as the interpolated gamma-flip NEAREST spot when the
-   * profile has more than one flip in [0.8·spot, 1.2·spot]. Null when no flip exists in range.
+   * Spot level where net GEX flips sign: the interpolated flip NEAREST spot, on either side, within
+   * 50% of spot (0.5× to 1.5×). The lower level wins a tie; null when nothing flips in that range.
    */
   zeroGamma: number | null;
-  /** All interpolated gamma-flip levels in [0.8·spot, 1.2·spot], sorted ascending (may be empty). */
+  /** All interpolated gamma-flip levels within 50% of spot, sorted ascending (may be empty). */
   gammaFlips: number[];
-  /** Direction at the current spot: `positive` (mean-reverting) or `negative` (trending), or null. */
+  /**
+   * The sign of net GEX at the current spot, however far away `zeroGamma` is: `positive`
+   * (mean-reverting) or `negative` (trending); null when it is zero.
+   */
   gammaRegime: 'positive' | 'negative' | null;
   /**
-   * Strike with the largest summed |call GEX| across ALL expiries (resistance). Magnitude, not signed:
-   * the wall is where the most call gamma sits, which is the same strike whichever way the convention
-   * signs it.
+   * The strike strictly ABOVE spot where |call GEX| most exceeds |put GEX|, each summed across ALL
+   * expiries (resistance). Null when calls outweigh puts at no strike above spot. With calls signed +
+   * and puts − this is the largest positive net GEX above spot; comparing magnitudes selects the same
+   * strike under every convention. The lower strike wins a tie. See {@link gammaWalls}.
    */
   callWall: number | null;
-  /** Strike with the largest summed |put GEX| across ALL expiries, under the convention (support). */
+  /**
+   * The strike strictly BELOW spot where |put GEX| most exceeds |call GEX|, each summed across ALL
+   * expiries (support). Null when puts outweigh calls at no strike below spot. The lower strike wins a
+   * tie. So the two walls always sit on opposite sides of spot, and are never the same strike.
+   */
   putWall: number | null;
   maxGammaStrike: number | null;
   minGammaStrike: number | null;
@@ -317,9 +333,12 @@ export interface Levels {
 
 /** Net dealer-hedging drift estimate (spec §11.5). */
 export interface NetDrift {
-  /** `positive` (mean-reverting/pinning) or `negative` (trending), or null. */
+  /** Sign of net GEX at spot: `positive` (mean-reverting/pinning) or `negative` (trending), or null. */
   gammaRegime: 'positive' | 'negative' | null;
-  /** The zero-gamma level (gamma flip) — the attractor in positive gamma, repeller in negative. */
+  /**
+   * The zero-gamma level (gamma flip) nearest spot, within 50% of it — the attractor in positive
+   * gamma, repeller in negative; null when there is none. See {@link Levels.zeroGamma}.
+   */
   zeroGamma: number | null;
   /** Signed distance from spot to zero-gamma as a fraction of spot (positive ⇒ flip is above spot). */
   distanceToZeroGamma: number | null;
@@ -1223,64 +1242,24 @@ export class ExposureProfile<
     this.ensureBase(['gex', 'vanna', 'charm'], ['gamma']);
     const gex = this.#baseMetrics.get('gex')!;
 
-    // Call/put walls: aggregate the SIGNED per-contract GEX per strike across ALL expiries, per side,
-    // so a strike whose OI is split over several expiries isn't beaten by one fat single-expiry
-    // contract. callWall = strike with the largest summed call GEX; putWall = largest summed |put GEX|.
-    // Largest-OI strikes aggregate the same way (per strike, not per contract).
-    const callGexByStrike = new Map<number, number>();
-    const putGexByStrike = new Map<number, number>();
+    // Largest-OI strikes are summed per strike across ALL expiries, so a strike whose OI is split
+    // over several expiries isn't beaten by one fat single-expiry contract.
     const callOpenInterest = new Map<number, number>();
     const putOpenInterest = new Map<number, number>();
-    for (let i = 0; i < this.resolved.length; i++) {
-      const c = this.resolved[i]!;
-      if (c.type === 'call') {
-        callGexByStrike.set(c.strike, (callGexByStrike.get(c.strike) ?? 0) + gex[i]!);
-        callOpenInterest.set(c.strike, (callOpenInterest.get(c.strike) ?? 0) + c.oi);
-      } else {
-        putGexByStrike.set(c.strike, (putGexByStrike.get(c.strike) ?? 0) + gex[i]!);
-        putOpenInterest.set(c.strike, (putOpenInterest.get(c.strike) ?? 0) + c.oi);
-      }
+    for (const { type, strike, oi } of this.resolved) {
+      const side = type === 'call' ? callOpenInterest : putOpenInterest;
+      side.set(strike, (side.get(strike) ?? 0) + oi);
     }
-    let callWall: number | null = null;
-    let putWall: number | null = null;
-    let callBest = -Infinity;
-    let putBest = -Infinity;
-    for (const [k, g] of callGexByStrike) {
-      // MAGNITUDE, like putWall. A wall is "where the most dealer gamma sits", which is a size, not a
-      // signed quantity: under a dealer-negative convention (`dealerShortGamma`, or any custom
-      // `{ calls: -1 }`) every call GEX is ≤ 0, so a signed max returned the LEAST-exposed strike —
-      // a 10-lot beat a 10,000-lot and the dashboard drew resistance at the emptiest strike.
-      if (Math.abs(g) > callBest) {
-        callBest = Math.abs(g);
-        callWall = k;
-      }
-    }
-    for (const [k, g] of putGexByStrike) {
-      if (Math.abs(g) > putBest) {
-        putBest = Math.abs(g);
-        putWall = k;
-      }
-    }
-    let largestCallOpenInterest: number | null = null;
-    let largestPutOpenInterest: number | null = null;
-    let callOpenInterestBest = -Infinity;
-    let putOpenInterestBest = -Infinity;
-    for (const [k, oi] of callOpenInterest) {
-      if (oi > callOpenInterestBest) {
-        callOpenInterestBest = oi;
-        largestCallOpenInterest = k;
-      }
-    }
-    for (const [k, oi] of putOpenInterest) {
-      if (oi > putOpenInterestBest) {
-        putOpenInterestBest = oi;
-        largestPutOpenInterest = k;
-      }
-    }
-
     // Per-strike sums across expiries, strikes ascending; the first strike wins a tie (as the
     // by-strike `reduce` always did).
     const { strikes, members } = this.groupsByStrike();
+    const walls = selectGammaWalls({
+      spot: this.spot,
+      byStrike: strikes.map((strike, k) => ({
+        strike,
+        ...splitGexOi(this.resolved, gex, members[k]!),
+      })),
+    });
     const vanna = this.#baseMetrics.get('vanna')!;
     const charm = this.#baseMetrics.get('charm')!;
     const gexByStrike = members.map((indices) => sumAt(gex, indices));
@@ -1294,13 +1273,12 @@ export class ExposureProfile<
 
     return {
       ...this.gammaProfileLevels(),
-      callWall,
-      putWall,
+      ...walls,
       maxGammaStrike: extreme(gexByStrike, (a, b) => a > b),
       minGammaStrike: extreme(gexByStrike, (a, b) => a < b),
       maxPain: this.maxPain(),
-      largestCallOpenInterest,
-      largestPutOpenInterest,
+      largestCallOpenInterest: largestStrike(callOpenInterest),
+      largestPutOpenInterest: largestStrike(putOpenInterest),
       vannaWall: extreme(vannaByStrike, (a, b) => Math.abs(a) > Math.abs(b)),
       charmWall: extreme(charmByStrike, (a, b) => Math.abs(a) > Math.abs(b)),
       pinRisk: this.pinRisk(pinBand),
@@ -1332,15 +1310,7 @@ export class ExposureProfile<
       if (c.expiry !== soonest) continue;
       gexByStrike.set(c.strike, (gexByStrike.get(c.strike) ?? 0) + gex[i]!);
     }
-    let wall: number | null = null;
-    let best = -Infinity;
-    for (const [k, g] of gexByStrike) {
-      if (Math.abs(g) > best) {
-        best = Math.abs(g);
-        wall = k;
-      }
-    }
-    return wall;
+    return largestStrike(gexByStrike);
   }
 
   /**
@@ -1366,60 +1336,30 @@ export class ExposureProfile<
   }
 
   /**
-   * Zero-gamma (gamma flip) by scanning net GEX across the [0.8·spot, 1.2·spot] grid. Collects ALL
-   * sign-change roots (books can have several); `zeroGamma` is the one NEAREST spot, `gammaFlips` is
-   * the full sorted list. IV is held fixed per contract during the scan (sticky-strike, echoed in
-   * `assumptions.scanVolatilityPolicy`). Each grid point evaluates gamma ALONE.
+   * Zero-gamma (gamma flip) by scanning net GEX across the {@link ZERO_GAMMA_SEARCH_RANGE} either side
+   * of spot. Collects ALL sign-change roots (books can have several); `zeroGamma` is the one NEAREST
+   * spot, `gammaFlips` is the full sorted list. IV is held fixed per contract during the scan
+   * (sticky-strike, echoed in `assumptions.scanVolatilityPolicy`). Each grid point evaluates gamma
+   * ALONE.
    *
-   * Honesty guards (review finding): an EMPTY resolved book, or a profile that is identically zero
-   * across the whole scan, has no gamma structure — return nulls rather than fabricate a "flip" at
-   * every grid point (netGEX ≡ 0 made the old `prevG === 0` branch push all 81 of them, and an empty
-   * book reported `zeroGamma: spot`). A RUN of consecutive exact-zero grid points collapses to at
-   * most one flip (the run's first point).
+   * Honesty guard (review finding): an EMPTY resolved book has no gamma structure, so it returns nulls
+   * rather than fabricating a flip (it once reported `zeroGamma: spot`), and only a change of sign is a
+   * flip, so neither does a profile that is zero everywhere or fades to exactly zero.
    */
   private gammaProfileLevels(): Pick<Levels, 'zeroGamma' | 'gammaFlips' | 'gammaRegime'> {
     if (this.resolved.length === 0) return { zeroGamma: null, gammaFlips: [], gammaRegime: null };
-    const lo = this.spot * 0.8;
-    const hi = this.spot * 1.2;
-    const steps = 80;
-    const grid: number[] = [];
-    const net: number[] = [];
-    let allZero = true;
+    const lo = this.spot * (1 - ZERO_GAMMA_SEARCH_RANGE);
+    const hi = this.spot * (1 + ZERO_GAMMA_SEARCH_RANGE);
+    const steps = Math.round((2 * ZERO_GAMMA_SEARCH_RANGE) / ZERO_GAMMA_SEARCH_STEP);
+    const profile: GammaProfilePoint[] = [];
     for (let i = 0; i <= steps; i++) {
       const S = lo + ((hi - lo) * i) / steps;
-      const g = this.netGexAtSpot(S);
-      grid.push(S);
-      net.push(g);
-      if (g !== 0) allZero = false;
+      profile.push({ spot: S, gex: this.netGexAtSpot(S) });
     }
-    if (allZero) return { zeroGamma: null, gammaFlips: [], gammaRegime: null };
-    const flips: number[] = [];
-    let inZeroRun = false;
-    for (let i = 0; i < net.length; i++) {
-      const g = net[i]!;
-      if (g === 0) {
-        if (!inZeroRun) flips.push(grid[i]!); // consecutive exact zeros collapse to ONE flip
-        inZeroRun = true;
-      } else {
-        // Strict sign change between adjacent non-zero points ⇒ interpolate the linear root. A
-        // change ACROSS a zero run needs no extra root: the run itself already contributed one.
-        if (i > 0 && !inZeroRun && net[i - 1]! * g < 0) {
-          const S0 = grid[i - 1]!;
-          const g0 = net[i - 1]!;
-          flips.push(S0 + ((grid[i]! - S0) * (0 - g0)) / (g - g0));
-        }
-        inZeroRun = false;
-      }
-    }
-    const gammaFlips = [...flips].sort((a, b) => a - b);
-    const zeroGamma = gammaFlips.length
-      ? gammaFlips.reduce((best, f) =>
-          Math.abs(f - this.spot) < Math.abs(best - this.spot) ? f : best,
-        )
-      : null;
+    const flips = selectZeroGamma({ spot: this.spot, profile });
     const here = this.netGexAtSpot(this.spot);
     const gammaRegime = here > 0 ? 'positive' : here < 0 ? 'negative' : null;
-    return { zeroGamma, gammaFlips, gammaRegime };
+    return { ...flips, gammaRegime };
   }
 
   /**
@@ -1697,6 +1637,19 @@ function accumulateMetric(
   return total;
 }
 
+/** The strike with the largest magnitude, the first entry winning a tie; null for an empty map. */
+function largestStrike(byStrike: ReadonlyMap<number, number>): number | null {
+  let largest: number | null = null;
+  let best = -Infinity;
+  for (const [strike, value] of byStrike) {
+    if (Math.abs(value) > best) {
+      best = Math.abs(value);
+      largest = strike;
+    }
+  }
+  return largest;
+}
+
 /** Sum of `values` at `indices`, from 0, in the given order. */
 function sumAt(values: Float64Array, indices: readonly number[]): number {
   let total = 0;
@@ -1706,7 +1659,7 @@ function sumAt(values: Float64Array, indices: readonly number[]): number {
 
 /**
  * Sum the SIGNED per-contract GEX and the open interest at one strike, split by option type (WS4.5).
- * Mirrors the call/put wall aggregation in `levels()`; `callGex + putGex` equals the strike's net GEX
+ * `levels()` selects its call/put walls from these rows; `callGex + putGex` equals the strike's net GEX
  * and `callOpenInterest + putOpenInterest` its total open interest.
  */
 function splitGexOi(

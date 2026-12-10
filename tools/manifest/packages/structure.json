@@ -68,6 +68,12 @@
       "shape": "report",
       "note": "single-metric shortcut: exposure({ metrics: ['gex'] }) from the same selective implementation; direct SDK only (no MCP tool)"
     },
+    "gammaWalls": {
+      "kind": "function",
+      "entrypoints": ["."],
+      "role": "helper",
+      "note": "the call/put wall selection ExposureProfile.levels() makes, over per-strike exposures the caller already has; direct SDK only (no MCP tool)"
+    },
     "optionFlowDrift": {
       "kind": "function",
       "entrypoints": ["."],
@@ -116,6 +122,12 @@
       "role": "analysis",
       "shape": "report",
       "note": "single-metric shortcut: exposure({ metrics: ['vomma'] }) from the same selective implementation; direct SDK only (no MCP tool)"
+    },
+    "zeroGammaLevels": {
+      "kind": "function",
+      "entrypoints": ["."],
+      "role": "helper",
+      "note": "the zero-gamma selection ExposureProfile.levels() makes, over a spot profile the caller already has; direct SDK only (no MCP tool)"
     }
   }
 }

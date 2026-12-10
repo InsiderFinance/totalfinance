@@ -5,6 +5,18 @@
 > If another document calls a different phase "current," this sequence wins until that document is
 > synchronized.
 
+### Active: gamma walls on each side of spot and the ±50% zero-gamma range (2026-12-10)
+
+The maintainer directed a change to what `exposure().levels()` reports. The call wall is the strike
+above spot where |call GEX| most exceeds |put GEX|; the put wall is the strike below spot where |put
+GEX| most exceeds |call GEX|; zero gamma is the nearest net-GEX sign change within 50% of spot. The
+previous walls were often one strike for both, or on the wrong side of spot. `gammaWalls` and
+`zeroGammaLevels` export the same selections for exposures the caller already has. No merge, version
+bump, publication or deployment is authorized.
+
+- [x] Selection, tests, documentation and regenerated artifacts on a local branch.
+- [ ] Review and hosted CI.
+
 ### Supplied-data technical-analysis coverage (2026-12-01)
 
 The [remaining calculations and SDK coverage contract](./specs/ta-supplied-data-coverage.md) extends the named studies in the same review.

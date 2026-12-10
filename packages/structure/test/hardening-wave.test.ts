@@ -64,9 +64,9 @@ function profileWith(convention: ExposureConvention, quotes: OptionQuote[] = cha
   });
 }
 
-// ───────────────── 13. walls are MAGNITUDES, not signed extremes ─────────────────
+// ───────────────── 13. walls compare MAGNITUDES, not signed extremes ─────────────────
 
-describe('callWall is the strike with the most call gamma, under every convention', () => {
+describe('callWall is the most call-heavy strike above spot, under every convention', () => {
   it('the 10-lot vs 10,000-lot repro: dealerShortGamma picks the 10,000-lot strike', () => {
     // Under dealerShortGamma every call GEX is ≤ 0, so a SIGNED max returned the least-negative
     // strike — the 10-lot — and the dashboard drew resistance where there was almost no gamma.

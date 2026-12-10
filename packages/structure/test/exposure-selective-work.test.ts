@@ -85,10 +85,10 @@ describe('exposure evaluates only what was asked', () => {
     expect(record(() => full.atSpot(6510))).toEqual([['delta', 'gamma']]);
   });
 
-  it('the zero-gamma sweep is gamma-only: 81 grid points plus the regime check', () => {
+  it('the zero-gamma sweep is gamma-only: 201 grid points (0.5× to 1.5× spot) plus the regime check', () => {
     const profile = exposure(input);
     const sweep = record(() => profile.netDrift());
-    expect(sweep).toHaveLength(82);
+    expect(sweep).toHaveLength(202);
     expect(sweep.every((outputs) => outputs.join() === 'gamma')).toBe(true);
   });
 

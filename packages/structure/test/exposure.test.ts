@@ -177,8 +177,8 @@ describe('exposure', () => {
       }
     }
     expect(lv.maxPain).toBe(bruteBest);
-    expect(lv.callWall).not.toBeNull();
-    expect(lv.putWall).not.toBeNull();
+    expect(lv.callWall).toBeGreaterThan(spot);
+    expect(lv.putWall).toBeLessThan(spot);
     expect(lv.pinRisk).not.toBeNull();
     expect(lv.gammaRegime).not.toBeNull();
     // Largest call OI is at the highest strike (built that way); largest put OI at the lowest.

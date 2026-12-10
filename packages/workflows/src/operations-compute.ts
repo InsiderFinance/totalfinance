@@ -1284,7 +1284,10 @@ const STRUCTURE_EXPOSURES_OUTPUT: JSONSchema = {
     },
     levels: {
       type: 'object',
-      description: 'Walls, zero-gamma, max pain, pin risk, and OPEX walls',
+      description:
+        'callWall (the strike above spot where call GEX most exceeds put GEX), putWall (the strike ' +
+        'below spot where put GEX most exceeds call GEX), zeroGamma (the net-GEX sign change nearest ' +
+        'spot, within 50% of it), each null when there is none; max pain, pin risk, and OPEX walls',
     },
     netDrift: { type: 'object', description: 'Gamma regime + pin/trend bias + charm/vanna flow' },
     topStrikes: {
@@ -1312,8 +1315,9 @@ const structureExposures = defineOperation({
   id: 'totalfinance.structure.exposures',
   title: 'Dealer exposure & levels from an option chain',
   description:
-    'Compute dealer-positioning exposure (net GEX/DEX at spot) and key levels — call/put walls, ' +
-    'zero-gamma flip, max pain, pin risk, and 0DTE/weekly/monthly OPEX walls — from an option chain. ' +
+    'Compute dealer-positioning exposure (net GEX/DEX at spot) and key levels — call wall above spot, ' +
+    'put wall below, nearest zero-gamma flip within 50% of spot, max pain, pin risk, and ' +
+    '0DTE/weekly/monthly OPEX walls — from an option chain. ' +
     'Each row needs `strike`, `expiry`, `type`, `openInterest`, and either `impliedVolatility` or `price` (IV is ' +
     'implied from price when omitted). Inferred from open interest and a sign convention (echoed ' +
     'in `assumptions.convention`, with its caveats as `model.limitation` warnings in ' +

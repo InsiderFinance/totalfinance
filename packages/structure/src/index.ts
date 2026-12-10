@@ -23,6 +23,15 @@ export {
   colorExposure,
 } from './exposure.js';
 export { exposureFromGreeks } from './supplied-exposure.js';
+export { gammaWalls, zeroGammaLevels } from './gamma-levels.js';
+export type {
+  StrikeGammaExposure,
+  GammaWallsInput,
+  GammaWalls,
+  GammaProfilePoint,
+  ZeroGammaInput,
+  ZeroGammaLevels,
+} from './gamma-levels.js';
 export type {
   SuppliedExposureGreeks,
   SuppliedExposureQuote,

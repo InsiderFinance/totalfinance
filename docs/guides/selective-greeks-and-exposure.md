@@ -16,6 +16,8 @@ calculation returns; only the unrequested work disappears. Every block below run
 | One exposure                       | `gammaExposure(...)`, `deltaExposure(...)`, … one per metric       |
 | Several exposures                  | `exposure({ quotes, market, config, metrics: ['gex', 'dex'] })`    |
 | Supplied (vendor) Greeks           | `exposureFromGreeks({ quotes, market, config, metrics: ['gex'] })` |
+| Walls from per-strike exposures    | `gammaWalls({ spot, byStrike })`                                   |
+| Zero gamma from a spot profile     | `zeroGammaLevels({ spot, profile })`                               |
 
 ## One Greek
 
@@ -210,6 +212,51 @@ that builds its own strike and expiry views from `contributions` can pass `break
 leave both out. That skips the grouping and two thirds of the exact summation; every other field is
 unchanged, and `assumptions.breakdowns` records the choice. The report's type follows the flag, so
 reading `byStrike` from a `breakdowns: false` report is a compile error.
+
+## Walls and zero gamma
+
+`levels()` reads key prices off an exposure profile:
+
+- The **call wall** is the strike above spot where call exposure most exceeds put exposure, each
+  summed across every expiry at that strike. The **put wall** is the strike below spot where put
+  exposure most exceeds call exposure. Offsetting calls and puts at one strike cancel, a strike
+  exactly at spot is neither, the lower strike wins a tie, and a side where no strike qualifies is
+  `null`. With calls signed + and puts −, these are the largest positive net GEX above spot and the
+  most negative below it. The comparison uses magnitudes, so the walls are the same strikes under
+  every sign convention.
+- **Zero gamma** is the spot price nearest the current one, on either side and within 50% of it,
+  where net GEX changes sign. `gammaFlips` lists every such price in that range. `gammaRegime` is
+  the sign of net GEX at the current spot, with or without a flip.
+
+`gammaWalls` and `zeroGammaLevels` make the same choices from exposures you already have, so
+supplied Greeks never need to be recomputed to find their walls.
+
+```ts
+import { gammaWalls, zeroGammaLevels } from '@insiderfinance/totalfinance/structure';
+
+const walls = gammaWalls({
+  spot: 100,
+  byStrike: [
+    { strike: 95, callGex: 1_000, putGex: -6_000 },
+    { strike: 100, callGex: 9_000, putGex: -9_500 },
+    { strike: 105, callGex: 8_000, putGex: -2_000 },
+  ],
+});
+if (walls.callWall !== 105 || walls.putWall !== 95) throw new Error('one wall per side of spot');
+
+// The report above has equal call and put gamma at every strike, so nothing stands out.
+const suppliedWalls = gammaWalls({ spot: 100, byStrike: supplied.byStrike });
+if (suppliedWalls.callWall !== null) throw new Error('a balanced strike is not a wall');
+
+const { zeroGamma } = zeroGammaLevels({
+  spot: 100,
+  profile: [
+    { spot: 95, gex: -2_000 },
+    { spot: 100, gex: 2_000 },
+  ],
+});
+if (zeroGamma !== 97.5) throw new Error('interpolated where net GEX changes sign');
+```
 
 ## What does not change
 

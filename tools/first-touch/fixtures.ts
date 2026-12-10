@@ -68,6 +68,7 @@ import { PAPER_FIXTURES } from './fixtures/paper.js';
 import { OBSERVED_SKEW_FIXTURES } from './fixtures/observed-skew.js';
 import { STRUCTURE_OPTION_FLOW_DRIFT_FIXTURES } from './fixtures/structure-option-flow-drift.js';
 import { STRUCTURE_SUPPLIED_EXPOSURE_FIXTURES } from './fixtures/structure-supplied-exposure.js';
+import { STRUCTURE_GAMMA_LEVELS_FIXTURES } from './fixtures/structure-gamma-levels.js';
 import { OPTION_CHAIN_HEALTH_FIXTURES } from './fixtures/options-chain-health.js';
 
 export {
@@ -259,6 +260,7 @@ export function allFixtures(): Map<string, FixtureThunk> {
     OBSERVED_SKEW_FIXTURES,
     STRUCTURE_OPTION_FLOW_DRIFT_FIXTURES,
     STRUCTURE_SUPPLIED_EXPOSURE_FIXTURES,
+    STRUCTURE_GAMMA_LEVELS_FIXTURES,
     OPTION_CHAIN_HEALTH_FIXTURES,
   ]) {
     for (const [k, v] of Object.entries(shard)) if (!map.has(k)) map.set(k, v);
