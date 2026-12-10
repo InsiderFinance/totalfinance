@@ -7286,6 +7286,9 @@
       "trades",
       "volumeOpenInterestRatio"
     ],
+    "@totalfinance/structure:GammaProfilePoint": ["gex", "spot"],
+    "@totalfinance/structure:GammaWalls": ["callWall", "putWall"],
+    "@totalfinance/structure:GammaWallsInput": ["byStrike", "spot"],
     "@totalfinance/structure:GexSplit": [
       "callGex",
       "callOpenInterest",
@@ -7409,6 +7412,7 @@
       "timestampMs",
       "underlying"
     ],
+    "@totalfinance/structure:StrikeGammaExposure": ["callGex", "putGex", "strike"],
     "@totalfinance/structure:StrikeRow": ["strike"],
     "@totalfinance/structure:SuppliedExposureAssumptions": [
       "aggregationPolicy",
@@ -7536,6 +7540,8 @@
       "stdev",
       "zScore"
     ],
+    "@totalfinance/structure:ZeroGammaInput": ["profile", "spot"],
+    "@totalfinance/structure:ZeroGammaLevels": ["gammaFlips", "zeroGamma"],
     "@totalfinance/technical-analysis:AberrationPoint": [
       "atr",
       "lowerBand",
@@ -12385,6 +12391,9 @@
       "zeroCouponBondOption"
     ],
     "totalfinance:G2ppParameters": ["a", "b", "eta", "rho", "sigma"],
+    "totalfinance:GammaProfilePoint": ["gex", "spot"],
+    "totalfinance:GammaWalls": ["callWall", "putWall"],
+    "totalfinance:GammaWallsInput": ["byStrike", "spot"],
     "totalfinance:GannHiLoPoint": ["trend", "value"],
     "totalfinance:Gap": ["direction", "index", "sizeFraction"],
     "totalfinance:GapFillEvent": [
@@ -15817,6 +15826,7 @@
     "totalfinance:StrategyPosition": ["legs", "metrics", "value"],
     "totalfinance:StrategyStockLeg": ["kind", "price", "quantity"],
     "totalfinance:StressTestResult": ["assumptions", "diagnostics", "scenarios"],
+    "totalfinance:StrikeGammaExposure": ["callGex", "putGex", "strike"],
     "totalfinance:StrikeLeg": ["strike"],
     "totalfinance:StrikeRow": ["strike"],
     "totalfinance:StructureEvent": ["direction", "index", "type"],
@@ -16721,6 +16731,8 @@
       "markToMarket",
       "parRate"
     ],
+    "totalfinance:ZeroGammaInput": ["profile", "spot"],
+    "totalfinance:ZeroGammaLevels": ["gammaFlips", "zeroGamma"],
     "totalfinance:ZigZagParameters": ["deviation"],
     "totalfinance:ZigZagPivot": ["confirmedIndex", "index", "kind", "price"],
     "totalfinance:ZigZagStructurePivot": [
@@ -16775,23 +16787,23 @@
     ]
   },
   "summary": {
-    "publicPaths": 8184,
-    "implementations": 2770,
+    "publicPaths": 8190,
+    "implementations": 2772,
     "maxPathsPerImplementation": 658,
-    "inputContracts": 1676,
-    "resultContracts": 2034,
-    "validatorIdentities": 387,
+    "inputContracts": 1680,
+    "resultContracts": 2038,
+    "validatorIdentities": 388,
     "helperQuantAnswers": 0,
     "highLevelPositionalPairs": 34,
     "byInputShape": {
-      "object-request": 4109,
+      "object-request": 4115,
       "positional-scalars": 1465,
       "nullary": 420,
       "subject-options": 337,
       "series-options": 1845,
       "columnar": 8
     },
-    "objectInputPaths": 6293,
+    "objectInputPaths": 6299,
     "unguardedObjectInputs": 331,
     "unnameableParameterContracts": 8,
     "unnameableUnreachable": 0,
@@ -16800,12 +16812,12 @@
       "none": 1194,
       "no-implementation": 1007,
       "ambiguous": 310,
-      "direct": 2996,
+      "direct": 3002,
       "delegated": 2677
     },
     "ambiguousReachability": 310,
     "byBoundaryKind": {
-      "entry-point": 6545,
+      "entry-point": 6551,
       "callback-contract": 1007,
       "constructor": 158,
       "error": 8,
@@ -431563,6 +431575,88 @@
       "via": ["singleMetricExposure"]
     },
     {
+      "id": "@totalfinance/structure:gammaWalls",
+      "package": "@totalfinance/structure",
+      "implementation": "packages/structure/dist/gamma-levels.d.ts#gammaWalls",
+      "role": "helper",
+      "grammar": "object",
+      "inputShape": "object-request",
+      "boundaryKind": "entry-point",
+      "signatures": [
+        {
+          "parameters": [
+            {
+              "name": "input",
+              "type": "GammaWallsInput",
+              "contract": "@totalfinance/structure:GammaWallsInput",
+              "typeDeclaration": "packages/structure/dist/gamma-levels.d.ts#GammaWallsInput",
+              "optional": false,
+              "rest": false,
+              "kind": "object",
+              "fieldTree": [
+                {
+                  "name": "byStrike",
+                  "type": "ReadonlyArray<StrikeGammaExposure>",
+                  "kind": "array",
+                  "optional": false,
+                  "nullable": false,
+                  "element": {
+                    "name": "[]",
+                    "type": "StrikeGammaExposure",
+                    "kind": "object",
+                    "optional": false,
+                    "nullable": false,
+                    "fields": [
+                      {
+                        "name": "callGex",
+                        "type": "number",
+                        "kind": "numeric",
+                        "optional": false,
+                        "nullable": false
+                      },
+                      {
+                        "name": "putGex",
+                        "type": "number",
+                        "kind": "numeric",
+                        "optional": false,
+                        "nullable": false
+                      },
+                      {
+                        "name": "strike",
+                        "type": "number",
+                        "kind": "numeric",
+                        "optional": false,
+                        "nullable": false
+                      }
+                    ]
+                  }
+                },
+                {
+                  "name": "spot",
+                  "type": "number",
+                  "kind": "numeric",
+                  "optional": false,
+                  "nullable": false
+                }
+              ]
+            }
+          ],
+          "returns": "GammaWalls",
+          "resultContract": "@totalfinance/structure:GammaWalls"
+        }
+      ],
+      "inputContract": "@totalfinance/structure:GammaWallsInput",
+      "resultContract": "@totalfinance/structure:GammaWalls",
+      "validators": ["requireLevelsInput"],
+      "guardReachability": "direct",
+      "fields": [
+        "GammaWalls.callWall",
+        "GammaWalls.putWall",
+        "GammaWallsInput.byStrike",
+        "GammaWallsInput.spot"
+      ]
+    },
+    {
       "id": "@totalfinance/structure:optionFlowDrift",
       "package": "@totalfinance/structure",
       "implementation": "packages/structure/dist/option-flow-drift.d.ts#optionFlowDrift",
@@ -434890,6 +434984,81 @@
         "ExposureShortcutInput.quotes"
       ],
       "via": ["singleMetricExposure"]
+    },
+    {
+      "id": "@totalfinance/structure:zeroGammaLevels",
+      "package": "@totalfinance/structure",
+      "implementation": "packages/structure/dist/gamma-levels.d.ts#zeroGammaLevels",
+      "role": "helper",
+      "grammar": "object",
+      "inputShape": "object-request",
+      "boundaryKind": "entry-point",
+      "signatures": [
+        {
+          "parameters": [
+            {
+              "name": "input",
+              "type": "ZeroGammaInput",
+              "contract": "@totalfinance/structure:ZeroGammaInput",
+              "typeDeclaration": "packages/structure/dist/gamma-levels.d.ts#ZeroGammaInput",
+              "optional": false,
+              "rest": false,
+              "kind": "object",
+              "fieldTree": [
+                {
+                  "name": "profile",
+                  "type": "ReadonlyArray<GammaProfilePoint>",
+                  "kind": "array",
+                  "optional": false,
+                  "nullable": false,
+                  "element": {
+                    "name": "[]",
+                    "type": "GammaProfilePoint",
+                    "kind": "object",
+                    "optional": false,
+                    "nullable": false,
+                    "fields": [
+                      {
+                        "name": "gex",
+                        "type": "number",
+                        "kind": "numeric",
+                        "optional": false,
+                        "nullable": false
+                      },
+                      {
+                        "name": "spot",
+                        "type": "number",
+                        "kind": "numeric",
+                        "optional": false,
+                        "nullable": false
+                      }
+                    ]
+                  }
+                },
+                {
+                  "name": "spot",
+                  "type": "number",
+                  "kind": "numeric",
+                  "optional": false,
+                  "nullable": false
+                }
+              ]
+            }
+          ],
+          "returns": "ZeroGammaLevels",
+          "resultContract": "@totalfinance/structure:ZeroGammaLevels"
+        }
+      ],
+      "inputContract": "@totalfinance/structure:ZeroGammaInput",
+      "resultContract": "@totalfinance/structure:ZeroGammaLevels",
+      "validators": ["requireLevelsInput"],
+      "guardReachability": "direct",
+      "fields": [
+        "ZeroGammaInput.profile",
+        "ZeroGammaInput.spot",
+        "ZeroGammaLevels.gammaFlips",
+        "ZeroGammaLevels.zeroGamma"
+      ]
     },
     {
       "id": "@totalfinance/technical-analysis:AdLineStream#next",
@@ -982946,6 +983115,88 @@
       "via": ["singleMetricExposure"]
     },
     {
+      "id": "totalfinance:gammaWalls",
+      "package": "totalfinance",
+      "implementation": "packages/structure/dist/gamma-levels.d.ts#gammaWalls",
+      "role": "unclassified",
+      "grammar": "object",
+      "inputShape": "object-request",
+      "boundaryKind": "entry-point",
+      "signatures": [
+        {
+          "parameters": [
+            {
+              "name": "input",
+              "type": "GammaWallsInput",
+              "contract": "totalfinance:GammaWallsInput",
+              "typeDeclaration": "packages/structure/dist/gamma-levels.d.ts#GammaWallsInput",
+              "optional": false,
+              "rest": false,
+              "kind": "object",
+              "fieldTree": [
+                {
+                  "name": "byStrike",
+                  "type": "ReadonlyArray<StrikeGammaExposure>",
+                  "kind": "array",
+                  "optional": false,
+                  "nullable": false,
+                  "element": {
+                    "name": "[]",
+                    "type": "StrikeGammaExposure",
+                    "kind": "object",
+                    "optional": false,
+                    "nullable": false,
+                    "fields": [
+                      {
+                        "name": "callGex",
+                        "type": "number",
+                        "kind": "numeric",
+                        "optional": false,
+                        "nullable": false
+                      },
+                      {
+                        "name": "putGex",
+                        "type": "number",
+                        "kind": "numeric",
+                        "optional": false,
+                        "nullable": false
+                      },
+                      {
+                        "name": "strike",
+                        "type": "number",
+                        "kind": "numeric",
+                        "optional": false,
+                        "nullable": false
+                      }
+                    ]
+                  }
+                },
+                {
+                  "name": "spot",
+                  "type": "number",
+                  "kind": "numeric",
+                  "optional": false,
+                  "nullable": false
+                }
+              ]
+            }
+          ],
+          "returns": "GammaWalls",
+          "resultContract": "totalfinance:GammaWalls"
+        }
+      ],
+      "inputContract": "totalfinance:GammaWallsInput",
+      "resultContract": "totalfinance:GammaWalls",
+      "validators": ["requireLevelsInput"],
+      "guardReachability": "direct",
+      "fields": [
+        "GammaWalls.callWall",
+        "GammaWalls.putWall",
+        "GammaWallsInput.byStrike",
+        "GammaWallsInput.spot"
+      ]
+    },
+    {
       "id": "totalfinance:gannHighLowActivator",
       "package": "totalfinance",
       "implementation": "packages/technical-analysis/dist/overlap-ext.d.ts#gannHighLowActivator",
@@ -1253981,6 +1254232,88 @@
       "via": ["singleMetricExposure"]
     },
     {
+      "id": "totalfinance:structure.gammaWalls",
+      "package": "totalfinance",
+      "implementation": "packages/structure/dist/gamma-levels.d.ts#gammaWalls",
+      "role": "unclassified",
+      "grammar": "object",
+      "inputShape": "object-request",
+      "boundaryKind": "entry-point",
+      "signatures": [
+        {
+          "parameters": [
+            {
+              "name": "input",
+              "type": "GammaWallsInput",
+              "contract": "totalfinance:GammaWallsInput",
+              "typeDeclaration": "packages/structure/dist/gamma-levels.d.ts#GammaWallsInput",
+              "optional": false,
+              "rest": false,
+              "kind": "object",
+              "fieldTree": [
+                {
+                  "name": "byStrike",
+                  "type": "ReadonlyArray<StrikeGammaExposure>",
+                  "kind": "array",
+                  "optional": false,
+                  "nullable": false,
+                  "element": {
+                    "name": "[]",
+                    "type": "StrikeGammaExposure",
+                    "kind": "object",
+                    "optional": false,
+                    "nullable": false,
+                    "fields": [
+                      {
+                        "name": "callGex",
+                        "type": "number",
+                        "kind": "numeric",
+                        "optional": false,
+                        "nullable": false
+                      },
+                      {
+                        "name": "putGex",
+                        "type": "number",
+                        "kind": "numeric",
+                        "optional": false,
+                        "nullable": false
+                      },
+                      {
+                        "name": "strike",
+                        "type": "number",
+                        "kind": "numeric",
+                        "optional": false,
+                        "nullable": false
+                      }
+                    ]
+                  }
+                },
+                {
+                  "name": "spot",
+                  "type": "number",
+                  "kind": "numeric",
+                  "optional": false,
+                  "nullable": false
+                }
+              ]
+            }
+          ],
+          "returns": "GammaWalls",
+          "resultContract": "totalfinance:GammaWalls"
+        }
+      ],
+      "inputContract": "totalfinance:GammaWallsInput",
+      "resultContract": "totalfinance:GammaWalls",
+      "validators": ["requireLevelsInput"],
+      "guardReachability": "direct",
+      "fields": [
+        "GammaWalls.callWall",
+        "GammaWalls.putWall",
+        "GammaWallsInput.byStrike",
+        "GammaWallsInput.spot"
+      ]
+    },
+    {
       "id": "totalfinance:structure.optionFlowDrift",
       "package": "totalfinance",
       "implementation": "packages/structure/dist/option-flow-drift.d.ts#optionFlowDrift",
@@ -1257308,6 +1257641,81 @@
         "ExposureShortcutInput.quotes"
       ],
       "via": ["singleMetricExposure"]
+    },
+    {
+      "id": "totalfinance:structure.zeroGammaLevels",
+      "package": "totalfinance",
+      "implementation": "packages/structure/dist/gamma-levels.d.ts#zeroGammaLevels",
+      "role": "unclassified",
+      "grammar": "object",
+      "inputShape": "object-request",
+      "boundaryKind": "entry-point",
+      "signatures": [
+        {
+          "parameters": [
+            {
+              "name": "input",
+              "type": "ZeroGammaInput",
+              "contract": "totalfinance:ZeroGammaInput",
+              "typeDeclaration": "packages/structure/dist/gamma-levels.d.ts#ZeroGammaInput",
+              "optional": false,
+              "rest": false,
+              "kind": "object",
+              "fieldTree": [
+                {
+                  "name": "profile",
+                  "type": "ReadonlyArray<GammaProfilePoint>",
+                  "kind": "array",
+                  "optional": false,
+                  "nullable": false,
+                  "element": {
+                    "name": "[]",
+                    "type": "GammaProfilePoint",
+                    "kind": "object",
+                    "optional": false,
+                    "nullable": false,
+                    "fields": [
+                      {
+                        "name": "gex",
+                        "type": "number",
+                        "kind": "numeric",
+                        "optional": false,
+                        "nullable": false
+                      },
+                      {
+                        "name": "spot",
+                        "type": "number",
+                        "kind": "numeric",
+                        "optional": false,
+                        "nullable": false
+                      }
+                    ]
+                  }
+                },
+                {
+                  "name": "spot",
+                  "type": "number",
+                  "kind": "numeric",
+                  "optional": false,
+                  "nullable": false
+                }
+              ]
+            }
+          ],
+          "returns": "ZeroGammaLevels",
+          "resultContract": "totalfinance:ZeroGammaLevels"
+        }
+      ],
+      "inputContract": "totalfinance:ZeroGammaInput",
+      "resultContract": "totalfinance:ZeroGammaLevels",
+      "validators": ["requireLevelsInput"],
+      "guardReachability": "direct",
+      "fields": [
+        "ZeroGammaInput.profile",
+        "ZeroGammaInput.spot",
+        "ZeroGammaLevels.gammaFlips",
+        "ZeroGammaLevels.zeroGamma"
+      ]
     },
     {
       "id": "totalfinance:studentT.cdf",
@@ -1425423,6 +1425831,81 @@
       "resultContract": "totalfinance:number",
       "validators": [],
       "guardReachability": "none"
+    },
+    {
+      "id": "totalfinance:zeroGammaLevels",
+      "package": "totalfinance",
+      "implementation": "packages/structure/dist/gamma-levels.d.ts#zeroGammaLevels",
+      "role": "unclassified",
+      "grammar": "object",
+      "inputShape": "object-request",
+      "boundaryKind": "entry-point",
+      "signatures": [
+        {
+          "parameters": [
+            {
+              "name": "input",
+              "type": "ZeroGammaInput",
+              "contract": "totalfinance:ZeroGammaInput",
+              "typeDeclaration": "packages/structure/dist/gamma-levels.d.ts#ZeroGammaInput",
+              "optional": false,
+              "rest": false,
+              "kind": "object",
+              "fieldTree": [
+                {
+                  "name": "profile",
+                  "type": "ReadonlyArray<GammaProfilePoint>",
+                  "kind": "array",
+                  "optional": false,
+                  "nullable": false,
+                  "element": {
+                    "name": "[]",
+                    "type": "GammaProfilePoint",
+                    "kind": "object",
+                    "optional": false,
+                    "nullable": false,
+                    "fields": [
+                      {
+                        "name": "gex",
+                        "type": "number",
+                        "kind": "numeric",
+                        "optional": false,
+                        "nullable": false
+                      },
+                      {
+                        "name": "spot",
+                        "type": "number",
+                        "kind": "numeric",
+                        "optional": false,
+                        "nullable": false
+                      }
+                    ]
+                  }
+                },
+                {
+                  "name": "spot",
+                  "type": "number",
+                  "kind": "numeric",
+                  "optional": false,
+                  "nullable": false
+                }
+              ]
+            }
+          ],
+          "returns": "ZeroGammaLevels",
+          "resultContract": "totalfinance:ZeroGammaLevels"
+        }
+      ],
+      "inputContract": "totalfinance:ZeroGammaInput",
+      "resultContract": "totalfinance:ZeroGammaLevels",
+      "validators": ["requireLevelsInput"],
+      "guardReachability": "direct",
+      "fields": [
+        "ZeroGammaInput.profile",
+        "ZeroGammaInput.spot",
+        "ZeroGammaLevels.gammaFlips",
+        "ZeroGammaLevels.zeroGamma"
+      ]
     },
     {
       "id": "totalfinance:zigzag",

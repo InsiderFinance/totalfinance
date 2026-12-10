@@ -163,6 +163,10 @@ describe('zeroGammaLevels', () => {
     expect(
       zeroGammaLevels({ spot: 100, profile: profile([80, 3], [90, 0], [100, 0], [110, 3]) }),
     ).toStrictEqual({ zeroGamma: null, gammaFlips: [] });
+    // … and a real change after it is placed where it happens, not at the earlier zero.
+    expect(
+      zeroGammaLevels({ spot: 100, profile: profile([80, 3], [90, 0], [100, 3], [110, -3]) }),
+    ).toStrictEqual({ zeroGamma: 105, gammaFlips: [105] });
   });
 
   it('counts a change across a run of exact zeros once, at the first zero', () => {
