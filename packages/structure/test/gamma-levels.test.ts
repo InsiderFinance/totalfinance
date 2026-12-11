@@ -274,11 +274,17 @@ describe('the selectors and exposure().levels() are one definition', () => {
         const { cells } = full.scenarioMap({ spot: grid, metrics: ['gex'] });
         const sweep = zeroGammaLevels({ spot, profile: cells });
         expect(sweep.gammaFlips).toHaveLength(gammaFlips.length);
-        for (const [i, flip] of sweep.gammaFlips.entries()) {
-          expect(flip).toBeCloseTo(gammaFlips[i]!, 9);
-        }
+        // `levels()` then reads each flip off the profile in 1/64 of that step.
+        const step = spot / 200;
+        const exact = sweep.gammaFlips.map((flip) => {
+          const low = Math.floor(flip / step) * step;
+          const fine = Array.from({ length: 65 }, (_, i) => low + (step * i) / 64);
+          const inStep = full.scenarioMap({ spot: fine, metrics: ['gex'] });
+          return zeroGammaLevels({ spot, profile: inStep.cells }).gammaFlips[0]!;
+        });
+        for (const [i, flip] of exact.entries()) expect(flip).toBeCloseTo(gammaFlips[i]!, 9);
         if (zeroGamma === null) expect(sweep.zeroGamma).toBeNull();
-        else expect(sweep.zeroGamma).toBeCloseTo(zeroGamma, 9);
+        else expect(zeroGamma).toBe(gammaFlips[sweep.gammaFlips.indexOf(sweep.zeroGamma!)]);
         return { callWall, putWall };
       });
       for (const each of walls) expect(each).toStrictEqual(walls[0]);

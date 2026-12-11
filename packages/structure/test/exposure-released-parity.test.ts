@@ -4,6 +4,7 @@ import {
   exposure,
   type ExposureMetric,
   type Levels,
+  type NetDrift,
   type StrikeRow,
 } from '@totalfinance/structure';
 import type { ExposureInput } from '@totalfinance/structure/exposure';
@@ -114,19 +115,27 @@ function withReleasedColor(
  *   anywhere, which for these chains is 6500 for BOTH, exactly at spot. They are now the most
  *   call-heavy strike above spot and the most put-heavy strike below it. The expected strikes are
  *   read off 0.1.0's own by-strike rows here, independently of the library's selection.
- * - `gammaFlips` now searches 0.5× to 1.5× spot instead of 0.8× to 1.2×. Inside 0.1.0's range the
- *   flips must be 0.1.0's exactly. `zeroGamma` is now the nearest that turns positive rather than the
- *   nearest of either direction; for these chains those are the same flip, so it must not have moved.
+ * - `gammaFlips` now searches 0.5× to 1.5× spot instead of 0.8× to 1.2×, and reads each flip off the
+ *   profile instead of a straight line across a whole 0.5% step. Inside 0.1.0's range the flips must
+ *   be 0.1.0's to within a step, and nearer to zero net GEX. `zeroGamma` is now the nearest that
+ *   turns positive rather than the nearest of either direction; for these chains those are the same.
  */
 function expectReleasedLevels(
   actual: Levels,
   released: Levels,
   byStrike: readonly { strike: number; callGex: number; putGex: number }[],
   spot: number,
+  netGexAt: (price: number) => number,
 ): void {
   expect(Object.keys(actual)).toEqual(Object.keys(released));
-  const { callWall, putWall, gammaFlips, ...rest } = actual;
-  const { callWall: oldCallWall, putWall: oldPutWall, gammaFlips: oldFlips, ...before } = released;
+  const { callWall, putWall, zeroGamma, gammaFlips, ...rest } = actual;
+  const {
+    callWall: oldCallWall,
+    putWall: oldPutWall,
+    zeroGamma: oldZeroGamma,
+    gammaFlips: oldFlips,
+    ...before
+  } = released;
   expect(rest).toStrictEqual(before);
   expect({ oldCallWall, oldPutWall }).toEqual({ oldCallWall: spot, oldPutWall: spot });
   const imbalance = byStrike.map((r) => ({
@@ -141,7 +150,13 @@ function expectReleasedLevels(
     callWall: above[0]!.strike,
     putWall: below[0]!.strike,
   });
-  expect(gammaFlips.filter((f) => f >= spot * 0.8 && f <= spot * 1.2)).toStrictEqual(oldFlips);
+  const flips = gammaFlips.filter((f) => f >= spot * 0.8 && f <= spot * 1.2);
+  expect(flips).toHaveLength(oldFlips.length);
+  for (const [i, flip] of flips.entries()) {
+    expect(Math.abs(flip - oldFlips[i]!)).toBeLessThan(spot * 0.005);
+    expect(Math.abs(netGexAt(flip))).toBeLessThan(Math.abs(netGexAt(oldFlips[i]!)));
+  }
+  expect(zeroGamma).toBe(oldZeroGamma === null ? null : flips[oldFlips.indexOf(oldZeroGamma)]);
 }
 
 describe('exposure() without metrics reproduces the published 0.1.0 results exactly', () => {
@@ -200,9 +215,17 @@ describe('exposure() without metrics reproduces the published 0.1.0 results exac
             expected[key] as Levels,
             expected['byStrikeGex'] as StrikeRow<'gex'>[],
             profile.spot,
+            (price) => profile.atSpot(price).gex,
           );
         }
-        expect(profile.netDrift()).toStrictEqual(expected['netDrift']);
+        // `netDrift()` reports that `zeroGamma`, and its distance from spot.
+        const { zeroGamma } = profile.levels();
+        expect(profile.netDrift()).toStrictEqual({
+          ...(expected['netDrift'] as NetDrift),
+          zeroGamma,
+          distanceToZeroGamma:
+            zeroGamma === null ? null : (zeroGamma - profile.spot) / profile.spot,
+        });
       });
 
       it('by-strike and by-expiry views', () => {

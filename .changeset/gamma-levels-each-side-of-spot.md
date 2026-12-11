@@ -20,6 +20,8 @@ same `zeroGamma`.
   `null` can now be a price. `levels({ zeroGammaRange })`, `netDrift({ zeroGammaRange })` and the
   operation's `zeroGammaRange` input set another fraction, above 0 and below 1. `0.2` brings back the
   old width, but not the old rule.
+- `levels()` and `netDrift()` now place each flip to within about 0.01% of spot. They drew a straight
+  line across a 0.5% step before, so a flip could move when only spot did.
 - Net GEX that only fades to, or touches, exactly zero is no longer counted as a flip. A flip needs
   opposite signs on its two sides.
 

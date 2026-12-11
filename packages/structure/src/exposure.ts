@@ -168,6 +168,11 @@ const NET_DRIFT_OPTIONS_KEYS = ['zeroGammaRange'] as const;
  */
 const DEFAULT_ZERO_GAMMA_RANGE = 0.5;
 const ZERO_GAMMA_STEP = 0.005;
+/**
+ * How many times the step a flip is in is halved before the straight line. The steps start at spot,
+ * so on whole steps a flip would move with spot alone, most where same-day gamma bends the profile.
+ */
+const ZERO_GAMMA_HALVINGS = 6;
 
 export interface ContractExposure {
   expiry: string;
@@ -1380,6 +1385,16 @@ export class ExposureProfile<
     for (let i = 0; i <= steps; i++) {
       const S = lo + ((hi - lo) * i) / steps;
       profile.push({ spot: S, gex: this.netGexAtSpot(S) });
+    }
+    for (let halving = 0; halving < ZERO_GAMMA_HALVINGS; halving++) {
+      for (let i = profile.length - 1; i > 0; i--) {
+        const before = profile[i - 1]!;
+        const here = profile[i]!;
+        if (before.gex * here.gex < 0) {
+          const S = (before.spot + here.spot) / 2;
+          profile.splice(i, 0, { spot: S, gex: this.netGexAtSpot(S) });
+        }
+      }
     }
     const flips = selectZeroGamma({ spot: this.spot, profile });
     const here = this.netGexAtSpot(this.spot);

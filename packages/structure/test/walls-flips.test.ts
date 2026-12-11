@@ -143,6 +143,17 @@ describe('zero gamma is the nearest turn up through zero within 50% of spot', ()
     expect(beyond.aggregate.gex).toBeGreaterThan(0);
   });
 
+  it('stays put when only spot moves, though same-day gamma bends the profile inside a step', () => {
+    const rows = [qw('call', 101, 1000, '2026-01-01', 100), qw('put', 100, 900, '2026-01-01', 100)];
+    const found = Array.from({ length: 21 }, (_, i) => 99.5 + i / 20).map((spot) => {
+      const book = profile(rows, spot);
+      const { zeroGamma } = book.levels();
+      expect(book.netDrift().zeroGamma).toBe(zeroGamma);
+      return zeroGamma!;
+    });
+    expect(Math.max(...found) - Math.min(...found)).toBeLessThan(0.001);
+  });
+
   it('searches as far as zeroGammaRange says, at least every 0.5% of spot', () => {
     const book = profile([
       qw('call', 100, 1000, later[2]!, 100),
