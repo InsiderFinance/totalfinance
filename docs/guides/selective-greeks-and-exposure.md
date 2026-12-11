@@ -261,6 +261,30 @@ const { zeroGamma } = zeroGammaLevels({
 if (zeroGamma !== 97.5) throw new Error('interpolated where net GEX turns positive');
 ```
 
+## Keep same-day options in a closing book
+
+A contract counts until it expires: 4:00 PM New York time for US stock options, 1:00 PM on an early
+close. At that instant it has no time left, so a book valued exactly at the close leaves out every
+contract that expires that day. To include them, value the book shortly before the bell.
+
+```ts
+import { usEquitySessionInstant } from '@insiderfinance/totalfinance/core';
+
+// The chain above on the day it expires.
+const close = usEquitySessionInstant('2026-07-17', 'close');
+const valuedAt = (instant: number) =>
+  gammaExposure({ ...chain, market: { ...chain.market, asOf: instant } });
+
+const atTheClose = valuedAt(close);
+const halfAnHourBefore = valuedAt(close - 30 * 60_000);
+if (atTheClose.contracts.length !== 0) throw new Error('expired: nothing left to count');
+if (halfAnHourBefore.contracts.length !== quotes.length) throw new Error('every contract counts');
+```
+
+A same-day contract's gamma depends strongly on the time left, so value every day's book the same
+number of minutes before its close. `exposureFromGreeks` follows the same rule: it counts a contract
+whose expiry is after `asOf`.
+
 ## What does not change
 
 Selection removes work, never meaning. Pricing model, units, sign conventions, time conventions,

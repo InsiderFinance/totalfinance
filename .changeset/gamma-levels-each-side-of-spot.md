@@ -4,7 +4,8 @@
 ---
 
 **Behavior change: `callWall`, `putWall` and `zeroGamma` from `exposure().levels()` change meaning.**
-`netDrift()`, the structure-exposures operation and the MCP tool report the same new levels.
+The structure-exposures operation and its MCP tool report the same three levels, and `netDrift()` the
+same `zeroGamma`.
 
 - `callWall` is now the strike strictly above spot where |call GEX| most exceeds |put GEX|, and
   `putWall` the strike strictly below spot where |put GEX| most exceeds |call GEX|, each summed across
@@ -17,9 +18,11 @@
   reverses which prices qualify. `gammaFlips` still lists every sign change in both directions.
 - `zeroGamma` and `gammaFlips` now search 50% either side of spot instead of 20%, so a level that was
   `null` can now be a price. `levels({ zeroGammaRange })`, `netDrift({ zeroGammaRange })` and the
-  operation's `zeroGammaRange` input set another fraction, above 0 and below 1.
+  operation's `zeroGammaRange` input set another fraction, above 0 and below 1. `0.2` brings back the
+  old width, but not the old rule.
 - Net GEX that only fades to, or touches, exactly zero is no longer counted as a flip. A flip needs
   opposite signs on its two sides.
 
 Add `gammaWalls({ spot, byStrike })` and `zeroGammaLevels({ spot, profile })`, the same selections for
-exposures you already have, such as an `exposureFromGreeks` report.
+exposures you already have, such as an `exposureFromGreeks` report. `zeroGammaLevels` searches every
+price in the profile you give it, however far from spot, so the profile sets the range.
