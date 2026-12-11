@@ -1,11 +1,11 @@
 {
   "version": 1,
   "summary": {
-    "identities": 45635,
+    "identities": 45639,
     "unresolved": 0,
     "byDisposition": {
       "canonical-term": 4178,
-      "explicit": 41295,
+      "explicit": 41299,
       "opaque-state": 3,
       "scoped-symbol": 159
     },
@@ -13,13 +13,13 @@
       "code-string": 299,
       "enum-member": 299,
       "export": 7789,
-      "field": 24067,
+      "field": 24069,
       "literal-value": 5246,
-      "mcp-field": 1565,
+      "mcp-field": 1566,
       "mcp-tool": 57,
       "method": 1805,
       "package": 25,
-      "parameter": 4288,
+      "parameter": 4289,
       "subpath": 195
     },
     "byPackage": {
@@ -42,11 +42,11 @@
       "@totalfinance/risk": 1886,
       "@totalfinance/scenarios": 1375,
       "@totalfinance/strategy": 1751,
-      "@totalfinance/structure": 1155,
+      "@totalfinance/structure": 1158,
       "@totalfinance/technical-analysis": 5863,
       "@totalfinance/valuation": 1492,
       "@totalfinance/volatility": 2866,
-      "@totalfinance/workflows": 2718,
+      "@totalfinance/workflows": 2719,
       "totalfinance": 3373
     },
     "byForbiddenToken": {},
@@ -204268,6 +204268,20 @@
       "disposition": "explicit"
     },
     {
+      "id": "@totalfinance/structure|field|ExposureProfile.levels(options).zeroGammaRange",
+      "name": "zeroGammaRange",
+      "kind": "field",
+      "position": "request",
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/structure|field|ExposureProfile.netDrift(options).zeroGammaRange",
+      "name": "zeroGammaRange",
+      "kind": "field",
+      "position": "request",
+      "disposition": "explicit"
+    },
+    {
       "id": "@totalfinance/structure|field|ExposureProfile.scenarioMap(options).metrics",
       "name": "metrics",
       "kind": "field",
@@ -210324,6 +210338,13 @@
     },
     {
       "id": "@totalfinance/structure|parameter|ExposureProfile.levels(options)",
+      "name": "options",
+      "kind": "parameter",
+      "position": "signature",
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/structure|parameter|ExposureProfile.netDrift(options)",
       "name": "options",
       "kind": "parameter",
       "position": "signature",
@@ -299689,6 +299710,13 @@
     {
       "id": "@totalfinance/workflows|mcp-field|StructureExposuresInputSchema.underlying",
       "name": "underlying",
+      "kind": "mcp-field",
+      "position": "serialized",
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/workflows|mcp-field|StructureExposuresInputSchema.zeroGammaRange",
+      "name": "zeroGammaRange",
       "kind": "mcp-field",
       "position": "serialized",
       "disposition": "explicit"

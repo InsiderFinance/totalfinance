@@ -1352,6 +1352,12 @@
             "type": "integer",
             "exclusiveMinimum": 0,
             "description": "How many top-|GEX| strikes to return (default 10)"
+          },
+          "zeroGammaRange": {
+            "type": "number",
+            "exclusiveMinimum": 0,
+            "exclusiveMaximum": 1,
+            "description": "Fraction of spot either side to search for zeroGamma (default 0.5)"
           }
         },
         "additionalProperties": false,
@@ -1378,7 +1384,7 @@
           },
           "levels": {
             "type": "object",
-            "description": "callWall (the strike above spot where call GEX most exceeds put GEX), putWall (the strike below spot where put GEX most exceeds call GEX), zeroGamma (the net-GEX sign change nearest spot, within 50% of it), each null when there is none; max pain, pin risk, and OPEX walls"
+            "description": "callWall (the strike above spot where call GEX most exceeds put GEX), putWall (the strike below spot where put GEX most exceeds call GEX), zeroGamma (the price nearest spot, within zeroGammaRange, where net GEX turns from negative below to positive above), each null when there is none; gammaFlips (every sign change), max pain, pin risk, and OPEX walls"
           },
           "netDrift": {
             "type": "object",
@@ -1410,8 +1416,8 @@
           "diagnostics"
         ]
       },
-      "inputSchemaHash": "95c13d665c6545a2",
-      "outputSchemaHash": "c6c9d840420e7a51",
+      "inputSchemaHash": "cce44823e0d879f3",
+      "outputSchemaHash": "860384d279b70eb4",
       "inputFields": [
         "asOf",
         "chain",
@@ -1422,7 +1428,8 @@
         "spot",
         "style",
         "topStrikes",
-        "underlying"
+        "underlying",
+        "zeroGammaRange"
       ],
       "requiredInputFields": [
         "asOf",
@@ -2956,14 +2963,14 @@
     "mcpToolsWithRequiredList": 19,
     "mcpToolsMeasured": 7,
     "mcpToolsDefective": 0,
-    "candidates": 5635,
+    "candidates": 5636,
     "enforced": 2647,
     "defective": 0,
     "partial": 2802,
-    "unmeasured": 186,
+    "unmeasured": 187,
     "unmeasuredByReason": {
       "no-input": 48,
-      "baseline-rejected": 56,
+      "baseline-rejected": 57,
       "external-callback-contract": 52,
       "incomplete-baseline": 20,
       "callback-input-required": 4,
@@ -2977,7 +2984,7 @@
       "solver.no_convergence": 2,
       "interpolation.invalid_grid": 6,
       "linalg.singular": 3,
-      "time.valuation_instant_required": 5,
+      "time.valuation_instant_required": 6,
       "input.wrong_shape": 1,
       "snapshot.unsupported_version": 6,
       "snapshot.kind_mismatch": 1,
@@ -3023,11 +3030,11 @@
     },
     "receiverGroupingGaps": 75,
     "alternatives": {
-      "total": 13566,
+      "total": 13567,
       "enforced": 4105,
       "partial": 2603,
       "defective": 0,
-      "unmeasured": 6858,
+      "unmeasured": 6859,
       "truncated": 0
     },
     "staticFalsePositives": 0,
@@ -72413,6 +72420,19 @@
       "id": "@totalfinance/structure:ExposureProfile#levels",
       "package": "@totalfinance/structure",
       "implementation": "packages/structure/dist/exposure.d.ts#ExposureProfile.levels",
+      "verdict": "unmeasured",
+      "unmeasuredReason": "baseline-rejected",
+      "rejection": {
+        "code": "time.valuation_instant_required",
+        "typed": true,
+        "message": "exposure: asOf \"2024-06-03\" is a date with no time of day, and a valuation instant needs one — a same-day option's value depends on it. Pass a zoned datetime li"
+      },
+      "guardReachability": "direct"
+    },
+    {
+      "id": "@totalfinance/structure:ExposureProfile#netDrift",
+      "package": "@totalfinance/structure",
+      "implementation": "packages/structure/dist/exposure.d.ts#ExposureProfile.netDrift",
       "verdict": "unmeasured",
       "unmeasuredReason": "baseline-rejected",
       "rejection": {

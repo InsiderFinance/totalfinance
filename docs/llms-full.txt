@@ -19569,7 +19569,7 @@ Output JSON Schema:
 
 Dealer exposure & levels from an option chain
 
-Compute dealer-positioning exposure (net GEX/DEX at spot) and key levels — call wall above spot, put wall below, nearest zero-gamma flip within 50% of spot, max pain, pin risk, and 0DTE/weekly/monthly OPEX walls — from an option chain. Each row needs `strike`, `expiry`, `type`, `openInterest`, and either `impliedVolatility` or `price` (IV is implied from price when omitted). Inferred from open interest and a sign convention (echoed in `assumptions.convention`, with its caveats as `model.limitation` warnings in `diagnostics.warnings`) — it does not know true dealer books.
+Compute dealer-positioning exposure (net GEX/DEX at spot) and key levels — call wall above spot, put wall below, nearest zero gamma (net GEX negative below, positive above; within 50% of spot by default), max pain, pin risk, and 0DTE/weekly/monthly OPEX walls — from an option chain. Each row needs `strike`, `expiry`, `type`, `openInterest`, and either `impliedVolatility` or `price` (IV is implied from price when omitted). Inferred from open interest and a sign convention (echoed in `assumptions.convention`, with its caveats as `model.limitation` warnings in `diagnostics.warnings`) — it does not know true dealer books.
 
 Version: 1; pack: structure; profiles: `default`, `full`; defaultEnabled: true; SDKonly: false.
 
@@ -19689,6 +19689,12 @@ Input JSON Schema:
       "type": "integer",
       "exclusiveMinimum": 0,
       "description": "How many top-|GEX| strikes to return (default 10)"
+    },
+    "zeroGammaRange": {
+      "type": "number",
+      "exclusiveMinimum": 0,
+      "exclusiveMaximum": 1,
+      "description": "Fraction of spot either side to search for zeroGamma (default 0.5)"
     }
   },
   "additionalProperties": false,
@@ -19730,7 +19736,7 @@ Output JSON Schema:
     },
     "levels": {
       "type": "object",
-      "description": "callWall (the strike above spot where call GEX most exceeds put GEX), putWall (the strike below spot where put GEX most exceeds call GEX), zeroGamma (the net-GEX sign change nearest spot, within 50% of it), each null when there is none; max pain, pin risk, and OPEX walls"
+      "description": "callWall (the strike above spot where call GEX most exceeds put GEX), putWall (the strike below spot where put GEX most exceeds call GEX), zeroGamma (the price nearest spot, within zeroGammaRange, where net GEX turns from negative below to positive above), each null when there is none; gammaFlips (every sign change), max pain, pin risk, and OPEX walls"
     },
     "netDrift": {
       "type": "object",
@@ -69300,15 +69306,20 @@ by default this profile's own metrics (every metric for a full profile). When
 A metric this profile did not compute is refused, not reported as zero.
 - ExposureProfile().return.contracts: readonly Readonly<import('@insiderfinance/totalfinance/structure').ContractExposureRow<G, P>>[]; default: not declared — Frozen result rows — a profile is a snapshot; mutate a copy, never the result.
 - ExposureProfile().return.diagnostics: import('@insiderfinance/totalfinance/core').Diagnostics; default: not declared
-- ExposureProfile().return.levels: (options?: { pinRiskBand?: number; }) => import('@insiderfinance/totalfinance/structure').Levels; default: not declared — Dealer-positioning levels (walls, zero-gamma, max pain, pin risk). On a selective profile this
+- ExposureProfile().return.levels: (options?: { pinRiskBand?: number; zeroGammaRange?: number; }) => import('@insiderfinance/totalfinance/structure').Levels; default: not declared — Dealer-positioning levels (walls, zero-gamma, max pain, pin risk). On a selective profile this
 computes what it reads — per-contract gex, gamma, vanna and charm at the profile's spot, plus a
 gamma-only zero-gamma sweep — and returns exactly what a full profile returns.
-- ExposureProfile().return.netDrift: () => import('@insiderfinance/totalfinance/structure').NetDrift; default: not declared — Net dealer-hedging drift estimate (spec §11.5): the gamma regime (pinning vs trending), the
+
+`pinRiskBand` is how close to spot, as a fraction of it, a strike must be to flag pin risk
+(default 0.005). `zeroGammaRange` is how far either side of spot, as a fraction of it, to search
+for `zeroGamma` and `gammaFlips`: above 0, below 1, default 0.5.
+- ExposureProfile().return.netDrift: (options?: { zeroGammaRange?: number; }) => import('@insiderfinance/totalfinance/structure').NetDrift; default: not declared — Net dealer-hedging drift estimate (spec §11.5): the gamma regime (pinning vs trending), the
 zero-gamma attractor, and the aggregate charm/vanna hedging flows that push spot over time and as
 vol moves. An ESTIMATE from the positioning model — not a price forecast. An empty or
 identically-zero book has no gamma structure: `zeroGamma`/`distanceToZeroGamma`/`gammaRegime`/
 `bias` are all `null` (never fabricated), and the charm/vanna flows echo the (zero) aggregate.
 On a selective profile the charm and vanna aggregates are computed here if they were not selected.
+`zeroGammaRange` is the fraction of spot either side to search for `zeroGamma`, as in `levels()`.
 - ExposureProfile().return.scenarioMap: <M extends import('@insiderfinance/totalfinance/structure').ExposureMetric = import('@insiderfinance/totalfinance/structure').DefaultScenarioMetric>(options?: import('@insiderfinance/totalfinance/structure').ScenarioMapOptions<M>) => import('@insiderfinance/totalfinance/structure').ScenarioMap<M>; default: not declared — Recompute aggregate metrics across a spot × volatilityShock × time grid. With no `metrics` the default
 set is `['gex','dex','vanna','charm']` — and the return type narrows to exactly those, so it never
 over-claims the metrics not actually computed (WS2.4). Each cell evaluates only the Black–Scholes
@@ -69368,15 +69379,20 @@ by default this profile's own metrics (every metric for a full profile). When
 A metric this profile did not compute is refused, not reported as zero.
 - charmExposure().return.contracts: readonly Readonly<import('@insiderfinance/totalfinance/structure').ContractExposureRow<'charm', 'charm'>>[]; default: not declared — Frozen result rows — a profile is a snapshot; mutate a copy, never the result.
 - charmExposure().return.diagnostics: import('@insiderfinance/totalfinance/core').Diagnostics; default: not declared
-- charmExposure().return.levels: (options?: { pinRiskBand?: number; }) => import('@insiderfinance/totalfinance/structure').Levels; default: not declared — Dealer-positioning levels (walls, zero-gamma, max pain, pin risk). On a selective profile this
+- charmExposure().return.levels: (options?: { pinRiskBand?: number; zeroGammaRange?: number; }) => import('@insiderfinance/totalfinance/structure').Levels; default: not declared — Dealer-positioning levels (walls, zero-gamma, max pain, pin risk). On a selective profile this
 computes what it reads — per-contract gex, gamma, vanna and charm at the profile's spot, plus a
 gamma-only zero-gamma sweep — and returns exactly what a full profile returns.
-- charmExposure().return.netDrift: () => import('@insiderfinance/totalfinance/structure').NetDrift; default: not declared — Net dealer-hedging drift estimate (spec §11.5): the gamma regime (pinning vs trending), the
+
+`pinRiskBand` is how close to spot, as a fraction of it, a strike must be to flag pin risk
+(default 0.005). `zeroGammaRange` is how far either side of spot, as a fraction of it, to search
+for `zeroGamma` and `gammaFlips`: above 0, below 1, default 0.5.
+- charmExposure().return.netDrift: (options?: { zeroGammaRange?: number; }) => import('@insiderfinance/totalfinance/structure').NetDrift; default: not declared — Net dealer-hedging drift estimate (spec §11.5): the gamma regime (pinning vs trending), the
 zero-gamma attractor, and the aggregate charm/vanna hedging flows that push spot over time and as
 vol moves. An ESTIMATE from the positioning model — not a price forecast. An empty or
 identically-zero book has no gamma structure: `zeroGamma`/`distanceToZeroGamma`/`gammaRegime`/
 `bias` are all `null` (never fabricated), and the charm/vanna flows echo the (zero) aggregate.
 On a selective profile the charm and vanna aggregates are computed here if they were not selected.
+`zeroGammaRange` is the fraction of spot either side to search for `zeroGamma`, as in `levels()`.
 - charmExposure().return.scenarioMap: <M extends import('@insiderfinance/totalfinance/structure').ExposureMetric = import('@insiderfinance/totalfinance/structure').DefaultScenarioMetric>(options?: import('@insiderfinance/totalfinance/structure').ScenarioMapOptions<M>) => import('@insiderfinance/totalfinance/structure').ScenarioMap<M>; default: not declared — Recompute aggregate metrics across a spot × volatilityShock × time grid. With no `metrics` the default
 set is `['gex','dex','vanna','charm']` — and the return type narrows to exactly those, so it never
 over-claims the metrics not actually computed (WS2.4). Each cell evaluates only the Black–Scholes
@@ -69411,15 +69427,20 @@ by default this profile's own metrics (every metric for a full profile). When
 A metric this profile did not compute is refused, not reported as zero.
 - colorExposure().return.contracts: readonly Readonly<import('@insiderfinance/totalfinance/structure').ContractExposureRow<'color', 'color'>>[]; default: not declared — Frozen result rows — a profile is a snapshot; mutate a copy, never the result.
 - colorExposure().return.diagnostics: import('@insiderfinance/totalfinance/core').Diagnostics; default: not declared
-- colorExposure().return.levels: (options?: { pinRiskBand?: number; }) => import('@insiderfinance/totalfinance/structure').Levels; default: not declared — Dealer-positioning levels (walls, zero-gamma, max pain, pin risk). On a selective profile this
+- colorExposure().return.levels: (options?: { pinRiskBand?: number; zeroGammaRange?: number; }) => import('@insiderfinance/totalfinance/structure').Levels; default: not declared — Dealer-positioning levels (walls, zero-gamma, max pain, pin risk). On a selective profile this
 computes what it reads — per-contract gex, gamma, vanna and charm at the profile's spot, plus a
 gamma-only zero-gamma sweep — and returns exactly what a full profile returns.
-- colorExposure().return.netDrift: () => import('@insiderfinance/totalfinance/structure').NetDrift; default: not declared — Net dealer-hedging drift estimate (spec §11.5): the gamma regime (pinning vs trending), the
+
+`pinRiskBand` is how close to spot, as a fraction of it, a strike must be to flag pin risk
+(default 0.005). `zeroGammaRange` is how far either side of spot, as a fraction of it, to search
+for `zeroGamma` and `gammaFlips`: above 0, below 1, default 0.5.
+- colorExposure().return.netDrift: (options?: { zeroGammaRange?: number; }) => import('@insiderfinance/totalfinance/structure').NetDrift; default: not declared — Net dealer-hedging drift estimate (spec §11.5): the gamma regime (pinning vs trending), the
 zero-gamma attractor, and the aggregate charm/vanna hedging flows that push spot over time and as
 vol moves. An ESTIMATE from the positioning model — not a price forecast. An empty or
 identically-zero book has no gamma structure: `zeroGamma`/`distanceToZeroGamma`/`gammaRegime`/
 `bias` are all `null` (never fabricated), and the charm/vanna flows echo the (zero) aggregate.
 On a selective profile the charm and vanna aggregates are computed here if they were not selected.
+`zeroGammaRange` is the fraction of spot either side to search for `zeroGamma`, as in `levels()`.
 - colorExposure().return.scenarioMap: <M extends import('@insiderfinance/totalfinance/structure').ExposureMetric = import('@insiderfinance/totalfinance/structure').DefaultScenarioMetric>(options?: import('@insiderfinance/totalfinance/structure').ScenarioMapOptions<M>) => import('@insiderfinance/totalfinance/structure').ScenarioMap<M>; default: not declared — Recompute aggregate metrics across a spot × volatilityShock × time grid. With no `metrics` the default
 set is `['gex','dex','vanna','charm']` — and the return type narrows to exactly those, so it never
 over-claims the metrics not actually computed (WS2.4). Each cell evaluates only the Black–Scholes
@@ -69463,15 +69484,20 @@ by default this profile's own metrics (every metric for a full profile). When
 A metric this profile did not compute is refused, not reported as zero.
 - deltaExposure().return.contracts: readonly Readonly<import('@insiderfinance/totalfinance/structure').ContractExposureRow<'dex', 'dex'>>[]; default: not declared — Frozen result rows — a profile is a snapshot; mutate a copy, never the result.
 - deltaExposure().return.diagnostics: import('@insiderfinance/totalfinance/core').Diagnostics; default: not declared
-- deltaExposure().return.levels: (options?: { pinRiskBand?: number; }) => import('@insiderfinance/totalfinance/structure').Levels; default: not declared — Dealer-positioning levels (walls, zero-gamma, max pain, pin risk). On a selective profile this
+- deltaExposure().return.levels: (options?: { pinRiskBand?: number; zeroGammaRange?: number; }) => import('@insiderfinance/totalfinance/structure').Levels; default: not declared — Dealer-positioning levels (walls, zero-gamma, max pain, pin risk). On a selective profile this
 computes what it reads — per-contract gex, gamma, vanna and charm at the profile's spot, plus a
 gamma-only zero-gamma sweep — and returns exactly what a full profile returns.
-- deltaExposure().return.netDrift: () => import('@insiderfinance/totalfinance/structure').NetDrift; default: not declared — Net dealer-hedging drift estimate (spec §11.5): the gamma regime (pinning vs trending), the
+
+`pinRiskBand` is how close to spot, as a fraction of it, a strike must be to flag pin risk
+(default 0.005). `zeroGammaRange` is how far either side of spot, as a fraction of it, to search
+for `zeroGamma` and `gammaFlips`: above 0, below 1, default 0.5.
+- deltaExposure().return.netDrift: (options?: { zeroGammaRange?: number; }) => import('@insiderfinance/totalfinance/structure').NetDrift; default: not declared — Net dealer-hedging drift estimate (spec §11.5): the gamma regime (pinning vs trending), the
 zero-gamma attractor, and the aggregate charm/vanna hedging flows that push spot over time and as
 vol moves. An ESTIMATE from the positioning model — not a price forecast. An empty or
 identically-zero book has no gamma structure: `zeroGamma`/`distanceToZeroGamma`/`gammaRegime`/
 `bias` are all `null` (never fabricated), and the charm/vanna flows echo the (zero) aggregate.
 On a selective profile the charm and vanna aggregates are computed here if they were not selected.
+`zeroGammaRange` is the fraction of spot either side to search for `zeroGamma`, as in `levels()`.
 - deltaExposure().return.scenarioMap: <M extends import('@insiderfinance/totalfinance/structure').ExposureMetric = import('@insiderfinance/totalfinance/structure').DefaultScenarioMetric>(options?: import('@insiderfinance/totalfinance/structure').ScenarioMapOptions<M>) => import('@insiderfinance/totalfinance/structure').ScenarioMap<M>; default: not declared — Recompute aggregate metrics across a spot × volatilityShock × time grid. With no `metrics` the default
 set is `['gex','dex','vanna','charm']` — and the return type narrows to exactly those, so it never
 over-claims the metrics not actually computed (WS2.4). Each cell evaluates only the Black–Scholes
@@ -69510,15 +69536,20 @@ by default this profile's own metrics (every metric for a full profile). When
 A metric this profile did not compute is refused, not reported as zero.
 - exposure().return.contracts: readonly Readonly<import('@insiderfinance/totalfinance/structure').ContractExposureRow<import('@insiderfinance/totalfinance/structure').GuaranteedExposureMetrics<S>, import('@insiderfinance/totalfinance/structure').PossibleExposureMetrics<S>>>[]; default: not declared — Frozen result rows — a profile is a snapshot; mutate a copy, never the result.
 - exposure().return.diagnostics: import('@insiderfinance/totalfinance/core').Diagnostics; default: not declared
-- exposure().return.levels: (options?: { pinRiskBand?: number; }) => import('@insiderfinance/totalfinance/structure').Levels; default: not declared — Dealer-positioning levels (walls, zero-gamma, max pain, pin risk). On a selective profile this
+- exposure().return.levels: (options?: { pinRiskBand?: number; zeroGammaRange?: number; }) => import('@insiderfinance/totalfinance/structure').Levels; default: not declared — Dealer-positioning levels (walls, zero-gamma, max pain, pin risk). On a selective profile this
 computes what it reads — per-contract gex, gamma, vanna and charm at the profile's spot, plus a
 gamma-only zero-gamma sweep — and returns exactly what a full profile returns.
-- exposure().return.netDrift: () => import('@insiderfinance/totalfinance/structure').NetDrift; default: not declared — Net dealer-hedging drift estimate (spec §11.5): the gamma regime (pinning vs trending), the
+
+`pinRiskBand` is how close to spot, as a fraction of it, a strike must be to flag pin risk
+(default 0.005). `zeroGammaRange` is how far either side of spot, as a fraction of it, to search
+for `zeroGamma` and `gammaFlips`: above 0, below 1, default 0.5.
+- exposure().return.netDrift: (options?: { zeroGammaRange?: number; }) => import('@insiderfinance/totalfinance/structure').NetDrift; default: not declared — Net dealer-hedging drift estimate (spec §11.5): the gamma regime (pinning vs trending), the
 zero-gamma attractor, and the aggregate charm/vanna hedging flows that push spot over time and as
 vol moves. An ESTIMATE from the positioning model — not a price forecast. An empty or
 identically-zero book has no gamma structure: `zeroGamma`/`distanceToZeroGamma`/`gammaRegime`/
 `bias` are all `null` (never fabricated), and the charm/vanna flows echo the (zero) aggregate.
 On a selective profile the charm and vanna aggregates are computed here if they were not selected.
+`zeroGammaRange` is the fraction of spot either side to search for `zeroGamma`, as in `levels()`.
 - exposure().return.scenarioMap: <M extends import('@insiderfinance/totalfinance/structure').ExposureMetric = import('@insiderfinance/totalfinance/structure').DefaultScenarioMetric>(options?: import('@insiderfinance/totalfinance/structure').ScenarioMapOptions<M>) => import('@insiderfinance/totalfinance/structure').ScenarioMap<M>; default: not declared — Recompute aggregate metrics across a spot × volatilityShock × time grid. With no `metrics` the default
 set is `['gex','dex','vanna','charm']` — and the return type narrows to exactly those, so it never
 over-claims the metrics not actually computed (WS2.4). Each cell evaluates only the Black–Scholes
@@ -69642,15 +69673,20 @@ by default this profile's own metrics (every metric for a full profile). When
 A metric this profile did not compute is refused, not reported as zero.
 - gammaExposure().return.contracts: readonly Readonly<import('@insiderfinance/totalfinance/structure').ContractExposureRow<'gex', 'gex'>>[]; default: not declared — Frozen result rows — a profile is a snapshot; mutate a copy, never the result.
 - gammaExposure().return.diagnostics: import('@insiderfinance/totalfinance/core').Diagnostics; default: not declared
-- gammaExposure().return.levels: (options?: { pinRiskBand?: number; }) => import('@insiderfinance/totalfinance/structure').Levels; default: not declared — Dealer-positioning levels (walls, zero-gamma, max pain, pin risk). On a selective profile this
+- gammaExposure().return.levels: (options?: { pinRiskBand?: number; zeroGammaRange?: number; }) => import('@insiderfinance/totalfinance/structure').Levels; default: not declared — Dealer-positioning levels (walls, zero-gamma, max pain, pin risk). On a selective profile this
 computes what it reads — per-contract gex, gamma, vanna and charm at the profile's spot, plus a
 gamma-only zero-gamma sweep — and returns exactly what a full profile returns.
-- gammaExposure().return.netDrift: () => import('@insiderfinance/totalfinance/structure').NetDrift; default: not declared — Net dealer-hedging drift estimate (spec §11.5): the gamma regime (pinning vs trending), the
+
+`pinRiskBand` is how close to spot, as a fraction of it, a strike must be to flag pin risk
+(default 0.005). `zeroGammaRange` is how far either side of spot, as a fraction of it, to search
+for `zeroGamma` and `gammaFlips`: above 0, below 1, default 0.5.
+- gammaExposure().return.netDrift: (options?: { zeroGammaRange?: number; }) => import('@insiderfinance/totalfinance/structure').NetDrift; default: not declared — Net dealer-hedging drift estimate (spec §11.5): the gamma regime (pinning vs trending), the
 zero-gamma attractor, and the aggregate charm/vanna hedging flows that push spot over time and as
 vol moves. An ESTIMATE from the positioning model — not a price forecast. An empty or
 identically-zero book has no gamma structure: `zeroGamma`/`distanceToZeroGamma`/`gammaRegime`/
 `bias` are all `null` (never fabricated), and the charm/vanna flows echo the (zero) aggregate.
 On a selective profile the charm and vanna aggregates are computed here if they were not selected.
+`zeroGammaRange` is the fraction of spot either side to search for `zeroGamma`, as in `levels()`.
 - gammaExposure().return.scenarioMap: <M extends import('@insiderfinance/totalfinance/structure').ExposureMetric = import('@insiderfinance/totalfinance/structure').DefaultScenarioMetric>(options?: import('@insiderfinance/totalfinance/structure').ScenarioMapOptions<M>) => import('@insiderfinance/totalfinance/structure').ScenarioMap<M>; default: not declared — Recompute aggregate metrics across a spot × volatilityShock × time grid. With no `metrics` the default
 set is `['gex','dex','vanna','charm']` — and the return type narrows to exactly those, so it never
 over-claims the metrics not actually computed (WS2.4). Each cell evaluates only the Black–Scholes
@@ -69733,15 +69769,20 @@ by default this profile's own metrics (every metric for a full profile). When
 A metric this profile did not compute is refused, not reported as zero.
 - speedExposure().return.contracts: readonly Readonly<import('@insiderfinance/totalfinance/structure').ContractExposureRow<'speed', 'speed'>>[]; default: not declared — Frozen result rows — a profile is a snapshot; mutate a copy, never the result.
 - speedExposure().return.diagnostics: import('@insiderfinance/totalfinance/core').Diagnostics; default: not declared
-- speedExposure().return.levels: (options?: { pinRiskBand?: number; }) => import('@insiderfinance/totalfinance/structure').Levels; default: not declared — Dealer-positioning levels (walls, zero-gamma, max pain, pin risk). On a selective profile this
+- speedExposure().return.levels: (options?: { pinRiskBand?: number; zeroGammaRange?: number; }) => import('@insiderfinance/totalfinance/structure').Levels; default: not declared — Dealer-positioning levels (walls, zero-gamma, max pain, pin risk). On a selective profile this
 computes what it reads — per-contract gex, gamma, vanna and charm at the profile's spot, plus a
 gamma-only zero-gamma sweep — and returns exactly what a full profile returns.
-- speedExposure().return.netDrift: () => import('@insiderfinance/totalfinance/structure').NetDrift; default: not declared — Net dealer-hedging drift estimate (spec §11.5): the gamma regime (pinning vs trending), the
+
+`pinRiskBand` is how close to spot, as a fraction of it, a strike must be to flag pin risk
+(default 0.005). `zeroGammaRange` is how far either side of spot, as a fraction of it, to search
+for `zeroGamma` and `gammaFlips`: above 0, below 1, default 0.5.
+- speedExposure().return.netDrift: (options?: { zeroGammaRange?: number; }) => import('@insiderfinance/totalfinance/structure').NetDrift; default: not declared — Net dealer-hedging drift estimate (spec §11.5): the gamma regime (pinning vs trending), the
 zero-gamma attractor, and the aggregate charm/vanna hedging flows that push spot over time and as
 vol moves. An ESTIMATE from the positioning model — not a price forecast. An empty or
 identically-zero book has no gamma structure: `zeroGamma`/`distanceToZeroGamma`/`gammaRegime`/
 `bias` are all `null` (never fabricated), and the charm/vanna flows echo the (zero) aggregate.
 On a selective profile the charm and vanna aggregates are computed here if they were not selected.
+`zeroGammaRange` is the fraction of spot either side to search for `zeroGamma`, as in `levels()`.
 - speedExposure().return.scenarioMap: <M extends import('@insiderfinance/totalfinance/structure').ExposureMetric = import('@insiderfinance/totalfinance/structure').DefaultScenarioMetric>(options?: import('@insiderfinance/totalfinance/structure').ScenarioMapOptions<M>) => import('@insiderfinance/totalfinance/structure').ScenarioMap<M>; default: not declared — Recompute aggregate metrics across a spot × volatilityShock × time grid. With no `metrics` the default
 set is `['gex','dex','vanna','charm']` — and the return type narrows to exactly those, so it never
 over-claims the metrics not actually computed (WS2.4). Each cell evaluates only the Black–Scholes
@@ -69775,15 +69816,20 @@ by default this profile's own metrics (every metric for a full profile). When
 A metric this profile did not compute is refused, not reported as zero.
 - thetaExposure().return.contracts: readonly Readonly<import('@insiderfinance/totalfinance/structure').ContractExposureRow<'theta', 'theta'>>[]; default: not declared — Frozen result rows — a profile is a snapshot; mutate a copy, never the result.
 - thetaExposure().return.diagnostics: import('@insiderfinance/totalfinance/core').Diagnostics; default: not declared
-- thetaExposure().return.levels: (options?: { pinRiskBand?: number; }) => import('@insiderfinance/totalfinance/structure').Levels; default: not declared — Dealer-positioning levels (walls, zero-gamma, max pain, pin risk). On a selective profile this
+- thetaExposure().return.levels: (options?: { pinRiskBand?: number; zeroGammaRange?: number; }) => import('@insiderfinance/totalfinance/structure').Levels; default: not declared — Dealer-positioning levels (walls, zero-gamma, max pain, pin risk). On a selective profile this
 computes what it reads — per-contract gex, gamma, vanna and charm at the profile's spot, plus a
 gamma-only zero-gamma sweep — and returns exactly what a full profile returns.
-- thetaExposure().return.netDrift: () => import('@insiderfinance/totalfinance/structure').NetDrift; default: not declared — Net dealer-hedging drift estimate (spec §11.5): the gamma regime (pinning vs trending), the
+
+`pinRiskBand` is how close to spot, as a fraction of it, a strike must be to flag pin risk
+(default 0.005). `zeroGammaRange` is how far either side of spot, as a fraction of it, to search
+for `zeroGamma` and `gammaFlips`: above 0, below 1, default 0.5.
+- thetaExposure().return.netDrift: (options?: { zeroGammaRange?: number; }) => import('@insiderfinance/totalfinance/structure').NetDrift; default: not declared — Net dealer-hedging drift estimate (spec §11.5): the gamma regime (pinning vs trending), the
 zero-gamma attractor, and the aggregate charm/vanna hedging flows that push spot over time and as
 vol moves. An ESTIMATE from the positioning model — not a price forecast. An empty or
 identically-zero book has no gamma structure: `zeroGamma`/`distanceToZeroGamma`/`gammaRegime`/
 `bias` are all `null` (never fabricated), and the charm/vanna flows echo the (zero) aggregate.
 On a selective profile the charm and vanna aggregates are computed here if they were not selected.
+`zeroGammaRange` is the fraction of spot either side to search for `zeroGamma`, as in `levels()`.
 - thetaExposure().return.scenarioMap: <M extends import('@insiderfinance/totalfinance/structure').ExposureMetric = import('@insiderfinance/totalfinance/structure').DefaultScenarioMetric>(options?: import('@insiderfinance/totalfinance/structure').ScenarioMapOptions<M>) => import('@insiderfinance/totalfinance/structure').ScenarioMap<M>; default: not declared — Recompute aggregate metrics across a spot × volatilityShock × time grid. With no `metrics` the default
 set is `['gex','dex','vanna','charm']` — and the return type narrows to exactly those, so it never
 over-claims the metrics not actually computed (WS2.4). Each cell evaluates only the Black–Scholes
@@ -69832,15 +69878,20 @@ by default this profile's own metrics (every metric for a full profile). When
 A metric this profile did not compute is refused, not reported as zero.
 - vannaExposure().return.contracts: readonly Readonly<import('@insiderfinance/totalfinance/structure').ContractExposureRow<'vanna', 'vanna'>>[]; default: not declared — Frozen result rows — a profile is a snapshot; mutate a copy, never the result.
 - vannaExposure().return.diagnostics: import('@insiderfinance/totalfinance/core').Diagnostics; default: not declared
-- vannaExposure().return.levels: (options?: { pinRiskBand?: number; }) => import('@insiderfinance/totalfinance/structure').Levels; default: not declared — Dealer-positioning levels (walls, zero-gamma, max pain, pin risk). On a selective profile this
+- vannaExposure().return.levels: (options?: { pinRiskBand?: number; zeroGammaRange?: number; }) => import('@insiderfinance/totalfinance/structure').Levels; default: not declared — Dealer-positioning levels (walls, zero-gamma, max pain, pin risk). On a selective profile this
 computes what it reads — per-contract gex, gamma, vanna and charm at the profile's spot, plus a
 gamma-only zero-gamma sweep — and returns exactly what a full profile returns.
-- vannaExposure().return.netDrift: () => import('@insiderfinance/totalfinance/structure').NetDrift; default: not declared — Net dealer-hedging drift estimate (spec §11.5): the gamma regime (pinning vs trending), the
+
+`pinRiskBand` is how close to spot, as a fraction of it, a strike must be to flag pin risk
+(default 0.005). `zeroGammaRange` is how far either side of spot, as a fraction of it, to search
+for `zeroGamma` and `gammaFlips`: above 0, below 1, default 0.5.
+- vannaExposure().return.netDrift: (options?: { zeroGammaRange?: number; }) => import('@insiderfinance/totalfinance/structure').NetDrift; default: not declared — Net dealer-hedging drift estimate (spec §11.5): the gamma regime (pinning vs trending), the
 zero-gamma attractor, and the aggregate charm/vanna hedging flows that push spot over time and as
 vol moves. An ESTIMATE from the positioning model — not a price forecast. An empty or
 identically-zero book has no gamma structure: `zeroGamma`/`distanceToZeroGamma`/`gammaRegime`/
 `bias` are all `null` (never fabricated), and the charm/vanna flows echo the (zero) aggregate.
 On a selective profile the charm and vanna aggregates are computed here if they were not selected.
+`zeroGammaRange` is the fraction of spot either side to search for `zeroGamma`, as in `levels()`.
 - vannaExposure().return.scenarioMap: <M extends import('@insiderfinance/totalfinance/structure').ExposureMetric = import('@insiderfinance/totalfinance/structure').DefaultScenarioMetric>(options?: import('@insiderfinance/totalfinance/structure').ScenarioMapOptions<M>) => import('@insiderfinance/totalfinance/structure').ScenarioMap<M>; default: not declared — Recompute aggregate metrics across a spot × volatilityShock × time grid. With no `metrics` the default
 set is `['gex','dex','vanna','charm']` — and the return type narrows to exactly those, so it never
 over-claims the metrics not actually computed (WS2.4). Each cell evaluates only the Black–Scholes
@@ -69874,15 +69925,20 @@ by default this profile's own metrics (every metric for a full profile). When
 A metric this profile did not compute is refused, not reported as zero.
 - vegaExposure().return.contracts: readonly Readonly<import('@insiderfinance/totalfinance/structure').ContractExposureRow<'vega', 'vega'>>[]; default: not declared — Frozen result rows — a profile is a snapshot; mutate a copy, never the result.
 - vegaExposure().return.diagnostics: import('@insiderfinance/totalfinance/core').Diagnostics; default: not declared
-- vegaExposure().return.levels: (options?: { pinRiskBand?: number; }) => import('@insiderfinance/totalfinance/structure').Levels; default: not declared — Dealer-positioning levels (walls, zero-gamma, max pain, pin risk). On a selective profile this
+- vegaExposure().return.levels: (options?: { pinRiskBand?: number; zeroGammaRange?: number; }) => import('@insiderfinance/totalfinance/structure').Levels; default: not declared — Dealer-positioning levels (walls, zero-gamma, max pain, pin risk). On a selective profile this
 computes what it reads — per-contract gex, gamma, vanna and charm at the profile's spot, plus a
 gamma-only zero-gamma sweep — and returns exactly what a full profile returns.
-- vegaExposure().return.netDrift: () => import('@insiderfinance/totalfinance/structure').NetDrift; default: not declared — Net dealer-hedging drift estimate (spec §11.5): the gamma regime (pinning vs trending), the
+
+`pinRiskBand` is how close to spot, as a fraction of it, a strike must be to flag pin risk
+(default 0.005). `zeroGammaRange` is how far either side of spot, as a fraction of it, to search
+for `zeroGamma` and `gammaFlips`: above 0, below 1, default 0.5.
+- vegaExposure().return.netDrift: (options?: { zeroGammaRange?: number; }) => import('@insiderfinance/totalfinance/structure').NetDrift; default: not declared — Net dealer-hedging drift estimate (spec §11.5): the gamma regime (pinning vs trending), the
 zero-gamma attractor, and the aggregate charm/vanna hedging flows that push spot over time and as
 vol moves. An ESTIMATE from the positioning model — not a price forecast. An empty or
 identically-zero book has no gamma structure: `zeroGamma`/`distanceToZeroGamma`/`gammaRegime`/
 `bias` are all `null` (never fabricated), and the charm/vanna flows echo the (zero) aggregate.
 On a selective profile the charm and vanna aggregates are computed here if they were not selected.
+`zeroGammaRange` is the fraction of spot either side to search for `zeroGamma`, as in `levels()`.
 - vegaExposure().return.scenarioMap: <M extends import('@insiderfinance/totalfinance/structure').ExposureMetric = import('@insiderfinance/totalfinance/structure').DefaultScenarioMetric>(options?: import('@insiderfinance/totalfinance/structure').ScenarioMapOptions<M>) => import('@insiderfinance/totalfinance/structure').ScenarioMap<M>; default: not declared — Recompute aggregate metrics across a spot × volatilityShock × time grid. With no `metrics` the default
 set is `['gex','dex','vanna','charm']` — and the return type narrows to exactly those, so it never
 over-claims the metrics not actually computed (WS2.4). Each cell evaluates only the Black–Scholes
@@ -69916,15 +69972,20 @@ by default this profile's own metrics (every metric for a full profile). When
 A metric this profile did not compute is refused, not reported as zero.
 - vommaExposure().return.contracts: readonly Readonly<import('@insiderfinance/totalfinance/structure').ContractExposureRow<'vomma', 'vomma'>>[]; default: not declared — Frozen result rows — a profile is a snapshot; mutate a copy, never the result.
 - vommaExposure().return.diagnostics: import('@insiderfinance/totalfinance/core').Diagnostics; default: not declared
-- vommaExposure().return.levels: (options?: { pinRiskBand?: number; }) => import('@insiderfinance/totalfinance/structure').Levels; default: not declared — Dealer-positioning levels (walls, zero-gamma, max pain, pin risk). On a selective profile this
+- vommaExposure().return.levels: (options?: { pinRiskBand?: number; zeroGammaRange?: number; }) => import('@insiderfinance/totalfinance/structure').Levels; default: not declared — Dealer-positioning levels (walls, zero-gamma, max pain, pin risk). On a selective profile this
 computes what it reads — per-contract gex, gamma, vanna and charm at the profile's spot, plus a
 gamma-only zero-gamma sweep — and returns exactly what a full profile returns.
-- vommaExposure().return.netDrift: () => import('@insiderfinance/totalfinance/structure').NetDrift; default: not declared — Net dealer-hedging drift estimate (spec §11.5): the gamma regime (pinning vs trending), the
+
+`pinRiskBand` is how close to spot, as a fraction of it, a strike must be to flag pin risk
+(default 0.005). `zeroGammaRange` is how far either side of spot, as a fraction of it, to search
+for `zeroGamma` and `gammaFlips`: above 0, below 1, default 0.5.
+- vommaExposure().return.netDrift: (options?: { zeroGammaRange?: number; }) => import('@insiderfinance/totalfinance/structure').NetDrift; default: not declared — Net dealer-hedging drift estimate (spec §11.5): the gamma regime (pinning vs trending), the
 zero-gamma attractor, and the aggregate charm/vanna hedging flows that push spot over time and as
 vol moves. An ESTIMATE from the positioning model — not a price forecast. An empty or
 identically-zero book has no gamma structure: `zeroGamma`/`distanceToZeroGamma`/`gammaRegime`/
 `bias` are all `null` (never fabricated), and the charm/vanna flows echo the (zero) aggregate.
 On a selective profile the charm and vanna aggregates are computed here if they were not selected.
+`zeroGammaRange` is the fraction of spot either side to search for `zeroGamma`, as in `levels()`.
 - vommaExposure().return.scenarioMap: <M extends import('@insiderfinance/totalfinance/structure').ExposureMetric = import('@insiderfinance/totalfinance/structure').DefaultScenarioMetric>(options?: import('@insiderfinance/totalfinance/structure').ScenarioMapOptions<M>) => import('@insiderfinance/totalfinance/structure').ScenarioMap<M>; default: not declared — Recompute aggregate metrics across a spot × volatilityShock × time grid. With no `metrics` the default
 set is `['gex','dex','vanna','charm']` — and the return type narrows to exactly those, so it never
 over-claims the metrics not actually computed (WS2.4). Each cell evaluates only the Black–Scholes
@@ -69937,10 +69998,15 @@ explicitly requested analysis, so it may use any metric, whatever this profile s
 - vommaExposure(input).quotes: import('@insiderfinance/totalfinance/core').OptionQuote[]; default: not declared
 - zeroGammaLevels: (input: import('@insiderfinance/totalfinance/structure').ZeroGammaInput) => import('@insiderfinance/totalfinance/structure').ZeroGammaLevels; default: not declared — Zero-gamma crossings of a spot profile — the selection `exposure().levels()` makes, for a caller
 who already has net GEX at a grid of spot prices. Each change of sign is interpolated linearly
-between its two points; `zeroGamma` is the one nearest the current spot, the lower on a tie. Only
-the supplied prices are searched: nothing is extrapolated beyond them.
-- zeroGammaLevels().return.gammaFlips: number[]; default: not declared — Every crossing in the profile, ascending.
-- zeroGammaLevels().return.zeroGamma: number | null; default: not declared — The crossing nearest the current spot, on either side; null when net GEX never changes sign.
+between its two points and listed in `gammaFlips`. `zeroGamma` is the one nearest the current spot,
+the lower on a tie, where net GEX turns from negative below to positive above. Only the supplied
+prices are searched: nothing is extrapolated beyond them.
+
+That direction is what "zero gamma" is read as: short gamma below it, long gamma above. It assumes
+positive GEX means long gamma, so a sign convention that reverses GEX reverses which flips qualify.
+- zeroGammaLevels().return.gammaFlips: number[]; default: not declared — Every crossing in the profile, in both directions, ascending.
+- zeroGammaLevels().return.zeroGamma: number | null; default: not declared — The crossing nearest the current spot, on either side, where net GEX turns from NEGATIVE BELOW
+to POSITIVE ABOVE; null when there is none.
 - zeroGammaLevels(input): import('@insiderfinance/totalfinance/structure').ZeroGammaInput; default: not declared
 - zeroGammaLevels(input).profile: readonly import('@insiderfinance/totalfinance/structure').GammaProfilePoint[]; default: not declared — Net GEX by hypothetical spot, spots ascending — for example the `cells` of
 `exposure().scenarioMap({ spot: grid, metrics: ['gex'] })`. Extra fields are ignored.
@@ -222377,8 +222443,8 @@ export declare class ExposureProfile<G extends ExposureMetric = ExposureMetric, 
   byStrike<M extends ExposureMetric = G>(metrics?: readonly M[]): StrikeRow<M>[];
   readonly contracts: readonly Readonly<ContractExposureRow<G, P>>[];
   readonly diagnostics: Diagnostics;
-  levels(options?: { pinRiskBand?: number; }): Levels;
-  netDrift(): NetDrift;
+  levels(options?: { pinRiskBand?: number; zeroGammaRange?: number; }): Levels;
+  netDrift(options?: { zeroGammaRange?: number; }): NetDrift;
   scenarioMap<M extends ExposureMetric = DefaultScenarioMetric>(options?: ScenarioMapOptions<M>): ScenarioMap<M>;
   readonly spot: number;
 }
@@ -222489,15 +222555,20 @@ machine-readable superset of `engine` + `autoReason` (which remain for compatibi
 - diagnostics.warmup?: number; default: not declared — Series facades: number of leading output slots that are warmup sentinels (null/NaN) while the
 computation seeds. Equals the input length when the indicator never emitted.
 - diagnostics.warnings: QuantWarning[]; default: not declared — Structured warnings; always present (possibly empty).
-- levels: (options?: { pinRiskBand?: number; }) => Levels; default: not declared — Dealer-positioning levels (walls, zero-gamma, max pain, pin risk). On a selective profile this
+- levels: (options?: { pinRiskBand?: number; zeroGammaRange?: number; }) => Levels; default: not declared — Dealer-positioning levels (walls, zero-gamma, max pain, pin risk). On a selective profile this
 computes what it reads — per-contract gex, gamma, vanna and charm at the profile's spot, plus a
 gamma-only zero-gamma sweep — and returns exactly what a full profile returns.
+
+`pinRiskBand` is how close to spot, as a fraction of it, a strike must be to flag pin risk
+(default 0.005). `zeroGammaRange` is how far either side of spot, as a fraction of it, to search
+for `zeroGamma` and `gammaFlips`: above 0, below 1, default 0.5.
 - levels().return.callWall: number | null; default: not declared — The strike strictly ABOVE spot where |call GEX| most exceeds |put GEX|, each summed across ALL
 expiries (resistance). Null when calls outweigh puts at no strike above spot. With calls signed +
 and puts − this is the largest positive net GEX above spot; comparing magnitudes selects the same
 strike under every convention. The lower strike wins a tie. See {@link gammaWalls }.
 - levels().return.charmWall: number | null; default: not declared
-- levels().return.gammaFlips: number[]; default: not declared — All interpolated gamma-flip levels within 50% of spot, sorted ascending (may be empty).
+- levels().return.gammaFlips: number[]; default: not declared — All interpolated gamma-flip levels in the same range, in BOTH directions, sorted ascending (may
+be empty).
 - levels().return.gammaRegime: 'positive' | 'negative' | null; default: not declared — The sign of net GEX at the current spot, however far away `zeroGamma` is: `positive`
 (mean-reverting) or `negative` (trending); null when it is zero.
 - levels().return.largestCallOpenInterest: number | null; default: not declared
@@ -222518,16 +222589,23 @@ tie. So the two walls always sit on opposite sides of spot, and are never the sa
 - levels().return.zeroDaysToExpiryWall: number | null; default: not declared — Largest net-|GEX| strike (calls + puts summed per strike) among 0DTE contracts — expiring on the
 snapshot's own **America/New_York** trading date (not its UTC date: after 20:00 ET the UTC date is
 already tomorrow, which flagged the NEXT session's expiry as 0DTE).
-- levels().return.zeroGamma: number | null; default: not declared — Spot level where net GEX flips sign: the interpolated flip NEAREST spot, on either side, within
-50% of spot (0.5× to 1.5×). The lower level wins a tie; null when nothing flips in that range.
-- levels(options)?: { pinRiskBand?: number; }; default: not declared
+- levels().return.zeroGamma: number | null; default: not declared — Spot level where net GEX turns from NEGATIVE BELOW to POSITIVE ABOVE: the interpolated flip of
+that direction NEAREST spot, on either side, within `zeroGammaRange` of it (by default 50%, so
+0.5× to 1.5× spot). The lower level wins a tie; null when there is none in that range.
+
+That direction is what "zero gamma" is read as: short gamma below it, long gamma above. It
+assumes positive GEX means long gamma, so a convention that reverses the signs reverses which
+flips qualify. A nearer flip in the other direction appears only in `gammaFlips`.
+- levels(options)?: { pinRiskBand?: number; zeroGammaRange?: number; }; default: not declared
 - levels(options).pinRiskBand?: number; default: not declared
-- netDrift: () => NetDrift; default: not declared — Net dealer-hedging drift estimate (spec §11.5): the gamma regime (pinning vs trending), the
+- levels(options).zeroGammaRange?: number; default: not declared
+- netDrift: (options?: { zeroGammaRange?: number; }) => NetDrift; default: not declared — Net dealer-hedging drift estimate (spec §11.5): the gamma regime (pinning vs trending), the
 zero-gamma attractor, and the aggregate charm/vanna hedging flows that push spot over time and as
 vol moves. An ESTIMATE from the positioning model — not a price forecast. An empty or
 identically-zero book has no gamma structure: `zeroGamma`/`distanceToZeroGamma`/`gammaRegime`/
 `bias` are all `null` (never fabricated), and the charm/vanna flows echo the (zero) aggregate.
 On a selective profile the charm and vanna aggregates are computed here if they were not selected.
+`zeroGammaRange` is the fraction of spot either side to search for `zeroGamma`, as in `levels()`.
 - netDrift().return.bias: 'trend' | 'pin' | null; default: not declared — `pin` (gamma pulls spot toward zero-gamma) / `trend` (pushes away) / null.
 - netDrift().return.charmFlowPerDay: number; default: not declared — Aggregate charm exposure: signed dealer delta to re-hedge as ONE calendar day ELAPSES (drift into
 expiry). Positive ⇒ dealers accumulate long delta day-over-day. Uses the elapsed-time sign
@@ -222537,8 +222615,11 @@ expiry). Positive ⇒ dealers accumulate long delta day-over-day. Uses the elaps
 - netDrift().return.vannaFlowPerVolatilityPoint: number; default: not declared — Aggregate vanna exposure: signed dealer delta to re-hedge per +1 VOL POINT (a +0.01 move in
 implied volatility), matching the per-1%-move convention `gex` uses. The unit is in the name
 because the value is 100x smaller than a per-unit-volatility reading of the same greek.
-- netDrift().return.zeroGamma: number | null; default: not declared — The zero-gamma level (gamma flip) nearest spot, within 50% of it — the attractor in positive
-gamma, repeller in negative; null when there is none. See {@link Levels.zeroGamma}.
+- netDrift().return.zeroGamma: number | null; default: not declared — The zero-gamma level nearest spot, where net GEX turns from negative below to positive above,
+within `zeroGammaRange` (by default 50%) of spot — the attractor in positive gamma, repeller in
+negative; null when there is none. See {@link Levels.zeroGamma}.
+- netDrift(options)?: { zeroGammaRange?: number; }; default: not declared
+- netDrift(options).zeroGammaRange?: number; default: not declared
 - return.aggregate: ExposureAggregate<G, P>; default: not declared
 - return.assumptions: Assumptions<{ timeDecayDirection: 'perCalendarDayElapsed'; scanVolatilityPolicy: 'stickyStrike'; convention: { name: string; calls: number; puts: number; }; gammaUnit: GammaUnit; priceSource: PriceSource; minTimeToExpiry: number; defaultMultiplier: number; metrics?: readonly ExposureMetric[]; }>; default: not declared
 - return.atSpot: (spot: number) => AtSpotExposure<G, P>; default: not declared — Per-tick fast path: re-evaluate NET dollar-gamma (`gex`) and NET dollar-delta (`dex`) exposure at
@@ -222560,15 +222641,20 @@ by default this profile's own metrics (every metric for a full profile). When
 A metric this profile did not compute is refused, not reported as zero.
 - return.contracts: readonly Readonly<ContractExposureRow<G, P>>[]; default: not declared — Frozen result rows — a profile is a snapshot; mutate a copy, never the result.
 - return.diagnostics: Diagnostics; default: not declared
-- return.levels: (options?: { pinRiskBand?: number; }) => Levels; default: not declared — Dealer-positioning levels (walls, zero-gamma, max pain, pin risk). On a selective profile this
+- return.levels: (options?: { pinRiskBand?: number; zeroGammaRange?: number; }) => Levels; default: not declared — Dealer-positioning levels (walls, zero-gamma, max pain, pin risk). On a selective profile this
 computes what it reads — per-contract gex, gamma, vanna and charm at the profile's spot, plus a
 gamma-only zero-gamma sweep — and returns exactly what a full profile returns.
-- return.netDrift: () => NetDrift; default: not declared — Net dealer-hedging drift estimate (spec §11.5): the gamma regime (pinning vs trending), the
+
+`pinRiskBand` is how close to spot, as a fraction of it, a strike must be to flag pin risk
+(default 0.005). `zeroGammaRange` is how far either side of spot, as a fraction of it, to search
+for `zeroGamma` and `gammaFlips`: above 0, below 1, default 0.5.
+- return.netDrift: (options?: { zeroGammaRange?: number; }) => NetDrift; default: not declared — Net dealer-hedging drift estimate (spec §11.5): the gamma regime (pinning vs trending), the
 zero-gamma attractor, and the aggregate charm/vanna hedging flows that push spot over time and as
 vol moves. An ESTIMATE from the positioning model — not a price forecast. An empty or
 identically-zero book has no gamma structure: `zeroGamma`/`distanceToZeroGamma`/`gammaRegime`/
 `bias` are all `null` (never fabricated), and the charm/vanna flows echo the (zero) aggregate.
 On a selective profile the charm and vanna aggregates are computed here if they were not selected.
+`zeroGammaRange` is the fraction of spot either side to search for `zeroGamma`, as in `levels()`.
 - return.scenarioMap: <M extends ExposureMetric = DefaultScenarioMetric>(options?: ScenarioMapOptions<M>) => ScenarioMap<M>; default: not declared — Recompute aggregate metrics across a spot × volatilityShock × time grid. With no `metrics` the default
 set is `['gex','dex','vanna','charm']` — and the return type narrows to exactly those, so it never
 over-claims the metrics not actually computed (WS2.4). Each cell evaluates only the Black–Scholes
@@ -223117,11 +223203,19 @@ Kind: interface; stability: stable-by-law (pre-1.0; not a 1.0 stability guarante
 ```typescript
 export interface Levels {
     /**
-     * Spot level where net GEX flips sign: the interpolated flip NEAREST spot, on either side, within
-     * 50% of spot (0.5× to 1.5×). The lower level wins a tie; null when nothing flips in that range.
+     * Spot level where net GEX turns from NEGATIVE BELOW to POSITIVE ABOVE: the interpolated flip of
+     * that direction NEAREST spot, on either side, within `zeroGammaRange` of it (by default 50%, so
+     * 0.5× to 1.5× spot). The lower level wins a tie; null when there is none in that range.
+     *
+     * That direction is what "zero gamma" is read as: short gamma below it, long gamma above. It
+     * assumes positive GEX means long gamma, so a convention that reverses the signs reverses which
+     * flips qualify. A nearer flip in the other direction appears only in `gammaFlips`.
      */
     zeroGamma: number | null;
-    /** All interpolated gamma-flip levels within 50% of spot, sorted ascending (may be empty). */
+    /**
+     * All interpolated gamma-flip levels in the same range, in BOTH directions, sorted ascending (may
+     * be empty).
+     */
     gammaFlips: number[];
     /**
      * The sign of net GEX at the current spot, however far away `zeroGamma` is: `positive`
@@ -223177,7 +223271,8 @@ expiries (resistance). Null when calls outweigh puts at no strike above spot. Wi
 and puts − this is the largest positive net GEX above spot; comparing magnitudes selects the same
 strike under every convention. The lower strike wins a tie. See {@link gammaWalls }.
 - charmWall: number | null; default: not declared
-- gammaFlips: number[]; default: not declared — All interpolated gamma-flip levels within 50% of spot, sorted ascending (may be empty).
+- gammaFlips: number[]; default: not declared — All interpolated gamma-flip levels in the same range, in BOTH directions, sorted ascending (may
+be empty).
 - gammaRegime: 'positive' | 'negative' | null; default: not declared — The sign of net GEX at the current spot, however far away `zeroGamma` is: `positive`
 (mean-reverting) or `negative` (trending); null when it is zero.
 - largestCallOpenInterest: number | null; default: not declared
@@ -223198,8 +223293,13 @@ tie. So the two walls always sit on opposite sides of spot, and are never the sa
 - zeroDaysToExpiryWall: number | null; default: not declared — Largest net-|GEX| strike (calls + puts summed per strike) among 0DTE contracts — expiring on the
 snapshot's own **America/New_York** trading date (not its UTC date: after 20:00 ET the UTC date is
 already tomorrow, which flagged the NEXT session's expiry as 0DTE).
-- zeroGamma: number | null; default: not declared — Spot level where net GEX flips sign: the interpolated flip NEAREST spot, on either side, within
-50% of spot (0.5× to 1.5×). The lower level wins a tie; null when nothing flips in that range.
+- zeroGamma: number | null; default: not declared — Spot level where net GEX turns from NEGATIVE BELOW to POSITIVE ABOVE: the interpolated flip of
+that direction NEAREST spot, on either side, within `zeroGammaRange` of it (by default 50%, so
+0.5× to 1.5× spot). The lower level wins a tie; null when there is none in that range.
+
+That direction is what "zero gamma" is read as: short gamma below it, long gamma above. It
+assumes positive GEX means long gamma, so a convention that reverses the signs reverses which
+flips qualify. A nearer flip in the other direction appears only in `gammaFlips`.
 
 ### @insiderfinance/totalfinance/structure#NetDrift
 
@@ -223213,8 +223313,9 @@ export interface NetDrift {
     /** Sign of net GEX at spot: `positive` (mean-reverting/pinning) or `negative` (trending), or null. */
     gammaRegime: 'positive' | 'negative' | null;
     /**
-     * The zero-gamma level (gamma flip) nearest spot, within 50% of it — the attractor in positive
-     * gamma, repeller in negative; null when there is none. See {@link Levels.zeroGamma}.
+     * The zero-gamma level nearest spot, where net GEX turns from negative below to positive above,
+     * within `zeroGammaRange` (by default 50%) of spot — the attractor in positive gamma, repeller in
+     * negative; null when there is none. See {@link Levels.zeroGamma}.
      */
     zeroGamma: number | null;
     /** Signed distance from spot to zero-gamma as a fraction of spot (positive ⇒ flip is above spot). */
@@ -223247,8 +223348,9 @@ expiry). Positive ⇒ dealers accumulate long delta day-over-day. Uses the elaps
 - vannaFlowPerVolatilityPoint: number; default: not declared — Aggregate vanna exposure: signed dealer delta to re-hedge per +1 VOL POINT (a +0.01 move in
 implied volatility), matching the per-1%-move convention `gex` uses. The unit is in the name
 because the value is 100x smaller than a per-unit-volatility reading of the same greek.
-- zeroGamma: number | null; default: not declared — The zero-gamma level (gamma flip) nearest spot, within 50% of it — the attractor in positive
-gamma, repeller in negative; null when there is none. See {@link Levels.zeroGamma}.
+- zeroGamma: number | null; default: not declared — The zero-gamma level nearest spot, where net GEX turns from negative below to positive above,
+within `zeroGammaRange` (by default 50%) of spot — the attractor in positive gamma, repeller in
+negative; null when there is none. See {@link Levels.zeroGamma}.
 
 ### @insiderfinance/totalfinance/structure#OpenCloseEstimate
 
@@ -225274,17 +225376,21 @@ The crossings {@link zeroGammaLevels} finds.
 ```typescript
 /** The crossings {@link zeroGammaLevels} finds. */
 export interface ZeroGammaLevels {
-    /** The crossing nearest the current spot, on either side; null when net GEX never changes sign. */
+    /**
+     * The crossing nearest the current spot, on either side, where net GEX turns from NEGATIVE BELOW
+     * to POSITIVE ABOVE; null when there is none.
+     */
     zeroGamma: number | null;
-    /** Every crossing in the profile, ascending. */
+    /** Every crossing in the profile, in both directions, ascending. */
     gammaFlips: number[];
 }
 ```
 
 Members/parameters (default = JSDoc only; not declared means no documented default):
 
-- gammaFlips: number[]; default: not declared — Every crossing in the profile, ascending.
-- zeroGamma: number | null; default: not declared — The crossing nearest the current spot, on either side; null when net GEX never changes sign.
+- gammaFlips: number[]; default: not declared — Every crossing in the profile, in both directions, ascending.
+- zeroGamma: number | null; default: not declared — The crossing nearest the current spot, on either side, where net GEX turns from NEGATIVE BELOW
+to POSITIVE ABOVE; null when there is none.
 
 ### @insiderfinance/totalfinance/structure#charmExposure
 
@@ -225324,15 +225430,20 @@ by default this profile's own metrics (every metric for a full profile). When
 A metric this profile did not compute is refused, not reported as zero.
 - return.contracts: readonly Readonly<ContractExposureRow<'charm', 'charm'>>[]; default: not declared — Frozen result rows — a profile is a snapshot; mutate a copy, never the result.
 - return.diagnostics: Diagnostics; default: not declared
-- return.levels: (options?: { pinRiskBand?: number; }) => Levels; default: not declared — Dealer-positioning levels (walls, zero-gamma, max pain, pin risk). On a selective profile this
+- return.levels: (options?: { pinRiskBand?: number; zeroGammaRange?: number; }) => Levels; default: not declared — Dealer-positioning levels (walls, zero-gamma, max pain, pin risk). On a selective profile this
 computes what it reads — per-contract gex, gamma, vanna and charm at the profile's spot, plus a
 gamma-only zero-gamma sweep — and returns exactly what a full profile returns.
-- return.netDrift: () => NetDrift; default: not declared — Net dealer-hedging drift estimate (spec §11.5): the gamma regime (pinning vs trending), the
+
+`pinRiskBand` is how close to spot, as a fraction of it, a strike must be to flag pin risk
+(default 0.005). `zeroGammaRange` is how far either side of spot, as a fraction of it, to search
+for `zeroGamma` and `gammaFlips`: above 0, below 1, default 0.5.
+- return.netDrift: (options?: { zeroGammaRange?: number; }) => NetDrift; default: not declared — Net dealer-hedging drift estimate (spec §11.5): the gamma regime (pinning vs trending), the
 zero-gamma attractor, and the aggregate charm/vanna hedging flows that push spot over time and as
 vol moves. An ESTIMATE from the positioning model — not a price forecast. An empty or
 identically-zero book has no gamma structure: `zeroGamma`/`distanceToZeroGamma`/`gammaRegime`/
 `bias` are all `null` (never fabricated), and the charm/vanna flows echo the (zero) aggregate.
 On a selective profile the charm and vanna aggregates are computed here if they were not selected.
+`zeroGammaRange` is the fraction of spot either side to search for `zeroGamma`, as in `levels()`.
 - return.scenarioMap: <M extends ExposureMetric = DefaultScenarioMetric>(options?: ScenarioMapOptions<M>) => ScenarioMap<M>; default: not declared — Recompute aggregate metrics across a spot × volatilityShock × time grid. With no `metrics` the default
 set is `['gex','dex','vanna','charm']` — and the return type narrows to exactly those, so it never
 over-claims the metrics not actually computed (WS2.4). Each cell evaluates only the Black–Scholes
@@ -225379,15 +225490,20 @@ by default this profile's own metrics (every metric for a full profile). When
 A metric this profile did not compute is refused, not reported as zero.
 - return.contracts: readonly Readonly<ContractExposureRow<'color', 'color'>>[]; default: not declared — Frozen result rows — a profile is a snapshot; mutate a copy, never the result.
 - return.diagnostics: Diagnostics; default: not declared
-- return.levels: (options?: { pinRiskBand?: number; }) => Levels; default: not declared — Dealer-positioning levels (walls, zero-gamma, max pain, pin risk). On a selective profile this
+- return.levels: (options?: { pinRiskBand?: number; zeroGammaRange?: number; }) => Levels; default: not declared — Dealer-positioning levels (walls, zero-gamma, max pain, pin risk). On a selective profile this
 computes what it reads — per-contract gex, gamma, vanna and charm at the profile's spot, plus a
 gamma-only zero-gamma sweep — and returns exactly what a full profile returns.
-- return.netDrift: () => NetDrift; default: not declared — Net dealer-hedging drift estimate (spec §11.5): the gamma regime (pinning vs trending), the
+
+`pinRiskBand` is how close to spot, as a fraction of it, a strike must be to flag pin risk
+(default 0.005). `zeroGammaRange` is how far either side of spot, as a fraction of it, to search
+for `zeroGamma` and `gammaFlips`: above 0, below 1, default 0.5.
+- return.netDrift: (options?: { zeroGammaRange?: number; }) => NetDrift; default: not declared — Net dealer-hedging drift estimate (spec §11.5): the gamma regime (pinning vs trending), the
 zero-gamma attractor, and the aggregate charm/vanna hedging flows that push spot over time and as
 vol moves. An ESTIMATE from the positioning model — not a price forecast. An empty or
 identically-zero book has no gamma structure: `zeroGamma`/`distanceToZeroGamma`/`gammaRegime`/
 `bias` are all `null` (never fabricated), and the charm/vanna flows echo the (zero) aggregate.
 On a selective profile the charm and vanna aggregates are computed here if they were not selected.
+`zeroGammaRange` is the fraction of spot either side to search for `zeroGamma`, as in `levels()`.
 - return.scenarioMap: <M extends ExposureMetric = DefaultScenarioMetric>(options?: ScenarioMapOptions<M>) => ScenarioMap<M>; default: not declared — Recompute aggregate metrics across a spot × volatilityShock × time grid. With no `metrics` the default
 set is `['gex','dex','vanna','charm']` — and the return type narrows to exactly those, so it never
 over-claims the metrics not actually computed (WS2.4). Each cell evaluates only the Black–Scholes
@@ -225455,15 +225571,20 @@ by default this profile's own metrics (every metric for a full profile). When
 A metric this profile did not compute is refused, not reported as zero.
 - return.contracts: readonly Readonly<ContractExposureRow<'dex', 'dex'>>[]; default: not declared — Frozen result rows — a profile is a snapshot; mutate a copy, never the result.
 - return.diagnostics: Diagnostics; default: not declared
-- return.levels: (options?: { pinRiskBand?: number; }) => Levels; default: not declared — Dealer-positioning levels (walls, zero-gamma, max pain, pin risk). On a selective profile this
+- return.levels: (options?: { pinRiskBand?: number; zeroGammaRange?: number; }) => Levels; default: not declared — Dealer-positioning levels (walls, zero-gamma, max pain, pin risk). On a selective profile this
 computes what it reads — per-contract gex, gamma, vanna and charm at the profile's spot, plus a
 gamma-only zero-gamma sweep — and returns exactly what a full profile returns.
-- return.netDrift: () => NetDrift; default: not declared — Net dealer-hedging drift estimate (spec §11.5): the gamma regime (pinning vs trending), the
+
+`pinRiskBand` is how close to spot, as a fraction of it, a strike must be to flag pin risk
+(default 0.005). `zeroGammaRange` is how far either side of spot, as a fraction of it, to search
+for `zeroGamma` and `gammaFlips`: above 0, below 1, default 0.5.
+- return.netDrift: (options?: { zeroGammaRange?: number; }) => NetDrift; default: not declared — Net dealer-hedging drift estimate (spec §11.5): the gamma regime (pinning vs trending), the
 zero-gamma attractor, and the aggregate charm/vanna hedging flows that push spot over time and as
 vol moves. An ESTIMATE from the positioning model — not a price forecast. An empty or
 identically-zero book has no gamma structure: `zeroGamma`/`distanceToZeroGamma`/`gammaRegime`/
 `bias` are all `null` (never fabricated), and the charm/vanna flows echo the (zero) aggregate.
 On a selective profile the charm and vanna aggregates are computed here if they were not selected.
+`zeroGammaRange` is the fraction of spot either side to search for `zeroGamma`, as in `levels()`.
 - return.scenarioMap: <M extends ExposureMetric = DefaultScenarioMetric>(options?: ScenarioMapOptions<M>) => ScenarioMap<M>; default: not declared — Recompute aggregate metrics across a spot × volatilityShock × time grid. With no `metrics` the default
 set is `['gex','dex','vanna','charm']` — and the return type narrows to exactly those, so it never
 over-claims the metrics not actually computed (WS2.4). Each cell evaluates only the Black–Scholes
@@ -225522,15 +225643,20 @@ by default this profile's own metrics (every metric for a full profile). When
 A metric this profile did not compute is refused, not reported as zero.
 - return.contracts: readonly Readonly<ContractExposureRow<GuaranteedExposureMetrics<S>, PossibleExposureMetrics<S>>>[]; default: not declared — Frozen result rows — a profile is a snapshot; mutate a copy, never the result.
 - return.diagnostics: Diagnostics; default: not declared
-- return.levels: (options?: { pinRiskBand?: number; }) => Levels; default: not declared — Dealer-positioning levels (walls, zero-gamma, max pain, pin risk). On a selective profile this
+- return.levels: (options?: { pinRiskBand?: number; zeroGammaRange?: number; }) => Levels; default: not declared — Dealer-positioning levels (walls, zero-gamma, max pain, pin risk). On a selective profile this
 computes what it reads — per-contract gex, gamma, vanna and charm at the profile's spot, plus a
 gamma-only zero-gamma sweep — and returns exactly what a full profile returns.
-- return.netDrift: () => NetDrift; default: not declared — Net dealer-hedging drift estimate (spec §11.5): the gamma regime (pinning vs trending), the
+
+`pinRiskBand` is how close to spot, as a fraction of it, a strike must be to flag pin risk
+(default 0.005). `zeroGammaRange` is how far either side of spot, as a fraction of it, to search
+for `zeroGamma` and `gammaFlips`: above 0, below 1, default 0.5.
+- return.netDrift: (options?: { zeroGammaRange?: number; }) => NetDrift; default: not declared — Net dealer-hedging drift estimate (spec §11.5): the gamma regime (pinning vs trending), the
 zero-gamma attractor, and the aggregate charm/vanna hedging flows that push spot over time and as
 vol moves. An ESTIMATE from the positioning model — not a price forecast. An empty or
 identically-zero book has no gamma structure: `zeroGamma`/`distanceToZeroGamma`/`gammaRegime`/
 `bias` are all `null` (never fabricated), and the charm/vanna flows echo the (zero) aggregate.
 On a selective profile the charm and vanna aggregates are computed here if they were not selected.
+`zeroGammaRange` is the fraction of spot either side to search for `zeroGamma`, as in `levels()`.
 - return.scenarioMap: <M extends ExposureMetric = DefaultScenarioMetric>(options?: ScenarioMapOptions<M>) => ScenarioMap<M>; default: not declared — Recompute aggregate metrics across a spot × volatilityShock × time grid. With no `metrics` the default
 set is `['gex','dex','vanna','charm']` — and the return type narrows to exactly those, so it never
 over-claims the metrics not actually computed (WS2.4). Each cell evaluates only the Black–Scholes
@@ -225710,15 +225836,20 @@ by default this profile's own metrics (every metric for a full profile). When
 A metric this profile did not compute is refused, not reported as zero.
 - return.contracts: readonly Readonly<ContractExposureRow<'gex', 'gex'>>[]; default: not declared — Frozen result rows — a profile is a snapshot; mutate a copy, never the result.
 - return.diagnostics: Diagnostics; default: not declared
-- return.levels: (options?: { pinRiskBand?: number; }) => Levels; default: not declared — Dealer-positioning levels (walls, zero-gamma, max pain, pin risk). On a selective profile this
+- return.levels: (options?: { pinRiskBand?: number; zeroGammaRange?: number; }) => Levels; default: not declared — Dealer-positioning levels (walls, zero-gamma, max pain, pin risk). On a selective profile this
 computes what it reads — per-contract gex, gamma, vanna and charm at the profile's spot, plus a
 gamma-only zero-gamma sweep — and returns exactly what a full profile returns.
-- return.netDrift: () => NetDrift; default: not declared — Net dealer-hedging drift estimate (spec §11.5): the gamma regime (pinning vs trending), the
+
+`pinRiskBand` is how close to spot, as a fraction of it, a strike must be to flag pin risk
+(default 0.005). `zeroGammaRange` is how far either side of spot, as a fraction of it, to search
+for `zeroGamma` and `gammaFlips`: above 0, below 1, default 0.5.
+- return.netDrift: (options?: { zeroGammaRange?: number; }) => NetDrift; default: not declared — Net dealer-hedging drift estimate (spec §11.5): the gamma regime (pinning vs trending), the
 zero-gamma attractor, and the aggregate charm/vanna hedging flows that push spot over time and as
 vol moves. An ESTIMATE from the positioning model — not a price forecast. An empty or
 identically-zero book has no gamma structure: `zeroGamma`/`distanceToZeroGamma`/`gammaRegime`/
 `bias` are all `null` (never fabricated), and the charm/vanna flows echo the (zero) aggregate.
 On a selective profile the charm and vanna aggregates are computed here if they were not selected.
+`zeroGammaRange` is the fraction of spot either side to search for `zeroGamma`, as in `levels()`.
 - return.scenarioMap: <M extends ExposureMetric = DefaultScenarioMetric>(options?: ScenarioMapOptions<M>) => ScenarioMap<M>; default: not declared — Recompute aggregate metrics across a spot × volatilityShock × time grid. With no `metrics` the default
 set is `['gex','dex','vanna','charm']` — and the return type narrows to exactly those, so it never
 over-claims the metrics not actually computed (WS2.4). Each cell evaluates only the Black–Scholes
@@ -225843,15 +225974,20 @@ by default this profile's own metrics (every metric for a full profile). When
 A metric this profile did not compute is refused, not reported as zero.
 - return.contracts: readonly Readonly<ContractExposureRow<'speed', 'speed'>>[]; default: not declared — Frozen result rows — a profile is a snapshot; mutate a copy, never the result.
 - return.diagnostics: Diagnostics; default: not declared
-- return.levels: (options?: { pinRiskBand?: number; }) => Levels; default: not declared — Dealer-positioning levels (walls, zero-gamma, max pain, pin risk). On a selective profile this
+- return.levels: (options?: { pinRiskBand?: number; zeroGammaRange?: number; }) => Levels; default: not declared — Dealer-positioning levels (walls, zero-gamma, max pain, pin risk). On a selective profile this
 computes what it reads — per-contract gex, gamma, vanna and charm at the profile's spot, plus a
 gamma-only zero-gamma sweep — and returns exactly what a full profile returns.
-- return.netDrift: () => NetDrift; default: not declared — Net dealer-hedging drift estimate (spec §11.5): the gamma regime (pinning vs trending), the
+
+`pinRiskBand` is how close to spot, as a fraction of it, a strike must be to flag pin risk
+(default 0.005). `zeroGammaRange` is how far either side of spot, as a fraction of it, to search
+for `zeroGamma` and `gammaFlips`: above 0, below 1, default 0.5.
+- return.netDrift: (options?: { zeroGammaRange?: number; }) => NetDrift; default: not declared — Net dealer-hedging drift estimate (spec §11.5): the gamma regime (pinning vs trending), the
 zero-gamma attractor, and the aggregate charm/vanna hedging flows that push spot over time and as
 vol moves. An ESTIMATE from the positioning model — not a price forecast. An empty or
 identically-zero book has no gamma structure: `zeroGamma`/`distanceToZeroGamma`/`gammaRegime`/
 `bias` are all `null` (never fabricated), and the charm/vanna flows echo the (zero) aggregate.
 On a selective profile the charm and vanna aggregates are computed here if they were not selected.
+`zeroGammaRange` is the fraction of spot either side to search for `zeroGamma`, as in `levels()`.
 - return.scenarioMap: <M extends ExposureMetric = DefaultScenarioMetric>(options?: ScenarioMapOptions<M>) => ScenarioMap<M>; default: not declared — Recompute aggregate metrics across a spot × volatilityShock × time grid. With no `metrics` the default
 set is `['gex','dex','vanna','charm']` — and the return type narrows to exactly those, so it never
 over-claims the metrics not actually computed (WS2.4). Each cell evaluates only the Black–Scholes
@@ -225897,15 +226033,20 @@ by default this profile's own metrics (every metric for a full profile). When
 A metric this profile did not compute is refused, not reported as zero.
 - return.contracts: readonly Readonly<ContractExposureRow<'theta', 'theta'>>[]; default: not declared — Frozen result rows — a profile is a snapshot; mutate a copy, never the result.
 - return.diagnostics: Diagnostics; default: not declared
-- return.levels: (options?: { pinRiskBand?: number; }) => Levels; default: not declared — Dealer-positioning levels (walls, zero-gamma, max pain, pin risk). On a selective profile this
+- return.levels: (options?: { pinRiskBand?: number; zeroGammaRange?: number; }) => Levels; default: not declared — Dealer-positioning levels (walls, zero-gamma, max pain, pin risk). On a selective profile this
 computes what it reads — per-contract gex, gamma, vanna and charm at the profile's spot, plus a
 gamma-only zero-gamma sweep — and returns exactly what a full profile returns.
-- return.netDrift: () => NetDrift; default: not declared — Net dealer-hedging drift estimate (spec §11.5): the gamma regime (pinning vs trending), the
+
+`pinRiskBand` is how close to spot, as a fraction of it, a strike must be to flag pin risk
+(default 0.005). `zeroGammaRange` is how far either side of spot, as a fraction of it, to search
+for `zeroGamma` and `gammaFlips`: above 0, below 1, default 0.5.
+- return.netDrift: (options?: { zeroGammaRange?: number; }) => NetDrift; default: not declared — Net dealer-hedging drift estimate (spec §11.5): the gamma regime (pinning vs trending), the
 zero-gamma attractor, and the aggregate charm/vanna hedging flows that push spot over time and as
 vol moves. An ESTIMATE from the positioning model — not a price forecast. An empty or
 identically-zero book has no gamma structure: `zeroGamma`/`distanceToZeroGamma`/`gammaRegime`/
 `bias` are all `null` (never fabricated), and the charm/vanna flows echo the (zero) aggregate.
 On a selective profile the charm and vanna aggregates are computed here if they were not selected.
+`zeroGammaRange` is the fraction of spot either side to search for `zeroGamma`, as in `levels()`.
 - return.scenarioMap: <M extends ExposureMetric = DefaultScenarioMetric>(options?: ScenarioMapOptions<M>) => ScenarioMap<M>; default: not declared — Recompute aggregate metrics across a spot × volatilityShock × time grid. With no `metrics` the default
 set is `['gex','dex','vanna','charm']` — and the return type narrows to exactly those, so it never
 over-claims the metrics not actually computed (WS2.4). Each cell evaluates only the Black–Scholes
@@ -225978,15 +226119,20 @@ by default this profile's own metrics (every metric for a full profile). When
 A metric this profile did not compute is refused, not reported as zero.
 - return.contracts: readonly Readonly<ContractExposureRow<'vanna', 'vanna'>>[]; default: not declared — Frozen result rows — a profile is a snapshot; mutate a copy, never the result.
 - return.diagnostics: Diagnostics; default: not declared
-- return.levels: (options?: { pinRiskBand?: number; }) => Levels; default: not declared — Dealer-positioning levels (walls, zero-gamma, max pain, pin risk). On a selective profile this
+- return.levels: (options?: { pinRiskBand?: number; zeroGammaRange?: number; }) => Levels; default: not declared — Dealer-positioning levels (walls, zero-gamma, max pain, pin risk). On a selective profile this
 computes what it reads — per-contract gex, gamma, vanna and charm at the profile's spot, plus a
 gamma-only zero-gamma sweep — and returns exactly what a full profile returns.
-- return.netDrift: () => NetDrift; default: not declared — Net dealer-hedging drift estimate (spec §11.5): the gamma regime (pinning vs trending), the
+
+`pinRiskBand` is how close to spot, as a fraction of it, a strike must be to flag pin risk
+(default 0.005). `zeroGammaRange` is how far either side of spot, as a fraction of it, to search
+for `zeroGamma` and `gammaFlips`: above 0, below 1, default 0.5.
+- return.netDrift: (options?: { zeroGammaRange?: number; }) => NetDrift; default: not declared — Net dealer-hedging drift estimate (spec §11.5): the gamma regime (pinning vs trending), the
 zero-gamma attractor, and the aggregate charm/vanna hedging flows that push spot over time and as
 vol moves. An ESTIMATE from the positioning model — not a price forecast. An empty or
 identically-zero book has no gamma structure: `zeroGamma`/`distanceToZeroGamma`/`gammaRegime`/
 `bias` are all `null` (never fabricated), and the charm/vanna flows echo the (zero) aggregate.
 On a selective profile the charm and vanna aggregates are computed here if they were not selected.
+`zeroGammaRange` is the fraction of spot either side to search for `zeroGamma`, as in `levels()`.
 - return.scenarioMap: <M extends ExposureMetric = DefaultScenarioMetric>(options?: ScenarioMapOptions<M>) => ScenarioMap<M>; default: not declared — Recompute aggregate metrics across a spot × volatilityShock × time grid. With no `metrics` the default
 set is `['gex','dex','vanna','charm']` — and the return type narrows to exactly those, so it never
 over-claims the metrics not actually computed (WS2.4). Each cell evaluates only the Black–Scholes
@@ -226032,15 +226178,20 @@ by default this profile's own metrics (every metric for a full profile). When
 A metric this profile did not compute is refused, not reported as zero.
 - return.contracts: readonly Readonly<ContractExposureRow<'vega', 'vega'>>[]; default: not declared — Frozen result rows — a profile is a snapshot; mutate a copy, never the result.
 - return.diagnostics: Diagnostics; default: not declared
-- return.levels: (options?: { pinRiskBand?: number; }) => Levels; default: not declared — Dealer-positioning levels (walls, zero-gamma, max pain, pin risk). On a selective profile this
+- return.levels: (options?: { pinRiskBand?: number; zeroGammaRange?: number; }) => Levels; default: not declared — Dealer-positioning levels (walls, zero-gamma, max pain, pin risk). On a selective profile this
 computes what it reads — per-contract gex, gamma, vanna and charm at the profile's spot, plus a
 gamma-only zero-gamma sweep — and returns exactly what a full profile returns.
-- return.netDrift: () => NetDrift; default: not declared — Net dealer-hedging drift estimate (spec §11.5): the gamma regime (pinning vs trending), the
+
+`pinRiskBand` is how close to spot, as a fraction of it, a strike must be to flag pin risk
+(default 0.005). `zeroGammaRange` is how far either side of spot, as a fraction of it, to search
+for `zeroGamma` and `gammaFlips`: above 0, below 1, default 0.5.
+- return.netDrift: (options?: { zeroGammaRange?: number; }) => NetDrift; default: not declared — Net dealer-hedging drift estimate (spec §11.5): the gamma regime (pinning vs trending), the
 zero-gamma attractor, and the aggregate charm/vanna hedging flows that push spot over time and as
 vol moves. An ESTIMATE from the positioning model — not a price forecast. An empty or
 identically-zero book has no gamma structure: `zeroGamma`/`distanceToZeroGamma`/`gammaRegime`/
 `bias` are all `null` (never fabricated), and the charm/vanna flows echo the (zero) aggregate.
 On a selective profile the charm and vanna aggregates are computed here if they were not selected.
+`zeroGammaRange` is the fraction of spot either side to search for `zeroGamma`, as in `levels()`.
 - return.scenarioMap: <M extends ExposureMetric = DefaultScenarioMetric>(options?: ScenarioMapOptions<M>) => ScenarioMap<M>; default: not declared — Recompute aggregate metrics across a spot × volatilityShock × time grid. With no `metrics` the default
 set is `['gex','dex','vanna','charm']` — and the return type narrows to exactly those, so it never
 over-claims the metrics not actually computed (WS2.4). Each cell evaluates only the Black–Scholes
@@ -226086,15 +226237,20 @@ by default this profile's own metrics (every metric for a full profile). When
 A metric this profile did not compute is refused, not reported as zero.
 - return.contracts: readonly Readonly<ContractExposureRow<'vomma', 'vomma'>>[]; default: not declared — Frozen result rows — a profile is a snapshot; mutate a copy, never the result.
 - return.diagnostics: Diagnostics; default: not declared
-- return.levels: (options?: { pinRiskBand?: number; }) => Levels; default: not declared — Dealer-positioning levels (walls, zero-gamma, max pain, pin risk). On a selective profile this
+- return.levels: (options?: { pinRiskBand?: number; zeroGammaRange?: number; }) => Levels; default: not declared — Dealer-positioning levels (walls, zero-gamma, max pain, pin risk). On a selective profile this
 computes what it reads — per-contract gex, gamma, vanna and charm at the profile's spot, plus a
 gamma-only zero-gamma sweep — and returns exactly what a full profile returns.
-- return.netDrift: () => NetDrift; default: not declared — Net dealer-hedging drift estimate (spec §11.5): the gamma regime (pinning vs trending), the
+
+`pinRiskBand` is how close to spot, as a fraction of it, a strike must be to flag pin risk
+(default 0.005). `zeroGammaRange` is how far either side of spot, as a fraction of it, to search
+for `zeroGamma` and `gammaFlips`: above 0, below 1, default 0.5.
+- return.netDrift: (options?: { zeroGammaRange?: number; }) => NetDrift; default: not declared — Net dealer-hedging drift estimate (spec §11.5): the gamma regime (pinning vs trending), the
 zero-gamma attractor, and the aggregate charm/vanna hedging flows that push spot over time and as
 vol moves. An ESTIMATE from the positioning model — not a price forecast. An empty or
 identically-zero book has no gamma structure: `zeroGamma`/`distanceToZeroGamma`/`gammaRegime`/
 `bias` are all `null` (never fabricated), and the charm/vanna flows echo the (zero) aggregate.
 On a selective profile the charm and vanna aggregates are computed here if they were not selected.
+`zeroGammaRange` is the fraction of spot either side to search for `zeroGamma`, as in `levels()`.
 - return.scenarioMap: <M extends ExposureMetric = DefaultScenarioMetric>(options?: ScenarioMapOptions<M>) => ScenarioMap<M>; default: not declared — Recompute aggregate metrics across a spot × volatilityShock × time grid. With no `metrics` the default
 set is `['gex','dex','vanna','charm']` — and the return type narrows to exactly those, so it never
 over-claims the metrics not actually computed (WS2.4). Each cell evaluates only the Black–Scholes
@@ -226108,8 +226264,12 @@ Kind: function; stability: stable-by-law (pre-1.0; not a 1.0 stability guarantee
 
 Zero-gamma crossings of a spot profile — the selection `exposure().levels()` makes, for a caller
 who already has net GEX at a grid of spot prices. Each change of sign is interpolated linearly
-between its two points; `zeroGamma` is the one nearest the current spot, the lower on a tie. Only
-the supplied prices are searched: nothing is extrapolated beyond them.
+between its two points and listed in `gammaFlips`. `zeroGamma` is the one nearest the current spot,
+the lower on a tie, where net GEX turns from negative below to positive above. Only the supplied
+prices are searched: nothing is extrapolated beyond them.
+
+That direction is what "zero gamma" is read as: short gamma below it, long gamma above. It assumes
+positive GEX means long gamma, so a sign convention that reverses GEX reverses which flips qualify.
 
 ```typescript
 export declare function zeroGammaLevels(input: ZeroGammaInput): ZeroGammaLevels;
@@ -226127,8 +226287,9 @@ Members/parameters (default = JSDoc only; not declared means no documented defau
 - (input).profile: readonly GammaProfilePoint[]; default: not declared — Net GEX by hypothetical spot, spots ascending — for example the `cells` of
 `exposure().scenarioMap({ spot: grid, metrics: ['gex'] })`. Extra fields are ignored.
 - (input).spot: number; default: not declared — Current spot price, used to choose the nearest crossing.
-- return.gammaFlips: number[]; default: not declared — Every crossing in the profile, ascending.
-- return.zeroGamma: number | null; default: not declared — The crossing nearest the current spot, on either side; null when net GEX never changes sign.
+- return.gammaFlips: number[]; default: not declared — Every crossing in the profile, in both directions, ascending.
+- return.zeroGamma: number | null; default: not declared — The crossing nearest the current spot, on either side, where net GEX turns from NEGATIVE BELOW
+to POSITIVE ABOVE; null when there is none.
 
 ## Entrypoint @insiderfinance/totalfinance/structure/exposure
 

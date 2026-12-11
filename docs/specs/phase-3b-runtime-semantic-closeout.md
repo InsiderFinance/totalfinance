@@ -51,7 +51,7 @@
 > measured (R7/R12), and MCP contracts are canonical JSON Schema rather than field names (R8)) — but
 > those were different conditions, and clearing them is not this claim.
 >
-> Measured, from `public-enforcement.json`: **enforced 2,647 · partial 2,802 · defective 0 · unmeasured 186** of 5,635 candidates. Every unmeasured path carries a reason — `baseline-rejected` 56
+> Measured, from `public-enforcement.json`: **enforced 2,647 · partial 2,802 · defective 0 · unmeasured 187** of 5,636 candidates. Every unmeasured path carries a reason — `baseline-rejected` 57
 > `no-input` 48 `external-callback-contract` 52 `callback-input-required` 4
 > `async-result-unobserved` 6 `incomplete-baseline` 20
 > — and each reason is documented with what it
@@ -190,8 +190,8 @@ method bag. An unconstrained callback result such as `Array<any>` gets the one u
 structural baseline, `[]`; this restored direct measurement of `register` instead of hiding a
 process-global defective boundary behind `callback-input-required`.
 
-The generated surface is now **8,190 public paths / 2,772 implementations / 1,680 input contracts /
-2,038 result contracts / 388 validator identities**. The measured population is **5,635** records.
+The generated surface is now **8,190 public paths / 2,772 implementations / 1,681 input contracts /
+2,038 result contracts / 389 validator identities**. The measured population is **5,636** records.
 The exact residual branch list shrank by four: three recursive `register` mismatches disappeared and
 the MCP safe-parse projection stopped masquerading as a caller-selectable branch. Every remaining
 entry is still an exact built-versus-named identity and fails both when a new mismatch appears and
@@ -1367,14 +1367,14 @@ or a rationale for an API decision.
 
 ### 3B.0 — Post-Wave-6 baseline and inventory design
 
-- [x] Verify Phase 3B.N is closed: 45,635 naming identities, 0 unresolved, gated in CI; the packed
+- [x] Verify Phase 3B.N is closed: 45,639 naming identities, 0 unresolved, gated in CI; the packed
       consumer proves the final package/MCP names and every removed alias has executable evidence.
 - [x] Build every public declaration and regenerate runtime/signature manifests after all Wave 6
       and naming-normalization checkboxes are closed.
 - [x] Generate the initial contract-identity graph and report path, implementation, input-contract,
       result-contract, and validator counts separately — `tools/manifest/contract-inventory.ts` →
-      `public-contracts.json`: 8,190 paths / 2,772 implementations / 1,680 input
-      contracts / 2,038 result contracts / 388 validator identities (refreshed for PL6's named
+      `public-contracts.json`: 8,190 paths / 2,772 implementations / 1,681 input
+      contracts / 2,038 result contracts / 389 validator identities (refreshed for PL6's named
       price-level helpers, after the 2026-08-02
       defect-fix wave, which added validators and two fixed-income deep entrypoints, again after
       3B.1a's snapshot reader, and again when intersections were recognized as objects — 996 → 1,034
@@ -1748,7 +1748,7 @@ against the value it guards. Three had drifted off it, one of them the same dise
 | `unmeasured`                   | ≤ 215 | **208**  | ≤ 208                                                                                                                                                                            |
 | `snapshot.unsupported_version` | ≤ 8   | **7**    | ≤ 7 — cause still live (the synthesizer picks a producer by TYPE, so a restorer can be handed a well-formed snapshot of the wrong `kind`)                                        |
 
-The other five bounds — `baseline-rejected` 56 `receiver-unresolved` 4 `linalg.singular` 3,
+The other five bounds — `baseline-rejected` 57 `receiver-unresolved` 4 `linalg.singular` 3,
 `unnameableUnreachable` 31, `unnameableForeign` 42 — were already sitting on their measured values.
 **A ratchet is re-seated whenever the number it guards improves, or it is a ratchet in name only**; a
 closed tracker ROW stays dated, but the BOUND is a different object and tracks the artifact.
@@ -2247,7 +2247,7 @@ closed tracker ROW stays dated, but the BOUND is a different object and tracks t
         lists and the reusable shared validator contract BEFORE that cluster is attempted.
 
       Exact-code regression fixtures: `packages/math/test/statistics-options-contract.test.ts`.
-      `unmeasured` did not move (163, `baseline-rejected` 56): no over-closure. Cost recorded in
+      `unmeasured` did not move (163, `baseline-rejected` 57): no over-closure. Cost recorded in
       the bundle budgets: the statistics module carries the guard once (+1.2 KB gzip on
       `@totalfinance/math`), and five budgets re-seat on the measured values.
 
