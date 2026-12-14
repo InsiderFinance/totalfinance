@@ -192,6 +192,10 @@ describe('zero gamma is the nearest turn up through zero within 50% of spot', ()
           expect(() => call({ zeroGammaRange: value }), String(value)).toThrow(/zeroGammaRange/);
         }
         expect(() => call({ zeroGamaRange: 0.2 })).toThrow(/did you mean "zeroGammaRange"/);
+        // A percentage gets the fraction it most likely meant; 100 or more could not be one.
+        expect(() => call({ zeroGammaRange: 20 })).toThrow(/Received 20; for 20% pass 0\.2\.$/);
+        expect(() => call({ zeroGammaRange: 1 })).toThrow(/Received 1; for 1% pass 0\.01\.$/);
+        expect(() => call({ zeroGammaRange: 150 })).toThrow(/Received 150\.$/);
       }
       expect(() => book.netDrift({ pinRiskBand: 0.01 } as never)).toThrow(/unknown field/);
       expect(() => book.netDrift(null as never)).toThrow(InputError);

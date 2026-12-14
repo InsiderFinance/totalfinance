@@ -229,10 +229,20 @@ reading `byStrike` from a `breakdowns: false` report is a compile error.
   positive GEX means long gamma, so a convention that reverses the signs reverses which prices
   qualify. `gammaFlips` lists every sign change, in both directions. Both search 50% either side of
   spot unless `levels({ zeroGammaRange })` gives another fraction. `gammaRegime` is the sign of net
-  GEX at the current spot, with or without a flip.
+  GEX at the current spot, with or without a flip. `levels()` and `netDrift()` share one search for
+  each `zeroGammaRange`, so calling both costs one search.
 
 `gammaWalls` and `zeroGammaLevels` make the same choices from exposures you already have, so
-supplied Greeks never need to be recomputed to find their walls.
+supplied Greeks never need to be recomputed to find their walls. Two differences follow from having
+only those exposures:
+
+- `gammaWalls` compares sizes. Give each option type one sign, as a convention does. Rows that mix
+  dealer sides within a type get the strike with the largest |call GEX| − |put GEX|, not the
+  largest net GEX.
+- `zeroGammaLevels` draws each crossing's line between the two points you give. `levels()` can
+  re-price the book, so it first halves the 0.5% step a crossing is in six times. On a
+  0.5%-of-spot grid the two can differ by up to about 0.1% of spot, most near the close on an
+  expiry day. For `levels()`'s number, give finer points around the crossing.
 
 ```ts
 import { gammaWalls, zeroGammaLevels } from '@insiderfinance/totalfinance/structure';

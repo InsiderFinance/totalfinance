@@ -22,9 +22,16 @@ same `zeroGamma`.
   old width, but not the old rule.
 - `levels()` and `netDrift()` now place each flip to within about 0.01% of spot. They drew a straight
   line across a 0.5% step before, so a flip could move when only spot did.
+- The wider search costs more. The first `levels()` or `netDrift()` call evaluates the book at 201
+  prices instead of 81, plus 6 for each flip, so it takes about 2.5 times as long. A later call with
+  the same `zeroGammaRange` on the same profile reuses that search, so the structure-exposures
+  operation searches once for both.
 - Net GEX that only fades to, or touches, exactly zero is no longer counted as a flip. A flip needs
   opposite signs on its two sides.
 
 Add `gammaWalls({ spot, byStrike })` and `zeroGammaLevels({ spot, profile })`, the same selections for
 exposures you already have, such as an `exposureFromGreeks` report. `zeroGammaLevels` searches every
-price in the profile you give it, however far from spot, so the profile sets the range.
+price in the profile you give it, however far from spot, so the profile sets the range. It draws each
+crossing's line between the two points you give, where `levels()` first narrows the step, so on a
+0.5%-of-spot grid the two can differ by up to about 0.1% of spot near the close on an expiry day.
+`gammaWalls` compares sizes, so give it rows with one sign per option type, as a convention does.

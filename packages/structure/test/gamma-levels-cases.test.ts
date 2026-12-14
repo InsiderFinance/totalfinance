@@ -6,8 +6,10 @@ import file from './fixtures/gamma-levels-cases.json';
 
 /**
  * SHARED CASES. `fixtures/gamma-levels-cases.json` holds synthetic option books and the levels each
- * one has, computed outside this library from plain Black–Scholes and the written rules. Its header
- * states the rules, units and day count, so another implementation can run the same file.
+ * one has, computed outside this library from plain Black–Scholes and the written rules by
+ * `tools/golden/generate_gamma_levels_cases.py`. Its header states the rules, units and day count,
+ * so another implementation can run the same file. Change a case or a rule in the generator and
+ * run it; never edit the file by hand.
  */
 describe('the shared gamma-level cases', () => {
   for (const { name, spot, expected, ...book } of file.cases) {

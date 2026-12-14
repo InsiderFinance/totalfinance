@@ -13,10 +13,15 @@ import {
   requireFiniteFields,
 } from '@totalfinance/core';
 
-/** One strike's gamma exposure by option type, each already summed across expiries. */
+/**
+ * One strike's gamma exposure by option type, each already summed across expiries. Sign each option
+ * type one way, as a convention does: every call the same sign, every put the same sign. Walls
+ * compare sizes, so rows that mix dealer sides within a type (some calls signed one way, some the
+ * other) give the strike with the largest |call GEX| − |put GEX|, not the largest net GEX.
+ */
 export interface StrikeGammaExposure {
   strike: number;
-  /** Call GEX at the strike, in any unit and under any sign convention. */
+  /** Call GEX at the strike, in any unit and under any one-sign-per-type convention. */
   callGex: number;
   /** Put GEX at the strike, in the same unit and under the same convention. */
   putGex: number;
@@ -54,7 +59,9 @@ export interface ZeroGammaInput {
   spot: number;
   /**
    * Net GEX by hypothetical spot, spots ascending — for example the `cells` of
-   * `exposure().scenarioMap({ spot: grid, metrics: ['gex'] })`. Extra fields are ignored.
+   * `exposure().scenarioMap({ spot: grid, metrics: ['gex'] })`. Extra fields are ignored. Each
+   * crossing is placed on a straight line between its two points, so a finer grid near a crossing
+   * places it closer to where the curve crosses.
    */
   profile: readonly GammaProfilePoint[];
 }
@@ -183,6 +190,12 @@ export function gammaWalls(input: GammaWallsInput): GammaWalls {
  *
  * That direction is what "zero gamma" is read as: short gamma below it, long gamma above. It assumes
  * positive GEX means long gamma, so a sign convention that reverses GEX reverses which flips qualify.
+ *
+ * The selection is the same as `levels()`, but the placement can differ. `levels()` can re-price the
+ * book, so it halves the 0.5% step a crossing is in six times before drawing its line; this function
+ * draws the line between the two points you give. On a 0.5%-of-spot grid they can differ by up to
+ * about 0.1% of spot, most near the close on an expiry day, when same-day gamma bends the curve. For
+ * `levels()`'s number, give finer points around the crossing.
  *
  * @example
  * const { zeroGamma } = zeroGammaLevels({ spot: 100, profile: [

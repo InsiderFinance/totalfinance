@@ -610,6 +610,14 @@ export class ExposureProfile<
   /** Reused per-contract metric values for the same repeated evaluations (created on first use). */
   #metricScratch: Float64Array | undefined;
   #strikeGroups: { strikes: number[]; members: number[][] } | undefined;
+  /**
+   * The zero-gamma sweep by search range. The book and spot are fixed at construction, so `levels()`
+   * and `netDrift()` with the same `zeroGammaRange` share one sweep instead of each repeating it.
+   */
+  readonly #zeroGammaSweeps = new Map<
+    number,
+    Pick<Levels, 'zeroGamma' | 'gammaFlips' | 'gammaRegime'>
+  >();
 
   constructor(request: ExposureInput) {
     const fn = (request as ProfileRequest | null | undefined)?.[CALLER] ?? 'exposure';
@@ -1373,10 +1381,22 @@ export class ExposureProfile<
    * Honesty guard (review finding): an EMPTY resolved book has no gamma structure, so it returns nulls
    * rather than fabricating a flip (it once reported `zeroGamma: spot`), and only a change of sign is a
    * flip, so neither does a profile that is zero everywhere or fades to exactly zero.
+   *
+   * Each range is swept once per profile; every call gets its own `gammaFlips` array.
    */
   private gammaProfileLevels(
     range: number,
   ): Pick<Levels, 'zeroGamma' | 'gammaFlips' | 'gammaRegime'> {
+    let sweep = this.#zeroGammaSweeps.get(range);
+    if (sweep === undefined) {
+      sweep = this.sweepZeroGamma(range);
+      this.#zeroGammaSweeps.set(range, sweep);
+    }
+    return { ...sweep, gammaFlips: [...sweep.gammaFlips] };
+  }
+
+  /** The uncached sweep behind {@link gammaProfileLevels}. */
+  private sweepZeroGamma(range: number): Pick<Levels, 'zeroGamma' | 'gammaFlips' | 'gammaRegime'> {
     if (this.resolved.length === 0) return { zeroGamma: null, gammaFlips: [], gammaRegime: null };
     const lo = this.spot * (1 - range);
     const hi = this.spot * (1 + range);
@@ -1681,8 +1701,10 @@ function accumulateMetric(
 function requireZeroGammaRange(functionName: string, range = DEFAULT_ZERO_GAMMA_RANGE): number {
   ensurePositive(range, 'zeroGammaRange', functionName);
   if (range >= 1) {
+    // Teach the fraction when a percentage is the likely mistake, like the volatility diagnostic.
+    const hint = range < 100 ? `; for ${range}% pass ${range / 100}` : '';
     throw new InputError(
-      `${functionName}: zeroGammaRange must be < 1 (a fraction of spot). Received ${range}.`,
+      `${functionName}: zeroGammaRange must be < 1 (a fraction of spot). Received ${range}${hint}.`,
       { code: ErrorCode.InputOutOfRange, context: { field: 'zeroGammaRange', value: range } },
     );
   }
