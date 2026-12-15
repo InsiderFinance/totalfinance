@@ -7286,6 +7286,9 @@
       "trades",
       "volumeOpenInterestRatio"
     ],
+    "@totalfinance/structure:GammaProfilePoint": ["gex", "spot"],
+    "@totalfinance/structure:GammaWalls": ["callWall", "putWall"],
+    "@totalfinance/structure:GammaWallsInput": ["byStrike", "spot"],
     "@totalfinance/structure:GexSplit": [
       "callGex",
       "callOpenInterest",
@@ -7409,6 +7412,7 @@
       "timestampMs",
       "underlying"
     ],
+    "@totalfinance/structure:StrikeGammaExposure": ["callGex", "putGex", "strike"],
     "@totalfinance/structure:StrikeRow": ["strike"],
     "@totalfinance/structure:SuppliedExposureAssumptions": [
       "aggregationPolicy",
@@ -7536,6 +7540,8 @@
       "stdev",
       "zScore"
     ],
+    "@totalfinance/structure:ZeroGammaInput": ["profile", "spot"],
+    "@totalfinance/structure:ZeroGammaLevels": ["gammaFlips", "zeroGamma"],
     "@totalfinance/technical-analysis:AberrationPoint": [
       "atr",
       "lowerBand",
@@ -12385,6 +12391,9 @@
       "zeroCouponBondOption"
     ],
     "totalfinance:G2ppParameters": ["a", "b", "eta", "rho", "sigma"],
+    "totalfinance:GammaProfilePoint": ["gex", "spot"],
+    "totalfinance:GammaWalls": ["callWall", "putWall"],
+    "totalfinance:GammaWallsInput": ["byStrike", "spot"],
     "totalfinance:GannHiLoPoint": ["trend", "value"],
     "totalfinance:Gap": ["direction", "index", "sizeFraction"],
     "totalfinance:GapFillEvent": [
@@ -15817,6 +15826,7 @@
     "totalfinance:StrategyPosition": ["legs", "metrics", "value"],
     "totalfinance:StrategyStockLeg": ["kind", "price", "quantity"],
     "totalfinance:StressTestResult": ["assumptions", "diagnostics", "scenarios"],
+    "totalfinance:StrikeGammaExposure": ["callGex", "putGex", "strike"],
     "totalfinance:StrikeLeg": ["strike"],
     "totalfinance:StrikeRow": ["strike"],
     "totalfinance:StructureEvent": ["direction", "index", "type"],
@@ -16721,6 +16731,8 @@
       "markToMarket",
       "parRate"
     ],
+    "totalfinance:ZeroGammaInput": ["profile", "spot"],
+    "totalfinance:ZeroGammaLevels": ["gammaFlips", "zeroGamma"],
     "totalfinance:ZigZagParameters": ["deviation"],
     "totalfinance:ZigZagPivot": ["confirmedIndex", "index", "kind", "price"],
     "totalfinance:ZigZagStructurePivot": [
@@ -16775,23 +16787,23 @@
     ]
   },
   "summary": {
-    "publicPaths": 8184,
-    "implementations": 2770,
+    "publicPaths": 8190,
+    "implementations": 2772,
     "maxPathsPerImplementation": 658,
-    "inputContracts": 1676,
-    "resultContracts": 2034,
-    "validatorIdentities": 387,
+    "inputContracts": 1681,
+    "resultContracts": 2038,
+    "validatorIdentities": 389,
     "helperQuantAnswers": 0,
     "highLevelPositionalPairs": 34,
     "byInputShape": {
-      "object-request": 4109,
+      "object-request": 4116,
       "positional-scalars": 1465,
-      "nullary": 420,
+      "nullary": 419,
       "subject-options": 337,
       "series-options": 1845,
       "columnar": 8
     },
-    "objectInputPaths": 6293,
+    "objectInputPaths": 6300,
     "unguardedObjectInputs": 331,
     "unnameableParameterContracts": 8,
     "unnameableUnreachable": 0,
@@ -16800,12 +16812,12 @@
       "none": 1194,
       "no-implementation": 1007,
       "ambiguous": 310,
-      "direct": 2996,
-      "delegated": 2677
+      "direct": 3003,
+      "delegated": 2676
     },
     "ambiguousReachability": 310,
     "byBoundaryKind": {
-      "entry-point": 6545,
+      "entry-point": 6551,
       "callback-contract": 1007,
       "constructor": 158,
       "error": 8,
@@ -426247,14 +426259,21 @@
           "parameters": [
             {
               "name": "options",
-              "type": "{ pinRiskBand?: number; } | undefined",
-              "contract": "@totalfinance/structure:{}#aa042cc3795a",
+              "type": "{ pinRiskBand?: number; zeroGammaRange?: number; } | undefined",
+              "contract": "@totalfinance/structure:{}#a15770f5aef2",
               "optional": true,
               "rest": false,
               "kind": "object",
               "fieldTree": [
                 {
                   "name": "pinRiskBand",
+                  "type": "number",
+                  "kind": "numeric",
+                  "optional": true,
+                  "nullable": false
+                },
+                {
+                  "name": "zeroGammaRange",
                   "type": "number",
                   "kind": "numeric",
                   "optional": true,
@@ -426267,9 +426286,15 @@
           "resultContract": "@totalfinance/structure:Levels"
         }
       ],
-      "inputContract": "@totalfinance/structure:{}#aa042cc3795a",
+      "inputContract": "@totalfinance/structure:{}#a15770f5aef2",
       "resultContract": "@totalfinance/structure:Levels",
-      "validators": ["ensureBase", "ensureFinite", "ensureKnownKeys", "requireArgumentObject"],
+      "validators": [
+        "ensureBase",
+        "ensureFinite",
+        "ensureKnownKeys",
+        "requireArgumentObject",
+        "requireZeroGammaRange"
+      ],
       "guardReachability": "direct",
       "fields": [
         "Levels.callWall",
@@ -426297,20 +426322,38 @@
       "package": "@totalfinance/structure",
       "implementation": "packages/structure/dist/exposure.d.ts#ExposureProfile.netDrift",
       "role": "unclassified",
-      "grammar": "none",
-      "inputShape": "nullary",
+      "grammar": "object",
+      "inputShape": "object-request",
       "boundaryKind": "entry-point",
       "signatures": [
         {
-          "parameters": [],
+          "parameters": [
+            {
+              "name": "options",
+              "type": "{ zeroGammaRange?: number; } | undefined",
+              "contract": "@totalfinance/structure:{}#b4a3f6e495a7",
+              "optional": true,
+              "rest": false,
+              "kind": "object",
+              "fieldTree": [
+                {
+                  "name": "zeroGammaRange",
+                  "type": "number",
+                  "kind": "numeric",
+                  "optional": true,
+                  "nullable": false
+                }
+              ]
+            }
+          ],
           "returns": "NetDrift",
           "resultContract": "@totalfinance/structure:NetDrift"
         }
       ],
-      "inputContract": null,
+      "inputContract": "@totalfinance/structure:{}#b4a3f6e495a7",
       "resultContract": "@totalfinance/structure:NetDrift",
-      "validators": ["ensureBase"],
-      "guardReachability": "delegated",
+      "validators": ["ensureKnownKeys", "requireArgumentObject", "requireZeroGammaRange"],
+      "guardReachability": "direct",
       "fields": [
         "NetDrift.bias",
         "NetDrift.charmFlowPerDay",
@@ -426318,8 +426361,7 @@
         "NetDrift.gammaRegime",
         "NetDrift.vannaFlowPerVolatilityPoint",
         "NetDrift.zeroGamma"
-      ],
-      "via": ["totalOf"]
+      ]
     },
     {
       "id": "@totalfinance/structure:ExposureProfile#scenarioMap",
@@ -426988,6 +427030,8 @@
         "ExposureProfile.contracts.vomma",
         "ExposureProfile.diagnostics",
         "ExposureProfile.levels(options).pinRiskBand",
+        "ExposureProfile.levels(options).zeroGammaRange",
+        "ExposureProfile.netDrift(options).zeroGammaRange",
         "ExposureProfile.scenarioMap(options).metrics",
         "ExposureProfile.scenarioMap(options).spot",
         "ExposureProfile.scenarioMap(options).spot.from",
@@ -428345,6 +428389,8 @@
         "ExposureProfile.contracts.vomma",
         "ExposureProfile.diagnostics",
         "ExposureProfile.levels(options).pinRiskBand",
+        "ExposureProfile.levels(options).zeroGammaRange",
+        "ExposureProfile.netDrift(options).zeroGammaRange",
         "ExposureProfile.scenarioMap(options).metrics",
         "ExposureProfile.scenarioMap(options).spot",
         "ExposureProfile.scenarioMap(options).spot.from",
@@ -428847,6 +428893,8 @@
         "ExposureProfile.contracts.vomma",
         "ExposureProfile.diagnostics",
         "ExposureProfile.levels(options).pinRiskBand",
+        "ExposureProfile.levels(options).zeroGammaRange",
+        "ExposureProfile.netDrift(options).zeroGammaRange",
         "ExposureProfile.scenarioMap(options).metrics",
         "ExposureProfile.scenarioMap(options).spot",
         "ExposureProfile.scenarioMap(options).spot.from",
@@ -429456,6 +429504,8 @@
         "ExposureProfile.contracts.vomma",
         "ExposureProfile.diagnostics",
         "ExposureProfile.levels(options).pinRiskBand",
+        "ExposureProfile.levels(options).zeroGammaRange",
+        "ExposureProfile.netDrift(options).zeroGammaRange",
         "ExposureProfile.scenarioMap(options).metrics",
         "ExposureProfile.scenarioMap(options).spot",
         "ExposureProfile.scenarioMap(options).spot.from",
@@ -429988,6 +430038,8 @@
         "ExposureProfile.contracts.vomma",
         "ExposureProfile.diagnostics",
         "ExposureProfile.levels(options).pinRiskBand",
+        "ExposureProfile.levels(options).zeroGammaRange",
+        "ExposureProfile.netDrift(options).zeroGammaRange",
         "ExposureProfile.scenarioMap(options).metrics",
         "ExposureProfile.scenarioMap(options).spot",
         "ExposureProfile.scenarioMap(options).spot.from",
@@ -431548,6 +431600,8 @@
         "ExposureProfile.contracts.vomma",
         "ExposureProfile.diagnostics",
         "ExposureProfile.levels(options).pinRiskBand",
+        "ExposureProfile.levels(options).zeroGammaRange",
+        "ExposureProfile.netDrift(options).zeroGammaRange",
         "ExposureProfile.scenarioMap(options).metrics",
         "ExposureProfile.scenarioMap(options).spot",
         "ExposureProfile.scenarioMap(options).spot.from",
@@ -431561,6 +431615,88 @@
         "ExposureShortcutInput.quotes"
       ],
       "via": ["singleMetricExposure"]
+    },
+    {
+      "id": "@totalfinance/structure:gammaWalls",
+      "package": "@totalfinance/structure",
+      "implementation": "packages/structure/dist/gamma-levels.d.ts#gammaWalls",
+      "role": "helper",
+      "grammar": "object",
+      "inputShape": "object-request",
+      "boundaryKind": "entry-point",
+      "signatures": [
+        {
+          "parameters": [
+            {
+              "name": "input",
+              "type": "GammaWallsInput",
+              "contract": "@totalfinance/structure:GammaWallsInput",
+              "typeDeclaration": "packages/structure/dist/gamma-levels.d.ts#GammaWallsInput",
+              "optional": false,
+              "rest": false,
+              "kind": "object",
+              "fieldTree": [
+                {
+                  "name": "byStrike",
+                  "type": "ReadonlyArray<StrikeGammaExposure>",
+                  "kind": "array",
+                  "optional": false,
+                  "nullable": false,
+                  "element": {
+                    "name": "[]",
+                    "type": "StrikeGammaExposure",
+                    "kind": "object",
+                    "optional": false,
+                    "nullable": false,
+                    "fields": [
+                      {
+                        "name": "callGex",
+                        "type": "number",
+                        "kind": "numeric",
+                        "optional": false,
+                        "nullable": false
+                      },
+                      {
+                        "name": "putGex",
+                        "type": "number",
+                        "kind": "numeric",
+                        "optional": false,
+                        "nullable": false
+                      },
+                      {
+                        "name": "strike",
+                        "type": "number",
+                        "kind": "numeric",
+                        "optional": false,
+                        "nullable": false
+                      }
+                    ]
+                  }
+                },
+                {
+                  "name": "spot",
+                  "type": "number",
+                  "kind": "numeric",
+                  "optional": false,
+                  "nullable": false
+                }
+              ]
+            }
+          ],
+          "returns": "GammaWalls",
+          "resultContract": "@totalfinance/structure:GammaWalls"
+        }
+      ],
+      "inputContract": "@totalfinance/structure:GammaWallsInput",
+      "resultContract": "@totalfinance/structure:GammaWalls",
+      "validators": ["requireLevelsInput"],
+      "guardReachability": "direct",
+      "fields": [
+        "GammaWalls.callWall",
+        "GammaWalls.putWall",
+        "GammaWallsInput.byStrike",
+        "GammaWallsInput.spot"
+      ]
     },
     {
       "id": "@totalfinance/structure:optionFlowDrift",
@@ -432813,6 +432949,8 @@
         "ExposureProfile.contracts.vomma",
         "ExposureProfile.diagnostics",
         "ExposureProfile.levels(options).pinRiskBand",
+        "ExposureProfile.levels(options).zeroGammaRange",
+        "ExposureProfile.netDrift(options).zeroGammaRange",
         "ExposureProfile.scenarioMap(options).metrics",
         "ExposureProfile.scenarioMap(options).spot",
         "ExposureProfile.scenarioMap(options).spot.from",
@@ -433315,6 +433453,8 @@
         "ExposureProfile.contracts.vomma",
         "ExposureProfile.diagnostics",
         "ExposureProfile.levels(options).pinRiskBand",
+        "ExposureProfile.levels(options).zeroGammaRange",
+        "ExposureProfile.netDrift(options).zeroGammaRange",
         "ExposureProfile.scenarioMap(options).metrics",
         "ExposureProfile.scenarioMap(options).spot",
         "ExposureProfile.scenarioMap(options).spot.from",
@@ -433873,6 +434013,8 @@
         "ExposureProfile.contracts.vomma",
         "ExposureProfile.diagnostics",
         "ExposureProfile.levels(options).pinRiskBand",
+        "ExposureProfile.levels(options).zeroGammaRange",
+        "ExposureProfile.netDrift(options).zeroGammaRange",
         "ExposureProfile.scenarioMap(options).metrics",
         "ExposureProfile.scenarioMap(options).spot",
         "ExposureProfile.scenarioMap(options).spot.from",
@@ -434375,6 +434517,8 @@
         "ExposureProfile.contracts.vomma",
         "ExposureProfile.diagnostics",
         "ExposureProfile.levels(options).pinRiskBand",
+        "ExposureProfile.levels(options).zeroGammaRange",
+        "ExposureProfile.netDrift(options).zeroGammaRange",
         "ExposureProfile.scenarioMap(options).metrics",
         "ExposureProfile.scenarioMap(options).spot",
         "ExposureProfile.scenarioMap(options).spot.from",
@@ -434877,6 +435021,8 @@
         "ExposureProfile.contracts.vomma",
         "ExposureProfile.diagnostics",
         "ExposureProfile.levels(options).pinRiskBand",
+        "ExposureProfile.levels(options).zeroGammaRange",
+        "ExposureProfile.netDrift(options).zeroGammaRange",
         "ExposureProfile.scenarioMap(options).metrics",
         "ExposureProfile.scenarioMap(options).spot",
         "ExposureProfile.scenarioMap(options).spot.from",
@@ -434890,6 +435036,81 @@
         "ExposureShortcutInput.quotes"
       ],
       "via": ["singleMetricExposure"]
+    },
+    {
+      "id": "@totalfinance/structure:zeroGammaLevels",
+      "package": "@totalfinance/structure",
+      "implementation": "packages/structure/dist/gamma-levels.d.ts#zeroGammaLevels",
+      "role": "helper",
+      "grammar": "object",
+      "inputShape": "object-request",
+      "boundaryKind": "entry-point",
+      "signatures": [
+        {
+          "parameters": [
+            {
+              "name": "input",
+              "type": "ZeroGammaInput",
+              "contract": "@totalfinance/structure:ZeroGammaInput",
+              "typeDeclaration": "packages/structure/dist/gamma-levels.d.ts#ZeroGammaInput",
+              "optional": false,
+              "rest": false,
+              "kind": "object",
+              "fieldTree": [
+                {
+                  "name": "profile",
+                  "type": "ReadonlyArray<GammaProfilePoint>",
+                  "kind": "array",
+                  "optional": false,
+                  "nullable": false,
+                  "element": {
+                    "name": "[]",
+                    "type": "GammaProfilePoint",
+                    "kind": "object",
+                    "optional": false,
+                    "nullable": false,
+                    "fields": [
+                      {
+                        "name": "gex",
+                        "type": "number",
+                        "kind": "numeric",
+                        "optional": false,
+                        "nullable": false
+                      },
+                      {
+                        "name": "spot",
+                        "type": "number",
+                        "kind": "numeric",
+                        "optional": false,
+                        "nullable": false
+                      }
+                    ]
+                  }
+                },
+                {
+                  "name": "spot",
+                  "type": "number",
+                  "kind": "numeric",
+                  "optional": false,
+                  "nullable": false
+                }
+              ]
+            }
+          ],
+          "returns": "ZeroGammaLevels",
+          "resultContract": "@totalfinance/structure:ZeroGammaLevels"
+        }
+      ],
+      "inputContract": "@totalfinance/structure:ZeroGammaInput",
+      "resultContract": "@totalfinance/structure:ZeroGammaLevels",
+      "validators": ["requireLevelsInput"],
+      "guardReachability": "direct",
+      "fields": [
+        "ZeroGammaInput.profile",
+        "ZeroGammaInput.spot",
+        "ZeroGammaLevels.gammaFlips",
+        "ZeroGammaLevels.zeroGamma"
+      ]
     },
     {
       "id": "@totalfinance/technical-analysis:AdLineStream#next",
@@ -661518,6 +661739,8 @@
         "ExposureProfile.contracts.vomma",
         "ExposureProfile.diagnostics",
         "ExposureProfile.levels(options).pinRiskBand",
+        "ExposureProfile.levels(options).zeroGammaRange",
+        "ExposureProfile.netDrift(options).zeroGammaRange",
         "ExposureProfile.scenarioMap(options).metrics",
         "ExposureProfile.scenarioMap(options).spot",
         "ExposureProfile.scenarioMap(options).spot.from",
@@ -736661,6 +736884,8 @@
         "ExposureProfile.contracts.vomma",
         "ExposureProfile.diagnostics",
         "ExposureProfile.levels(options).pinRiskBand",
+        "ExposureProfile.levels(options).zeroGammaRange",
+        "ExposureProfile.netDrift(options).zeroGammaRange",
         "ExposureProfile.scenarioMap(options).metrics",
         "ExposureProfile.scenarioMap(options).spot",
         "ExposureProfile.scenarioMap(options).spot.from",
@@ -744458,6 +744683,8 @@
         "ExposureProfile.contracts.vomma",
         "ExposureProfile.diagnostics",
         "ExposureProfile.levels(options).pinRiskBand",
+        "ExposureProfile.levels(options).zeroGammaRange",
+        "ExposureProfile.netDrift(options).zeroGammaRange",
         "ExposureProfile.scenarioMap(options).metrics",
         "ExposureProfile.scenarioMap(options).spot",
         "ExposureProfile.scenarioMap(options).spot.from",
@@ -798045,6 +798272,8 @@
         "ExposureProfile.contracts.vomma",
         "ExposureProfile.diagnostics",
         "ExposureProfile.levels(options).pinRiskBand",
+        "ExposureProfile.levels(options).zeroGammaRange",
+        "ExposureProfile.netDrift(options).zeroGammaRange",
         "ExposureProfile.scenarioMap(options).metrics",
         "ExposureProfile.scenarioMap(options).spot",
         "ExposureProfile.scenarioMap(options).spot.from",
@@ -982931,6 +983160,8 @@
         "ExposureProfile.contracts.vomma",
         "ExposureProfile.diagnostics",
         "ExposureProfile.levels(options).pinRiskBand",
+        "ExposureProfile.levels(options).zeroGammaRange",
+        "ExposureProfile.netDrift(options).zeroGammaRange",
         "ExposureProfile.scenarioMap(options).metrics",
         "ExposureProfile.scenarioMap(options).spot",
         "ExposureProfile.scenarioMap(options).spot.from",
@@ -982944,6 +983175,88 @@
         "ExposureShortcutInput.quotes"
       ],
       "via": ["singleMetricExposure"]
+    },
+    {
+      "id": "totalfinance:gammaWalls",
+      "package": "totalfinance",
+      "implementation": "packages/structure/dist/gamma-levels.d.ts#gammaWalls",
+      "role": "unclassified",
+      "grammar": "object",
+      "inputShape": "object-request",
+      "boundaryKind": "entry-point",
+      "signatures": [
+        {
+          "parameters": [
+            {
+              "name": "input",
+              "type": "GammaWallsInput",
+              "contract": "totalfinance:GammaWallsInput",
+              "typeDeclaration": "packages/structure/dist/gamma-levels.d.ts#GammaWallsInput",
+              "optional": false,
+              "rest": false,
+              "kind": "object",
+              "fieldTree": [
+                {
+                  "name": "byStrike",
+                  "type": "ReadonlyArray<StrikeGammaExposure>",
+                  "kind": "array",
+                  "optional": false,
+                  "nullable": false,
+                  "element": {
+                    "name": "[]",
+                    "type": "StrikeGammaExposure",
+                    "kind": "object",
+                    "optional": false,
+                    "nullable": false,
+                    "fields": [
+                      {
+                        "name": "callGex",
+                        "type": "number",
+                        "kind": "numeric",
+                        "optional": false,
+                        "nullable": false
+                      },
+                      {
+                        "name": "putGex",
+                        "type": "number",
+                        "kind": "numeric",
+                        "optional": false,
+                        "nullable": false
+                      },
+                      {
+                        "name": "strike",
+                        "type": "number",
+                        "kind": "numeric",
+                        "optional": false,
+                        "nullable": false
+                      }
+                    ]
+                  }
+                },
+                {
+                  "name": "spot",
+                  "type": "number",
+                  "kind": "numeric",
+                  "optional": false,
+                  "nullable": false
+                }
+              ]
+            }
+          ],
+          "returns": "GammaWalls",
+          "resultContract": "totalfinance:GammaWalls"
+        }
+      ],
+      "inputContract": "totalfinance:GammaWallsInput",
+      "resultContract": "totalfinance:GammaWalls",
+      "validators": ["requireLevelsInput"],
+      "guardReachability": "direct",
+      "fields": [
+        "GammaWalls.callWall",
+        "GammaWalls.putWall",
+        "GammaWallsInput.byStrike",
+        "GammaWallsInput.spot"
+      ]
     },
     {
       "id": "totalfinance:gannHighLowActivator",
@@ -1210862,6 +1211175,8 @@
         "ExposureProfile.contracts.vomma",
         "ExposureProfile.diagnostics",
         "ExposureProfile.levels(options).pinRiskBand",
+        "ExposureProfile.levels(options).zeroGammaRange",
+        "ExposureProfile.netDrift(options).zeroGammaRange",
         "ExposureProfile.scenarioMap(options).metrics",
         "ExposureProfile.scenarioMap(options).spot",
         "ExposureProfile.scenarioMap(options).spot.from",
@@ -1250382,6 +1250697,8 @@
         "ExposureProfile.contracts.vomma",
         "ExposureProfile.diagnostics",
         "ExposureProfile.levels(options).pinRiskBand",
+        "ExposureProfile.levels(options).zeroGammaRange",
+        "ExposureProfile.netDrift(options).zeroGammaRange",
         "ExposureProfile.scenarioMap(options).metrics",
         "ExposureProfile.scenarioMap(options).spot",
         "ExposureProfile.scenarioMap(options).spot.from",
@@ -1250884,6 +1251201,8 @@
         "ExposureProfile.contracts.vomma",
         "ExposureProfile.diagnostics",
         "ExposureProfile.levels(options).pinRiskBand",
+        "ExposureProfile.levels(options).zeroGammaRange",
+        "ExposureProfile.netDrift(options).zeroGammaRange",
         "ExposureProfile.scenarioMap(options).metrics",
         "ExposureProfile.scenarioMap(options).spot",
         "ExposureProfile.scenarioMap(options).spot.from",
@@ -1251493,6 +1251812,8 @@
         "ExposureProfile.contracts.vomma",
         "ExposureProfile.diagnostics",
         "ExposureProfile.levels(options).pinRiskBand",
+        "ExposureProfile.levels(options).zeroGammaRange",
+        "ExposureProfile.netDrift(options).zeroGammaRange",
         "ExposureProfile.scenarioMap(options).metrics",
         "ExposureProfile.scenarioMap(options).spot",
         "ExposureProfile.scenarioMap(options).spot.from",
@@ -1252025,6 +1252346,8 @@
         "ExposureProfile.contracts.vomma",
         "ExposureProfile.diagnostics",
         "ExposureProfile.levels(options).pinRiskBand",
+        "ExposureProfile.levels(options).zeroGammaRange",
+        "ExposureProfile.netDrift(options).zeroGammaRange",
         "ExposureProfile.scenarioMap(options).metrics",
         "ExposureProfile.scenarioMap(options).spot",
         "ExposureProfile.scenarioMap(options).spot.from",
@@ -1253966,6 +1254289,8 @@
         "ExposureProfile.contracts.vomma",
         "ExposureProfile.diagnostics",
         "ExposureProfile.levels(options).pinRiskBand",
+        "ExposureProfile.levels(options).zeroGammaRange",
+        "ExposureProfile.netDrift(options).zeroGammaRange",
         "ExposureProfile.scenarioMap(options).metrics",
         "ExposureProfile.scenarioMap(options).spot",
         "ExposureProfile.scenarioMap(options).spot.from",
@@ -1253979,6 +1254304,88 @@
         "ExposureShortcutInput.quotes"
       ],
       "via": ["singleMetricExposure"]
+    },
+    {
+      "id": "totalfinance:structure.gammaWalls",
+      "package": "totalfinance",
+      "implementation": "packages/structure/dist/gamma-levels.d.ts#gammaWalls",
+      "role": "unclassified",
+      "grammar": "object",
+      "inputShape": "object-request",
+      "boundaryKind": "entry-point",
+      "signatures": [
+        {
+          "parameters": [
+            {
+              "name": "input",
+              "type": "GammaWallsInput",
+              "contract": "totalfinance:GammaWallsInput",
+              "typeDeclaration": "packages/structure/dist/gamma-levels.d.ts#GammaWallsInput",
+              "optional": false,
+              "rest": false,
+              "kind": "object",
+              "fieldTree": [
+                {
+                  "name": "byStrike",
+                  "type": "ReadonlyArray<StrikeGammaExposure>",
+                  "kind": "array",
+                  "optional": false,
+                  "nullable": false,
+                  "element": {
+                    "name": "[]",
+                    "type": "StrikeGammaExposure",
+                    "kind": "object",
+                    "optional": false,
+                    "nullable": false,
+                    "fields": [
+                      {
+                        "name": "callGex",
+                        "type": "number",
+                        "kind": "numeric",
+                        "optional": false,
+                        "nullable": false
+                      },
+                      {
+                        "name": "putGex",
+                        "type": "number",
+                        "kind": "numeric",
+                        "optional": false,
+                        "nullable": false
+                      },
+                      {
+                        "name": "strike",
+                        "type": "number",
+                        "kind": "numeric",
+                        "optional": false,
+                        "nullable": false
+                      }
+                    ]
+                  }
+                },
+                {
+                  "name": "spot",
+                  "type": "number",
+                  "kind": "numeric",
+                  "optional": false,
+                  "nullable": false
+                }
+              ]
+            }
+          ],
+          "returns": "GammaWalls",
+          "resultContract": "totalfinance:GammaWalls"
+        }
+      ],
+      "inputContract": "totalfinance:GammaWallsInput",
+      "resultContract": "totalfinance:GammaWalls",
+      "validators": ["requireLevelsInput"],
+      "guardReachability": "direct",
+      "fields": [
+        "GammaWalls.callWall",
+        "GammaWalls.putWall",
+        "GammaWallsInput.byStrike",
+        "GammaWallsInput.spot"
+      ]
     },
     {
       "id": "totalfinance:structure.optionFlowDrift",
@@ -1255231,6 +1255638,8 @@
         "ExposureProfile.contracts.vomma",
         "ExposureProfile.diagnostics",
         "ExposureProfile.levels(options).pinRiskBand",
+        "ExposureProfile.levels(options).zeroGammaRange",
+        "ExposureProfile.netDrift(options).zeroGammaRange",
         "ExposureProfile.scenarioMap(options).metrics",
         "ExposureProfile.scenarioMap(options).spot",
         "ExposureProfile.scenarioMap(options).spot.from",
@@ -1255733,6 +1256142,8 @@
         "ExposureProfile.contracts.vomma",
         "ExposureProfile.diagnostics",
         "ExposureProfile.levels(options).pinRiskBand",
+        "ExposureProfile.levels(options).zeroGammaRange",
+        "ExposureProfile.netDrift(options).zeroGammaRange",
         "ExposureProfile.scenarioMap(options).metrics",
         "ExposureProfile.scenarioMap(options).spot",
         "ExposureProfile.scenarioMap(options).spot.from",
@@ -1256291,6 +1256702,8 @@
         "ExposureProfile.contracts.vomma",
         "ExposureProfile.diagnostics",
         "ExposureProfile.levels(options).pinRiskBand",
+        "ExposureProfile.levels(options).zeroGammaRange",
+        "ExposureProfile.netDrift(options).zeroGammaRange",
         "ExposureProfile.scenarioMap(options).metrics",
         "ExposureProfile.scenarioMap(options).spot",
         "ExposureProfile.scenarioMap(options).spot.from",
@@ -1256793,6 +1257206,8 @@
         "ExposureProfile.contracts.vomma",
         "ExposureProfile.diagnostics",
         "ExposureProfile.levels(options).pinRiskBand",
+        "ExposureProfile.levels(options).zeroGammaRange",
+        "ExposureProfile.netDrift(options).zeroGammaRange",
         "ExposureProfile.scenarioMap(options).metrics",
         "ExposureProfile.scenarioMap(options).spot",
         "ExposureProfile.scenarioMap(options).spot.from",
@@ -1257295,6 +1257710,8 @@
         "ExposureProfile.contracts.vomma",
         "ExposureProfile.diagnostics",
         "ExposureProfile.levels(options).pinRiskBand",
+        "ExposureProfile.levels(options).zeroGammaRange",
+        "ExposureProfile.netDrift(options).zeroGammaRange",
         "ExposureProfile.scenarioMap(options).metrics",
         "ExposureProfile.scenarioMap(options).spot",
         "ExposureProfile.scenarioMap(options).spot.from",
@@ -1257308,6 +1257725,81 @@
         "ExposureShortcutInput.quotes"
       ],
       "via": ["singleMetricExposure"]
+    },
+    {
+      "id": "totalfinance:structure.zeroGammaLevels",
+      "package": "totalfinance",
+      "implementation": "packages/structure/dist/gamma-levels.d.ts#zeroGammaLevels",
+      "role": "unclassified",
+      "grammar": "object",
+      "inputShape": "object-request",
+      "boundaryKind": "entry-point",
+      "signatures": [
+        {
+          "parameters": [
+            {
+              "name": "input",
+              "type": "ZeroGammaInput",
+              "contract": "totalfinance:ZeroGammaInput",
+              "typeDeclaration": "packages/structure/dist/gamma-levels.d.ts#ZeroGammaInput",
+              "optional": false,
+              "rest": false,
+              "kind": "object",
+              "fieldTree": [
+                {
+                  "name": "profile",
+                  "type": "ReadonlyArray<GammaProfilePoint>",
+                  "kind": "array",
+                  "optional": false,
+                  "nullable": false,
+                  "element": {
+                    "name": "[]",
+                    "type": "GammaProfilePoint",
+                    "kind": "object",
+                    "optional": false,
+                    "nullable": false,
+                    "fields": [
+                      {
+                        "name": "gex",
+                        "type": "number",
+                        "kind": "numeric",
+                        "optional": false,
+                        "nullable": false
+                      },
+                      {
+                        "name": "spot",
+                        "type": "number",
+                        "kind": "numeric",
+                        "optional": false,
+                        "nullable": false
+                      }
+                    ]
+                  }
+                },
+                {
+                  "name": "spot",
+                  "type": "number",
+                  "kind": "numeric",
+                  "optional": false,
+                  "nullable": false
+                }
+              ]
+            }
+          ],
+          "returns": "ZeroGammaLevels",
+          "resultContract": "totalfinance:ZeroGammaLevels"
+        }
+      ],
+      "inputContract": "totalfinance:ZeroGammaInput",
+      "resultContract": "totalfinance:ZeroGammaLevels",
+      "validators": ["requireLevelsInput"],
+      "guardReachability": "direct",
+      "fields": [
+        "ZeroGammaInput.profile",
+        "ZeroGammaInput.spot",
+        "ZeroGammaLevels.gammaFlips",
+        "ZeroGammaLevels.zeroGamma"
+      ]
     },
     {
       "id": "totalfinance:studentT.cdf",
@@ -1381388,6 +1381880,8 @@
         "ExposureProfile.contracts.vomma",
         "ExposureProfile.diagnostics",
         "ExposureProfile.levels(options).pinRiskBand",
+        "ExposureProfile.levels(options).zeroGammaRange",
+        "ExposureProfile.netDrift(options).zeroGammaRange",
         "ExposureProfile.scenarioMap(options).metrics",
         "ExposureProfile.scenarioMap(options).spot",
         "ExposureProfile.scenarioMap(options).spot.from",
@@ -1401338,6 +1401832,8 @@
         "ExposureProfile.contracts.vomma",
         "ExposureProfile.diagnostics",
         "ExposureProfile.levels(options).pinRiskBand",
+        "ExposureProfile.levels(options).zeroGammaRange",
+        "ExposureProfile.netDrift(options).zeroGammaRange",
         "ExposureProfile.scenarioMap(options).metrics",
         "ExposureProfile.scenarioMap(options).spot",
         "ExposureProfile.scenarioMap(options).spot.from",
@@ -1403428,6 +1403924,8 @@
         "ExposureProfile.contracts.vomma",
         "ExposureProfile.diagnostics",
         "ExposureProfile.levels(options).pinRiskBand",
+        "ExposureProfile.levels(options).zeroGammaRange",
+        "ExposureProfile.netDrift(options).zeroGammaRange",
         "ExposureProfile.scenarioMap(options).metrics",
         "ExposureProfile.scenarioMap(options).spot",
         "ExposureProfile.scenarioMap(options).spot.from",
@@ -1418244,6 +1418742,8 @@
         "ExposureProfile.contracts.vomma",
         "ExposureProfile.diagnostics",
         "ExposureProfile.levels(options).pinRiskBand",
+        "ExposureProfile.levels(options).zeroGammaRange",
+        "ExposureProfile.netDrift(options).zeroGammaRange",
         "ExposureProfile.scenarioMap(options).metrics",
         "ExposureProfile.scenarioMap(options).spot",
         "ExposureProfile.scenarioMap(options).spot.from",
@@ -1425423,6 +1425923,81 @@
       "resultContract": "totalfinance:number",
       "validators": [],
       "guardReachability": "none"
+    },
+    {
+      "id": "totalfinance:zeroGammaLevels",
+      "package": "totalfinance",
+      "implementation": "packages/structure/dist/gamma-levels.d.ts#zeroGammaLevels",
+      "role": "unclassified",
+      "grammar": "object",
+      "inputShape": "object-request",
+      "boundaryKind": "entry-point",
+      "signatures": [
+        {
+          "parameters": [
+            {
+              "name": "input",
+              "type": "ZeroGammaInput",
+              "contract": "totalfinance:ZeroGammaInput",
+              "typeDeclaration": "packages/structure/dist/gamma-levels.d.ts#ZeroGammaInput",
+              "optional": false,
+              "rest": false,
+              "kind": "object",
+              "fieldTree": [
+                {
+                  "name": "profile",
+                  "type": "ReadonlyArray<GammaProfilePoint>",
+                  "kind": "array",
+                  "optional": false,
+                  "nullable": false,
+                  "element": {
+                    "name": "[]",
+                    "type": "GammaProfilePoint",
+                    "kind": "object",
+                    "optional": false,
+                    "nullable": false,
+                    "fields": [
+                      {
+                        "name": "gex",
+                        "type": "number",
+                        "kind": "numeric",
+                        "optional": false,
+                        "nullable": false
+                      },
+                      {
+                        "name": "spot",
+                        "type": "number",
+                        "kind": "numeric",
+                        "optional": false,
+                        "nullable": false
+                      }
+                    ]
+                  }
+                },
+                {
+                  "name": "spot",
+                  "type": "number",
+                  "kind": "numeric",
+                  "optional": false,
+                  "nullable": false
+                }
+              ]
+            }
+          ],
+          "returns": "ZeroGammaLevels",
+          "resultContract": "totalfinance:ZeroGammaLevels"
+        }
+      ],
+      "inputContract": "totalfinance:ZeroGammaInput",
+      "resultContract": "totalfinance:ZeroGammaLevels",
+      "validators": ["requireLevelsInput"],
+      "guardReachability": "direct",
+      "fields": [
+        "ZeroGammaInput.profile",
+        "ZeroGammaInput.spot",
+        "ZeroGammaLevels.gammaFlips",
+        "ZeroGammaLevels.zeroGamma"
+      ]
     },
     {
       "id": "totalfinance:zigzag",

@@ -64,9 +64,9 @@ function profileWith(convention: ExposureConvention, quotes: OptionQuote[] = cha
   });
 }
 
-// ───────────────── 13. walls are MAGNITUDES, not signed extremes ─────────────────
+// ───────────────── 13. walls compare MAGNITUDES, not signed extremes ─────────────────
 
-describe('callWall is the strike with the most call gamma, under every convention', () => {
+describe('callWall is the most call-heavy strike above spot, under every convention', () => {
   it('the 10-lot vs 10,000-lot repro: dealerShortGamma picks the 10,000-lot strike', () => {
     // Under dealerShortGamma every call GEX is ≤ 0, so a SIGNED max returned the least-negative
     // strike — the 10-lot — and the dashboard drew resistance where there was almost no gamma.
@@ -98,7 +98,6 @@ describe('convention sign-flip property', () => {
       'callWall',
       'putWall',
       'maxPain',
-      'zeroGamma',
       'vannaWall',
       'charmWall',
       'largestCallOpenInterest',
@@ -110,6 +109,13 @@ describe('convention sign-flip property', () => {
     for (const key of locations) expect(b[key], String(key)).toEqual(a[key]);
     expect(b.gammaFlips).toEqual(a.gammaFlips);
     expect(b.pinRisk).toEqual(a.pinRisk);
+  });
+
+  it('zeroGamma follows the sign: only a flip from negative below to positive above qualifies', () => {
+    // Puts below, calls above: one flip, which turns positive under calls +, negative reversed.
+    expect(a.gammaFlips).toHaveLength(1);
+    expect(a.zeroGamma).toBe(a.gammaFlips[0]);
+    expect(b.zeroGamma).toBeNull();
   });
 
   it('SIGN/REGIME fields are covariant — they flip with the convention', () => {

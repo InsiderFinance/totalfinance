@@ -1352,6 +1352,12 @@
             "type": "integer",
             "exclusiveMinimum": 0,
             "description": "How many top-|GEX| strikes to return (default 10)"
+          },
+          "zeroGammaRange": {
+            "type": "number",
+            "exclusiveMinimum": 0,
+            "exclusiveMaximum": 1,
+            "description": "Fraction of spot either side to search for zeroGamma (default 0.5)"
           }
         },
         "additionalProperties": false,
@@ -1378,7 +1384,7 @@
           },
           "levels": {
             "type": "object",
-            "description": "Walls, zero-gamma, max pain, pin risk, and OPEX walls"
+            "description": "callWall (the strike above spot where call GEX most exceeds put GEX), putWall (the strike below spot where put GEX most exceeds call GEX), zeroGamma (the price nearest spot, within zeroGammaRange, where net GEX turns from negative below to positive above), each null when there is none; gammaFlips (every sign change), max pain, pin risk, and OPEX walls"
           },
           "netDrift": {
             "type": "object",
@@ -1410,8 +1416,8 @@
           "diagnostics"
         ]
       },
-      "inputSchemaHash": "95c13d665c6545a2",
-      "outputSchemaHash": "0cbb145ed97f8dc3",
+      "inputSchemaHash": "cce44823e0d879f3",
+      "outputSchemaHash": "860384d279b70eb4",
       "inputFields": [
         "asOf",
         "chain",
@@ -1422,7 +1428,8 @@
         "spot",
         "style",
         "topStrikes",
-        "underlying"
+        "underlying",
+        "zeroGammaRange"
       ],
       "requiredInputFields": [
         "asOf",
@@ -2956,14 +2963,14 @@
     "mcpToolsWithRequiredList": 19,
     "mcpToolsMeasured": 7,
     "mcpToolsDefective": 0,
-    "candidates": 5629,
-    "enforced": 2641,
+    "candidates": 5636,
+    "enforced": 2647,
     "defective": 0,
     "partial": 2802,
-    "unmeasured": 186,
+    "unmeasured": 187,
     "unmeasuredByReason": {
       "no-input": 48,
-      "baseline-rejected": 56,
+      "baseline-rejected": 57,
       "external-callback-contract": 52,
       "incomplete-baseline": 20,
       "callback-input-required": 4,
@@ -2977,18 +2984,18 @@
       "solver.no_convergence": 2,
       "interpolation.invalid_grid": 6,
       "linalg.singular": 3,
-      "time.valuation_instant_required": 5,
+      "time.valuation_instant_required": 6,
       "input.wrong_shape": 1,
       "snapshot.unsupported_version": 6,
       "snapshot.kind_mismatch": 1,
       "volatility.snapshot_version_mismatch": 1
     },
     "mutationsExecuted": {
-      "unknown-key": 2864,
-      "null-when-nonnullable": 27192,
-      "omit-required": 13716,
-      "wrong-type": 17437,
-      "non-finite": 9642,
+      "unknown-key": 2866,
+      "null-when-nonnullable": 27196,
+      "omit-required": 13720,
+      "wrong-type": 17441,
+      "non-finite": 9644,
       "optional-wrong-type": 8598,
       "invalid-literal": 2030,
       "empty-series": 950,
@@ -2997,11 +3004,11 @@
       "ragged-matrix": 59
     },
     "mutationsCovered": {
-      "unknown-key": 6817,
-      "null-when-nonnullable": 68494,
-      "omit-required": 34980,
-      "wrong-type": 44609,
-      "non-finite": 25140,
+      "unknown-key": 6823,
+      "null-when-nonnullable": 68506,
+      "omit-required": 34992,
+      "wrong-type": 44621,
+      "non-finite": 25146,
       "optional-wrong-type": 20557,
       "invalid-literal": 5214,
       "empty-series": 2499,
@@ -3011,7 +3018,7 @@
     },
     "failuresDirect": 0,
     "failuresAttributed": 0,
-    "inherited": 3181,
+    "inherited": 3185,
     "fromSynthesizedInput": 2072,
     "alternativeUnmeasuredByReason": {
       "no-input": 1812,
@@ -3023,11 +3030,11 @@
     },
     "receiverGroupingGaps": 75,
     "alternatives": {
-      "total": 13560,
-      "enforced": 4099,
+      "total": 13567,
+      "enforced": 4105,
       "partial": 2603,
       "defective": 0,
-      "unmeasured": 6858,
+      "unmeasured": 6859,
       "truncated": 0
     },
     "staticFalsePositives": 0,
@@ -72423,6 +72430,19 @@
       "guardReachability": "direct"
     },
     {
+      "id": "@totalfinance/structure:ExposureProfile#netDrift",
+      "package": "@totalfinance/structure",
+      "implementation": "packages/structure/dist/exposure.d.ts#ExposureProfile.netDrift",
+      "verdict": "unmeasured",
+      "unmeasuredReason": "baseline-rejected",
+      "rejection": {
+        "code": "time.valuation_instant_required",
+        "typed": true,
+        "message": "exposure: asOf \"2024-06-03\" is a date with no time of day, and a valuation instant needs one — a same-day option's value depends on it. Pass a zoned datetime li"
+      },
+      "guardReachability": "direct"
+    },
+    {
       "id": "@totalfinance/structure:ExposureProfile#scenarioMap",
       "package": "@totalfinance/structure",
       "implementation": "packages/structure/dist/exposure.d.ts#ExposureProfile.scenarioMap",
@@ -73211,6 +73231,28 @@
       "fixtureSource": "@totalfinance/structure:gammaExposure"
     },
     {
+      "id": "@totalfinance/structure:gammaWalls",
+      "package": "@totalfinance/structure",
+      "implementation": "packages/structure/dist/gamma-levels.d.ts#gammaWalls",
+      "verdict": "enforced",
+      "guardReachability": "direct",
+      "mutationsExecuted": {
+        "unknown-key": 1,
+        "null-when-nonnullable": 2,
+        "omit-required": 2,
+        "wrong-type": 2,
+        "non-finite": 1
+      },
+      "mutationsCovered": {
+        "unknown-key": 1,
+        "null-when-nonnullable": 2,
+        "omit-required": 2,
+        "wrong-type": 2,
+        "non-finite": 1
+      },
+      "fixtureSource": "@totalfinance/structure:gammaWalls"
+    },
+    {
       "id": "@totalfinance/structure:optionFlowDrift",
       "package": "@totalfinance/structure",
       "implementation": "packages/structure/dist/option-flow-drift.d.ts#optionFlowDrift",
@@ -73769,6 +73811,28 @@
         "unmeasured": 6
       },
       "fixtureSource": "@totalfinance/structure:vommaExposure"
+    },
+    {
+      "id": "@totalfinance/structure:zeroGammaLevels",
+      "package": "@totalfinance/structure",
+      "implementation": "packages/structure/dist/gamma-levels.d.ts#zeroGammaLevels",
+      "verdict": "enforced",
+      "guardReachability": "direct",
+      "mutationsExecuted": {
+        "unknown-key": 1,
+        "null-when-nonnullable": 2,
+        "omit-required": 2,
+        "wrong-type": 2,
+        "non-finite": 1
+      },
+      "mutationsCovered": {
+        "unknown-key": 1,
+        "null-when-nonnullable": 2,
+        "omit-required": 2,
+        "wrong-type": 2,
+        "non-finite": 1
+      },
+      "fixtureSource": "@totalfinance/structure:zeroGammaLevels"
     },
     {
       "id": "@totalfinance/technical-analysis:AdLineStream.fromJSON",
@@ -179470,6 +179534,23 @@
       "fixtureSource": "@totalfinance/structure:gammaExposure"
     },
     {
+      "id": "totalfinance:gammaWalls",
+      "package": "totalfinance",
+      "implementation": "packages/structure/dist/gamma-levels.d.ts#gammaWalls",
+      "verdict": "enforced",
+      "measurementSource": "@totalfinance/structure:gammaWalls",
+      "inheritedFrom": "@totalfinance/structure:gammaWalls",
+      "guardReachability": "direct",
+      "mutationsCovered": {
+        "unknown-key": 1,
+        "null-when-nonnullable": 2,
+        "omit-required": 2,
+        "wrong-type": 2,
+        "non-finite": 1
+      },
+      "fixtureSource": "@totalfinance/structure:gammaWalls"
+    },
+    {
       "id": "totalfinance:gannHighLowActivator",
       "package": "totalfinance",
       "implementation": "packages/technical-analysis/dist/overlap-ext.d.ts#gannHighLowActivator",
@@ -234167,6 +234248,23 @@
       "fixtureSource": "@totalfinance/structure:gammaExposure"
     },
     {
+      "id": "totalfinance:structure.gammaWalls",
+      "package": "totalfinance",
+      "implementation": "packages/structure/dist/gamma-levels.d.ts#gammaWalls",
+      "verdict": "enforced",
+      "measurementSource": "@totalfinance/structure:gammaWalls",
+      "inheritedFrom": "@totalfinance/structure:gammaWalls",
+      "guardReachability": "direct",
+      "mutationsCovered": {
+        "unknown-key": 1,
+        "null-when-nonnullable": 2,
+        "omit-required": 2,
+        "wrong-type": 2,
+        "non-finite": 1
+      },
+      "fixtureSource": "@totalfinance/structure:gammaWalls"
+    },
+    {
       "id": "totalfinance:structure.optionFlowDrift",
       "package": "totalfinance",
       "implementation": "packages/structure/dist/option-flow-drift.d.ts#optionFlowDrift",
@@ -234682,6 +234780,23 @@
         "unmeasured": 6
       },
       "fixtureSource": "@totalfinance/structure:vommaExposure"
+    },
+    {
+      "id": "totalfinance:structure.zeroGammaLevels",
+      "package": "totalfinance",
+      "implementation": "packages/structure/dist/gamma-levels.d.ts#zeroGammaLevels",
+      "verdict": "enforced",
+      "measurementSource": "@totalfinance/structure:zeroGammaLevels",
+      "inheritedFrom": "@totalfinance/structure:zeroGammaLevels",
+      "guardReachability": "direct",
+      "mutationsCovered": {
+        "unknown-key": 1,
+        "null-when-nonnullable": 2,
+        "omit-required": 2,
+        "wrong-type": 2,
+        "non-finite": 1
+      },
+      "fixtureSource": "@totalfinance/structure:zeroGammaLevels"
     },
     {
       "id": "totalfinance:sub",
@@ -275174,6 +275289,23 @@
         "omit-required": 1
       },
       "fixtureSource": "@totalfinance/fixed-income:zeroCouponInflationSwap"
+    },
+    {
+      "id": "totalfinance:zeroGammaLevels",
+      "package": "totalfinance",
+      "implementation": "packages/structure/dist/gamma-levels.d.ts#zeroGammaLevels",
+      "verdict": "enforced",
+      "measurementSource": "@totalfinance/structure:zeroGammaLevels",
+      "inheritedFrom": "@totalfinance/structure:zeroGammaLevels",
+      "guardReachability": "direct",
+      "mutationsCovered": {
+        "unknown-key": 1,
+        "null-when-nonnullable": 2,
+        "omit-required": 2,
+        "wrong-type": 2,
+        "non-finite": 1
+      },
+      "fixtureSource": "@totalfinance/structure:zeroGammaLevels"
     },
     {
       "id": "totalfinance:zigzag",

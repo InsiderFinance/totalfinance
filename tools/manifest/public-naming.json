@@ -1,25 +1,25 @@
 {
   "version": 1,
   "summary": {
-    "identities": 45604,
+    "identities": 45639,
     "unresolved": 0,
     "byDisposition": {
-      "canonical-term": 4175,
-      "explicit": 41267,
+      "canonical-term": 4178,
+      "explicit": 41299,
       "opaque-state": 3,
       "scoped-symbol": 159
     },
     "byKind": {
       "code-string": 299,
       "enum-member": 299,
-      "export": 7773,
-      "field": 24054,
+      "export": 7789,
+      "field": 24069,
       "literal-value": 5246,
-      "mcp-field": 1565,
+      "mcp-field": 1566,
       "mcp-tool": 57,
       "method": 1805,
       "package": 25,
-      "parameter": 4286,
+      "parameter": 4289,
       "subpath": 195
     },
     "byPackage": {
@@ -42,12 +42,12 @@
       "@totalfinance/risk": 1886,
       "@totalfinance/scenarios": 1375,
       "@totalfinance/strategy": 1751,
-      "@totalfinance/structure": 1132,
+      "@totalfinance/structure": 1158,
       "@totalfinance/technical-analysis": 5863,
       "@totalfinance/valuation": 1492,
       "@totalfinance/volatility": 2866,
-      "@totalfinance/workflows": 2718,
-      "totalfinance": 3365
+      "@totalfinance/workflows": 2719,
+      "totalfinance": 3373
     },
     "byForbiddenToken": {},
     "directions": {}
@@ -202451,11 +202451,43 @@
       "disposition": "explicit"
     },
     {
+      "id": "@totalfinance/structure|export|GammaProfilePoint",
+      "name": "GammaProfilePoint",
+      "kind": "export",
+      "position": "module",
+      "entrypoints": ["."],
+      "disposition": "explicit"
+    },
+    {
       "id": "@totalfinance/structure|export|GammaUnit",
       "name": "GammaUnit",
       "kind": "export",
       "position": "module",
       "entrypoints": [".", "./exposure"],
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/structure|export|gammaWalls",
+      "name": "gammaWalls",
+      "kind": "export",
+      "position": "module",
+      "entrypoints": ["."],
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/structure|export|GammaWalls",
+      "name": "GammaWalls",
+      "kind": "export",
+      "position": "module",
+      "entrypoints": ["."],
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/structure|export|GammaWallsInput",
+      "name": "GammaWallsInput",
+      "kind": "export",
+      "position": "module",
+      "entrypoints": ["."],
       "disposition": "explicit"
     },
     {
@@ -202700,6 +202732,14 @@
       "disposition": "explicit"
     },
     {
+      "id": "@totalfinance/structure|export|StrikeGammaExposure",
+      "name": "StrikeGammaExposure",
+      "kind": "export",
+      "position": "module",
+      "entrypoints": ["."],
+      "disposition": "explicit"
+    },
+    {
       "id": "@totalfinance/structure|export|StrikeRow",
       "name": "StrikeRow",
       "kind": "export",
@@ -202921,6 +202961,30 @@
       "kind": "export",
       "position": "module",
       "entrypoints": [".", "./exposure"],
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/structure|export|ZeroGammaInput",
+      "name": "ZeroGammaInput",
+      "kind": "export",
+      "position": "module",
+      "entrypoints": ["."],
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/structure|export|zeroGammaLevels",
+      "name": "zeroGammaLevels",
+      "kind": "export",
+      "position": "module",
+      "entrypoints": ["."],
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/structure|export|ZeroGammaLevels",
+      "name": "ZeroGammaLevels",
+      "kind": "export",
+      "position": "module",
+      "entrypoints": ["."],
       "disposition": "explicit"
     },
     {
@@ -204204,6 +204268,20 @@
       "disposition": "explicit"
     },
     {
+      "id": "@totalfinance/structure|field|ExposureProfile.levels(options).zeroGammaRange",
+      "name": "zeroGammaRange",
+      "kind": "field",
+      "position": "request",
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/structure|field|ExposureProfile.netDrift(options).zeroGammaRange",
+      "name": "zeroGammaRange",
+      "kind": "field",
+      "position": "request",
+      "disposition": "explicit"
+    },
+    {
       "id": "@totalfinance/structure|field|ExposureProfile.scenarioMap(options).metrics",
       "name": "metrics",
       "kind": "field",
@@ -204980,6 +205058,49 @@
       "position": "artifact",
       "disposition": "canonical-term",
       "policy": "Milliseconds - the unit suffix this library uses throughout."
+    },
+    {
+      "id": "@totalfinance/structure|field|GammaProfilePoint.gex",
+      "name": "gex",
+      "kind": "field",
+      "position": "request",
+      "disposition": "canonical-term",
+      "policy": "Dominant flow term."
+    },
+    {
+      "id": "@totalfinance/structure|field|GammaProfilePoint.spot",
+      "name": "spot",
+      "kind": "field",
+      "position": "request",
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/structure|field|GammaWalls.callWall",
+      "name": "callWall",
+      "kind": "field",
+      "position": "result",
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/structure|field|GammaWalls.putWall",
+      "name": "putWall",
+      "kind": "field",
+      "position": "result",
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/structure|field|GammaWallsInput.byStrike",
+      "name": "byStrike",
+      "kind": "field",
+      "position": "request",
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/structure|field|GammaWallsInput.spot",
+      "name": "spot",
+      "kind": "field",
+      "position": "request",
+      "disposition": "explicit"
     },
     {
       "id": "@totalfinance/structure|field|GexSplit.callGex",
@@ -206963,6 +207084,29 @@
       "disposition": "explicit"
     },
     {
+      "id": "@totalfinance/structure|field|StrikeGammaExposure.callGex",
+      "name": "callGex",
+      "kind": "field",
+      "position": "request",
+      "disposition": "canonical-term",
+      "policy": "Dominant flow term."
+    },
+    {
+      "id": "@totalfinance/structure|field|StrikeGammaExposure.putGex",
+      "name": "putGex",
+      "kind": "field",
+      "position": "request",
+      "disposition": "canonical-term",
+      "policy": "Dominant flow term."
+    },
+    {
+      "id": "@totalfinance/structure|field|StrikeGammaExposure.strike",
+      "name": "strike",
+      "kind": "field",
+      "position": "request",
+      "disposition": "explicit"
+    },
+    {
       "id": "@totalfinance/structure|field|StrikeRow.strike",
       "name": "strike",
       "kind": "field",
@@ -208647,6 +208791,34 @@
       "policy": "The z-score and the Z-spread: `z` is the quantity's published name in statistics and fixed income."
     },
     {
+      "id": "@totalfinance/structure|field|ZeroGammaInput.profile",
+      "name": "profile",
+      "kind": "field",
+      "position": "request",
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/structure|field|ZeroGammaInput.spot",
+      "name": "spot",
+      "kind": "field",
+      "position": "request",
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/structure|field|ZeroGammaLevels.gammaFlips",
+      "name": "gammaFlips",
+      "kind": "field",
+      "position": "result",
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/structure|field|ZeroGammaLevels.zeroGamma",
+      "name": "zeroGamma",
+      "kind": "field",
+      "position": "result",
+      "disposition": "explicit"
+    },
+    {
       "id": "@totalfinance/structure|literal-value|AggressorSide:buy",
       "name": "buy",
       "kind": "literal-value",
@@ -210172,6 +210344,13 @@
       "disposition": "explicit"
     },
     {
+      "id": "@totalfinance/structure|parameter|ExposureProfile.netDrift(options)",
+      "name": "options",
+      "kind": "parameter",
+      "position": "signature",
+      "disposition": "explicit"
+    },
+    {
       "id": "@totalfinance/structure|parameter|ExposureProfile.scenarioMap(options)",
       "name": "options",
       "kind": "parameter",
@@ -210235,6 +210414,13 @@
       "disposition": "explicit"
     },
     {
+      "id": "@totalfinance/structure|parameter|gammaWalls(input)",
+      "name": "input",
+      "kind": "parameter",
+      "position": "signature",
+      "disposition": "explicit"
+    },
+    {
       "id": "@totalfinance/structure|parameter|optionFlowDrift(input)",
       "name": "input",
       "kind": "parameter",
@@ -210285,6 +210471,13 @@
     },
     {
       "id": "@totalfinance/structure|parameter|vommaExposure(input)",
+      "name": "input",
+      "kind": "parameter",
+      "position": "signature",
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/structure|parameter|zeroGammaLevels(input)",
       "name": "input",
       "kind": "parameter",
       "position": "signature",
@@ -299522,6 +299715,13 @@
       "disposition": "explicit"
     },
     {
+      "id": "@totalfinance/workflows|mcp-field|StructureExposuresInputSchema.zeroGammaRange",
+      "name": "zeroGammaRange",
+      "kind": "mcp-field",
+      "position": "serialized",
+      "disposition": "explicit"
+    },
+    {
       "id": "@totalfinance/workflows|mcp-field|StructureFlowInputSchema.blockMinPremium",
       "name": "blockMinPremium",
       "kind": "mcp-field",
@@ -314173,8 +314373,40 @@
       "disposition": "explicit"
     },
     {
+      "id": "totalfinance|export|GammaProfilePoint",
+      "name": "GammaProfilePoint",
+      "kind": "export",
+      "position": "module",
+      "entrypoints": ["./structure"],
+      "disposition": "explicit"
+    },
+    {
       "id": "totalfinance|export|GammaUnit",
       "name": "GammaUnit",
+      "kind": "export",
+      "position": "module",
+      "entrypoints": ["./structure"],
+      "disposition": "explicit"
+    },
+    {
+      "id": "totalfinance|export|gammaWalls",
+      "name": "gammaWalls",
+      "kind": "export",
+      "position": "module",
+      "entrypoints": ["./structure"],
+      "disposition": "explicit"
+    },
+    {
+      "id": "totalfinance|export|GammaWalls",
+      "name": "GammaWalls",
+      "kind": "export",
+      "position": "module",
+      "entrypoints": ["./structure"],
+      "disposition": "explicit"
+    },
+    {
+      "id": "totalfinance|export|GammaWallsInput",
+      "name": "GammaWallsInput",
       "kind": "export",
       "position": "module",
       "entrypoints": ["./structure"],
@@ -327535,6 +327767,14 @@
       "disposition": "explicit"
     },
     {
+      "id": "totalfinance|export|StrikeGammaExposure",
+      "name": "StrikeGammaExposure",
+      "kind": "export",
+      "position": "module",
+      "entrypoints": ["./structure"],
+      "disposition": "explicit"
+    },
+    {
       "id": "totalfinance|export|StrikeLeg",
       "name": "StrikeLeg",
       "kind": "export",
@@ -331168,6 +331408,30 @@
       "kind": "export",
       "position": "module",
       "entrypoints": ["./fixed-income"],
+      "disposition": "explicit"
+    },
+    {
+      "id": "totalfinance|export|ZeroGammaInput",
+      "name": "ZeroGammaInput",
+      "kind": "export",
+      "position": "module",
+      "entrypoints": ["./structure"],
+      "disposition": "explicit"
+    },
+    {
+      "id": "totalfinance|export|zeroGammaLevels",
+      "name": "zeroGammaLevels",
+      "kind": "export",
+      "position": "module",
+      "entrypoints": ["./structure"],
+      "disposition": "explicit"
+    },
+    {
+      "id": "totalfinance|export|ZeroGammaLevels",
+      "name": "ZeroGammaLevels",
+      "kind": "export",
+      "position": "module",
+      "entrypoints": ["./structure"],
       "disposition": "explicit"
     },
     {

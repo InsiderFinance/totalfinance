@@ -5,6 +5,19 @@
 > If another document calls a different phase "current," this sequence wins until that document is
 > synchronized.
 
+### Active: gamma walls on each side of spot and directional zero gamma (2026-12-10)
+
+The maintainer directed a change to what `exposure().levels()` reports. The call wall is the strike
+above spot where |call GEX| most exceeds |put GEX|; the put wall is the strike below spot where |put
+GEX| most exceeds |call GEX|; zero gamma is the price nearest spot where net GEX turns from negative
+below to positive above, within 50% of spot unless the caller passes `zeroGammaRange`. The previous
+walls were often one strike for both, or on the wrong side of spot. `gammaWalls` and
+`zeroGammaLevels` export the same selections for exposures the caller already has. No merge, version
+bump, publication or deployment is authorized.
+
+- [x] Selection, tests, documentation and regenerated artifacts on a local branch.
+- [ ] Review and hosted CI.
+
 ### Supplied-data technical-analysis coverage (2026-12-01)
 
 The [remaining calculations and SDK coverage contract](./specs/ta-supplied-data-coverage.md) extends the named studies in the same review.
@@ -700,8 +713,8 @@ NAME entries for published notation (VaR/CVaR, R², p-value, stochastic %K/%D, I
 Bollinger %B, greeks partials, Gatheral's `g`, SSVI's `w`, G2++, z-score/Z-spread, k-fold) — names,
 never tokens, since one `r` or `k` token entry would exempt every compound containing that letter.
 
-45,604 public naming identities are walked and 0 are unresolved; 41,267 are `explicit`,
-4,175 allowlisted canonical terms each carry a written rationale — a gate fails if any is
+45,639 public naming identities are walked and 0 are unresolved; 41,299 are `explicit`,
+4,178 allowlisted canonical terms each carry a written rationale — a gate fails if any is
 blank — 159 are scoped notation and 3 are opaque payload interiors. All 115 retired forms have
 executable removal evidence (`tools/naming-removals.test.ts`),
 behind a gate that fails if a fixture is recorded without an assertion. Eight tests hold the surface;

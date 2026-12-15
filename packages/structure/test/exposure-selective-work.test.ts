@@ -85,11 +85,38 @@ describe('exposure evaluates only what was asked', () => {
     expect(record(() => full.atSpot(6510))).toEqual([['delta', 'gamma']]);
   });
 
-  it('the zero-gamma sweep is gamma-only: 81 grid points plus the regime check', () => {
+  it('the zero-gamma sweep is gamma-only: 201 grid points (0.5× to 1.5× spot) plus the regime check', () => {
     const profile = exposure(input);
     const sweep = record(() => profile.netDrift());
-    expect(sweep).toHaveLength(82);
+    expect(sweep).toHaveLength(202);
+    expect(record(() => profile.netDrift({ zeroGammaRange: 0.2 }))).toHaveLength(82);
     expect(sweep.every((outputs) => outputs.join() === 'gamma')).toBe(true);
+  });
+
+  it('levels() and netDrift() share one sweep for each zeroGammaRange', () => {
+    const profile = exposure(input);
+    expect(record(() => profile.levels())).toHaveLength(202);
+    expect(record(() => profile.netDrift())).toEqual([]);
+    expect(record(() => profile.levels({ zeroGammaRange: 0.5 }))).toEqual([]);
+    expect(record(() => profile.netDrift({ zeroGammaRange: 0.2 }))).toHaveLength(82);
+    expect(record(() => profile.levels({ zeroGammaRange: 0.2 }))).toEqual([]);
+    // Each call gets its own list of flips, so changing one result cannot change the next.
+    profile.levels().gammaFlips.push(1);
+    expect(profile.levels().gammaFlips).not.toContain(1);
+  });
+
+  it('a profile that fades to exactly zero is swept once, with no refinement between zeros', () => {
+    // One call expiring 90 minutes after asOf: its gamma underflows to exactly 0 a few percent
+    // from the strike, so most of the 0.5× to 1.5× sweep is exact zeros and nothing changes sign.
+    const [quote] = input.quotes as unknown as Record<string, unknown>[];
+    const contract = { ...(quote!['contract'] as object), expiry: '2026-06-15', strike: 6500 };
+    const fading = exposure({
+      ...input,
+      quotes: [{ ...quote, contract, impliedVolatility: 0.1 }],
+    } as unknown as ExposureShortcutInput);
+    const evaluations = record(() => fading.levels());
+    expect(evaluations).toHaveLength(202);
+    expect(fading.levels()).toMatchObject({ zeroGamma: null, gammaFlips: [] });
   });
 
   it('levels() on a gamma profile computes vanna and charm once, then sweeps gamma', () => {

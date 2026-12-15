@@ -562,7 +562,12 @@ describe('README examples (run in CI so the generated package READMEs can never 
     const gex = gammaExposure(input); // gamma exposure alone: computes gamma, nothing else
     const net = gex.atSpot(101); // per-tick net dealer { gex } at a new spot
     const both = exposure({ ...input, metrics: ['gex', 'dex'] }); // several metrics, one pass
+    // The net call-heavy strike above spot, the net put-heavy strike below it, and the price nearest
+    // spot, within 50%, where net GEX turns from negative to positive (each null when there is none).
+    const { callWall, putWall, zeroGamma } = gex.levels(); // => 105, 95, 99.17
     // readme:end
+    expect([callWall, putWall]).toEqual([105, 95]);
+    expect(zeroGamma).toBeCloseTo(99.17, 2);
     expect(Number.isFinite(net.gex)).toBe(true);
     expect(both.aggregate.gex).toBe(gex.aggregate.gex);
   });

@@ -2575,7 +2575,7 @@ import {
   blackScholesEvaluateMany, blackScholesEvaluateManyInto, blackScholesPriceMany,
 } from '@insiderfinance/totalfinance/options/batch';
 import {
-  colorExposure, exposure, exposureFromGreeks, gammaExposure,
+  colorExposure, exposure, exposureFromGreeks, gammaExposure, gammaWalls, zeroGammaLevels,
 } from '@insiderfinance/totalfinance/structure';
 import { gammaExposure as gammaFromSubpath } from '@insiderfinance/totalfinance/structure/exposure';
 
@@ -2628,6 +2628,14 @@ const supplied = exposureFromGreeks({
 });
 if ('dex' in supplied.aggregate || supplied.coverage.includedQuotes !== 6)
   throw new Error('a GEX-only supplied report required delta or reported DEX');
+
+const skewed = { ...chain, quotes: quotes.map((quote, i) => ({ ...quote, openInterest: 100 * (i + 1) * (quote.contract.type === 'call' === quote.contract.strike > 100 ? 3 : 1) })) };
+const levels = exposure(skewed).levels();
+const walls = gammaWalls({ spot: 100, byStrike: exposure(skewed).byStrike(['gex']) });
+if (levels.callWall !== 105 || levels.putWall !== 95 || walls.callWall !== 105 || walls.putWall !== 95)
+  throw new Error('the walls are not the net call- and put-heavy strikes either side of spot');
+if (zeroGammaLevels({ spot: 100, profile: [{ spot: 95, gex: -2 }, { spot: 100, gex: 2 }] }).zeroGamma !== 97.5)
+  throw new Error('zero gamma is not the interpolated change of sign');
 console.log('SELECTIVE_PUBLIC_OK gamma=' + gex.aggregate.gex.toFixed(2) + ' outputs=' + Object.keys(selected).join('+'));
 `;
 

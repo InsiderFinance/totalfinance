@@ -1270,6 +1270,12 @@ const StructureExposuresInputSchema = schema.object({
     .positive()
     .optional()
     .describe('How many top-|GEX| strikes to return (default 10)'),
+  zeroGammaRange: schema
+    .number()
+    .positive()
+    .lt(1)
+    .optional()
+    .describe('Fraction of spot either side to search for zeroGamma (default 0.5)'),
 });
 
 const STRUCTURE_EXPOSURES_OUTPUT: JSONSchema = {
@@ -1284,7 +1290,11 @@ const STRUCTURE_EXPOSURES_OUTPUT: JSONSchema = {
     },
     levels: {
       type: 'object',
-      description: 'Walls, zero-gamma, max pain, pin risk, and OPEX walls',
+      description:
+        'callWall (the strike above spot where call GEX most exceeds put GEX), putWall (the strike ' +
+        'below spot where put GEX most exceeds call GEX), zeroGamma (the price nearest spot, within ' +
+        'zeroGammaRange, where net GEX turns from negative below to positive above), each null when ' +
+        'there is none; gammaFlips (every sign change), max pain, pin risk, and OPEX walls',
     },
     netDrift: { type: 'object', description: 'Gamma regime + pin/trend bias + charm/vanna flow' },
     topStrikes: {
@@ -1312,8 +1322,10 @@ const structureExposures = defineOperation({
   id: 'totalfinance.structure.exposures',
   title: 'Dealer exposure & levels from an option chain',
   description:
-    'Compute dealer-positioning exposure (net GEX/DEX at spot) and key levels — call/put walls, ' +
-    'zero-gamma flip, max pain, pin risk, and 0DTE/weekly/monthly OPEX walls — from an option chain. ' +
+    'Compute dealer-positioning exposure (net GEX/DEX at spot) and key levels — call wall above spot, ' +
+    'put wall below, nearest zero gamma (net GEX negative below, positive above; within 50% of ' +
+    'spot by default), max pain, pin risk, and ' +
+    '0DTE/weekly/monthly OPEX walls — from an option chain. ' +
     'Each row needs `strike`, `expiry`, `type`, `openInterest`, and either `impliedVolatility` or `price` (IV is ' +
     'implied from price when omitted). Inferred from open interest and a sign convention (echoed ' +
     'in `assumptions.convention`, with its caveats as `model.limitation` warnings in ' +
@@ -1354,8 +1366,10 @@ const structureExposures = defineOperation({
     };
     const profile = exposure({ quotes, market, config });
     const atSpot = profile.atSpot(input.spot);
-    const levels = profile.levels();
-    const netDrift = profile.netDrift();
+    const search =
+      input.zeroGammaRange === undefined ? {} : { zeroGammaRange: input.zeroGammaRange };
+    const levels = profile.levels(search);
+    const netDrift = profile.netDrift(search);
     const n = input.topStrikes ?? 10;
     const topStrikes = profile
       .byStrike(['gex'])

@@ -16,6 +16,8 @@ calculation returns; only the unrequested work disappears. Every block below run
 | One exposure                       | `gammaExposure(...)`, `deltaExposure(...)`, … one per metric       |
 | Several exposures                  | `exposure({ quotes, market, config, metrics: ['gex', 'dex'] })`    |
 | Supplied (vendor) Greeks           | `exposureFromGreeks({ quotes, market, config, metrics: ['gex'] })` |
+| Walls from per-strike exposures    | `gammaWalls({ spot, byStrike })`                                   |
+| Zero gamma from a spot profile     | `zeroGammaLevels({ spot, profile })`                               |
 
 ## One Greek
 
@@ -210,6 +212,88 @@ that builds its own strike and expiry views from `contributions` can pass `break
 leave both out. That skips the grouping and two thirds of the exact summation; every other field is
 unchanged, and `assumptions.breakdowns` records the choice. The report's type follows the flag, so
 reading `byStrike` from a `breakdowns: false` report is a compile error.
+
+## Walls and zero gamma
+
+`levels()` reads key prices off an exposure profile:
+
+- The **call wall** is the strike above spot where call exposure most exceeds put exposure, each
+  summed across every expiry at that strike. The **put wall** is the strike below spot where put
+  exposure most exceeds call exposure. Offsetting calls and puts at one strike cancel, a strike
+  exactly at spot is neither, the lower strike wins a tie, and a side where no strike qualifies is
+  `null`. With calls signed + and puts −, these are the largest positive net GEX above spot and the
+  most negative below it. The comparison uses magnitudes, so the walls are the same strikes under
+  every sign convention.
+- **Zero gamma** is the spot price nearest the current one, on either side, where net GEX turns
+  from negative below to positive above: short gamma below it, long gamma above. That assumes
+  positive GEX means long gamma, so a convention that reverses the signs reverses which prices
+  qualify. `gammaFlips` lists every sign change, in both directions. Both search 50% either side of
+  spot unless `levels({ zeroGammaRange })` gives another fraction. `gammaRegime` is the sign of net
+  GEX at the current spot, with or without a flip. `levels()` and `netDrift()` share one search for
+  each `zeroGammaRange`, so calling both costs one search.
+
+`gammaWalls` and `zeroGammaLevels` make the same choices from exposures you already have, so
+supplied Greeks never need to be recomputed to find their walls. Two differences follow from having
+only those exposures:
+
+- `gammaWalls` compares sizes. Give each option type one sign, as a convention does. Rows that mix
+  dealer sides within a type get the strike with the largest |call GEX| − |put GEX|, not the
+  largest net GEX.
+- `zeroGammaLevels` draws each crossing's line between the two points you give. `levels()` can
+  re-price the book, so it first halves the 0.5% step a crossing is in six times. On a
+  0.5%-of-spot grid the two can differ by up to about 0.1% of spot, most near the close on an
+  expiry day. For `levels()`'s number, give finer points around the crossing.
+
+```ts
+import { gammaWalls, zeroGammaLevels } from '@insiderfinance/totalfinance/structure';
+
+const walls = gammaWalls({
+  spot: 100,
+  byStrike: [
+    { strike: 95, callGex: 1_000, putGex: -6_000 },
+    { strike: 100, callGex: 9_000, putGex: -9_500 },
+    { strike: 105, callGex: 8_000, putGex: -2_000 },
+  ],
+});
+if (walls.callWall !== 105 || walls.putWall !== 95) throw new Error('one wall per side of spot');
+
+// The report above has equal call and put gamma at every strike, so nothing stands out.
+const suppliedWalls = gammaWalls({ spot: 100, byStrike: supplied.byStrike });
+if (suppliedWalls.callWall !== null) throw new Error('a balanced strike is not a wall');
+
+const { zeroGamma } = zeroGammaLevels({
+  spot: 100,
+  profile: [
+    { spot: 95, gex: -2_000 },
+    { spot: 100, gex: 2_000 },
+  ],
+});
+if (zeroGamma !== 97.5) throw new Error('interpolated where net GEX turns positive');
+```
+
+## Keep same-day options in a closing book
+
+A contract counts until it expires: 4:00 PM New York time for US stock options, 1:00 PM on an early
+close. At that instant it has no time left, so a book valued exactly at the close leaves out every
+contract that expires that day. To include them, value the book shortly before the bell.
+
+```ts
+import { usEquitySessionInstant } from '@insiderfinance/totalfinance/core';
+
+// The chain above on the day it expires.
+const close = usEquitySessionInstant('2026-07-17', 'close');
+const valuedAt = (instant: number) =>
+  gammaExposure({ ...chain, market: { ...chain.market, asOf: instant } });
+
+const atTheClose = valuedAt(close);
+const halfAnHourBefore = valuedAt(close - 30 * 60_000);
+if (atTheClose.contracts.length !== 0) throw new Error('expired: nothing left to count');
+if (halfAnHourBefore.contracts.length !== quotes.length) throw new Error('every contract counts');
+```
+
+A same-day contract's gamma depends strongly on the time left, so value every day's book the same
+number of minutes before its close. `exposureFromGreeks` follows the same rule: it counts a contract
+whose expiry is after `asOf`.
 
 ## What does not change
 

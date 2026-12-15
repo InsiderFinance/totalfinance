@@ -528,10 +528,11 @@ export const BUNDLE_BUDGETS: readonly BundleBudget[] = [
   {
     specifier: '@insiderfinance/totalfinance/workflows',
     entry: 'packages/workflows/src/index.ts',
-    budgetKB: 522,
+    budgetKB: 522.25,
     intent:
       'Stage 7A: the protocol-neutral operation registry and the curated operations every transport adapts — bundles the compute it composes; a transport imports it, an application imports the domain packages directly',
     rationale:
+      'Gamma levels (2026-12-10): 522 → 522.25 KiB from 534,547 B gzip on Node 26.5.0 / esbuild 0.25.12. The structure-exposures operation takes zeroGammaRange, its walls net calls against puts on each side of spot, and a flip is read off the profile. ' +
       'PR #44 review fixes (2026-12-02): 514.875 → 522 KiB from 534,190 B gzip on Node 22.23.2 / esbuild 0.25.12. The registry now carries the TAAPI catalog in code (all 263 names with usage, keywords, evidence and parameter bindings) so discovery answers report and withheld names, plus session-anchored delta and causal level clustering. Leaf technical-analysis subpaths exclude the catalog; see their own ceilings. ' +
       'Named TA studies and chart evidence (2026-12-01): the registry includes the named studies, mathematical transforms, residual error and qualified vendor names. Node 22.23.2 / esbuild 0.25.12 measured 527,077 B gzip. The 514.875 KiB ceiling applies to this whole-entrypoint import. ' +
       'Finite-difference bump policy per owner (issue #37 second review, 2026-11-24): measured 521,762 → 521,814 B gzip (+52 B) on Node 22.23.2/esbuild 0.25.12. All of it is the SABR and Heston extended-Greek bump helpers that pin the reference steps and disclose exactly the bumps used; the per-engine bump policy measured +0 B here. The unchanged 509.625 KiB ceiling leaves 42 B; structural exclusions are unchanged. ' +
@@ -731,10 +732,11 @@ export const BUNDLE_BUDGETS: readonly BundleBudget[] = [
   {
     specifier: '@insiderfinance/totalfinance',
     entry: 'packages/totalfinance/src/index.ts',
-    budgetKB: 741.375,
+    budgetKB: 742,
     intent: 'the deliberately-everything umbrella import; tree-shakes or use totalfinance/<domain>',
     timeoutMs: 120_000,
     rationale:
+      'Gamma levels (2026-12-10): 741.375 → 742 KiB from 759,484 B gzip on Node 26.5.0 / esbuild 0.25.12. The umbrella adds gammaWalls and zeroGammaLevels, the selections levels() makes, for exposures a caller already has. ' +
       'PR #44 review fixes (2026-12-02): 731.5 → 741.375 KiB from 758,878 B gzip on Node 22.23.2 / esbuild 0.25.12. The TAAPI catalog in code, vendor parameter bindings, session-anchored volume delta and point-in-time chart evidence join the whole-surface umbrella; no calculation is duplicated. ' +
       'Named TA studies and chart evidence (2026-12-01): the full SDK includes chart patterns, session, gap and volume histories, swing evidence and catalog discovery. Node 22.23.2 / esbuild 0.25.12 measured 748,870 B gzip. The 731.5 KiB ceiling applies to this whole-entrypoint import. ' +
       'Central stencils kept for reference-policy engines (issue #37 third review, 2026-11-24): measured 734,275 → 734,314 B gzip (+39 B) on Node 22.23.2/esbuild 0.25.12. The one-sided exercise-branch stencil now runs only for the scale-aware closed forms. A separate central-difference helper measured +72 B, so the switch is a required field on the existing helper. The unchanged 717.125 KiB ceiling leaves 22 B; workflows measured unchanged at 521,814 B. ' +

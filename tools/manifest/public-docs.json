@@ -10,10 +10,10 @@
       "historical": 8,
       "migration-evidence": 2
     },
-    "executableFences": 4807,
+    "executableFences": 4817,
     "checkedUnderTruthfulness": 179,
     "checkedUnderVocabulary": 91,
-    "shippedNamesWatched": 10322,
+    "shippedNamesWatched": 10331,
     "documentedExceptions": 9,
     "findings": 0
   },
@@ -240,7 +240,7 @@
       "class": "current-runnable",
       "owner": "human",
       "rule": "truthfulness",
-      "codeFences": 7
+      "codeFences": 9
     },
     {
       "path": "docs/guides/strategies.md",
@@ -352,7 +352,7 @@
       "class": "generated",
       "owner": "tools/llms-docs.ts",
       "rule": "truthfulness",
-      "codeFences": 4501
+      "codeFences": 4509
     },
     {
       "path": "docs/llms.txt",
