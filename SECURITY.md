@@ -13,7 +13,7 @@ should not. Those are exactly the reports we want.
 
 | Version                                  | Supported                                             |
 | ---------------------------------------- | ----------------------------------------------------- |
-| `0.1.10`                                  | yes — SDK and MCP server fixes ship in patch releases |
+| `0.1.10`                                 | yes — SDK and MCP server fixes ship in patch releases |
 | earlier development or preview artifacts | no — use the current supported release                |
 
 This policy covers `@insiderfinance/totalfinance` and `@insiderfinance/totalfinance-mcp`.

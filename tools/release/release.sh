@@ -69,6 +69,8 @@ for file in README.md SECURITY.md STABILITY.md; do
   sed -i.bak "s/${from//./\\.}/$to/g" "$file"
   rm -f "$file.bak"
 done
+# A longer version string can misalign a Markdown table (0.1.9 → 0.1.10 in SECURITY.md).
+./node_modules/.bin/prettier --write README.md SECURITY.md STABILITY.md >/dev/null
 
 step "building and regenerating what carries the version"
 # The naming inventory and API reports read built declarations.
