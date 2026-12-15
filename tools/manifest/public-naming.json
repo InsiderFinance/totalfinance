@@ -291479,8 +291479,8 @@
       "disposition": "explicit"
     },
     {
-      "id": "@totalfinance/workflows|literal-value|WORKFLOWS_VERSION:0.1.9",
-      "name": "0.1.9",
+      "id": "@totalfinance/workflows|literal-value|WORKFLOWS_VERSION:0.1.10",
+      "name": "0.1.10",
       "kind": "literal-value",
       "position": "serialized",
       "disposition": "explicit"
