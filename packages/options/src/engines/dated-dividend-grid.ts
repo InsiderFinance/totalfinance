@@ -144,12 +144,6 @@ function solveCorrection(option: DatedDividendOption, x0: number): Grid {
           volatility,
         })
       : Math.max(0, side * (spot - strike));
-  /** The correction at which exercising is worth exactly as much as holding. */
-  const exerciseCorrection = (i: number, tau: number, dividendValue: number): number => {
-    const spot = spotAt(i, tau);
-    return (side * (spot + dividendValue - strike) - european(spot, tau)) * Math.exp(r * tau);
-  };
-
   // Exercise starts at the in-the-money end: the highest prices for a call, the lowest for a put.
   const end = isCall ? INTERVALS : 0;
   const farEnd = INTERVALS - end;
@@ -158,11 +152,21 @@ function solveCorrection(option: DatedDividendOption, x0: number): Grid {
   // Going backward from expiry, the dividends whose ex-date has been passed. Tracked by index:
   // comparing times that differ only by rounding would credit a dividend a level early.
   let due: readonly ScheduledDividend[] = [];
+  /** By node, the correction at which exercising is worth exactly as much as holding. */
+  const exerciseCorrectionAt = (tau: number): ((i: number) => number) => {
+    const dividendValue = scheduledDividendValue(due, T - tau, r);
+    const growth = Math.exp(r * tau);
+    return (i) => {
+      const spot = spotAt(i, tau);
+      return (side * (spot + dividendValue - strike) - european(spot, tau)) * growth;
+    };
+  };
 
   let u: Float64Array = new Float64Array(INTERVALS + 1);
   const sweep = new Float64Array(INTERVALS + 1);
-  const advance = (tau: number, next: number, weight: number): void => {
-    const dt = next - tau;
+  const advance = (level: { from: number; to: number; implicitWeight: number }): void => {
+    const { to: next, implicitWeight: weight } = level;
+    const dt = next - level.from;
     const explicit = (1 - weight) * dt;
     const implicit = weight * dt;
     const out = new Float64Array(INTERVALS + 1);
@@ -170,7 +174,7 @@ function solveCorrection(option: DatedDividendOption, x0: number): Grid {
     out[end] =
       (certainExerciseValue(option, endSpot, next, due) - european(endSpot, next)) *
       Math.exp(r * next);
-    const dividendValue = scheduledDividendValue(due, T - next, r);
+    const exerciseCorrection = exerciseCorrectionAt(next);
     // Eliminate from the far end inward, then substitute from the exercise end outward.
     const toward = isCall ? upper : lower;
     const away = isCall ? lower : upper;
@@ -188,7 +192,7 @@ function solveCorrection(option: DatedDividendOption, x0: number): Grid {
     for (let i = end + inward; i !== farEnd; i += inward) {
       out[i] = out[i]! + sweep[i]! * out[i - inward]!;
       if (!exercising) continue;
-      const floor = exerciseCorrection(i, next, dividendValue);
+      const floor = exerciseCorrection(i);
       if (out[i]! >= floor) exercising = false;
       else out[i] = floor;
     }
@@ -206,7 +210,7 @@ function solveCorrection(option: DatedDividendOption, x0: number): Grid {
     for (let k = 1; k <= steps; k++) {
       const next = k === steps ? target : (start + (span * k) / steps) ** 2;
       // Two implicit steps damp the kink an exercise date leaves (Rannacher).
-      if (next > tau) advance(tau, next, k <= 2 ? 1 : 0.5);
+      if (next > tau) advance({ from: tau, to: next, implicitWeight: k <= 2 ? 1 : 0.5 });
       tau = next;
     }
   };
@@ -214,9 +218,9 @@ function solveCorrection(option: DatedDividendOption, x0: number): Grid {
     advanceTo(T - dividends[d]!.timeYears);
     // Up to this ex-date the holder can still exercise at a stock price that carries its dividend.
     due = dividends.slice(d);
-    const dividendValue = scheduledDividendValue(due, T - tau, r);
+    const exerciseCorrection = exerciseCorrectionAt(tau);
     for (let i = end; i !== farEnd; i += inward) {
-      const floor = exerciseCorrection(i, tau, dividendValue);
+      const floor = exerciseCorrection(i);
       if (u[i]! >= floor) break;
       u[i] = floor;
     }
