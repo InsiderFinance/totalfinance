@@ -5,6 +5,22 @@
 > If another document calls a different phase "current," this sequence wins until that document is
 > synchronized.
 
+### Active: American options with dated dividends, and touch probability (2026-12-29)
+
+The maintainer authorized fixing [issue #50](https://github.com/InsiderFinance/totalfinance/issues/50)
+and [issue #15](https://github.com/InsiderFinance/totalfinance/issues/15). With a dividend dated before
+expiry, every American engine tested early exercise against the stock price less that dividend, so a
+call was never exercised before an ex-date and a deep in-the-money put was exercised too early. The
+engines keep the escrowed-dividend model and now exercise at the real stock price. The closed forms
+have no date at which to test exercise, so they price those contracts on a small finite-difference
+grid, disclosed as `diagnostics.method`. European and undated prices are unchanged. The touch
+probability returned NaN when the drift dwarfed the volatility; it is evaluated in log space. One PR
+for review. No merge, version bump, publication or deployment is authorized.
+
+- [x] Pricing, Greeks and tests against an independent reference tree, for every American engine.
+- [x] Touch probability in both packages that compute it.
+- [ ] Review and hosted CI.
+
 ### Active: gamma walls on each side of spot and directional zero gamma (2026-12-10)
 
 The maintainer directed a change to what `exposure().levels()` reports. The call wall is the strike

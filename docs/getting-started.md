@@ -150,8 +150,9 @@ Boundaries that still hold:
 
 - `riskFreeRate` and `volatility` are scalar market inputs on the options market object (yield curves live
   in `@insiderfinance/totalfinance/fixed-income`; the scalar vol feeds the `@insiderfinance/totalfinance/volatility` surface as fitted IVs).
-- Discrete dividends use the documented escrowed-spot approximation across BSM and the American
-  engines; the textbook `engines.blackScholes()` ignores dividends by design.
+- Dated dividends use the escrowed-dividend model across BSM and the American engines, and an American
+  option is exercised at the stock price with the dividends still to come; the textbook
+  `engines.blackScholes()` ignores dividends by design.
 - Date-only expiries resolve to the named instrument convention — `usEquityCall`/`usEquityPut`
   stamp the 16:00 ET close (`expiryConvention: 'us-equity-close'`); the generic `european()`
   builder requires the convention (or a zoned datetime) explicitly.

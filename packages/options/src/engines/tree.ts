@@ -3,9 +3,9 @@
  * trinomial, with European/American exercise. These are the convergence reference for the
  * closed-form American approximations.
  *
- * Discrete cash dividends are handled by the escrowed-dividend approximation (spot reduced by the
- * present value of dividends paid before expiry) — documented and adequate for the lattice; a full
- * ex-date tree adjustment is a later refinement.
+ * Discrete cash dividends are handled by the escrowed-dividend model: the lattice carries the spot
+ * less the present value of the dividends paid before expiry, so it still recombines, and American
+ * exercise is tested at the real stock price, with the dividends still to come added back.
  *
  * Two invariants make a lattice value trustworthy, and both are enforced here:
  *   1. the branch probabilities are genuine probabilities — `engine.probability_out_of_range` when
@@ -17,6 +17,12 @@
  */
 
 import { ErrorCode, InputError, type OptionStyle, type OptionType } from '@totalfinance/core';
+import {
+  bestExerciseValue,
+  type ExerciseLine,
+  exerciseLines,
+  type ScheduledDividend,
+} from '../dividends.js';
 import { vanillaIntrinsicUnchecked } from '../payoff-kernel.js';
 
 export type BinomialVariant = 'crr' | 'jarrow-rudd' | 'tian' | 'leisen-reimer';
@@ -184,6 +190,26 @@ export interface TreePriceParameters {
   dividendYield: number;
   volatility: number;
   steps: number;
+  /** Dated dividends of an American option (see `ScalarAmericanPricingInput.dividends`). */
+  dividends?: readonly ScheduledDividend[];
+}
+
+/** Exercise choices at one time level, or undefined when no dividend is dated: plain intrinsic. */
+function levelExerciseLines(
+  p: TreePriceParameters,
+  step: number,
+  timeStepYears: number,
+): ExerciseLine[] | undefined {
+  if (p.dividends === undefined || p.dividends.length === 0) return undefined;
+  return exerciseLines({
+    type: p.type,
+    strike: p.strike,
+    riskFreeRate: p.riskFreeRate,
+    dividendYield: p.dividendYield,
+    dividends: p.dividends,
+    timeYears: step * timeStepYears,
+    untilYears: (step + 1) * timeStepYears,
+  });
 }
 
 /**
@@ -259,11 +285,15 @@ export function binomialSolve(variant: BinomialVariant, p: TreePriceParameters):
   }
   let early: EarlyTreeLayer | undefined;
   for (let step = steps - 1; step >= 0; step--) {
+    const lines = levelExerciseLines(p, step, timeStepYears);
     for (let i = 0; i <= step; i++) {
       let cont = disc * (prob * values[i]! + (1 - prob) * values[i + 1]!);
       if (p.style === 'american') {
         const ST = p.spot * u ** (step - i) * d ** i;
-        cont = Math.max(cont, intrinsic(p.type, ST, p.strike));
+        cont = Math.max(
+          cont,
+          lines ? bestExerciseValue(p.type, lines, ST) : intrinsic(p.type, ST, p.strike),
+        );
       }
       values[i] = cont;
     }
@@ -322,12 +352,16 @@ export function trinomialSolve(p: TreePriceParameters): TreeSolution {
   let early: EarlyTreeLayer | undefined;
   for (let step = steps - 1; step >= 0; step--) {
     const width = 2 * step + 1;
+    const lines = levelExerciseLines(p, step, timeStepYears);
     for (let i = 0; i < width; i++) {
       let cont = disc * (pu * values[i]! + pm * values[i + 1]! + pd * values[i + 2]!);
       if (p.style === 'american') {
         const j = step - i;
         const ST = p.spot * u ** j;
-        cont = Math.max(cont, intrinsic(p.type, ST, p.strike));
+        cont = Math.max(
+          cont,
+          lines ? bestExerciseValue(p.type, lines, ST) : intrinsic(p.type, ST, p.strike),
+        );
       }
       values[i] = cont;
     }

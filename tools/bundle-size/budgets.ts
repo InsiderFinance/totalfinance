@@ -732,10 +732,11 @@ export const BUNDLE_BUDGETS: readonly BundleBudget[] = [
   {
     specifier: '@insiderfinance/totalfinance',
     entry: 'packages/totalfinance/src/index.ts',
-    budgetKB: 742,
+    budgetKB: 744.25,
     intent: 'the deliberately-everything umbrella import; tree-shakes or use totalfinance/<domain>',
     timeoutMs: 120_000,
     rationale:
+      'American options with dated dividends (2026-12-29): 742 → 744.25 KiB from 761,636 B gzip on Node 22.23.2 / esbuild 0.25.12. The dated-dividend grid prices what the closed forms cannot, and the lattices and Crank–Nicolson exercise at the real stock price. ' +
       'Gamma levels (2026-12-10): 741.375 → 742 KiB from 759,484 B gzip on Node 26.5.0 / esbuild 0.25.12. The umbrella adds gammaWalls and zeroGammaLevels, the selections levels() makes, for exposures a caller already has. ' +
       'PR #44 review fixes (2026-12-02): 731.5 → 741.375 KiB from 758,878 B gzip on Node 22.23.2 / esbuild 0.25.12. The TAAPI catalog in code, vendor parameter bindings, session-anchored volume delta and point-in-time chart evidence join the whole-surface umbrella; no calculation is duplicated. ' +
       'Named TA studies and chart evidence (2026-12-01): the full SDK includes chart patterns, session, gap and volume histories, swing evidence and catalog discovery. Node 22.23.2 / esbuild 0.25.12 measured 748,870 B gzip. The 731.5 KiB ceiling applies to this whole-entrypoint import. ' +

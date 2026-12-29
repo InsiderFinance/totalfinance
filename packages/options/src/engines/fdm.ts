@@ -33,6 +33,7 @@ import {
   warning,
 } from '@totalfinance/core';
 import { linearInterp } from '@totalfinance/math';
+import { bestExerciseValue, exerciseLines, type ScheduledDividend } from '../dividends.js';
 import { vanillaIntrinsicUnchecked } from '../payoff-kernel.js';
 
 export interface FdmParameters {
@@ -46,6 +47,8 @@ export interface FdmParameters {
   volatility: number;
   gridPoints: number;
   timeSteps: number;
+  /** Dated dividends of an American option (see `ScalarAmericanPricingInput.dividends`). */
+  dividends?: readonly ScheduledDividend[];
 }
 
 /** Minimum number of grid nodes across the `K ± 2σ√T·S` window where the payoff kink lives. */
@@ -172,6 +175,25 @@ export function crankNicolsonSolve(p: FdmParameters): FdmSolution {
   const payoff = (S: number): number =>
     vanillaIntrinsicUnchecked({ type: p.type, underlyingPrice: S, strike: p.strike });
 
+  /** Exercise value by spot for a holder who exercises now or on an ex-date up to `untilYears`. */
+  const exerciseValueUntil = (
+    timeYears: number,
+    untilYears: number,
+  ): ((spot: number) => number) => {
+    const { dividends } = p;
+    if (dividends === undefined || dividends.length === 0) return payoff;
+    const lines = exerciseLines({
+      type: p.type,
+      strike: p.strike,
+      riskFreeRate: r,
+      dividendYield: q,
+      dividends,
+      timeYears,
+      untilYears,
+    });
+    return (spot) => bestExerciseValue(p.type, lines, spot);
+  };
+
   let V = new Array<number>(M + 1);
   for (let j = 0; j <= M; j++) V[j] = payoff(j * dS);
 
@@ -207,13 +229,16 @@ export function crankNicolsonSolve(p: FdmParameters): FdmSolution {
     // At S = 0 a call is worthless; a European put is worth the discounted strike, and an American
     // put its immediate exercise value K (exercising at S = 0 is optimal and always available).
     const europeanLower = p.type === 'call' ? 0 : discountedStrike;
+    // With dated dividends the holder at a boundary picks the best exercise date still ahead.
+    const exerciseAt = exerciseValueUntil(n * timeStepYears, (n + 1) * timeStepYears);
+    const exerciseAtBoundary = exerciseValueUntil(n * timeStepYears, p.timeToExpiryYears);
     const lower =
       p.style === 'american' && p.type === 'put'
-        ? Math.max(europeanLower, p.strike)
+        ? Math.max(europeanLower, exerciseAtBoundary(0))
         : europeanLower;
     const upper =
       p.style === 'american' && p.type === 'call'
-        ? Math.max(europeanUpper, Smax - p.strike)
+        ? Math.max(europeanUpper, exerciseAtBoundary(Smax))
         : europeanUpper;
 
     const rhs = new Array<number>(M + 1).fill(0);
@@ -229,13 +254,14 @@ export function crankNicolsonSolve(p: FdmParameters): FdmSolution {
       solveTridiagonal({ lower: a, diagonal: b, upper: c, rhs, out: Vnew, size: M });
     } else {
       const maximumIterations = 10000;
+      const obstacle = Array.from({ length: M }, (_, j) => exerciseAt(j * dS));
       let residual = Infinity;
       for (let iter = 0; iter < maximumIterations; iter++) {
         let err = 0;
         for (let j = 1; j < M; j++) {
           const gaussSeidel = (rhs[j]! + a[j]! * Vnew[j - 1]! + c[j]! * Vnew[j + 1]!) / (1 - b[j]!);
           let vj = Vnew[j]! + omega * (gaussSeidel - Vnew[j]!);
-          vj = Math.max(vj, payoff(j * dS));
+          vj = Math.max(vj, obstacle[j]!);
           const difference = vj - Vnew[j]!;
           err += difference * difference;
           Vnew[j] = vj;

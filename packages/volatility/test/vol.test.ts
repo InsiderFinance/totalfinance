@@ -364,4 +364,17 @@ describe('event volatility', () => {
     expect(analytic).toBeGreaterThan(0);
     expect(analytic).toBeLessThan(1);
   });
+
+  // Issue #15: the reflection term was `exp(large) · Φ(very negative)`, which is ∞ · 0 = NaN.
+  it('probability of touch stays finite when the drift dwarfs the volatility', () => {
+    const at = (barrier: number, riskFreeRate: number, volatility: number): number =>
+      probabilityOfTouch({ spot: 100, barrier, timeToExpiryYears: 1, riskFreeRate, volatility });
+    expect(at(110, 1, 0.01)).toBe(1);
+    expect(at(90, -1, 0.01)).toBe(1);
+    expect(at(110, -1, 0.01)).toBe(0);
+    expect(at(90, 1, 0.01)).toBe(0);
+    // Ordinary inputs, from the textbook product form.
+    expect(at(120, 0.045, 0.2)).toBeCloseTo(0.4040990108694247, 12);
+    expect(at(90, 0.045, 0.2)).toBeCloseTo(0.5587410216274931, 12);
+  });
 });

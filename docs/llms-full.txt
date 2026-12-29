@@ -51512,7 +51512,9 @@ Members/parameters (default = JSDoc only; not declared means no documented defau
 across every package. Each boundary resolves it once via core `resolveAsOf` (zone-less
 datetimes are rejected with a teaching error; TotalFinance never reads the machine clock or zone).
 - (input).dividendYield?: number; default: not declared — Continuous dividend yield; defaults to 0 when omitted.
-- (input).dividends?: DiscreteDividend[]; default: not declared — Discrete cash dividends (American engines use the escrowed-dividend approximation).
+- (input).dividends?: DiscreteDividend[]; default: not declared — Dated cash dividends (escrowed-dividend model). Optional: without them the option is priced as if
+the stock pays none before expiry. An American option is exercised at the stock price with the
+dividends still to come, so the ex-date matters, not just the amount.
 - (input).forward?: number; default: not declared
 - (input).price?: number; default: not declared — The observed premium an inversion reproduces (`option.impliedVolatility`).
 - (input).riskFreeRate: number; default: not declared
@@ -51522,7 +51524,9 @@ datetimes are rejected with a teaching error; TotalFinance never reads the machi
 across every package. Each boundary resolves it once via core `resolveAsOf` (zone-less
 datetimes are rejected with a teaching error; TotalFinance never reads the machine clock or zone).
 - return.dividendYield?: number; default: not declared — Continuous dividend yield; defaults to 0 when omitted.
-- return.dividends?: DiscreteDividend[]; default: not declared — Discrete cash dividends (American engines use the escrowed-dividend approximation).
+- return.dividends?: DiscreteDividend[]; default: not declared — Dated cash dividends (escrowed-dividend model). Optional: without them the option is priced as if
+the stock pays none before expiry. An American option is exercised at the stock price with the
+dividends still to come, so the ex-date matters, not just the amount.
 - return.forward?: number; default: not declared
 - return.price?: number; default: not declared — The observed premium an inversion reproduces (`option.impliedVolatility`).
 - return.riskFreeRate: number; default: not declared
@@ -55641,7 +55645,9 @@ beside a diagnostic that says why (Law 7 — a warning never licenses a non-fini
 across every package. Each boundary resolves it once via core `resolveAsOf` (zone-less
 datetimes are rejected with a teaching error; TotalFinance never reads the machine clock or zone).
 - market().return.dividendYield?: number; default: not declared — Continuous dividend yield; defaults to 0 when omitted.
-- market().return.dividends?: import('@insiderfinance/totalfinance/options').DiscreteDividend[]; default: not declared — Discrete cash dividends (American engines use the escrowed-dividend approximation).
+- market().return.dividends?: import('@insiderfinance/totalfinance/options').DiscreteDividend[]; default: not declared — Dated cash dividends (escrowed-dividend model). Optional: without them the option is priced as if
+the stock pays none before expiry. An American option is exercised at the stock price with the
+dividends still to come, so the ex-date matters, not just the amount.
 - market().return.forward?: number; default: not declared
 - market().return.price?: number; default: not declared — The observed premium an inversion reproduces (`option.impliedVolatility`).
 - market().return.riskFreeRate: number; default: not declared
@@ -55652,7 +55658,9 @@ datetimes are rejected with a teaching error; TotalFinance never reads the machi
 across every package. Each boundary resolves it once via core `resolveAsOf` (zone-less
 datetimes are rejected with a teaching error; TotalFinance never reads the machine clock or zone).
 - market(input).dividendYield?: number; default: not declared — Continuous dividend yield; defaults to 0 when omitted.
-- market(input).dividends?: import('@insiderfinance/totalfinance/options').DiscreteDividend[]; default: not declared — Discrete cash dividends (American engines use the escrowed-dividend approximation).
+- market(input).dividends?: import('@insiderfinance/totalfinance/options').DiscreteDividend[]; default: not declared — Dated cash dividends (escrowed-dividend model). Optional: without them the option is priced as if
+the stock pays none before expiry. An American option is exercised at the stock price with the
+dividends still to come, so the ex-date matters, not just the amount.
 - market(input).forward?: number; default: not declared
 - market(input).price?: number; default: not declared — The observed premium an inversion reproduces (`option.impliedVolatility`).
 - market(input).riskFreeRate: number; default: not declared
@@ -160158,7 +160166,9 @@ contract; build one with the option builders.
 across every package. Each boundary resolves it once via core `resolveAsOf` (zone-less
 datetimes are rejected with a teaching error; TotalFinance never reads the machine clock or zone).
 - market.dividendYield?: number; default: not declared — Continuous dividend yield; defaults to 0 when omitted.
-- market.dividends?: import('@insiderfinance/totalfinance/options').DiscreteDividend[]; default: not declared — Discrete cash dividends (American engines use the escrowed-dividend approximation).
+- market.dividends?: import('@insiderfinance/totalfinance/options').DiscreteDividend[]; default: not declared — Dated cash dividends (escrowed-dividend model). Optional: without them the option is priced as if
+the stock pays none before expiry. An American option is exercised at the stock price with the
+dividends still to come, so the ex-date matters, not just the amount.
 - market.forward?: number; default: not declared
 - market.price?: number; default: not declared — The observed premium an inversion reproduces (`option.impliedVolatility`).
 - market.riskFreeRate: number; default: not declared
@@ -160346,15 +160356,17 @@ contract; build one with the option builders.
 across every package. Each boundary resolves it once via core `resolveAsOf` (zone-less
 datetimes are rejected with a teaching error; TotalFinance never reads the machine clock or zone).
 - market.dividendYield?: number; default: not declared — Continuous dividend yield; defaults to 0 when omitted.
-- market.dividends?: import('@insiderfinance/totalfinance/options').DiscreteDividend[]; default: not declared — Discrete cash dividends (American engines use the escrowed-dividend approximation).
+- market.dividends?: import('@insiderfinance/totalfinance/options').DiscreteDividend[]; default: not declared — Dated cash dividends (escrowed-dividend model). Optional: without them the option is priced as if
+the stock pays none before expiry. An American option is exercised at the stock price with the
+dividends still to come, so the ex-date matters, not just the amount.
 - market.forward?: number; default: not declared
 - market.price?: number; default: not declared — The observed premium an inversion reproduces (`option.impliedVolatility`).
 - market.riskFreeRate: number; default: not declared
 - market.spot: number; default: not declared
 - market.volatility?: number; default: not declared
 - options?: AmericanImpliedVolatilityOptions; default: not declared
-- options.engine?: OptionPricingEngine; default: not declared — Engine to invert. Default `engines.bjerksundStensland2002()`. Pass e.g. a binomial engine to
-handle discrete dividends — the inversion is generic and the reported engine follows the override.
+- options.engine?: OptionPricingEngine; default: not declared — Engine to invert. Default `engines.bjerksundStensland2002()`, which also prices dated dividends.
+The inversion is generic and the reported engine follows the override.
 - options.engine.capabilities: ({
     readonly styles: readonly import('@insiderfinance/totalfinance/core').OptionStyle[];
     readonly dividends: readonly ('none' | 'continuous' | 'discrete')[];
@@ -160435,8 +160447,8 @@ Options for {@link americanImpliedVolatility}. Mirrors the subset of `ImpliedVol
 /** Options for {@link americanImpliedVolatility}. Mirrors the subset of `ImpliedVolatilityOptions` it honours. */
 export interface AmericanImpliedVolatilityOptions {
     /**
-     * Engine to invert. Default `engines.bjerksundStensland2002()`. Pass e.g. a binomial engine to
-     * handle discrete dividends — the inversion is generic and the reported engine follows the override.
+     * Engine to invert. Default `engines.bjerksundStensland2002()`, which also prices dated dividends.
+     * The inversion is generic and the reported engine follows the override.
      */
     engine?: OptionPricingEngine;
 }
@@ -160444,8 +160456,8 @@ export interface AmericanImpliedVolatilityOptions {
 
 Members/parameters (default = JSDoc only; not declared means no documented default):
 
-- engine?: OptionPricingEngine; default: not declared — Engine to invert. Default `engines.bjerksundStensland2002()`. Pass e.g. a binomial engine to
-handle discrete dividends — the inversion is generic and the reported engine follows the override.
+- engine?: OptionPricingEngine; default: not declared — Engine to invert. Default `engines.bjerksundStensland2002()`, which also prices dated dividends.
+The inversion is generic and the reported engine follows the override.
 - engine.capabilities: ({
     readonly styles: readonly import('@insiderfinance/totalfinance/core').OptionStyle[];
     readonly dividends: readonly ('none' | 'continuous' | 'discrete')[];
@@ -162426,7 +162438,9 @@ contract; build one with the option builders.
 across every package. Each boundary resolves it once via core `resolveAsOf` (zone-less
 datetimes are rejected with a teaching error; TotalFinance never reads the machine clock or zone).
 - market.dividendYield?: number; default: not declared — Continuous dividend yield; defaults to 0 when omitted.
-- market.dividends?: import('@insiderfinance/totalfinance/options').DiscreteDividend[]; default: not declared — Discrete cash dividends (American engines use the escrowed-dividend approximation).
+- market.dividends?: import('@insiderfinance/totalfinance/options').DiscreteDividend[]; default: not declared — Dated cash dividends (escrowed-dividend model). Optional: without them the option is priced as if
+the stock pays none before expiry. An American option is exercised at the stock price with the
+dividends still to come, so the ex-date matters, not just the amount.
 - market.forward?: number; default: not declared
 - market.price?: number; default: not declared — The observed premium an inversion reproduces (`option.impliedVolatility`).
 - market.riskFreeRate: number; default: not declared
@@ -163974,7 +163988,9 @@ contract; build one with the option builders.
 across every package. Each boundary resolves it once via core `resolveAsOf` (zone-less
 datetimes are rejected with a teaching error; TotalFinance never reads the machine clock or zone).
 - market.dividendYield?: number; default: not declared — Continuous dividend yield; defaults to 0 when omitted.
-- market.dividends?: import('@insiderfinance/totalfinance/options').DiscreteDividend[]; default: not declared — Discrete cash dividends (American engines use the escrowed-dividend approximation).
+- market.dividends?: import('@insiderfinance/totalfinance/options').DiscreteDividend[]; default: not declared — Dated cash dividends (escrowed-dividend model). Optional: without them the option is priced as if
+the stock pays none before expiry. An American option is exercised at the stock price with the
+dividends still to come, so the ex-date matters, not just the amount.
 - market.forward?: number; default: not declared
 - market.price?: number; default: not declared — The observed premium an inversion reproduces (`option.impliedVolatility`).
 - market.riskFreeRate: number; default: not declared
@@ -165719,7 +165735,9 @@ contract; build one with the option builders.
 across every package. Each boundary resolves it once via core `resolveAsOf` (zone-less
 datetimes are rejected with a teaching error; TotalFinance never reads the machine clock or zone).
 - market.dividendYield?: number; default: not declared — Continuous dividend yield; defaults to 0 when omitted.
-- market.dividends?: import('@insiderfinance/totalfinance/options').DiscreteDividend[]; default: not declared — Discrete cash dividends (American engines use the escrowed-dividend approximation).
+- market.dividends?: import('@insiderfinance/totalfinance/options').DiscreteDividend[]; default: not declared — Dated cash dividends (escrowed-dividend model). Optional: without them the option is priced as if
+the stock pays none before expiry. An American option is exercised at the stock price with the
+dividends still to come, so the ex-date matters, not just the amount.
 - market.forward?: number; default: not declared
 - market.price?: number; default: not declared — The observed premium an inversion reproduces (`option.impliedVolatility`).
 - market.riskFreeRate: number; default: not declared
@@ -165806,7 +165824,11 @@ required (every pro engine resolves off it — forward-only pricing uses the fla
  */
 export interface OptionMarket extends MarketInputs {
     forward?: number;
-    /** Discrete cash dividends (American engines use the escrowed-dividend approximation). */
+    /**
+     * Dated cash dividends (escrowed-dividend model). Optional: without them the option is priced as if
+     * the stock pays none before expiry. An American option is exercised at the stock price with the
+     * dividends still to come, so the ex-date matters, not just the amount.
+     */
     dividends?: DiscreteDividend[];
     volatility?: number;
     /** The observed premium an inversion reproduces (`option.impliedVolatility`). */
@@ -165820,7 +165842,9 @@ Members/parameters (default = JSDoc only; not declared means no documented defau
 across every package. Each boundary resolves it once via core `resolveAsOf` (zone-less
 datetimes are rejected with a teaching error; TotalFinance never reads the machine clock or zone).
 - dividendYield?: number; default: not declared — Continuous dividend yield; defaults to 0 when omitted.
-- dividends?: DiscreteDividend[]; default: not declared — Discrete cash dividends (American engines use the escrowed-dividend approximation).
+- dividends?: DiscreteDividend[]; default: not declared — Dated cash dividends (escrowed-dividend model). Optional: without them the option is priced as if
+the stock pays none before expiry. An American option is exercised at the stock price with the
+dividends still to come, so the ex-date matters, not just the amount.
 - forward?: number; default: not declared
 - price?: number; default: not declared — The observed premium an inversion reproduces (`option.impliedVolatility`).
 - riskFreeRate: number; default: not declared
@@ -165959,7 +165983,9 @@ contract; build one with the option builders.
 across every package. Each boundary resolves it once via core `resolveAsOf` (zone-less
 datetimes are rejected with a teaching error; TotalFinance never reads the machine clock or zone).
 - market.dividendYield?: number; default: not declared — Continuous dividend yield; defaults to 0 when omitted.
-- market.dividends?: import('@insiderfinance/totalfinance/options').DiscreteDividend[]; default: not declared — Discrete cash dividends (American engines use the escrowed-dividend approximation).
+- market.dividends?: import('@insiderfinance/totalfinance/options').DiscreteDividend[]; default: not declared — Dated cash dividends (escrowed-dividend model). Optional: without them the option is priced as if
+the stock pays none before expiry. An American option is exercised at the stock price with the
+dividends still to come, so the ex-date matters, not just the amount.
 - market.forward?: number; default: not declared
 - market.price?: number; default: not declared — The observed premium an inversion reproduces (`option.impliedVolatility`).
 - market.riskFreeRate: number; default: not declared
@@ -166347,7 +166373,9 @@ contract; build one with the option builders.
 across every package. Each boundary resolves it once via core `resolveAsOf` (zone-less
 datetimes are rejected with a teaching error; TotalFinance never reads the machine clock or zone).
 - market.dividendYield?: number; default: not declared — Continuous dividend yield; defaults to 0 when omitted.
-- market.dividends?: import('@insiderfinance/totalfinance/options').DiscreteDividend[]; default: not declared — Discrete cash dividends (American engines use the escrowed-dividend approximation).
+- market.dividends?: import('@insiderfinance/totalfinance/options').DiscreteDividend[]; default: not declared — Dated cash dividends (escrowed-dividend model). Optional: without them the option is priced as if
+the stock pays none before expiry. An American option is exercised at the stock price with the
+dividends still to come, so the ex-date matters, not just the amount.
 - market.forward?: number; default: not declared
 - market.price?: number; default: not declared — The observed premium an inversion reproduces (`option.impliedVolatility`).
 - market.riskFreeRate: number; default: not declared
@@ -166480,7 +166508,9 @@ diagnostics. Honored identically by EVERY engine (the substitutability contract,
 across every package. Each boundary resolves it once via core `resolveAsOf` (zone-less
 datetimes are rejected with a teaching error; TotalFinance never reads the machine clock or zone).
 - market.dividendYield?: number; default: not declared — Continuous dividend yield; defaults to 0 when omitted.
-- market.dividends?: import('@insiderfinance/totalfinance/options').DiscreteDividend[]; default: not declared — Discrete cash dividends (American engines use the escrowed-dividend approximation).
+- market.dividends?: import('@insiderfinance/totalfinance/options').DiscreteDividend[]; default: not declared — Dated cash dividends (escrowed-dividend model). Optional: without them the option is priced as if
+the stock pays none before expiry. An American option is exercised at the stock price with the
+dividends still to come, so the ex-date matters, not just the amount.
 - market.forward?: number; default: not declared
 - market.price?: number; default: not declared — The observed premium an inversion reproduces (`option.impliedVolatility`).
 - market.riskFreeRate: number; default: not declared
@@ -172147,7 +172177,9 @@ contract; build one with the option builders.
 across every package. Each boundary resolves it once via core `resolveAsOf` (zone-less
 datetimes are rejected with a teaching error; TotalFinance never reads the machine clock or zone).
 - market.dividendYield?: number; default: not declared — Continuous dividend yield; defaults to 0 when omitted.
-- market.dividends?: import('@insiderfinance/totalfinance/options').DiscreteDividend[]; default: not declared — Discrete cash dividends (American engines use the escrowed-dividend approximation).
+- market.dividends?: import('@insiderfinance/totalfinance/options').DiscreteDividend[]; default: not declared — Dated cash dividends (escrowed-dividend model). Optional: without them the option is priced as if
+the stock pays none before expiry. An American option is exercised at the stock price with the
+dividends still to come, so the ex-date matters, not just the amount.
 - market.forward?: number; default: not declared
 - market.price?: number; default: not declared — The observed premium an inversion reproduces (`option.impliedVolatility`).
 - market.riskFreeRate: number; default: not declared

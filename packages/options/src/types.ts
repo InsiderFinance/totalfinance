@@ -78,7 +78,11 @@ export interface DiscreteDividend {
  */
 export interface OptionMarket extends MarketInputs {
   forward?: number;
-  /** Discrete cash dividends (American engines use the escrowed-dividend approximation). */
+  /**
+   * Dated cash dividends (escrowed-dividend model). Optional: without them the option is priced as if
+   * the stock pays none before expiry. An American option is exercised at the stock price with the
+   * dividends still to come, so the ex-date matters, not just the amount.
+   */
   dividends?: DiscreteDividend[];
   volatility?: number;
   /** The observed premium an inversion reproduces (`option.impliedVolatility`). */
