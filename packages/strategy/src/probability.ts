@@ -17,7 +17,7 @@ import {
   requireFiniteFields,
   type QuantWarning,
 } from '@totalfinance/core';
-import { normalCdf } from '@totalfinance/math';
+import { normalCdf, normalLogCdf } from '@totalfinance/math';
 import type { MarketSource } from './types.js';
 
 export type ProbabilityMeasure = 'riskNeutral' | 'realWorld';
@@ -266,14 +266,15 @@ export function touchProbability(input: TouchProbabilityInput): number {
   const nu = drift - 0.5 * volatility * volatility;
   const sigT = volatility * Math.sqrt(timeToExpiryYears);
   const a = Math.log(barrier / spot);
+  // The reflection term is a product whose factors can overflow and underflow separately (∞ · 0 is
+  // NaN), so it is evaluated in log space.
+  const side = barrier > spot ? 1 : -1;
   const p =
-    barrier > spot
-      ? normalCdf((-a + nu * timeToExpiryYears) / sigT) +
-        Math.exp((2 * nu * a) / (volatility * volatility)) *
-          normalCdf((-a - nu * timeToExpiryYears) / sigT)
-      : normalCdf((a - nu * timeToExpiryYears) / sigT) +
-        Math.exp((2 * nu * a) / (volatility * volatility)) *
-          normalCdf((a + nu * timeToExpiryYears) / sigT);
+    normalCdf((side * (-a + nu * timeToExpiryYears)) / sigT) +
+    Math.exp(
+      (2 * nu * a) / (volatility * volatility) +
+        normalLogCdf((side * (-a - nu * timeToExpiryYears)) / sigT),
+    );
   return Math.min(1, Math.max(0, p));
 }
 

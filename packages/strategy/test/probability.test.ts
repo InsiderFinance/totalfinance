@@ -8,6 +8,7 @@ import { optionExpiryToMs, yearFraction } from '@totalfinance/core';
 import { normalCdf } from '@totalfinance/math';
 import { blackScholesPrice } from '@totalfinance/options/black-scholes';
 import { legs, strategy } from '@totalfinance/strategy';
+import { touchProbability } from '@totalfinance/strategy/probability';
 
 const asOf = Date.UTC(2026, 0, 1);
 const expiry = '2026-04-02';
@@ -338,5 +339,23 @@ describe('smile-aware Monte-Carlo probabilities (local-volatility paths)', () =>
         steps: 5,
       }),
     ).toThrow(/localVolatility/);
+  });
+});
+
+// Issue #15: the reflection term was `exp(large) · Φ(very negative)`, which is ∞ · 0 = NaN.
+describe('touchProbability when the drift dwarfs the volatility', () => {
+  const at = (barrier: number, drift: number, volatility: number): number =>
+    touchProbability({ spot: 100, barrier, drift, volatility, timeToExpiryYears: 1 });
+
+  it('is certain toward the drift and impossible against it', () => {
+    expect(at(110, 1, 0.01)).toBe(1);
+    expect(at(90, -1, 0.01)).toBe(1);
+    expect(at(110, -1, 0.01)).toBe(0);
+    expect(at(90, 1, 0.01)).toBe(0);
+  });
+
+  it('keeps the textbook value for ordinary inputs', () => {
+    expect(at(120, 0.045, 0.2)).toBeCloseTo(0.4040990108694247, 12);
+    expect(at(90, 0.045, 0.2)).toBeCloseTo(0.5587410216274931, 12);
   });
 });
