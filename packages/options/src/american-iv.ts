@@ -488,8 +488,8 @@ export function engineImpliedVolatility(
 /** Options for {@link americanImpliedVolatility}. Mirrors the subset of `ImpliedVolatilityOptions` it honours. */
 export interface AmericanImpliedVolatilityOptions {
   /**
-   * Engine to invert. Default `engines.bjerksundStensland2002()`. Pass e.g. a binomial engine to
-   * handle discrete dividends — the inversion is generic and the reported engine follows the override.
+   * Engine to invert. Default `engines.bjerksundStensland2002()`, which also prices dated dividends.
+   * The inversion is generic and the reported engine follows the override.
    */
   engine?: OptionPricingEngine;
 }

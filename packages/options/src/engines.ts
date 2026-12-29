@@ -366,10 +366,10 @@ function americanFrom(
   pricer: AmericanEngineConfig['pricer'],
   extras: Pick<
     AmericanEngineConfig,
-    'solve' | 'extendedGreeks' | 'rateStepFloor' | 'warnings' | 'bumpPolicy'
+    'solve' | 'extendedGreeks' | 'rateStepFloor' | 'warnings' | 'bumpPolicy' | 'datedDividendGrid'
   > = {},
 ): OptionPricingEngine {
-  const { solve, extendedGreeks, rateStepFloor, warnings, bumpPolicy } = extras;
+  const { solve, extendedGreeks, rateStepFloor, warnings, bumpPolicy, datedDividendGrid } = extras;
   return makeAmericanEngine({
     name,
     method,
@@ -379,6 +379,7 @@ function americanFrom(
     ...(extendedGreeks !== undefined ? { extendedGreeks } : {}),
     ...(rateStepFloor !== undefined ? { rateStepFloor } : {}),
     ...(bumpPolicy !== undefined ? { bumpPolicy } : {}),
+    ...(datedDividendGrid !== undefined ? { datedDividendGrid } : {}),
     ...(warnings && warnings.length > 0 ? { warnings } : {}),
   });
 }
@@ -561,49 +562,21 @@ export const engines = {
     return americanFrom(
       `binomial-${variant}`,
       `binomial-${variant}`,
-      ({ type, style, spot, strike, timeToExpiryYears, riskFreeRate, dividendYield, volatility }) =>
-        binomialPrice(variant, {
-          type,
-          style,
-          spot,
-          strike,
-          timeToExpiryYears,
-          riskFreeRate,
-          dividendYield,
-          volatility,
-          steps,
-        }),
+      (state) => binomialPrice(variant, { ...state, steps }),
       {
-        solve: ({
-          type,
-          style,
-          spot,
-          strike,
-          timeToExpiryYears,
-          riskFreeRate,
-          dividendYield,
-          volatility,
-        }) => {
-          const solution = binomialSolve(variant, {
-            type,
-            style,
-            spot,
-            strike,
-            timeToExpiryYears,
-            riskFreeRate,
-            dividendYield,
-            volatility,
-            steps,
-          });
+        solve: (state) => {
+          const solution = binomialSolve(variant, { ...state, steps });
           const early = solution.early;
+          // A dated dividend puts exercise kinks between Leisen–Reimer's nodes too.
+          const ownNodes = !strikeAnchored || state.dividends !== undefined;
           return {
             value: solution.value,
             // Past the branch-probability guard the rollback is a genuine risk-neutral expectation.
             converged: true,
-            ...(!strikeAnchored && early !== undefined
+            ...(ownNodes && early !== undefined
               ? {
                   spotGreeks: latticeSpotGreeks({
-                    spot,
+                    spot: state.spot,
                     rootValue: solution.value,
                     early,
                   }),
@@ -646,55 +619,26 @@ export const engines = {
       MAX_TREE_STEPS,
       'the tree visits O(steps²) nodes per price (≈ 8 s at the cap) and its error is O(1/steps), long converged by then.',
     );
-    return americanFrom(
-      'trinomial',
-      'trinomial',
-      ({ type, style, spot, strike, timeToExpiryYears, riskFreeRate, dividendYield, volatility }) =>
-        trinomialPrice({
-          type,
-          style,
-          spot,
-          strike,
-          timeToExpiryYears,
-          riskFreeRate,
-          dividendYield,
-          volatility,
-          steps,
-        }),
-      {
-        solve: ({
-          type,
-          style,
-          spot,
-          strike,
-          timeToExpiryYears,
-          riskFreeRate,
-          dividendYield,
-          volatility,
-        }) => {
-          const solution = trinomialSolve({
-            type,
-            style,
-            spot,
-            strike,
-            timeToExpiryYears,
-            riskFreeRate,
-            dividendYield,
-            volatility,
-            steps,
-          });
-          const early = solution.early;
-          return {
-            value: solution.value,
-            converged: true,
-            ...(early !== undefined
-              ? { spotGreeks: latticeSpotGreeks({ spot, rootValue: solution.value, early }) }
-              : {}),
-          };
-        },
-        extendedGreeks: false,
+    return americanFrom('trinomial', 'trinomial', (state) => trinomialPrice({ ...state, steps }), {
+      solve: (state) => {
+        const solution = trinomialSolve({ ...state, steps });
+        const early = solution.early;
+        return {
+          value: solution.value,
+          converged: true,
+          ...(early !== undefined
+            ? {
+                spotGreeks: latticeSpotGreeks({
+                  spot: state.spot,
+                  rootValue: solution.value,
+                  early,
+                }),
+              }
+            : {}),
+        };
       },
-    );
+      extendedGreeks: false,
+    });
   },
 
   /**
@@ -706,6 +650,7 @@ export const engines = {
     americanFrom('barone-adesi-whaley', 'barone-adesi-whaley', americanApproximation(bawPrice), {
       // A smooth closed form in every bumped coordinate: truncation-optimal scale-aware bumps.
       bumpPolicy: 'scale-aware',
+      datedDividendGrid: true,
       solve: ({
         type,
         style,
@@ -772,7 +717,7 @@ export const engines = {
       'bjerksund-stensland',
       'bjerksund-stensland-2002',
       americanApproximation(bjerksundStensland2002Price),
-      { bumpPolicy: 'scale-aware' },
+      { bumpPolicy: 'scale-aware', datedDividendGrid: true },
     ),
 
   /** Bjerksund–Stensland (2002) two-boundary American approximation (European falls through to BSM). */
@@ -781,7 +726,7 @@ export const engines = {
       'bjerksund-stensland-2002',
       'bjerksund-stensland-2002',
       americanApproximation(bjerksundStensland2002Price),
-      { bumpPolicy: 'scale-aware' },
+      { bumpPolicy: 'scale-aware', datedDividendGrid: true },
     ),
 
   /** Bjerksund–Stensland (1993) single-boundary American approximation (European falls through to BSM). */
@@ -790,7 +735,7 @@ export const engines = {
       'bjerksund-stensland-1993',
       'bjerksund-stensland-1993',
       americanApproximation(bjerksundStenslandPrice),
-      { bumpPolicy: 'scale-aware' },
+      { bumpPolicy: 'scale-aware', datedDividendGrid: true },
     ),
 
   /** Crank–Nicolson finite-difference engine (American or European). */
@@ -834,51 +779,10 @@ export const engines = {
       return americanFrom(
         'crank-nicolson',
         'crank-nicolson',
-        ({
-          type,
-          style,
-          spot,
-          strike,
-          timeToExpiryYears,
-          riskFreeRate,
-          dividendYield,
-          volatility,
-        }) =>
-          crankNicolsonPrice({
-            type,
-            style,
-            spot,
-            strike,
-            timeToExpiryYears,
-            riskFreeRate,
-            dividendYield,
-            volatility,
-            gridPoints,
-            timeSteps,
-          }),
+        (state) => crankNicolsonPrice({ ...state, gridPoints, timeSteps }),
         {
-          solve: ({
-            type,
-            style,
-            spot,
-            strike,
-            timeToExpiryYears,
-            riskFreeRate,
-            dividendYield,
-            volatility,
-          }) => {
-            const solution = crankNicolsonSolve({
-              type,
-              style,
-              spot,
-              strike,
-              timeToExpiryYears,
-              riskFreeRate,
-              dividendYield,
-              volatility,
-              gridPoints,
-              timeSteps,
-            });
+          solve: (state) => {
+            const solution = crankNicolsonSolve({ ...state, gridPoints, timeSteps });
             return {
               value: solution.value,
               // The grid reports its own adequacy for the requested regime (σ√T-aware truncation
@@ -1311,7 +1215,9 @@ function resolveAutoDelegate(
     const speedReason = shortcut
       ? 'Not selected: the no-dividend call shortcut prices exactly with the European closed form.'
       : objective === 'speed'
-        ? 'American option (objective: speed): priced with the Bjerksund–Stensland (2002) closed-form approximation.'
+        ? hasDiscreteDividends(market)
+          ? 'American option (objective: speed): priced with the Bjerksund–Stensland (2002) engine, which prices dividends dated before expiry on a small finite-difference grid.'
+          : 'American option (objective: speed): priced with the Bjerksund–Stensland (2002) closed-form approximation.'
         : 'Not selected: objective "accuracy" prefers the 501-step Leisen–Reimer lattice.';
     const accuracyReason = shortcut
       ? 'Not selected: the no-dividend call shortcut prices exactly with the European closed form.'

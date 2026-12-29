@@ -12,6 +12,10 @@
  * grid moves with them). Engines whose price is smooth in the spot — the closed-form American
  * approximations, and the Leisen–Reimer lattice, whose grid is anchored on the STRIKE rather than
  * the spot — keep the pure finite-difference path, verified against the analytic set.
+ *
+ * An American option with dividends dated before expiry is different: its exercise dates put kinks in
+ * the spot on every discretization, Leisen–Reimer included, so there every engine reads
+ * delta/gamma/theta off its own nodes.
  */
 
 import type { EngineCapabilities, OptionEnginePriceInput } from '../engines.js';
@@ -35,10 +39,11 @@ import {
 } from '@totalfinance/core';
 import { VALIDATION_SPECS } from '../generated/validation-specs.js';
 import { expiryConventionOf } from '../engine-bsm.js';
-import { escrowedSpot, hasDiscreteDividends } from '../dividends.js';
+import { escrowedSpot, hasDiscreteDividends, scheduledDividends } from '../dividends.js';
 import { contractTimeToExpiryYears } from '../time.js';
 import type { ExtendedGreeks, Greeks, PriceResult } from '../types.js';
 import { assertNoArbitrageBounds } from './bounds.js';
+import { datedDividendAmericanSolve } from './dated-dividend-grid.js';
 import {
   type BranchedValue,
   branchAwareDifference,
@@ -117,6 +122,12 @@ export interface AmericanEngineConfig {
    * the switch). A reference-policy engine keeps the plain central stencils, exactly as before.
    */
   bumpPolicy?: 'scale-aware' | 'reference';
+  /**
+   * Set for a closed form, which has no date at which to test exercise. An American option with
+   * dividends dated before expiry is then priced on the dated-dividend grid, disclosed as
+   * `diagnostics.method`.
+   */
+  datedDividendGrid?: boolean;
   /** Config-time warnings echoed on every result (e.g. a rounded step count). */
   warnings?: QuantWarning[];
 }
@@ -250,31 +261,6 @@ export function makeAmericanEngine(config: AmericanEngineConfig) {
       const K = contract.strike;
       const type = contract.type;
       const style = contract.style;
-
-      const price = ({
-        spot,
-        volatility,
-        timeToExpiryYears,
-        riskFreeRate,
-        dividendYield,
-      }: {
-        spot: number;
-        volatility: number;
-        timeToExpiryYears: number;
-        riskFreeRate: number;
-        dividendYield: number;
-      }): number =>
-        config.pricer({
-          type,
-          style,
-          spot,
-          strike: K,
-          timeToExpiryYears,
-          riskFreeRate,
-          dividendYield,
-          volatility,
-        });
-
       // The escrowed spot depends on BOTH the rate and time-to-expiry (PV of dividends before expiry),
       // so rho/theta must re-escrow at the bumped r/T; holding a fixed S there biases the
       // discrete-dividend Greeks. With no discrete dividends `spotAt` returns market.spot unchanged, so
@@ -295,27 +281,66 @@ export function makeAmericanEngine(config: AmericanEngineConfig) {
           functionName,
         });
       const S = spotAt({ riskFreeRate: r, timeToExpiryYears: T });
-      const solved: EngineSolution = config.solve
-        ? config.solve({
-            type,
-            style,
-            spot: S,
-            strike: K,
-            timeToExpiryYears: T,
-            riskFreeRate: r,
-            dividendYield: q,
-            volatility: sigma,
-          })
-        : {
-            value: price({
-              spot: S,
-              volatility: sigma,
-              timeToExpiryYears: T,
-              riskFreeRate: r,
-              dividendYield: q,
-            }),
-            converged: true,
-          };
+
+      // A European value depends on the escrowed spot alone, so only an American contract needs dates.
+      const dividends =
+        style === 'american'
+          ? scheduledDividends({ market, asOf: asOfMs, timeToExpiryYears: T, functionName })
+          : [];
+      const dated = dividends.length > 0;
+      const onDatedGrid = dated && config.datedDividendGrid === true;
+      const solveAt = (state: ScalarAmericanPricingInput): EngineSolution => {
+        if (onDatedGrid) {
+          const solution = datedDividendAmericanSolve({
+            ...state,
+            escrowedSpot: state.spot,
+            dividends,
+          });
+          return { ...solution, converged: true };
+        }
+        return config.solve
+          ? config.solve(state)
+          : { value: config.pricer(state), converged: true };
+      };
+
+      const price = ({
+        spot,
+        volatility,
+        timeToExpiryYears,
+        riskFreeRate,
+        dividendYield,
+      }: {
+        spot: number;
+        volatility: number;
+        timeToExpiryYears: number;
+        riskFreeRate: number;
+        dividendYield: number;
+      }): number => {
+        const state: ScalarAmericanPricingInput = {
+          type,
+          style,
+          spot,
+          strike: K,
+          timeToExpiryYears,
+          riskFreeRate,
+          dividendYield,
+          volatility,
+          ...(dated ? { dividends } : {}),
+        };
+        return onDatedGrid ? solveAt(state).value : config.pricer(state);
+      };
+
+      const solved = solveAt({
+        type,
+        style,
+        spot: S,
+        strike: K,
+        timeToExpiryYears: T,
+        riskFreeRate: r,
+        dividendYield: q,
+        volatility: sigma,
+        ...(dated ? { dividends } : {}),
+      });
       const value = solved.value;
       const native = solved.spotGreeks;
 
@@ -323,7 +348,7 @@ export function makeAmericanEngine(config: AmericanEngineConfig) {
       // never fabricated zeros, matching the analytic/stochastic engines' contract. `extendedGreeks`
       // implies `greeks`; on an engine that cannot honestly produce the higher-order set the request
       // is DISCLOSED (`greeks.unsupported_by_engine`) and the first-order Greeks are still returned.
-      const supportsExtended = config.extendedGreeks ?? true;
+      const supportsExtended = (config.extendedGreeks ?? true) && !dated;
       const extendedRequested = options?.extendedGreeks ?? false;
       const wantExtended = extendedRequested && supportsExtended;
       const wantGreeks = extendedRequested || (options?.greeks ?? true);
@@ -361,8 +386,12 @@ export function makeAmericanEngine(config: AmericanEngineConfig) {
         const american = style === 'american';
         const exercised = (spotHere: number, valueHere: number): boolean => {
           if (!american) return false;
-          const exerciseValue = type === 'call' ? spotHere - K : K - spotHere;
-          return exerciseValue > 0 && valueHere === exerciseValue;
+          // With dated dividends the holder exercises at the stock price, not the escrowed spot; the
+          // round trip between the two costs a few units in the last place.
+          const exerciseSpot = dated ? market.spot : spotHere;
+          const exerciseValue = type === 'call' ? exerciseSpot - K : K - exerciseSpot;
+          const rounding = dated ? 1e-12 * Math.max(market.spot, K) : 0;
+          return exerciseValue > 0 && valueHere - exerciseValue <= rounding;
         };
         const branched = (spotHere: number, valueHere: number): BranchedValue => ({
           value: valueHere,
@@ -437,7 +466,11 @@ export function makeAmericanEngine(config: AmericanEngineConfig) {
               });
             },
           }).first / 100;
-        greeks = { delta, gamma, theta, vega, rho };
+        greeks =
+          dated && base.exercised
+            ? // Exercised now: the position is the stock against the strike and nothing else moves it.
+              { delta: type === 'call' ? 1 : -1, gamma: 0, theta: 0, vega: 0, rho: 0 }
+            : { delta, gamma, theta, vega, rho };
       }
 
       // No `timingMs` here: this is a pure compute package and must not read the system clock
@@ -457,14 +490,19 @@ export function makeAmericanEngine(config: AmericanEngineConfig) {
       if (extendedRequested && !supportsExtended) {
         warnings.push({
           code: WarningCode.GreeksUnsupportedByEngine,
-          message:
-            `${config.name} cannot compute the extended (higher-order) Greek set — the request was not honored; ` +
-            "the first-order Greeks above come from the engine's own grid. Its higher-order SPOT-curvature " +
-            'Greeks (speed, and any second difference of delta/gamma in the spot) would have to be ' +
-            'bump-and-repriced at a step finer than the node spacing, which measures the lattice/grid ' +
-            "sawtooth rather than the value function. Use engines.binomial({ variant: 'leisen-reimer' }) " +
-            '(strike-anchored, smooth in the spot), a closed-form American approximation ' +
-            '(engines.bjerksundStensland2002()), or engines.blackScholesMerton() for a European contract.',
+          message: dated
+            ? `${config.name} cannot compute the extended (higher-order) Greek set for an American option with ` +
+              'dividends dated before expiry — the request was not honored; the first-order Greeks above are ' +
+              'complete. Each ex-date is a possible exercise date, and the kinks they leave would dominate a ' +
+              'bump-and-repriced third derivative. The European contract, or a continuous dividendYield in ' +
+              'place of the dates, has the full set.'
+            : `${config.name} cannot compute the extended (higher-order) Greek set — the request was not honored; ` +
+              "the first-order Greeks above come from the engine's own grid. Its higher-order SPOT-curvature " +
+              'Greeks (speed, and any second difference of delta/gamma in the spot) would have to be ' +
+              'bump-and-repriced at a step finer than the node spacing, which measures the lattice/grid ' +
+              "sawtooth rather than the value function. Use engines.binomial({ variant: 'leisen-reimer' }) " +
+              '(strike-anchored, smooth in the spot), a closed-form American approximation ' +
+              '(engines.bjerksundStensland2002()), or engines.blackScholesMerton() for a European contract.',
           severity: 'warn',
         });
       }
@@ -500,7 +538,7 @@ export function makeAmericanEngine(config: AmericanEngineConfig) {
                 };
       const diagnostics: Diagnostics = {
         engine: config.name,
-        method: config.method,
+        method: onDatedGrid ? 'dated-dividend-grid' : config.method,
         // Never hardcoded: closed forms are exact, lattices are trustworthy only past the
         // branch-probability guard, and the PDE grid reports its own adequacy.
         converged: solved.converged,
@@ -517,7 +555,8 @@ export function makeAmericanEngine(config: AmericanEngineConfig) {
         value,
         underlyingPresentValue: S * Math.exp(-q * T),
         strikePresentValue: K * Math.exp(-r * T),
-        spot: S,
+        // An American call can be exercised for the stock before its dividends are paid.
+        spot: dated ? market.spot : S,
         strike: K,
       });
       // Law 7: a successful result never carries a non-finite Greek. A NaN at one bumped state (a rate

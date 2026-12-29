@@ -96,7 +96,10 @@ const leanBudgets = {
 // candles and session-aligned declarations, then 127.4 KiB with absolute session windows;
 // 117.875 → 127.75 KiB leaves at least 300 B. The lean RSI feature import and every
 // unrelated-domain exclusion are unchanged.
-const coarseBudgets = { normal: 42, rsi: 127.75, facade: 97.75 } as const;
+// American options with dated dividends (2026-12-29): esbuild's coarse root options namespace retains
+// the dated-dividend grid. Node 22.23.2 measured 102,285 B gzip; 97.75 → 100.125 KiB leaves 243 B.
+// The feature import, Rollup and every unrelated-domain exclusion are unchanged.
+const coarseBudgets = { normal: 42, rsi: 127.75, facade: 100.125 } as const;
 
 function calculation(
   canary: Exclude<ConsumerCanary, 'unused' | 'dynamic'>,
