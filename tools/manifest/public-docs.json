@@ -1,10 +1,10 @@
 {
   "version": 1,
   "summary": {
-    "surfaces": 281,
+    "surfaces": 284,
     "byClass": {
       "current-runnable": 97,
-      "future-target": 91,
+      "future-target": 94,
       "generated": 82,
       "formula-notation": 1,
       "historical": 8,
@@ -12,7 +12,7 @@
     },
     "executableFences": 4817,
     "checkedUnderTruthfulness": 179,
-    "checkedUnderVocabulary": 91,
+    "checkedUnderVocabulary": 94,
     "shippedNamesWatched": 10331,
     "documentedExceptions": 9,
     "findings": 0
@@ -852,6 +852,13 @@
       "codeFences": 1
     },
     {
+      "path": "docs/specs/availability-aware-backtests.md",
+      "class": "future-target",
+      "owner": "human",
+      "rule": "vocabulary",
+      "codeFences": 0
+    },
+    {
       "path": "docs/specs/bjerksund-stensland-stability.md",
       "class": "future-target",
       "owner": "human",
@@ -1165,6 +1172,13 @@
       "owner": "human",
       "rule": "truthfulness",
       "codeFences": 1
+    },
+    {
+      "path": "docs/specs/intraday-portfolio-marks.md",
+      "class": "future-target",
+      "owner": "human",
+      "rule": "vocabulary",
+      "codeFences": 0
     },
     {
       "path": "docs/specs/inverse-future.md",
@@ -1627,6 +1641,13 @@
       "owner": "human",
       "rule": "truthfulness",
       "codeFences": 3
+    },
+    {
+      "path": "docs/specs/year-to-date-periods.md",
+      "class": "future-target",
+      "owner": "human",
+      "rule": "vocabulary",
+      "codeFences": 0
     },
     {
       "path": "docs/stability.md",
