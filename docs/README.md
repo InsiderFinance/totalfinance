@@ -43,7 +43,7 @@ server.
 - [Levels: raw, facade, analysis, artifact, batch, workflow](./guides/levels.md)
 - [Compute only what you need: selective Greeks and exposure](./guides/selective-greeks-and-exposure.md)
 - [What a trade cost, what it needs, and the odds of losing too much](./guides/trade-costs-and-position-odds.md)
-- [Market regimes, tomorrow's volatility and a Sharpe ratio you can trust](./guides/regimes-and-return-statistics.md)
+- [Market regimes, tomorrow's volatility and a Sharpe ratio for returns that carry over](./guides/regimes-and-return-statistics.md)
 - [Convert futures/index levels to ETF levels: named pairs and custom mappings](./guides/price-level-conversion.md)
 - [End to end: fundamentals → valuation → screen → portfolio → backtest → performance](./guides/end-to-end.md)
 - [Assumptions and conventions](./guides/assumptions.md)

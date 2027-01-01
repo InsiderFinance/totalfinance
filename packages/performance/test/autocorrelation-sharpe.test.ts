@@ -97,8 +97,28 @@ describe('autocorrelationAdjustedSharpe', () => {
     expect(lag(100)).toBe(4);
     expect(lag(2_520)).toBe(8); // 4 · 25.2^(2/9) = 8.19
     expect(lag(2_520, { periodsPerYear: 4 })).toBe(3);
+    expect(lag(100, { periodsPerYear: 3.5 })).toBe(3); // A part of a period counts as one.
     expect(lag(40, { periodsPerYear: 1 })).toBe(0);
     expect(lag(2)).toBe(1);
+  });
+
+  it('reports null for equal returns even when their average is rounded', () => {
+    // `sharpe` alone gives about 1e17 here.
+    const { value } = autocorrelationAdjustedSharpe([0.001, 0.001, 0.001], { riskFreeRate: 0.04 });
+    expect(value.sharpe).toBeNull();
+    expect(value.pValue).toBeNull();
+  });
+
+  it('warns when the record is short for the number of lags', () => {
+    const codes = (size: number, maximumLag: number) =>
+      autocorrelationAdjustedSharpe(carriedReturns(0.3, size), {
+        periodsPerYear: 12,
+        maximumLag,
+      }).diagnostics.warnings.map((w) => w.code);
+    expect(codes(119, 11)).toEqual(['model.limitation']);
+    expect(codes(120, 11)).toEqual([]);
+    expect(codes(60, 3)).toEqual([]);
+    expect(autocorrelationAdjustedSharpe([0.01, 0.02]).diagnostics.warnings).toHaveLength(1);
   });
 
   it('is the ordinary Sharpe ratio with no lags', () => {

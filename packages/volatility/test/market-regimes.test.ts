@@ -5,6 +5,7 @@
 
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
+import { InputError } from '@totalfinance/core';
 import { mulberry32 } from '@totalfinance/math';
 import {
   type MarketRegimeFit,
@@ -187,6 +188,13 @@ describe('marketRegimeProbabilities', () => {
     [{ fit, returns: [0.01], initialProbabilities: [1] }, /initialProbabilities/],
     [{ fit, returns: [0.01], initialProbabilities: [1.5, -0.5] }, /initialProbabilities/],
     [{ fit: { ...fit, transitionMatrix: [[1, 0]] }, returns: [0.01] }, /transitionMatrix/],
+    [{ fit: { ...fit, transitionMatrix: [1, 2] }, returns: [0.01] }, /transitionMatrix\[0\]/],
+    [{ fit: { ...fit, transitionMatrix: [null, null] }, returns: [0.01] }, /transitionMatrix\[0\]/],
+    [{ fit: { ...fit, regimes: [null, null] }, returns: [0.01] }, /fit\.regimes\[0\]/],
+    [
+      { fit: { ...fit, regimes: [{ variance: 1 }, { variance: 1 }] }, returns: [0.01] },
+      /meanReturn/,
+    ],
     [{ fit: { ...fit, transitionMatrix: [[1, 0], [0.5, 0.4]] }, returns: [0.01] }, /\[1\]/], // prettier-ignore
     [
       {
@@ -197,9 +205,10 @@ describe('marketRegimeProbabilities', () => {
     ],
     [{ fit, returns: [0.01], smooth: true }, /smooth/],
   ])('refuses bad input and names the field (%#)', (input, message) => {
-    expect(() =>
-      marketRegimeProbabilities(input as unknown as MarketRegimeProbabilitiesInput),
-    ).toThrow(message);
+    const call = () =>
+      marketRegimeProbabilities(input as unknown as MarketRegimeProbabilitiesInput);
+    expect(call).toThrow(message);
+    expect(call).toThrow(InputError);
   });
 });
 
@@ -277,6 +286,72 @@ describe('fitMarketRegimes', () => {
     expect(percent.transitionMatrix[0]![1]).toBeCloseTo(fit.transitionMatrix[0]![1]!, 5);
   });
 
+  /** Three regimes that swap about every 30 days, from one seed. */
+  const model: Model = {
+    means: [0.0005, 0.004, -0.006],
+    variances: [0.006 ** 2, 0.009 ** 2, 0.011 ** 2],
+    transitionMatrix: [0, 1, 2].map((from) =>
+      [0, 1, 2].map((to) => 0.05 / 3 + (from === to ? 0.95 : 0)),
+    ),
+    initialProbabilities: [1, 0, 0],
+  };
+  const sampleOf = (seed: number): number[] => {
+    const draws = mulberry32(seed);
+    let k = 0;
+    return normalReturns(1_000 + seed, 600, 1).map((z) => {
+      if (draws.next() < 0.05) k = Math.floor(draws.next() * 3);
+      return model.means[k]! + Math.sqrt(model.variances[k]!) * z;
+    });
+  };
+
+  it.each([25, 28, 50])(
+    'is at least as likely as the regimes that made the returns, which one start misses (%i)',
+    (seed) => {
+      const returns = sampleOf(seed);
+      const { logLikelihood } = marketRegimeProbabilities({
+        fit: fitOf(model),
+        returns,
+        initialProbabilities: model.initialProbabilities,
+      });
+      const found = fitMarketRegimes(returns, { regimeCount: 3 });
+      expect(found.logLikelihood).toBeGreaterThan(logLikelihood);
+    },
+  );
+
+  it('draws its extra starts from the seed', () => {
+    const peak = (seed: number) =>
+      fitMarketRegimes(sampleOf(36), { regimeCount: 3, seed }).logLikelihood;
+    expect(peak(7)).not.toBe(peak(8));
+  });
+
+  it('puts a lone crash day last, not in the calm place, and says what happened', () => {
+    const returns = normalReturns(1, 1_000, 0.01);
+    returns[500] = -0.07;
+    const result = fitMarketRegimes(returns);
+    expect(result.regimes[0]!.annualizedVolatility).toBeCloseTo(0.01 * Math.sqrt(252), 2);
+    expect(result.regimes[1]!.meanReturn).toBeCloseTo(-0.07, 6);
+    expect(result.diagnostics.warnings.map((w) => w.message).join()).toMatch(/one extreme return/);
+    const { filteredProbabilities } = marketRegimeProbabilities({ fit: result, returns });
+    expect(filteredProbabilities[499]![0]).toBeGreaterThan(0.99);
+    expect(filteredProbabilities[500]![1]).toBeGreaterThan(0.99);
+  });
+
+  it('says when the search has not settled', () => {
+    const result = fitMarketRegimes(normalReturns(1, 300, 0.01), { regimeCount: 4 });
+    expect(result.converged).toBe(false);
+    expect(result.diagnostics.warnings.map((w) => w.code)).toContain(
+      'volatility.calibration_not_converged',
+    );
+  });
+
+  it('warns when the returns look like prices', () => {
+    const prices = normalReturns(8, 200, 0.5).map((move) => 100 + move);
+    const { diagnostics } = fitMarketRegimes(prices);
+    expect(diagnostics.warnings.map((w) => w.code)).toContain('input.suspicious_returns');
+    const result = marketRegimeProbabilities({ fit, returns: prices });
+    expect(result.diagnostics.warnings.map((w) => w.code)).toEqual(['input.suspicious_returns']);
+  });
+
   it('warns when one normal distribution explains the returns as well', () => {
     const plain = fitMarketRegimes(normalReturns(3, 800, 0.01));
     expect(plain.diagnostics.warnings.map((w) => w.message).join()).toMatch(
@@ -291,17 +366,19 @@ describe('fitMarketRegimes', () => {
     const halted = normalReturns(4, 400, 0.01).map((r, i) => (i % 200 < 60 ? 0 : r));
     const result = fitMarketRegimes(halted);
     expect(result.regimes[0]!.variance).toBe(result.assumptions.varianceFloor);
+    const average = halted.reduce((sum, r) => sum + r, 0) / halted.length;
+    const variance = halted.reduce((sum, r) => sum + (r - average) ** 2, 0) / halted.length;
+    expect(result.assumptions.varianceFloor / variance).toBeCloseTo(0.0001, 10);
     expect(result.diagnostics.warnings.map((w) => w.message).join()).toMatch(/held at its floor/);
     expect(Number.isFinite(result.logLikelihood)).toBe(true);
   });
 
-  it('reports no expected end for a regime the returns never leave', () => {
+  it('warns about a regime the returns never leave', () => {
     // Calm for 300 returns, then volatile to the end.
     const shift = [...normalReturns(5, 300, 0.004), ...normalReturns(6, 300, 0.04)];
-    const [calm, volatile] = fitMarketRegimes(shift).regimes as [
-      MarketRegimeFit['regimes'][number],
-      MarketRegimeFit['regimes'][number],
-    ];
+    const { regimes, diagnostics } = fitMarketRegimes(shift);
+    const [calm, volatile] = [regimes[0]!, regimes[1]!];
+    expect(diagnostics.warnings.map((w) => w.message).join()).toMatch(/never show one .* ending/);
     expect(calm.expectedDurationPeriods).toBeGreaterThan(200);
     expect(calm.longRunShare).toBeCloseTo(0, 6);
     expect(volatile.longRunShare).toBeCloseTo(1, 6);

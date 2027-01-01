@@ -3,7 +3,8 @@
  *
  * Lo, A. W. (2002), "The Statistics of Sharpe Ratios", Financial Analysts Journal 58(4), 36–52,
  * equation (20). The test statistic uses the variance of Newey and West (1987), Econometrica 55(3),
- * 703–708. See `docs/specs/regimes-and-return-statistics.md`.
+ * 703–708, and the default lag is from Newey and West (1994), Review of Economic Studies 61(4),
+ * 631–653. See `docs/specs/regimes-and-return-statistics.md`.
  */
 
 import {
@@ -14,6 +15,8 @@ import {
   ensureKnownKeys,
   requireArgumentObject,
   requireRepresentableResult,
+  warning,
+  WarningCode,
 } from '@totalfinance/core';
 import { acf, normalCdf } from '@totalfinance/math';
 import { resolvePeriodsPerYear, resolveRiskFreeRate } from './annualization-internal.js';
@@ -26,6 +29,9 @@ import {
   riskAdjustedAssumptions,
   sharpe,
 } from './sharpe.js';
+
+/** With fewer returns than this for each lag, the correction is mostly noise and flatters the ratio. */
+const MINIMUM_RETURNS_PER_LAG = 10;
 
 /** Options for {@link autocorrelationAdjustedSharpe}. */
 export interface AutocorrelationAdjustedSharpeOptions extends SharpeOptions {
@@ -62,6 +68,9 @@ export interface AutocorrelationAdjustedSharpe {
  * The ordinary Sharpe ratio is annualized with the square root of time, which is right only when one
  * return says nothing about the next. Smoothed or stale prices, as in funds holding illiquid assets,
  * make it too high. Lo found hedge funds overstated by as much as 65%.
+ *
+ * The correction needs a long record. On a short one it tends to raise the ratio and make the p-value too
+ * small, so a warning appears below ten returns for each lag.
  *
  * @example
  * ```ts
@@ -103,7 +112,9 @@ export function autocorrelationAdjustedSharpe(
     );
   }
 
-  const ordinary = sharpe(returns, { periodsPerYear, riskFreeRate });
+  // Equal returns can leave a rounding-sized deviation, which would pass for an enormous ratio.
+  const varies = Array.from(returns).some((value) => value !== returns[0]);
+  const ordinary = varies ? sharpe(returns, { periodsPerYear, riskFreeRate }) : null;
   let autocorrelations: number[] = [];
   let varianceRatio = Number.NaN;
   let tStatistic = Number.NaN;
@@ -120,6 +131,23 @@ export function autocorrelationAdjustedSharpe(
       (ordinary * observations) / Math.sqrt(periodsPerYear * (observations - 1) * varianceRatio);
   }
   const defined = ordinary !== null && varianceRatio > 0;
+  const diagnostics = degenerateAwareDiagnostics(
+    defined ? 0 : Number.NaN,
+    functionName,
+    'the returns have no variance to measure (or there are fewer than 2 of them)',
+    returns,
+  );
+  const enough = MINIMUM_RETURNS_PER_LAG * (maximumLag + 1);
+  if (defined && observations < enough) {
+    diagnostics.warnings.push(
+      warning(
+        WarningCode.ModelLimitation,
+        `${functionName}: ${observations} returns are few for a maximumLag of ${maximumLag}. The adjusted ratio tends to come out too high and the p-value too low. Use at least ${enough} returns, or a smaller maximumLag.`,
+        'warn',
+        { observations, maximumLag },
+      ),
+    );
+  }
 
   return requireRepresentableResult(functionName, {
     value: {
@@ -134,11 +162,6 @@ export function autocorrelationAdjustedSharpe(
       ...riskAdjustedAssumptions({ periodsPerYear, riskFreeRate }),
       maximumLag,
     },
-    diagnostics: degenerateAwareDiagnostics(
-      defined ? 0 : Number.NaN,
-      functionName,
-      'the returns have no variance to measure (or there are fewer than 2 of them)',
-      returns,
-    ),
+    diagnostics,
   });
 }

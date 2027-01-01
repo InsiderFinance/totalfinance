@@ -2,6 +2,7 @@
 
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
+import { mulberry32 } from '@totalfinance/math';
 import {
   type GarchConditionalVarianceInput,
   type GarchFit,
@@ -116,6 +117,29 @@ describe('garchConditionalVariance', () => {
     const meanReturn = RETURNS.reduce((sum, r) => sum + r, 0) / RETURNS.length;
     const result = garchConditionalVariance({ fit: sample, returns: RETURNS, meanReturn });
     expect(result.assumptions.meanReturn).toBe(meanReturn);
+  });
+
+  it('asks for a start when volatility changed level and the fit has no usable long-run variance', () => {
+    const random = mulberry32(11);
+    const returns = Array.from(
+      { length: 500 },
+      (_, t) =>
+        (t < 250 ? 0.006 : 0.02) *
+        Math.sqrt(-2 * Math.log(1 - random.next())) *
+        Math.cos(2 * Math.PI * random.next()),
+    );
+    const shifted = fitGarch(returns);
+    expect(Math.sqrt(shifted.longRunVariance * 252)).toBeGreaterThan(5); // 500% a year
+    expect(() => garchConditionalVariance({ fit: shifted, returns })).toThrow(
+      /initialVariance is required/,
+    );
+    const { nextVariance } = garchConditionalVariance({
+      fit: shifted,
+      returns,
+      initialVariance: returns.reduce((sum, r) => sum + r * r, 0) / returns.length,
+    });
+    expect(Math.sqrt(nextVariance)).toBeGreaterThan(0.01);
+    expect(Math.sqrt(nextVariance)).toBeLessThan(0.03);
   });
 
   it('returns only the start when there are no returns yet', () => {

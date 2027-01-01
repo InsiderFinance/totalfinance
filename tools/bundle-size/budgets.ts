@@ -733,11 +733,11 @@ export const BUNDLE_BUDGETS: readonly BundleBudget[] = [
   {
     specifier: '@insiderfinance/totalfinance',
     entry: 'packages/totalfinance/src/index.ts',
-    budgetKB: 750.75,
+    budgetKB: 751,
     intent: 'the deliberately-everything umbrella import; tree-shakes or use totalfinance/<domain>',
     timeoutMs: 120_000,
     rationale:
-      'Regimes and return statistics (2027-01-01): 746.75 → 750.75 KiB from 768,429 B gzip on Node 22.23.2 / esbuild 0.25.12. The whole-library import gains fitMarketRegimes, marketRegimeProbabilities, garchConditionalVariance and autocorrelationAdjustedSharpe. ' +
+      'Regimes and return statistics (2027-01-01): 746.75 → 751 KiB from 768,846 B gzip on Node 22.23.2 / esbuild 0.25.12. The whole-library import gains fitMarketRegimes, marketRegimeProbabilities, garchConditionalVariance and autocorrelationAdjustedSharpe. ' +
       'Trade costs and position odds (2027-01-01): 744.25 → 746.75 KiB from 764,423 B gzip on Node 22.23.2 / esbuild 0.25.12. The whole-library import gains implementationShortfall, gammaThetaBreakeven, riskOfRuin and marketMakingQuotes. No narrower entrypoint with a budget changes. ' +
       'American options with dated dividends (2026-12-29): 742 → 744.25 KiB from 761,636 B gzip on Node 22.23.2 / esbuild 0.25.12. The dated-dividend grid prices what the closed forms cannot, and the lattices and Crank–Nicolson exercise at the real stock price. ' +
       'Gamma levels (2026-12-10): 741.375 → 742 KiB from 759,484 B gzip on Node 26.5.0 / esbuild 0.25.12. The umbrella adds gammaWalls and zeroGammaLevels, the selections levels() makes, for exposures a caller already has. ' +

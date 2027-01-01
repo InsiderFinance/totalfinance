@@ -1,4 +1,4 @@
-# Market regimes, tomorrow's volatility and a Sharpe ratio you can trust
+# Market regimes, tomorrow's volatility and a Sharpe ratio for returns that carry over
 
 Three questions you can ask of a list of returns. Every block below runs in CI
 (`docs/examples/guides.test.ts`).
@@ -44,7 +44,8 @@ if (Math.abs(volatile!.annualizedVolatility - 0.32) > 0.03) throw new Error('abo
 ```
 
 Each regime also reports `longRunShare`, the share of time spent in it, and `expectedDurationPeriods`,
-how long a stay lasts on average.
+how long a stay lasts on average. Both need returns in which each regime ends at least once, and a
+warning appears when one never does.
 
 `marketRegimeProbabilities` says how likely each regime was on each day:
 
@@ -58,6 +59,7 @@ if (!(day(700)[1]! > 0.9)) throw new Error('day 700 was volatile');
 It returns two versions, and the difference matters:
 
 - **`filteredProbabilities`** use returns up to and including that day. Use these to trade or backtest.
+  You know a row only after that day's close, so act on it from the next day.
 - **`smoothedProbabilities`** also use the days after it. They label history better, and they would leak
   the future into a backtest.
 
@@ -65,10 +67,14 @@ The fit itself has read every return you gave it. For an honest backtest, fit on
 what came after:
 
 ```ts
-const earlier = fitMarketRegimes(returns.slice(0, 700));
-const later = marketRegimeProbabilities({ fit: earlier, returns: returns.slice(700) });
-if (later.filteredProbabilities.length !== 300) throw new Error('one row per later day');
+const earlier = fitMarketRegimes(returns.slice(0, 850));
+const later = marketRegimeProbabilities({ fit: earlier, returns: returns.slice(850) });
+if (!later.filteredProbabilities.every((row) => row[0]! > 0.5))
+  throw new Error('calm from day 850');
 ```
+
+Stopping at day 700 instead, in the middle of the volatile stretch, would give a fit that has never seen
+one end. It would keep calling the market volatile for weeks after it calmed down.
 
 **Check that there are regimes at all.** The fit finds as many as you ask for, even in returns that have
 only one. Compare `bayesianInformationCriterion` with `singleRegimeBayesianInformationCriterion`. Lower
@@ -81,6 +87,9 @@ if (!warnings.some((message) => message.includes('one normal distribution'))) {
   throw new Error('steady returns have no regimes to find');
 }
 ```
+
+**Look out for a single crash or bad price.** One extreme return can take a regime for itself. A warning
+says so, and the regime comes last. Fit again without that day.
 
 ## Tomorrow's volatility
 
@@ -114,7 +123,11 @@ const nextMonth = [path.nextVariance, ...ahead.variancePath];
 if (nextMonth.length !== 21) throw new Error('tomorrow, then 20 more days');
 ```
 
-A fit made with `mean: 'sample'` removed the average return first. Pass that average as `meanReturn`.
+Two fits need one more number, and an error asks for it:
+
+- A fit made with `mean: 'sample'` removed the average return first. Pass that average as `meanReturn`.
+- When volatility changed level partway through the returns, the fit may have no usable long-run
+  variance to start from. Pass the average squared return as `initialVariance`.
 
 ## A Sharpe ratio for returns that carry over
 
@@ -143,6 +156,10 @@ if (!(ratio.varianceRatio! > 1)) throw new Error('because gains and losses run o
 formula. Leave it out for daily returns: the default looks back about a week or two, and a full year of
 daily lags would be mostly noise.
 
+The correction needs a long record: at least ten returns for each lag, which is ten years of months for
+`maximumLag: 11`. On a shorter one it tends to raise the ratio even when returns are independent, and a
+warning says so. Use a smaller `maximumLag` there.
+
 `tStatistic` and `pValue` test whether the average excess return differs from zero, with the same
 correction. They do not allow for having tried many strategies. Use `deflatedSharpeRatio` in
 `@insiderfinance/totalfinance/risk` for that.
@@ -159,6 +176,8 @@ correction. They do not allow for having tried many strategies. Use `deflatedSha
 - Lo, A. W. (2002). "The Statistics of Sharpe Ratios". _Financial Analysts Journal_ 58(4), 36–52.
 - Newey, W. K. and West, K. D. (1987). "A Simple, Positive Semi-definite, Heteroskedasticity and
   Autocorrelation Consistent Covariance Matrix". _Econometrica_ 55(3), 703–708.
+- Newey, W. K. and West, K. D. (1994). "Automatic Lag Selection in Covariance Matrix Estimation". _Review
+  of Economic Studies_ 61(4), 631–653.
 
 The tests check these functions against values computed outside this library. The
 [specification](../specs/regimes-and-return-statistics.md) lists them.

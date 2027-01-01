@@ -46,9 +46,13 @@ smoother.
   Hamilton (1990) allows, so every step has a closed form and never lowers the likelihood.
 - The likelihood has several peaks. The search starts from eight points, one from the sizes of the
   returns and seven from `seed`, and finishes the best three. The same seed gives the same fit.
-- Regimes come back from the calmest to the most volatile, so index 0 always means the same thing.
+- Regimes come back from the calmest to the most volatile, ordered by the average squared distance of
+  their returns from the overall mean. Variance alone would put a lone crash day first.
 - A regime that settles on one return has unlimited likelihood. Each variance is held at or above
   0.01% of the variance of all the returns. The floor is echoed, and touching it is a warning.
+- A stay longer than the sample is a warning: the returns never show that regime ending.
+- The search stops after 500 iterations and says so. Ten thousand returns with no regimes in them take
+  a few seconds, and real regimes far less.
 - A fit always finds as many regimes as it is asked for. It reports its Bayesian information
   criterion beside that of one normal distribution, and warns when the single one does as well.
 - At least 50 returns per regime, as `fitGarch` requires 50. Returns that never vary are refused.
@@ -72,6 +76,8 @@ documents.
 - It starts from the fit's `longRunVariance`, echoed. `fitGarch` starts from the average squared
   return instead, which uses the whole sample. Passing that as `initialVariance` reproduces the fit's
   own likelihood.
+- A fit whose persistence is at the limit of 0.999999 has a `longRunVariance` tens of times too high, so
+  `initialVariance` is required with one. A change in volatility level partway through does this.
 - A fit with `mean: 'sample'` does not report the mean it removed, so `meanReturn` is required with
   one and refused as missing. Assuming zero would be silently wrong.
 - `garchForecast({ fit, lastVariance: nextVariance, … })` continues the path one period later.
@@ -79,7 +85,8 @@ documents.
 ### D4. `autocorrelationAdjustedSharpe`
 
 Source: Lo (2002), "The Statistics of Sharpe Ratios", _Financial Analysts Journal_ 58(4), 36–52,
-equation (20). Newey and West (1987), _Econometrica_ 55(3), 703–708, for the standard error.
+equation (20). Newey and West (1987), _Econometrica_ 55(3), 703–708, for the standard error. Newey and
+West (1994), _Review of Economic Studies_ 61(4), 631–653, for the default lag.
 
 ```
 varianceRatio  = 1 + 2 · Σ (1 − k / (maximumLag + 1)) · ρₖ      k = 1 … maximumLag
@@ -92,6 +99,8 @@ tStatistic     = mean excess return / √(variance · varianceRatio / observatio
   the default is the Newey–West rule `⌊4 · (observations / 100)^(2/9)⌋`, capped at one year, echoed.
 - One ratio drives both the adjusted Sharpe and the t-statistic, so the two cannot disagree.
 - `sharpe` in the result is the library's own `sharpe`, not a second computation.
+- Fewer than ten returns for each lag is a warning. With 60 independent months and 11 lags, a simulated
+  5% test rejects about 11% of the time and the ratio comes out about 20% too high.
 
 ## Evidence
 
@@ -116,6 +125,7 @@ from TotalFinance. The committed JSON means CI needs no Python.
 
 - [ ] Every independent value above is asserted in a test.
 - [ ] Edge cases: one regime is enough, a regime on zeros, returns that never vary, an extreme return,
-      a mean the fit removed, a fit with no variance process, zero lags, too few returns.
+      a mean the fit removed, a fit with no variance process or no usable start, zero lags, too few
+      returns, a lone crash day, a spell that never ends.
 - [ ] First-touch, contract, naming, declaration and bundle gates pass.
 - [ ] Hosted CI is green on the pull request head.

@@ -17,6 +17,7 @@ import {
   ensureFinite,
   ensurePositive,
   requireArgumentArray,
+  requireArgumentObject,
   requireRepresentableResult,
   suspiciousReturnsWarning,
   validateClosedRequest,
@@ -39,7 +40,10 @@ export interface MarketRegime {
   expectedDurationPeriods: number | null;
 }
 
-/** What {@link fitMarketRegimes} reports. Regimes run from the calmest to the most volatile. */
+/**
+ * What {@link fitMarketRegimes} reports. Regimes run from the calmest to the most volatile, by the
+ * typical size of their returns.
+ */
 export interface MarketRegimeFit {
   regimes: MarketRegime[];
   /** `transitionMatrix[from][to]`: the probability of moving between regimes in one period. */
@@ -94,7 +98,10 @@ export interface MarketRegimeProbabilitiesInput {
 
 /** What {@link marketRegimeProbabilities} reports. Each row has one probability per regime. */
 export interface MarketRegimeProbabilities {
-  /** Using returns up to and including each period. Safe for a backtest. */
+  /**
+   * Using returns up to and including each period, so a row is known only once that period ends. Use
+   * these for a backtest, with a fit made on earlier data, and act on them from the next period.
+   */
   filteredProbabilities: number[][];
   /** Using every return, including later ones. For labelling history, never for a backtest. */
   smoothedProbabilities: number[][];
@@ -118,7 +125,7 @@ const START_COUNT = 8;
 /** Every start gets this many iterations, and the best few then run until they settle. */
 const SCREENING_ITERATIONS = 40;
 const FINALIST_COUNT = 3;
-const MAXIMUM_ITERATIONS = 2_000;
+const MAXIMUM_ITERATIONS = 500;
 /** Settled when an iteration improves the log-likelihood by less than this share of its size. */
 const RELATIVE_TOLERANCE = 1e-10;
 const PROBABILITY_SUM_TOLERANCE = 1e-9;
@@ -402,7 +409,8 @@ function validateReturns(functionName: string, returns: number[]): void {
  * as well.
  *
  * The fit uses the whole series. For a backtest, fit on earlier data and classify later returns with
- * {@link marketRegimeProbabilities}.
+ * {@link marketRegimeProbabilities}. Most fits take milliseconds. Ten thousand returns with no regimes
+ * in them can take several seconds.
  *
  * @example
  * ```ts
@@ -472,8 +480,11 @@ export function fitMarketRegimes(
   }
   const { model, logLikelihood, converged, iterations } = finalists.sort(byLikelihood)[0]!;
 
+  // By distance from the overall average, not variance alone: a regime that is one crash day has almost
+  // no variance, and it is not the calm one.
+  const typicalMove = (k: number): number => model.variances[k]! + (model.means[k]! - average) ** 2;
   const order = Array.from({ length: regimeCount }, (_, k) => k).sort(
-    (a, b) => model.variances[a]! - model.variances[b]! || model.means[a]! - model.means[b]!,
+    (a, b) => typicalMove(a) - typicalMove(b) || model.means[a]! - model.means[b]!,
   );
   const transitionMatrix = order.map((from) =>
     order.map((to) => model.transition[from * regimeCount + to]!),
@@ -533,18 +544,19 @@ export function fitMarketRegimes(
     warnings.push(
       warning(
         WarningCode.ModelLimitation,
-        `${functionName}: a regime's variance was held at its floor of ${varianceFloor}. It has settled on a few almost identical returns, such as zeros from days with no trading.`,
+        `${functionName}: a regime settled on one extreme return or a few almost identical ones, so its variance was held at its floor of ${varianceFloor}. It is not a market state. Look for a price jump, a bad price or days with no trading, and fit again without them.`,
         'warn',
         { varianceFloor },
       ),
     );
   }
-  if (shares === null) {
+  if (regimes.some(({ expectedDurationPeriods: stay }) => stay === null || stay > observations)) {
     warnings.push(
       warning(
         WarningCode.ModelLimitation,
-        `${functionName}: more than one regime never ends once entered, so the long-run shares depend on the start and are null.`,
-        'info',
+        `${functionName}: these returns never show one of the regimes ending. How long it lasts and the long-run shares are unknown, and later returns will be slow to move out of it. Fit returns that include the end of the spell.`,
+        'warn',
+        { observations },
       ),
     );
   }
@@ -573,6 +585,7 @@ export function fitMarketRegimes(
 
 /** Refuse a row that is not one probability per regime adding to 1. */
 function ensureProbabilities(functionName: string, field: string, row: number[], count: number) {
+  requireArgumentArray(functionName, field, row);
   let total = 0;
   for (const probability of row) total += probability >= 0 ? probability : Number.NaN;
   if (row.length === count && Math.abs(total - 1) <= PROBABILITY_SUM_TOLERANCE) return;
@@ -585,9 +598,10 @@ function ensureProbabilities(functionName: string, field: string, row: number[],
 /**
  * How likely each regime was at each return, and in the next period.
  *
- * `filteredProbabilities` uses only what was known at the time, so it is the one to trade or backtest
- * on. `smoothedProbabilities` also uses later returns, which labels history better and would leak the
- * future into a backtest.
+ * `filteredProbabilities` uses returns up to each period, so it is the one to trade or backtest on. Two
+ * things keep it honest: fit on earlier data, and act on a row from the next period, because it includes
+ * that period's own return. `smoothedProbabilities` also uses later returns, which labels history better
+ * and would leak the future into a backtest.
  *
  * @example
  * ```ts
@@ -614,9 +628,11 @@ export function marketRegimeProbabilities(
       { code: ErrorCode.InputOutOfRange, context: { regimes: count, returns: returns.length } },
     );
   }
-  fit.regimes.forEach((regime, k) =>
-    ensurePositive(regime.variance, `fit.regimes[${k}].variance`, functionName),
-  );
+  fit.regimes.forEach((regime, k) => {
+    requireArgumentObject(functionName, `fit.regimes[${k}]`, regime);
+    ensureFinite(regime.meanReturn, `fit.regimes[${k}].meanReturn`, functionName);
+    ensurePositive(regime.variance, `fit.regimes[${k}].variance`, functionName);
+  });
   if (fit.transitionMatrix.length !== count) {
     throw new InputError(
       `${functionName}: fit.transitionMatrix must have ${count} rows, one per regime; got ${fit.transitionMatrix.length}.`,

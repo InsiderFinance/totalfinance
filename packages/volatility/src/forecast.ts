@@ -431,7 +431,11 @@ export interface GarchConditionalVarianceInput {
    * returns you fitted. Defaults to 0 for the zero-mean fit.
    */
   meanReturn?: number;
-  /** Variance at the first return. Defaults to the fit's `longRunVariance`. */
+  /**
+   * Variance at the first return. Defaults to the fit's `longRunVariance`. Required when
+   * `fit.persistence` is at its limit of 0.999999, where that number means nothing: pass the average
+   * squared return of the data you fitted. The start fades as returns add up, so it matters most with few.
+   */
   initialVariance?: number;
 }
 
@@ -485,13 +489,22 @@ export function garchConditionalVariance(
   ensureNonNegative(fit.beta, 'fit.beta', functionName);
   if (input.meanReturn === undefined && fit.assumptions.mean === 'sample') {
     throw missingFieldError(
-      functionName,
+      'garchConditionalVariance',
       'meanReturn',
       'garchConditionalVariance({ fit, returns, meanReturn: mean(fittedReturns) })',
       "this fit used mean: 'sample', so the mean of the returns it was fitted to must come off these returns too.",
     );
   }
   const meanReturn = input.meanReturn ?? 0;
+  // alpha + beta can round to just below the cap.
+  if (input.initialVariance === undefined && fit.persistence > PERSISTENCE_CAP - 1e-12) {
+    throw missingFieldError(
+      'garchConditionalVariance',
+      'initialVariance',
+      'garchConditionalVariance({ fit, returns, initialVariance: mean(fittedReturns.map((r) => r * r)) })',
+      'this fit says volatility almost never returns to normal, so its longRunVariance is far too high to start from. That is common when volatility changed level partway through the returns.',
+    );
+  }
   const initialVariance = input.initialVariance ?? fit.longRunVariance;
   ensurePositive(
     initialVariance,
