@@ -279,3 +279,17 @@ export type {
 
 // The nested `performance` namespace re-export was DELETED (P3.3, one namespace level):
 // import performance metrics from '@insiderfinance/totalfinance/performance' or the umbrella's `performance`.
+
+// Trade costs, hedged-position breakevens, market-maker quotes and the odds of ruin.
+export { implementationShortfall } from './execution-cost.js';
+export type {
+  OrderFill,
+  ImplementationShortfallInput,
+  ImplementationShortfall,
+} from './execution-cost.js';
+export { gammaThetaBreakeven } from './gamma-theta.js';
+export type { GammaThetaBreakevenInput, GammaThetaBreakeven } from './gamma-theta.js';
+export { riskOfRuin } from './risk-of-ruin.js';
+export type { RiskOfRuinInput, RiskOfRuin } from './risk-of-ruin.js';
+export { marketMakingQuotes } from './market-making.js';
+export type { MarketMakingQuotesInput, MarketMakingQuotes } from './market-making.js';

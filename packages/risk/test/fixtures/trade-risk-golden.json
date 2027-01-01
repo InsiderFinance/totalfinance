@@ -1,0 +1,375 @@
+{
+  "about": "Reference values for implementationShortfall, gammaThetaBreakeven, riskOfRuin and marketMakingQuotes, computed outside this library by tools/golden/generate_trade_risk.py.",
+  "implementationShortfall": [
+    {
+      "name": "the 10,000-share order in Hasbrouck's notes",
+      "source": "Hasbrouck, Trading costs (NYU Stern, 2015): $0.032 a share",
+      "input": {
+        "side": "buy",
+        "decisionPrice": 20.035,
+        "orderQuantity": 10000.0,
+        "fills": [
+          {
+            "price": 20.05,
+            "quantity": 3000.0
+          },
+          {
+            "price": 20.06,
+            "quantity": 2000.0
+          },
+          {
+            "price": 20.08,
+            "quantity": 5000.0
+          }
+        ]
+      },
+      "value": {
+        "total": 320.0,
+        "totalBasisPoints": 15.972048914399801,
+        "costPerUnit": 0.032
+      }
+    },
+    {
+      "name": "a buy that only partly filled before the price ran away",
+      "source": "paper minus real portfolio",
+      "input": {
+        "side": "buy",
+        "decisionPrice": 10.0,
+        "orderQuantity": 1000.0,
+        "fills": [
+          {
+            "price": 10.07,
+            "quantity": 700.0
+          }
+        ],
+        "closingPrice": 10.08,
+        "fees": 14.0
+      },
+      "value": {
+        "total": 87.0,
+        "totalBasisPoints": 87.0,
+        "costPerUnit": 0.087
+      }
+    },
+    {
+      "name": "a sell that only partly filled before the price fell",
+      "source": "paper minus real portfolio",
+      "input": {
+        "side": "sell",
+        "decisionPrice": 50.0,
+        "orderQuantity": 400.0,
+        "fills": [
+          {
+            "price": 49.9,
+            "quantity": 100.0
+          },
+          {
+            "price": 49.75,
+            "quantity": 150.0
+          }
+        ],
+        "closingPrice": 48.5,
+        "fees": 3.25
+      },
+      "value": {
+        "total": 275.75,
+        "totalBasisPoints": 137.875,
+        "costPerUnit": 0.689375
+      }
+    },
+    {
+      "name": "ten option contracts that filled better than the decision price",
+      "source": "paper minus real portfolio",
+      "input": {
+        "side": "sell",
+        "decisionPrice": 2.5,
+        "orderQuantity": 10.0,
+        "fills": [
+          {
+            "price": 2.55,
+            "quantity": 4.0
+          },
+          {
+            "price": 2.6,
+            "quantity": 6.0
+          }
+        ],
+        "fees": 6.5,
+        "multiplier": 100.0
+      },
+      "value": {
+        "total": -73.5,
+        "totalBasisPoints": -294.0,
+        "costPerUnit": -0.0735
+      }
+    }
+  ],
+  "gammaThetaBreakeven": [
+    {
+      "input": {
+        "spot": 100.0,
+        "gamma": 0.04634181533726096,
+        "theta": -0.05713374493634912,
+        "realizedVolatility": 0.45
+      },
+      "pricedAtVolatility": 0.3,
+      "averageHedgedProfit": 0.07068700145883375
+    },
+    {
+      "input": {
+        "spot": 100.0,
+        "gamma": 0.04634181533726096,
+        "theta": -0.05713374493634912,
+        "realizedVolatility": 0.15
+      },
+      "pricedAtVolatility": 0.3,
+      "averageHedgedProfit": -0.04312202351582729
+    },
+    {
+      "input": {
+        "spot": 450.0,
+        "gamma": 0.01038851203326509,
+        "theta": -0.0933685307537702,
+        "realizedVolatility": 0.25
+      },
+      "pricedAtVolatility": 0.18,
+      "averageHedgedProfit": 0.08652438023587064
+    },
+    {
+      "input": {
+        "spot": 25.0,
+        "gamma": 0.04232588119294335,
+        "theta": -0.015310517811659732,
+        "realizedVolatility": 0.4
+      },
+      "pricedAtVolatility": 0.65,
+      "averageHedgedProfit": -0.00952676159160027
+    }
+  ],
+  "riskOfRuinPaths": [
+    {
+      "input": {
+        "winProbability": 0.45,
+        "winAmount": 1.5,
+        "riskPerTrade": 0.1,
+        "sizing": "fixed-amount",
+        "tradeCount": 12,
+        "lossLimit": 0.3
+      },
+      "value": {
+        "ruinProbability": 0.3343924442319678,
+        "unresolvedProbability": 0.6656075557680322,
+        "expectedTradeCount": 9.793098732486783
+      }
+    },
+    {
+      "input": {
+        "winProbability": 0.45,
+        "winAmount": 1.5,
+        "riskPerTrade": 0.1,
+        "sizing": "fixed-fraction",
+        "tradeCount": 12,
+        "lossLimit": 0.3
+      },
+      "value": {
+        "ruinProbability": 0.2725660579542871,
+        "unresolvedProbability": 0.7274339420457129,
+        "expectedTradeCount": 10.547612176756651
+      }
+    },
+    {
+      "input": {
+        "winProbability": 0.5,
+        "winAmount": 1.0,
+        "riskPerTrade": 0.1,
+        "sizing": "fixed-amount",
+        "tradeCount": 14,
+        "lossLimit": 0.3,
+        "profitTarget": 0.2
+      },
+      "value": {
+        "ruinProbability": 0.36669921875,
+        "targetProbability": 0.57305908203125,
+        "unresolvedProbability": 0.06024169921875,
+        "expectedTradeCount": 5.6845703125
+      }
+    },
+    {
+      "input": {
+        "winProbability": 0.35,
+        "winAmount": 2.2,
+        "riskPerTrade": 0.05,
+        "sizing": "fixed-fraction",
+        "tradeCount": 14,
+        "lossLimit": 0.15,
+        "profitTarget": 0.25
+      },
+      "value": {
+        "ruinProbability": 0.4028399482730638,
+        "targetProbability": 0.3596069979464399,
+        "unresolvedProbability": 0.2375530537804963,
+        "expectedTradeCount": 8.66850660311304
+      }
+    },
+    {
+      "input": {
+        "winProbability": 0.6,
+        "winAmount": 0.8,
+        "riskPerTrade": 0.1,
+        "sizing": "fixed-fraction",
+        "tradeCount": 13,
+        "lossLimit": 0.271,
+        "profitTarget": 0.5
+      },
+      "value": {
+        "ruinProbability": 0.242178162688,
+        "targetProbability": 0.2100060463104,
+        "unresolvedProbability": 0.5478157910016,
+        "expectedTradeCount": 10.773918031872
+      }
+    },
+    {
+      "input": {
+        "winProbability": 0.4,
+        "winAmount": 3.0,
+        "riskPerTrade": 1.0,
+        "sizing": "fixed-fraction",
+        "tradeCount": 6,
+        "lossLimit": 0.5
+      },
+      "value": {
+        "ruinProbability": 0.995904,
+        "unresolvedProbability": 0.004096,
+        "expectedTradeCount": 1.65984
+      }
+    }
+  ],
+  "riskOfRuinClassical": [
+    {
+      "winProbability": 0.5,
+      "startingUnits": 9,
+      "goalUnits": 10,
+      "ruinProbability": 0.1,
+      "expectedTradeCount": 9.0
+    },
+    {
+      "winProbability": 0.45,
+      "startingUnits": 9,
+      "goalUnits": 10,
+      "ruinProbability": 0.21005616499078722,
+      "expectedTradeCount": 11.005616499078721
+    },
+    {
+      "winProbability": 0.45,
+      "startingUnits": 18,
+      "goalUnits": 20,
+      "ruinProbability": 0.33666254150565306,
+      "expectedTradeCount": 47.33250830113061
+    },
+    {
+      "winProbability": 0.55,
+      "startingUnits": 5,
+      "goalUnits": 20,
+      "ruinProbability": 0.35499149964951876,
+      "expectedTradeCount": 79.00170007009625
+    }
+  ],
+  "marketMakingQuotes": [
+    {
+      "input": {
+        "midPrice": 100.0,
+        "inventory": 0.0,
+        "volatility": 0.02,
+        "timeRemainingYears": 1.0,
+        "riskAversion": 0.1,
+        "fillRateDecay": 1.5
+      },
+      "value": {
+        "reservationPrice": 100.0,
+        "spread": 1.6907704227514235,
+        "bidPrice": 99.15461478862429,
+        "askPrice": 100.84538521137571
+      }
+    },
+    {
+      "input": {
+        "midPrice": 100.0,
+        "inventory": 3.0,
+        "volatility": 0.02,
+        "timeRemainingYears": 1.0,
+        "riskAversion": 0.1,
+        "fillRateDecay": 1.5
+      },
+      "value": {
+        "reservationPrice": 98.8,
+        "spread": 1.6907704227514235,
+        "bidPrice": 97.95461478862428,
+        "askPrice": 99.64538521137571
+      }
+    },
+    {
+      "input": {
+        "midPrice": 100.0,
+        "inventory": -5.0,
+        "volatility": 0.02,
+        "timeRemainingYears": 0.25,
+        "riskAversion": 0.1,
+        "fillRateDecay": 1.5
+      },
+      "value": {
+        "reservationPrice": 100.5,
+        "spread": 1.3907704227514235,
+        "bidPrice": 99.80461478862429,
+        "askPrice": 101.19538521137571
+      }
+    },
+    {
+      "input": {
+        "midPrice": 100.0,
+        "inventory": 2.0,
+        "volatility": 0.02,
+        "timeRemainingYears": 0.5,
+        "riskAversion": 1.0,
+        "fillRateDecay": 1.5
+      },
+      "value": {
+        "reservationPrice": 96.0,
+        "spread": 3.0216512475319814,
+        "bidPrice": 94.489174376234,
+        "askPrice": 97.510825623766
+      }
+    },
+    {
+      "input": {
+        "midPrice": 412.5,
+        "inventory": -1.5,
+        "volatility": 0.35,
+        "timeRemainingYears": 0.0027,
+        "riskAversion": 0.02,
+        "fillRateDecay": 40.0
+      },
+      "value": {
+        "reservationPrice": 414.188375390625,
+        "spread": 1.1755710979151048,
+        "bidPrice": 413.60058984166744,
+        "askPrice": 414.77616093958255
+      }
+    },
+    {
+      "input": {
+        "midPrice": 100.0,
+        "inventory": 4.0,
+        "volatility": 0.02,
+        "timeRemainingYears": 1.0,
+        "riskAversion": 1e-14,
+        "fillRateDecay": 1.5
+      },
+      "value": {
+        "reservationPrice": 99.99999999999984,
+        "spread": 1.3333333333333688,
+        "bidPrice": 99.33333333333316,
+        "askPrice": 100.66666666666653
+      }
+    }
+  ]
+}

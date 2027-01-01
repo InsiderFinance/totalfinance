@@ -106,7 +106,7 @@ Source: Feller, _An Introduction to Probability Theory and Its Applications_, vo
 - `expectedTradeCount` is the expected number of trades placed before a limit or `tradeCount`.
 - `consecutiveLossesToRuin` is the losing streak from the start that reaches the limit, or `null`
   with a warning when no streak can.
-- A limit counts as touched within a relative tolerance of 1e-12, so ten 1% losses reach a 10% limit
+- A limit counts as touched within a relative tolerance of 1e-9, so ten 1% losses reach a 10% limit
   despite binary rounding.
 - `tradeCount` is a safe integer up to 10,000. Work grows with its square.
 
@@ -130,12 +130,12 @@ spread           = riskAversion · variance + (2 / riskAversion) · ln(1 + riskA
 
 ## Evidence
 
-| Calculation               | Independent values                                                                                                                                         |
-| ------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `implementationShortfall` | The 10,000-share order in Hasbrouck's trading-cost notes (NYU Stern, 2015): $0.032 a share. A partial fill with delay, fees and a missed part, by hand.    |
-| `gammaThetaBreakeven`     | The implied-volatility identity, with Greeks from a separate Python implementation. Hull's −10,000 gamma example. A step-by-step delta-hedging simulation. |
-| `riskOfRuin`              | Feller's closed form and his table of the classical ruin problem. Enumeration of every path for short horizons.                                            |
-| `marketMakingQuotes`      | The average spreads the paper reports in tables 1–3: 1.49, 1.35 and 3.02.                                                                                  |
+| Calculation               | Independent values                                                                                                                                                        |
+| ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `implementationShortfall` | The 10,000-share order in Hasbrouck's trading-cost notes (NYU Stern, 2015): $0.032 a share. A partial fill with delay, fees and a missed part, by hand.                   |
+| `gammaThetaBreakeven`     | The implied-volatility identity, with Greeks from a separate Python implementation. Hull's −10,000 gamma example. The average profit of a hedged option repriced in full. |
+| `riskOfRuin`              | Feller's closed form for the classical ruin problem. Every path written out for short horizons.                                                                           |
+| `marketMakingQuotes`      | The average spreads the paper reports in tables 1–3: 1.49, 1.35 and 3.02.                                                                                                 |
 
 Generated reference values come from `tools/golden/generate_trade_risk.py`, which imports nothing from
 TotalFinance. The committed JSON means CI needs no Python.
