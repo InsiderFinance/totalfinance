@@ -93,7 +93,7 @@ const PROBLEMS = [
     icon: 'alert',
     problem: 'Wrong inputs don’t throw.',
     answer:
-      'A percent where a decimal belongs, days where years belong: the answer still looks plausible. TotalFinance flags suspicious inputs with the likely fix, and impossible ones throw a typed error that names the field.',
+      'A percent where a decimal belongs, days where years belong: the answer still looks plausible. Add .explain(), or ask through your AI agent, and TotalFinance flags suspicious inputs with the likely fix. Impossible ones throw a typed error that names the field.',
   },
   {
     icon: 'trace',
@@ -173,10 +173,10 @@ export default function HomePage() {
               <span className="text-fd-primary">AI agents.</span>
             </h1>
             <p className="mt-6 max-w-xl text-lg leading-8 text-fd-muted-foreground text-pretty">
-              Most quant work still means a Python service or an npm package nobody maintains.
-              TotalFinance puts options, volatility, technical analysis, risk, valuation, fixed
-              income and backtesting in one fully typed package with no runtime dependencies. It
-              runs in Node, browsers and edge workers, and your AI agent can call it as tools.
+              Most quant work still means a Python service or stitching together single-purpose npm
+              packages. TotalFinance puts options, volatility, technical analysis, risk, valuation,
+              fixed income and backtesting in one fully typed package with no runtime dependencies.
+              It runs in Node, browsers and edge workers, and your AI agent can call it as tools.
             </p>
             <div className="mt-8 flex flex-wrap items-center gap-3">
               <Link
@@ -315,7 +315,8 @@ export default function HomePage() {
                   <strong className="text-fd-foreground">Calculations on your machine.</strong>{' '}
                   {defaultTools} read-only tools by default, {operations().length} with profiles:
                   pricing, Greeks, strategies, volatility, indicators, risk, bonds and backtests.
-                  Your data never leaves your computer.
+                  The server sends nothing to TotalFinance. Most AI clients send your inputs and the
+                  results to their model provider.
                 </span>
               </li>
               <li className="flex gap-3">
