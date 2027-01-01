@@ -186,7 +186,7 @@ export function implementationShortfall(
       throw missingFieldError(
         functionName,
         'closingPrice',
-        EXAMPLE.replace(' })', ', closingPrice: 101 })'),
+        "implementationShortfall({ side: 'buy', decisionPrice: 100, orderQuantity: 500, fills: [], closingPrice: 101 })",
         `${unfilledQuantity} of ${orderQuantity} units are unfilled, and what missing them cost depends on the price when you stopped.`,
       );
     }

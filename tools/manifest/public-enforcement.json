@@ -2963,8 +2963,8 @@
     "mcpToolsWithRequiredList": 19,
     "mcpToolsMeasured": 7,
     "mcpToolsDefective": 0,
-    "candidates": 5636,
-    "enforced": 2647,
+    "candidates": 5648,
+    "enforced": 2659,
     "defective": 0,
     "partial": 2802,
     "unmeasured": 187,
@@ -2991,26 +2991,26 @@
       "volatility.snapshot_version_mismatch": 1
     },
     "mutationsExecuted": {
-      "unknown-key": 2866,
-      "null-when-nonnullable": 27196,
-      "omit-required": 13720,
-      "wrong-type": 17441,
-      "non-finite": 9644,
+      "unknown-key": 2870,
+      "null-when-nonnullable": 27222,
+      "omit-required": 13739,
+      "wrong-type": 17467,
+      "non-finite": 9667,
       "optional-wrong-type": 8598,
-      "invalid-literal": 2030,
+      "invalid-literal": 2032,
       "empty-series": 950,
       "non-finite-element": 878,
       "wrong-element-type": 458,
       "ragged-matrix": 59
     },
     "mutationsCovered": {
-      "unknown-key": 6823,
-      "null-when-nonnullable": 68506,
-      "omit-required": 34992,
-      "wrong-type": 44621,
-      "non-finite": 25146,
+      "unknown-key": 6835,
+      "null-when-nonnullable": 68584,
+      "omit-required": 35049,
+      "wrong-type": 44699,
+      "non-finite": 25215,
       "optional-wrong-type": 20557,
-      "invalid-literal": 5214,
+      "invalid-literal": 5220,
       "empty-series": 2499,
       "non-finite-element": 2261,
       "wrong-element-type": 1221,
@@ -3018,7 +3018,7 @@
     },
     "failuresDirect": 0,
     "failuresAttributed": 0,
-    "inherited": 3185,
+    "inherited": 3193,
     "fromSynthesizedInput": 2072,
     "alternativeUnmeasuredByReason": {
       "no-input": 1812,
@@ -3030,8 +3030,8 @@
     },
     "receiverGroupingGaps": 75,
     "alternatives": {
-      "total": 13567,
-      "enforced": 4105,
+      "total": 13579,
+      "enforced": 4117,
       "partial": 2603,
       "defective": 0,
       "unmeasured": 6859,
@@ -63149,6 +63149,28 @@
       "fixtureSource": "@totalfinance/risk:fitGeneralizedParetoTail"
     },
     {
+      "id": "@totalfinance/risk:gammaThetaBreakeven",
+      "package": "@totalfinance/risk",
+      "implementation": "packages/risk/dist/gamma-theta.d.ts#gammaThetaBreakeven",
+      "verdict": "enforced",
+      "guardReachability": "direct",
+      "mutationsExecuted": {
+        "unknown-key": 1,
+        "null-when-nonnullable": 5,
+        "omit-required": 3,
+        "wrong-type": 5,
+        "non-finite": 5
+      },
+      "mutationsCovered": {
+        "unknown-key": 1,
+        "null-when-nonnullable": 5,
+        "omit-required": 3,
+        "wrong-type": 5,
+        "non-finite": 5
+      },
+      "fixtureSource": "@totalfinance/risk:gammaThetaBreakeven"
+    },
+    {
       "id": "@totalfinance/risk:hrp",
       "package": "@totalfinance/risk",
       "implementation": "packages/risk/dist/optimize.d.ts#hrp",
@@ -63171,6 +63193,30 @@
         "non-finite": 1
       },
       "fixtureSource": "@totalfinance/risk:hrp"
+    },
+    {
+      "id": "@totalfinance/risk:implementationShortfall",
+      "package": "@totalfinance/risk",
+      "implementation": "packages/risk/dist/execution-cost.d.ts#implementationShortfall",
+      "verdict": "enforced",
+      "guardReachability": "direct",
+      "mutationsExecuted": {
+        "unknown-key": 1,
+        "null-when-nonnullable": 8,
+        "wrong-type": 8,
+        "non-finite": 6,
+        "omit-required": 4,
+        "invalid-literal": 1
+      },
+      "mutationsCovered": {
+        "unknown-key": 1,
+        "null-when-nonnullable": 8,
+        "wrong-type": 8,
+        "non-finite": 6,
+        "omit-required": 4,
+        "invalid-literal": 1
+      },
+      "fixtureSource": "@totalfinance/risk:implementationShortfall"
     },
     {
       "id": "@totalfinance/risk:kelly",
@@ -63448,6 +63494,28 @@
         "non-finite": 3
       },
       "synthesized": true
+    },
+    {
+      "id": "@totalfinance/risk:marketMakingQuotes",
+      "package": "@totalfinance/risk",
+      "implementation": "packages/risk/dist/market-making.d.ts#marketMakingQuotes",
+      "verdict": "enforced",
+      "guardReachability": "direct",
+      "mutationsExecuted": {
+        "unknown-key": 1,
+        "null-when-nonnullable": 6,
+        "omit-required": 6,
+        "wrong-type": 6,
+        "non-finite": 6
+      },
+      "mutationsCovered": {
+        "unknown-key": 1,
+        "null-when-nonnullable": 6,
+        "omit-required": 6,
+        "wrong-type": 6,
+        "non-finite": 6
+      },
+      "fixtureSource": "@totalfinance/risk:marketMakingQuotes"
     },
     {
       "id": "@totalfinance/risk:maxSharpe",
@@ -64232,6 +64300,30 @@
         "ragged-matrix": 1
       },
       "fixtureSource": "@totalfinance/risk:riskContributions"
+    },
+    {
+      "id": "@totalfinance/risk:riskOfRuin",
+      "package": "@totalfinance/risk",
+      "implementation": "packages/risk/dist/risk-of-ruin.d.ts#riskOfRuin",
+      "verdict": "enforced",
+      "guardReachability": "direct",
+      "mutationsExecuted": {
+        "unknown-key": 1,
+        "null-when-nonnullable": 7,
+        "omit-required": 6,
+        "wrong-type": 7,
+        "non-finite": 6,
+        "invalid-literal": 1
+      },
+      "mutationsCovered": {
+        "unknown-key": 1,
+        "null-when-nonnullable": 7,
+        "omit-required": 6,
+        "wrong-type": 7,
+        "non-finite": 6,
+        "invalid-literal": 1
+      },
+      "fixtureSource": "@totalfinance/risk:riskOfRuin"
     },
     {
       "id": "@totalfinance/risk:riskParity",
@@ -179534,6 +179626,23 @@
       "fixtureSource": "@totalfinance/structure:gammaExposure"
     },
     {
+      "id": "totalfinance:gammaThetaBreakeven",
+      "package": "totalfinance",
+      "implementation": "packages/risk/dist/gamma-theta.d.ts#gammaThetaBreakeven",
+      "verdict": "enforced",
+      "measurementSource": "@totalfinance/risk:gammaThetaBreakeven",
+      "inheritedFrom": "@totalfinance/risk:gammaThetaBreakeven",
+      "guardReachability": "direct",
+      "mutationsCovered": {
+        "unknown-key": 1,
+        "null-when-nonnullable": 5,
+        "omit-required": 3,
+        "wrong-type": 5,
+        "non-finite": 5
+      },
+      "fixtureSource": "@totalfinance/risk:gammaThetaBreakeven"
+    },
+    {
       "id": "totalfinance:gammaWalls",
       "package": "totalfinance",
       "implementation": "packages/structure/dist/gamma-levels.d.ts#gammaWalls",
@@ -181108,6 +181217,24 @@
         "non-finite": 1
       },
       "fixtureSource": "@totalfinance/technical-analysis:imbalanceBars"
+    },
+    {
+      "id": "totalfinance:implementationShortfall",
+      "package": "totalfinance",
+      "implementation": "packages/risk/dist/execution-cost.d.ts#implementationShortfall",
+      "verdict": "enforced",
+      "measurementSource": "@totalfinance/risk:implementationShortfall",
+      "inheritedFrom": "@totalfinance/risk:implementationShortfall",
+      "guardReachability": "direct",
+      "mutationsCovered": {
+        "unknown-key": 1,
+        "null-when-nonnullable": 8,
+        "wrong-type": 8,
+        "non-finite": 6,
+        "omit-required": 4,
+        "invalid-literal": 1
+      },
+      "fixtureSource": "@totalfinance/risk:implementationShortfall"
     },
     {
       "id": "totalfinance:impliedBorrow",
@@ -186216,6 +186343,23 @@
         "non-finite": 3
       },
       "fixtureSource": "@totalfinance/risk:marketImpact"
+    },
+    {
+      "id": "totalfinance:marketMakingQuotes",
+      "package": "totalfinance",
+      "implementation": "packages/risk/dist/market-making.d.ts#marketMakingQuotes",
+      "verdict": "enforced",
+      "measurementSource": "@totalfinance/risk:marketMakingQuotes",
+      "inheritedFrom": "@totalfinance/risk:marketMakingQuotes",
+      "guardReachability": "direct",
+      "mutationsCovered": {
+        "unknown-key": 1,
+        "null-when-nonnullable": 6,
+        "omit-required": 6,
+        "wrong-type": 6,
+        "non-finite": 6
+      },
+      "fixtureSource": "@totalfinance/risk:marketMakingQuotes"
     },
     {
       "id": "totalfinance:marketStructure",
@@ -220315,6 +220459,23 @@
       "fixtureSource": "@totalfinance/risk:fitGeneralizedParetoTail"
     },
     {
+      "id": "totalfinance:risk.gammaThetaBreakeven",
+      "package": "totalfinance",
+      "implementation": "packages/risk/dist/gamma-theta.d.ts#gammaThetaBreakeven",
+      "verdict": "enforced",
+      "measurementSource": "@totalfinance/risk:gammaThetaBreakeven",
+      "inheritedFrom": "@totalfinance/risk:gammaThetaBreakeven",
+      "guardReachability": "direct",
+      "mutationsCovered": {
+        "unknown-key": 1,
+        "null-when-nonnullable": 5,
+        "omit-required": 3,
+        "wrong-type": 5,
+        "non-finite": 5
+      },
+      "fixtureSource": "@totalfinance/risk:gammaThetaBreakeven"
+    },
+    {
       "id": "totalfinance:risk.hrp",
       "package": "totalfinance",
       "implementation": "packages/risk/dist/optimize.d.ts#hrp",
@@ -220331,6 +220492,24 @@
         "non-finite": 1
       },
       "fixtureSource": "@totalfinance/risk:hrp"
+    },
+    {
+      "id": "totalfinance:risk.implementationShortfall",
+      "package": "totalfinance",
+      "implementation": "packages/risk/dist/execution-cost.d.ts#implementationShortfall",
+      "verdict": "enforced",
+      "measurementSource": "@totalfinance/risk:implementationShortfall",
+      "inheritedFrom": "@totalfinance/risk:implementationShortfall",
+      "guardReachability": "direct",
+      "mutationsCovered": {
+        "unknown-key": 1,
+        "null-when-nonnullable": 8,
+        "wrong-type": 8,
+        "non-finite": 6,
+        "omit-required": 4,
+        "invalid-literal": 1
+      },
+      "fixtureSource": "@totalfinance/risk:implementationShortfall"
     },
     {
       "id": "totalfinance:risk.kelly",
@@ -220565,6 +220744,23 @@
         "non-finite": 3
       },
       "synthesized": true
+    },
+    {
+      "id": "totalfinance:risk.marketMakingQuotes",
+      "package": "totalfinance",
+      "implementation": "packages/risk/dist/market-making.d.ts#marketMakingQuotes",
+      "verdict": "enforced",
+      "measurementSource": "@totalfinance/risk:marketMakingQuotes",
+      "inheritedFrom": "@totalfinance/risk:marketMakingQuotes",
+      "guardReachability": "direct",
+      "mutationsCovered": {
+        "unknown-key": 1,
+        "null-when-nonnullable": 6,
+        "omit-required": 6,
+        "wrong-type": 6,
+        "non-finite": 6
+      },
+      "fixtureSource": "@totalfinance/risk:marketMakingQuotes"
     },
     {
       "id": "totalfinance:risk.maxSharpe",
@@ -221235,6 +221431,24 @@
       "fixtureSource": "@totalfinance/risk:riskContributions"
     },
     {
+      "id": "totalfinance:risk.riskOfRuin",
+      "package": "totalfinance",
+      "implementation": "packages/risk/dist/risk-of-ruin.d.ts#riskOfRuin",
+      "verdict": "enforced",
+      "measurementSource": "@totalfinance/risk:riskOfRuin",
+      "inheritedFrom": "@totalfinance/risk:riskOfRuin",
+      "guardReachability": "direct",
+      "mutationsCovered": {
+        "unknown-key": 1,
+        "null-when-nonnullable": 7,
+        "omit-required": 6,
+        "wrong-type": 7,
+        "non-finite": 6,
+        "invalid-literal": 1
+      },
+      "fixtureSource": "@totalfinance/risk:riskOfRuin"
+    },
+    {
       "id": "totalfinance:risk.riskParity",
       "package": "totalfinance",
       "implementation": "packages/risk/dist/optimize.d.ts#riskParity",
@@ -221539,6 +221753,24 @@
         "optional-wrong-type": 2
       },
       "fixtureSource": "@totalfinance/volatility:riskNeutralDistribution"
+    },
+    {
+      "id": "totalfinance:riskOfRuin",
+      "package": "totalfinance",
+      "implementation": "packages/risk/dist/risk-of-ruin.d.ts#riskOfRuin",
+      "verdict": "enforced",
+      "measurementSource": "@totalfinance/risk:riskOfRuin",
+      "inheritedFrom": "@totalfinance/risk:riskOfRuin",
+      "guardReachability": "direct",
+      "mutationsCovered": {
+        "unknown-key": 1,
+        "null-when-nonnullable": 7,
+        "omit-required": 6,
+        "wrong-type": 7,
+        "non-finite": 6,
+        "invalid-literal": 1
+      },
+      "fixtureSource": "@totalfinance/risk:riskOfRuin"
     },
     {
       "id": "totalfinance:riskParity",

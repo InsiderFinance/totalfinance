@@ -6140,6 +6140,13 @@
       "warnings",
       "weights"
     ],
+    "@totalfinance/risk:GammaThetaBreakeven": [
+      "breakevenMove",
+      "breakevenMoveFraction",
+      "breakevenVolatility",
+      "profitsWhen"
+    ],
+    "@totalfinance/risk:GammaThetaBreakevenInput": ["gamma", "spot", "theta"],
     "@totalfinance/risk:GeneralizedParetoFit": [
       "assumptions",
       "diagnostics",
@@ -6163,6 +6170,23 @@
       "method",
       "observations",
       "valueAtRisk"
+    ],
+    "@totalfinance/risk:ImplementationShortfall": [
+      "averageFillPrice",
+      "costPerUnit",
+      "execution",
+      "fees",
+      "filledQuantity",
+      "opportunity",
+      "total",
+      "totalBasisPoints",
+      "unfilledQuantity"
+    ],
+    "@totalfinance/risk:ImplementationShortfallInput": [
+      "decisionPrice",
+      "fills",
+      "orderQuantity",
+      "side"
     ],
     "@totalfinance/risk:KellyBetInput": ["edge"],
     "@totalfinance/risk:KellyInput": ["covariance", "mean"],
@@ -6235,6 +6259,22 @@
     ],
     "@totalfinance/risk:MarketImpactInput": ["averageDailyVolume", "size", "volatility"],
     "@totalfinance/risk:MarketImpactResult": ["assumptions", "diagnostics", "value"],
+    "@totalfinance/risk:MarketMakingQuotes": [
+      "askDistance",
+      "askPrice",
+      "bidDistance",
+      "bidPrice",
+      "reservationPrice",
+      "spread"
+    ],
+    "@totalfinance/risk:MarketMakingQuotesInput": [
+      "fillRateDecay",
+      "inventory",
+      "midPrice",
+      "riskAversion",
+      "timeRemainingYears",
+      "volatility"
+    ],
     "@totalfinance/risk:MaxSharpeInput": ["covariance", "mean"],
     "@totalfinance/risk:MeanExcessPlot": [
       "assumptions",
@@ -6280,6 +6320,7 @@
       "method",
       "netDebit"
     ],
+    "@totalfinance/risk:OrderFill": ["price", "quantity"],
     "@totalfinance/risk:ParameterSweepResult": [
       "bestSharpe",
       "deflatedSharpe",
@@ -6447,6 +6488,20 @@
       "contributions",
       "diagnostics",
       "portfolioVolatility"
+    ],
+    "@totalfinance/risk:RiskOfRuin": [
+      "consecutiveLossesToRuin",
+      "expectedTradeCount",
+      "ruinProbability",
+      "unresolvedProbability"
+    ],
+    "@totalfinance/risk:RiskOfRuinInput": [
+      "lossLimit",
+      "riskPerTrade",
+      "sizing",
+      "tradeCount",
+      "winAmount",
+      "winProbability"
     ],
     "@totalfinance/risk:Scenario": ["name", "shocks"],
     "@totalfinance/risk:ScenarioGridInput": ["greeks", "spotShocks", "volatilityShocks"],
@@ -12392,6 +12447,13 @@
     ],
     "totalfinance:G2ppParameters": ["a", "b", "eta", "rho", "sigma"],
     "totalfinance:GammaProfilePoint": ["gex", "spot"],
+    "totalfinance:GammaThetaBreakeven": [
+      "breakevenMove",
+      "breakevenMoveFraction",
+      "breakevenVolatility",
+      "profitsWhen"
+    ],
+    "totalfinance:GammaThetaBreakevenInput": ["gamma", "spot", "theta"],
     "totalfinance:GammaWalls": ["callWall", "putWall"],
     "totalfinance:GammaWallsInput": ["byStrike", "spot"],
     "totalfinance:GannHiLoPoint": ["trend", "value"],
@@ -12595,6 +12657,23 @@
       "tenkan"
     ],
     "totalfinance:ImplementationRisk": ["benchmarkFixtureVersion", "warnings"],
+    "totalfinance:ImplementationShortfall": [
+      "averageFillPrice",
+      "costPerUnit",
+      "execution",
+      "fees",
+      "filledQuantity",
+      "opportunity",
+      "total",
+      "totalBasisPoints",
+      "unfilledQuantity"
+    ],
+    "totalfinance:ImplementationShortfallInput": [
+      "decisionPrice",
+      "fills",
+      "orderQuantity",
+      "side"
+    ],
     "totalfinance:ImpliedBorrowInput": ["expiry", "options", "quotes"],
     "totalfinance:ImpliedBorrowOptions": ["asOf", "riskFreeRate", "spot"],
     "totalfinance:ImpliedConvenienceYieldInput": [
@@ -13052,6 +13131,22 @@
     "totalfinance:MarketImpactInput": ["averageDailyVolume", "size", "volatility"],
     "totalfinance:MarketImpactResult": ["assumptions", "diagnostics", "value"],
     "totalfinance:MarketInputs": ["asOf", "riskFreeRate", "spot"],
+    "totalfinance:MarketMakingQuotes": [
+      "askDistance",
+      "askPrice",
+      "bidDistance",
+      "bidPrice",
+      "reservationPrice",
+      "spread"
+    ],
+    "totalfinance:MarketMakingQuotesInput": [
+      "fillRateDecay",
+      "inventory",
+      "midPrice",
+      "riskAversion",
+      "timeRemainingYears",
+      "volatility"
+    ],
     "totalfinance:MarketMultipleRatioInput": ["marketObservation", "statements"],
     "totalfinance:MarketReturnObservation": ["simpleReturn", "tradingSessionDate"],
     "totalfinance:MarketStructure": ["assumptions", "diagnostics", "events", "swings"],
@@ -13742,6 +13837,7 @@
       "timeInForce",
       "type"
     ],
+    "totalfinance:OrderFill": ["price", "quantity"],
     "totalfinance:OrderRequest": ["side", "symbol"],
     "totalfinance:OutOfSampleAssumptions": [
       "conventionsVersion",
@@ -14868,6 +14964,20 @@
       "probabilityBetween"
     ],
     "totalfinance:RiskNeutralOptions": ["riskFreeRate", "spot", "timeToExpiryYears"],
+    "totalfinance:RiskOfRuin": [
+      "consecutiveLossesToRuin",
+      "expectedTradeCount",
+      "ruinProbability",
+      "unresolvedProbability"
+    ],
+    "totalfinance:RiskOfRuinInput": [
+      "lossLimit",
+      "riskPerTrade",
+      "sizing",
+      "tradeCount",
+      "winAmount",
+      "winProbability"
+    ],
     "totalfinance:RiskReversalButterfly": [
       "assumptions",
       "atmVolatility",
@@ -16787,23 +16897,23 @@
     ]
   },
   "summary": {
-    "publicPaths": 8190,
-    "implementations": 2772,
+    "publicPaths": 8202,
+    "implementations": 2776,
     "maxPathsPerImplementation": 658,
-    "inputContracts": 1681,
-    "resultContracts": 2038,
+    "inputContracts": 1689,
+    "resultContracts": 2046,
     "validatorIdentities": 389,
     "helperQuantAnswers": 0,
     "highLevelPositionalPairs": 34,
     "byInputShape": {
-      "object-request": 4116,
+      "object-request": 4128,
       "positional-scalars": 1465,
       "nullary": 419,
       "subject-options": 337,
       "series-options": 1845,
       "columnar": 8
     },
-    "objectInputPaths": 6300,
+    "objectInputPaths": 6312,
     "unguardedObjectInputs": 331,
     "unnameableParameterContracts": 8,
     "unnameableUnreachable": 0,
@@ -16812,12 +16922,12 @@
       "none": 1194,
       "no-implementation": 1007,
       "ambiguous": 310,
-      "direct": 3003,
+      "direct": 3015,
       "delegated": 2676
     },
     "ambiguousReachability": 310,
     "byBoundaryKind": {
-      "entry-point": 6551,
+      "entry-point": 6563,
       "callback-contract": 1007,
       "constructor": 158,
       "error": 8,
@@ -381677,7 +381787,13 @@
       "inputContract": null,
       "resultContract": "@totalfinance/risk:Computed<number, ValueAtRiskAssumptionExtras>",
       "validators": [],
-      "guardReachability": "none"
+      "guardReachability": "none",
+      "fields": [
+        "Computed.assumptions",
+        "Computed.diagnostics",
+        "Computed.provenance",
+        "Computed.value"
+      ]
     },
     {
       "id": "@totalfinance/risk:explainPnl",
@@ -383612,6 +383728,92 @@
       ]
     },
     {
+      "id": "@totalfinance/risk:gammaThetaBreakeven",
+      "package": "@totalfinance/risk",
+      "implementation": "packages/risk/dist/gamma-theta.d.ts#gammaThetaBreakeven",
+      "role": "analysis",
+      "grammar": "object",
+      "inputShape": "object-request",
+      "boundaryKind": "entry-point",
+      "signatures": [
+        {
+          "parameters": [
+            {
+              "name": "input",
+              "type": "GammaThetaBreakevenInput",
+              "contract": "@totalfinance/risk:GammaThetaBreakevenInput",
+              "typeDeclaration": "packages/risk/dist/gamma-theta.d.ts#GammaThetaBreakevenInput",
+              "optional": false,
+              "rest": false,
+              "kind": "object",
+              "fieldTree": [
+                {
+                  "name": "gamma",
+                  "type": "number",
+                  "kind": "numeric",
+                  "optional": false,
+                  "nullable": false
+                },
+                {
+                  "name": "holdingDays",
+                  "type": "number",
+                  "kind": "numeric",
+                  "optional": true,
+                  "nullable": false
+                },
+                {
+                  "name": "realizedVolatility",
+                  "type": "number",
+                  "kind": "numeric",
+                  "optional": true,
+                  "nullable": false
+                },
+                {
+                  "name": "spot",
+                  "type": "number",
+                  "kind": "numeric",
+                  "optional": false,
+                  "nullable": false
+                },
+                {
+                  "name": "theta",
+                  "type": "number",
+                  "kind": "numeric",
+                  "optional": false,
+                  "nullable": false
+                }
+              ]
+            }
+          ],
+          "returns": "Computed<GammaThetaBreakeven, { daysPerYear: number; hedge: 'delta-neutral'; holdingDays: number; }>",
+          "resultContract": "@totalfinance/risk:Computed#7f86337f8526"
+        }
+      ],
+      "inputContract": "@totalfinance/risk:GammaThetaBreakevenInput",
+      "resultContract": "@totalfinance/risk:Computed#7f86337f8526",
+      "validators": [
+        "ensureFiniteWhenPresent",
+        "ensureKnownKeys",
+        "ensureNonNegative",
+        "ensurePositive",
+        "requireArgumentObject",
+        "requireFiniteFields",
+        "requireRepresentableResult"
+      ],
+      "guardReachability": "direct",
+      "fields": [
+        "Computed.assumptions",
+        "Computed.diagnostics",
+        "Computed.provenance",
+        "Computed.value",
+        "GammaThetaBreakevenInput.gamma",
+        "GammaThetaBreakevenInput.holdingDays",
+        "GammaThetaBreakevenInput.realizedVolatility",
+        "GammaThetaBreakevenInput.spot",
+        "GammaThetaBreakevenInput.theta"
+      ]
+    },
+    {
       "id": "@totalfinance/risk:hrp",
       "package": "@totalfinance/risk",
       "implementation": "packages/risk/dist/optimize.d.ts#hrp",
@@ -383679,6 +383881,141 @@
         "OptimizeResult.value",
         "OptimizeResult.value.objective",
         "OptimizeResult.value.weights"
+      ]
+    },
+    {
+      "id": "@totalfinance/risk:implementationShortfall",
+      "package": "@totalfinance/risk",
+      "implementation": "packages/risk/dist/execution-cost.d.ts#implementationShortfall",
+      "role": "analysis",
+      "grammar": "object",
+      "inputShape": "object-request",
+      "boundaryKind": "entry-point",
+      "signatures": [
+        {
+          "parameters": [
+            {
+              "name": "input",
+              "type": "ImplementationShortfallInput",
+              "contract": "@totalfinance/risk:ImplementationShortfallInput",
+              "typeDeclaration": "packages/risk/dist/execution-cost.d.ts#ImplementationShortfallInput",
+              "optional": false,
+              "rest": false,
+              "kind": "object",
+              "fieldTree": [
+                {
+                  "name": "arrivalPrice",
+                  "type": "number",
+                  "kind": "numeric",
+                  "optional": true,
+                  "nullable": false
+                },
+                {
+                  "name": "closingPrice",
+                  "type": "number",
+                  "kind": "numeric",
+                  "optional": true,
+                  "nullable": false
+                },
+                {
+                  "name": "decisionPrice",
+                  "type": "number",
+                  "kind": "numeric",
+                  "optional": false,
+                  "nullable": false
+                },
+                {
+                  "name": "fees",
+                  "type": "number",
+                  "kind": "numeric",
+                  "optional": true,
+                  "nullable": false
+                },
+                {
+                  "name": "fills",
+                  "type": "ReadonlyArray<OrderFill>",
+                  "kind": "array",
+                  "optional": false,
+                  "nullable": false,
+                  "element": {
+                    "name": "[]",
+                    "type": "OrderFill",
+                    "kind": "object",
+                    "optional": false,
+                    "nullable": false,
+                    "fields": [
+                      {
+                        "name": "price",
+                        "type": "number",
+                        "kind": "numeric",
+                        "optional": false,
+                        "nullable": false
+                      },
+                      {
+                        "name": "quantity",
+                        "type": "number",
+                        "kind": "numeric",
+                        "optional": false,
+                        "nullable": false
+                      }
+                    ]
+                  }
+                },
+                {
+                  "name": "multiplier",
+                  "type": "number",
+                  "kind": "numeric",
+                  "optional": true,
+                  "nullable": false
+                },
+                {
+                  "name": "orderQuantity",
+                  "type": "number",
+                  "kind": "numeric",
+                  "optional": false,
+                  "nullable": false
+                },
+                {
+                  "name": "side",
+                  "type": "'buy' | 'sell'",
+                  "kind": "enum",
+                  "optional": false,
+                  "nullable": false,
+                  "literals": ["buy", "sell"]
+                }
+              ]
+            }
+          ],
+          "returns": "Computed<ImplementationShortfall, { fees: number; multiplier: number; }>",
+          "resultContract": "@totalfinance/risk:Computed<ImplementationShortfall, { fees: number; multiplier: number; }>"
+        }
+      ],
+      "inputContract": "@totalfinance/risk:ImplementationShortfallInput",
+      "resultContract": "@totalfinance/risk:Computed<ImplementationShortfall, { fees: number; multiplier: number; }>",
+      "validators": [
+        "ensureEnum",
+        "ensureFiniteWhenPresent",
+        "ensureKnownKeys",
+        "ensurePositive",
+        "requireArgumentArray",
+        "requireArgumentObject",
+        "requireFiniteFields",
+        "requireRepresentableResult"
+      ],
+      "guardReachability": "direct",
+      "fields": [
+        "Computed.assumptions",
+        "Computed.diagnostics",
+        "Computed.provenance",
+        "Computed.value",
+        "ImplementationShortfallInput.arrivalPrice",
+        "ImplementationShortfallInput.closingPrice",
+        "ImplementationShortfallInput.decisionPrice",
+        "ImplementationShortfallInput.fees",
+        "ImplementationShortfallInput.fills",
+        "ImplementationShortfallInput.multiplier",
+        "ImplementationShortfallInput.orderQuantity",
+        "ImplementationShortfallInput.side"
       ]
     },
     {
@@ -384935,7 +385272,106 @@
       "inputContract": null,
       "resultContract": "@totalfinance/risk:Computed<number, { coefficient: number; }>",
       "validators": [],
-      "guardReachability": "none"
+      "guardReachability": "none",
+      "fields": [
+        "Computed.assumptions",
+        "Computed.diagnostics",
+        "Computed.provenance",
+        "Computed.value"
+      ]
+    },
+    {
+      "id": "@totalfinance/risk:marketMakingQuotes",
+      "package": "@totalfinance/risk",
+      "implementation": "packages/risk/dist/market-making.d.ts#marketMakingQuotes",
+      "role": "analysis",
+      "grammar": "object",
+      "inputShape": "object-request",
+      "boundaryKind": "entry-point",
+      "signatures": [
+        {
+          "parameters": [
+            {
+              "name": "input",
+              "type": "MarketMakingQuotesInput",
+              "contract": "@totalfinance/risk:MarketMakingQuotesInput",
+              "typeDeclaration": "packages/risk/dist/market-making.d.ts#MarketMakingQuotesInput",
+              "optional": false,
+              "rest": false,
+              "kind": "object",
+              "fieldTree": [
+                {
+                  "name": "fillRateDecay",
+                  "type": "number",
+                  "kind": "numeric",
+                  "optional": false,
+                  "nullable": false
+                },
+                {
+                  "name": "inventory",
+                  "type": "number",
+                  "kind": "numeric",
+                  "optional": false,
+                  "nullable": false
+                },
+                {
+                  "name": "midPrice",
+                  "type": "number",
+                  "kind": "numeric",
+                  "optional": false,
+                  "nullable": false
+                },
+                {
+                  "name": "riskAversion",
+                  "type": "number",
+                  "kind": "numeric",
+                  "optional": false,
+                  "nullable": false
+                },
+                {
+                  "name": "timeRemainingYears",
+                  "type": "number",
+                  "kind": "numeric",
+                  "optional": false,
+                  "nullable": false
+                },
+                {
+                  "name": "volatility",
+                  "type": "number",
+                  "kind": "numeric",
+                  "optional": false,
+                  "nullable": false
+                }
+              ]
+            }
+          ],
+          "returns": "Computed<MarketMakingQuotes, { model: 'avellaneda-stoikov-2008'; priceProcess: 'driftless-arithmetic'; }>",
+          "resultContract": "@totalfinance/risk:Computed#4ce24c68d61c"
+        }
+      ],
+      "inputContract": "@totalfinance/risk:MarketMakingQuotesInput",
+      "resultContract": "@totalfinance/risk:Computed#4ce24c68d61c",
+      "validators": [
+        "ensureKnownKeys",
+        "ensureNonNegative",
+        "ensurePositive",
+        "requireArgumentObject",
+        "requireFiniteFields",
+        "requireRepresentableResult"
+      ],
+      "guardReachability": "direct",
+      "fields": [
+        "Computed.assumptions",
+        "Computed.diagnostics",
+        "Computed.provenance",
+        "Computed.value",
+        "MarketMakingQuotesInput.fillRateDecay",
+        "MarketMakingQuotesInput.inventory",
+        "MarketMakingQuotesInput.midPrice",
+        "MarketMakingQuotesInput.riskAversion",
+        "MarketMakingQuotesInput.timeRemainingYears",
+        "MarketMakingQuotesInput.volatility"
+      ]
     },
     {
       "id": "@totalfinance/risk:maxSharpe",
@@ -386231,7 +386667,13 @@
       "inputContract": null,
       "resultContract": "@totalfinance/risk:Computed<number, { equityRate: number; floorRate: number; multiplier: number; }>",
       "validators": [],
-      "guardReachability": "none"
+      "guardReachability": "none",
+      "fields": [
+        "Computed.assumptions",
+        "Computed.diagnostics",
+        "Computed.provenance",
+        "Computed.value"
+      ]
     },
     {
       "id": "@totalfinance/risk:nakedPutMargin",
@@ -386520,7 +386962,13 @@
       "inputContract": null,
       "resultContract": "@totalfinance/risk:Computed<number, { equityRate: number; floorRate: number; multiplier: number; }>",
       "validators": [],
-      "guardReachability": "none"
+      "guardReachability": "none",
+      "fields": [
+        "Computed.assumptions",
+        "Computed.diagnostics",
+        "Computed.provenance",
+        "Computed.value"
+      ]
     },
     {
       "id": "@totalfinance/risk:optionsMargin",
@@ -387693,7 +388141,13 @@
       "inputContract": null,
       "resultContract": "@totalfinance/risk:Computed<number | null, { benchmarkSharpe: number; observations: number; }>",
       "validators": [],
-      "guardReachability": "none"
+      "guardReachability": "none",
+      "fields": [
+        "Computed.assumptions",
+        "Computed.diagnostics",
+        "Computed.provenance",
+        "Computed.value"
+      ]
     },
     {
       "id": "@totalfinance/risk:probabilityOfBacktestOverfitting",
@@ -388098,6 +388552,109 @@
         "RiskContributionsResult.diagnostics",
         "RiskContributionsResult.diagnostics.warnings",
         "RiskContributionsResult.portfolioVolatility"
+      ]
+    },
+    {
+      "id": "@totalfinance/risk:riskOfRuin",
+      "package": "@totalfinance/risk",
+      "implementation": "packages/risk/dist/risk-of-ruin.d.ts#riskOfRuin",
+      "role": "analysis",
+      "grammar": "object",
+      "inputShape": "object-request",
+      "boundaryKind": "entry-point",
+      "signatures": [
+        {
+          "parameters": [
+            {
+              "name": "input",
+              "type": "RiskOfRuinInput",
+              "contract": "@totalfinance/risk:RiskOfRuinInput",
+              "typeDeclaration": "packages/risk/dist/risk-of-ruin.d.ts#RiskOfRuinInput",
+              "optional": false,
+              "rest": false,
+              "kind": "object",
+              "fieldTree": [
+                {
+                  "name": "lossLimit",
+                  "type": "number",
+                  "kind": "numeric",
+                  "optional": false,
+                  "nullable": false
+                },
+                {
+                  "name": "profitTarget",
+                  "type": "number",
+                  "kind": "numeric",
+                  "optional": true,
+                  "nullable": false
+                },
+                {
+                  "name": "riskPerTrade",
+                  "type": "number",
+                  "kind": "numeric",
+                  "optional": false,
+                  "nullable": false
+                },
+                {
+                  "name": "sizing",
+                  "type": "'fixed-fraction' | 'fixed-amount'",
+                  "kind": "enum",
+                  "optional": false,
+                  "nullable": false,
+                  "literals": ["fixed-amount", "fixed-fraction"]
+                },
+                {
+                  "name": "tradeCount",
+                  "type": "number",
+                  "kind": "numeric",
+                  "optional": false,
+                  "nullable": false
+                },
+                {
+                  "name": "winAmount",
+                  "type": "number",
+                  "kind": "numeric",
+                  "optional": false,
+                  "nullable": false
+                },
+                {
+                  "name": "winProbability",
+                  "type": "number",
+                  "kind": "numeric",
+                  "optional": false,
+                  "nullable": false
+                }
+              ]
+            }
+          ],
+          "returns": "Computed<RiskOfRuin, { method: 'exact-recursion'; sizing: RiskOfRuinInput['sizing']; trades: 'independent-identical'; }>",
+          "resultContract": "@totalfinance/risk:Computed#1135fd25af83"
+        }
+      ],
+      "inputContract": "@totalfinance/risk:RiskOfRuinInput",
+      "resultContract": "@totalfinance/risk:Computed#1135fd25af83",
+      "validators": [
+        "ensureEnum",
+        "ensureFiniteWhenPresent",
+        "ensureKnownKeys",
+        "ensurePositive",
+        "requireArgumentObject",
+        "requireFiniteFields",
+        "requireRepresentableResult"
+      ],
+      "guardReachability": "direct",
+      "fields": [
+        "Computed.assumptions",
+        "Computed.diagnostics",
+        "Computed.provenance",
+        "Computed.value",
+        "RiskOfRuinInput.lossLimit",
+        "RiskOfRuinInput.profitTarget",
+        "RiskOfRuinInput.riskPerTrade",
+        "RiskOfRuinInput.sizing",
+        "RiskOfRuinInput.tradeCount",
+        "RiskOfRuinInput.winAmount",
+        "RiskOfRuinInput.winProbability"
       ]
     },
     {
@@ -390063,7 +390620,13 @@
       "inputContract": null,
       "resultContract": "@totalfinance/risk:Computed<number, ValueAtRiskAssumptionExtras>",
       "validators": [],
-      "guardReachability": "none"
+      "guardReachability": "none",
+      "fields": [
+        "Computed.assumptions",
+        "Computed.diagnostics",
+        "Computed.provenance",
+        "Computed.value"
+      ]
     },
     {
       "id": "@totalfinance/risk:valueAtRiskReport",
@@ -983177,6 +983740,88 @@
       "via": ["singleMetricExposure"]
     },
     {
+      "id": "totalfinance:gammaThetaBreakeven",
+      "package": "totalfinance",
+      "implementation": "packages/risk/dist/gamma-theta.d.ts#gammaThetaBreakeven",
+      "role": "unclassified",
+      "grammar": "object",
+      "inputShape": "object-request",
+      "boundaryKind": "entry-point",
+      "signatures": [
+        {
+          "parameters": [
+            {
+              "name": "input",
+              "type": "GammaThetaBreakevenInput",
+              "contract": "totalfinance:GammaThetaBreakevenInput",
+              "typeDeclaration": "packages/risk/dist/gamma-theta.d.ts#GammaThetaBreakevenInput",
+              "optional": false,
+              "rest": false,
+              "kind": "object",
+              "fieldTree": [
+                {
+                  "name": "gamma",
+                  "type": "number",
+                  "kind": "numeric",
+                  "optional": false,
+                  "nullable": false
+                },
+                {
+                  "name": "holdingDays",
+                  "type": "number",
+                  "kind": "numeric",
+                  "optional": true,
+                  "nullable": false
+                },
+                {
+                  "name": "realizedVolatility",
+                  "type": "number",
+                  "kind": "numeric",
+                  "optional": true,
+                  "nullable": false
+                },
+                {
+                  "name": "spot",
+                  "type": "number",
+                  "kind": "numeric",
+                  "optional": false,
+                  "nullable": false
+                },
+                {
+                  "name": "theta",
+                  "type": "number",
+                  "kind": "numeric",
+                  "optional": false,
+                  "nullable": false
+                }
+              ]
+            }
+          ],
+          "returns": "Computed<GammaThetaBreakeven, { daysPerYear: number; hedge: 'delta-neutral'; holdingDays: number; }>",
+          "resultContract": "totalfinance:Computed#7f86337f8526"
+        }
+      ],
+      "inputContract": "totalfinance:GammaThetaBreakevenInput",
+      "resultContract": "totalfinance:Computed#7f86337f8526",
+      "validators": [
+        "ensureFiniteWhenPresent",
+        "ensureKnownKeys",
+        "ensureNonNegative",
+        "ensurePositive",
+        "requireArgumentObject",
+        "requireFiniteFields",
+        "requireRepresentableResult"
+      ],
+      "guardReachability": "direct",
+      "fields": [
+        "GammaThetaBreakevenInput.gamma",
+        "GammaThetaBreakevenInput.holdingDays",
+        "GammaThetaBreakevenInput.realizedVolatility",
+        "GammaThetaBreakevenInput.spot",
+        "GammaThetaBreakevenInput.theta"
+      ]
+    },
+    {
       "id": "totalfinance:gammaWalls",
       "package": "totalfinance",
       "implementation": "packages/structure/dist/gamma-levels.d.ts#gammaWalls",
@@ -990882,6 +991527,137 @@
       "validators": ["ensureKnownKeys", "requireArgumentArray", "requireArgumentObject"],
       "guardReachability": "direct",
       "fields": ["InformationBarParameters.flush", "InformationBarParameters.threshold"]
+    },
+    {
+      "id": "totalfinance:implementationShortfall",
+      "package": "totalfinance",
+      "implementation": "packages/risk/dist/execution-cost.d.ts#implementationShortfall",
+      "role": "unclassified",
+      "grammar": "object",
+      "inputShape": "object-request",
+      "boundaryKind": "entry-point",
+      "signatures": [
+        {
+          "parameters": [
+            {
+              "name": "input",
+              "type": "ImplementationShortfallInput",
+              "contract": "totalfinance:ImplementationShortfallInput",
+              "typeDeclaration": "packages/risk/dist/execution-cost.d.ts#ImplementationShortfallInput",
+              "optional": false,
+              "rest": false,
+              "kind": "object",
+              "fieldTree": [
+                {
+                  "name": "arrivalPrice",
+                  "type": "number",
+                  "kind": "numeric",
+                  "optional": true,
+                  "nullable": false
+                },
+                {
+                  "name": "closingPrice",
+                  "type": "number",
+                  "kind": "numeric",
+                  "optional": true,
+                  "nullable": false
+                },
+                {
+                  "name": "decisionPrice",
+                  "type": "number",
+                  "kind": "numeric",
+                  "optional": false,
+                  "nullable": false
+                },
+                {
+                  "name": "fees",
+                  "type": "number",
+                  "kind": "numeric",
+                  "optional": true,
+                  "nullable": false
+                },
+                {
+                  "name": "fills",
+                  "type": "ReadonlyArray<OrderFill>",
+                  "kind": "array",
+                  "optional": false,
+                  "nullable": false,
+                  "element": {
+                    "name": "[]",
+                    "type": "OrderFill",
+                    "kind": "object",
+                    "optional": false,
+                    "nullable": false,
+                    "fields": [
+                      {
+                        "name": "price",
+                        "type": "number",
+                        "kind": "numeric",
+                        "optional": false,
+                        "nullable": false
+                      },
+                      {
+                        "name": "quantity",
+                        "type": "number",
+                        "kind": "numeric",
+                        "optional": false,
+                        "nullable": false
+                      }
+                    ]
+                  }
+                },
+                {
+                  "name": "multiplier",
+                  "type": "number",
+                  "kind": "numeric",
+                  "optional": true,
+                  "nullable": false
+                },
+                {
+                  "name": "orderQuantity",
+                  "type": "number",
+                  "kind": "numeric",
+                  "optional": false,
+                  "nullable": false
+                },
+                {
+                  "name": "side",
+                  "type": "'buy' | 'sell'",
+                  "kind": "enum",
+                  "optional": false,
+                  "nullable": false,
+                  "literals": ["buy", "sell"]
+                }
+              ]
+            }
+          ],
+          "returns": "Computed<ImplementationShortfall, { fees: number; multiplier: number; }>",
+          "resultContract": "totalfinance:Computed<ImplementationShortfall, { fees: number; multiplier: number; }>"
+        }
+      ],
+      "inputContract": "totalfinance:ImplementationShortfallInput",
+      "resultContract": "totalfinance:Computed<ImplementationShortfall, { fees: number; multiplier: number; }>",
+      "validators": [
+        "ensureEnum",
+        "ensureFiniteWhenPresent",
+        "ensureKnownKeys",
+        "ensurePositive",
+        "requireArgumentArray",
+        "requireArgumentObject",
+        "requireFiniteFields",
+        "requireRepresentableResult"
+      ],
+      "guardReachability": "direct",
+      "fields": [
+        "ImplementationShortfallInput.arrivalPrice",
+        "ImplementationShortfallInput.closingPrice",
+        "ImplementationShortfallInput.decisionPrice",
+        "ImplementationShortfallInput.fees",
+        "ImplementationShortfallInput.fills",
+        "ImplementationShortfallInput.multiplier",
+        "ImplementationShortfallInput.orderQuantity",
+        "ImplementationShortfallInput.side"
+      ]
     },
     {
       "id": "totalfinance:impliedBorrow",
@@ -1010736,6 +1011512,95 @@
       ],
       "guardReachability": "delegated",
       "via": ["marketImpactResult"]
+    },
+    {
+      "id": "totalfinance:marketMakingQuotes",
+      "package": "totalfinance",
+      "implementation": "packages/risk/dist/market-making.d.ts#marketMakingQuotes",
+      "role": "unclassified",
+      "grammar": "object",
+      "inputShape": "object-request",
+      "boundaryKind": "entry-point",
+      "signatures": [
+        {
+          "parameters": [
+            {
+              "name": "input",
+              "type": "MarketMakingQuotesInput",
+              "contract": "totalfinance:MarketMakingQuotesInput",
+              "typeDeclaration": "packages/risk/dist/market-making.d.ts#MarketMakingQuotesInput",
+              "optional": false,
+              "rest": false,
+              "kind": "object",
+              "fieldTree": [
+                {
+                  "name": "fillRateDecay",
+                  "type": "number",
+                  "kind": "numeric",
+                  "optional": false,
+                  "nullable": false
+                },
+                {
+                  "name": "inventory",
+                  "type": "number",
+                  "kind": "numeric",
+                  "optional": false,
+                  "nullable": false
+                },
+                {
+                  "name": "midPrice",
+                  "type": "number",
+                  "kind": "numeric",
+                  "optional": false,
+                  "nullable": false
+                },
+                {
+                  "name": "riskAversion",
+                  "type": "number",
+                  "kind": "numeric",
+                  "optional": false,
+                  "nullable": false
+                },
+                {
+                  "name": "timeRemainingYears",
+                  "type": "number",
+                  "kind": "numeric",
+                  "optional": false,
+                  "nullable": false
+                },
+                {
+                  "name": "volatility",
+                  "type": "number",
+                  "kind": "numeric",
+                  "optional": false,
+                  "nullable": false
+                }
+              ]
+            }
+          ],
+          "returns": "Computed<MarketMakingQuotes, { model: 'avellaneda-stoikov-2008'; priceProcess: 'driftless-arithmetic'; }>",
+          "resultContract": "totalfinance:Computed#4ce24c68d61c"
+        }
+      ],
+      "inputContract": "totalfinance:MarketMakingQuotesInput",
+      "resultContract": "totalfinance:Computed#4ce24c68d61c",
+      "validators": [
+        "ensureKnownKeys",
+        "ensureNonNegative",
+        "ensurePositive",
+        "requireArgumentObject",
+        "requireFiniteFields",
+        "requireRepresentableResult"
+      ],
+      "guardReachability": "direct",
+      "fields": [
+        "MarketMakingQuotesInput.fillRateDecay",
+        "MarketMakingQuotesInput.inventory",
+        "MarketMakingQuotesInput.midPrice",
+        "MarketMakingQuotesInput.riskAversion",
+        "MarketMakingQuotesInput.timeRemainingYears",
+        "MarketMakingQuotesInput.volatility"
+      ]
     },
     {
       "id": "totalfinance:marketStructure",
@@ -1182767,6 +1183632,88 @@
       ]
     },
     {
+      "id": "totalfinance:risk.gammaThetaBreakeven",
+      "package": "totalfinance",
+      "implementation": "packages/risk/dist/gamma-theta.d.ts#gammaThetaBreakeven",
+      "role": "unclassified",
+      "grammar": "object",
+      "inputShape": "object-request",
+      "boundaryKind": "entry-point",
+      "signatures": [
+        {
+          "parameters": [
+            {
+              "name": "input",
+              "type": "GammaThetaBreakevenInput",
+              "contract": "totalfinance:GammaThetaBreakevenInput",
+              "typeDeclaration": "packages/risk/dist/gamma-theta.d.ts#GammaThetaBreakevenInput",
+              "optional": false,
+              "rest": false,
+              "kind": "object",
+              "fieldTree": [
+                {
+                  "name": "gamma",
+                  "type": "number",
+                  "kind": "numeric",
+                  "optional": false,
+                  "nullable": false
+                },
+                {
+                  "name": "holdingDays",
+                  "type": "number",
+                  "kind": "numeric",
+                  "optional": true,
+                  "nullable": false
+                },
+                {
+                  "name": "realizedVolatility",
+                  "type": "number",
+                  "kind": "numeric",
+                  "optional": true,
+                  "nullable": false
+                },
+                {
+                  "name": "spot",
+                  "type": "number",
+                  "kind": "numeric",
+                  "optional": false,
+                  "nullable": false
+                },
+                {
+                  "name": "theta",
+                  "type": "number",
+                  "kind": "numeric",
+                  "optional": false,
+                  "nullable": false
+                }
+              ]
+            }
+          ],
+          "returns": "Computed<GammaThetaBreakeven, { daysPerYear: number; hedge: 'delta-neutral'; holdingDays: number; }>",
+          "resultContract": "totalfinance:Computed#7f86337f8526"
+        }
+      ],
+      "inputContract": "totalfinance:GammaThetaBreakevenInput",
+      "resultContract": "totalfinance:Computed#7f86337f8526",
+      "validators": [
+        "ensureFiniteWhenPresent",
+        "ensureKnownKeys",
+        "ensureNonNegative",
+        "ensurePositive",
+        "requireArgumentObject",
+        "requireFiniteFields",
+        "requireRepresentableResult"
+      ],
+      "guardReachability": "direct",
+      "fields": [
+        "GammaThetaBreakevenInput.gamma",
+        "GammaThetaBreakevenInput.holdingDays",
+        "GammaThetaBreakevenInput.realizedVolatility",
+        "GammaThetaBreakevenInput.spot",
+        "GammaThetaBreakevenInput.theta"
+      ]
+    },
+    {
       "id": "totalfinance:risk.hrp",
       "package": "totalfinance",
       "implementation": "packages/risk/dist/optimize.d.ts#hrp",
@@ -1182834,6 +1183781,137 @@
         "OptimizeResult.value",
         "OptimizeResult.value.objective",
         "OptimizeResult.value.weights"
+      ]
+    },
+    {
+      "id": "totalfinance:risk.implementationShortfall",
+      "package": "totalfinance",
+      "implementation": "packages/risk/dist/execution-cost.d.ts#implementationShortfall",
+      "role": "unclassified",
+      "grammar": "object",
+      "inputShape": "object-request",
+      "boundaryKind": "entry-point",
+      "signatures": [
+        {
+          "parameters": [
+            {
+              "name": "input",
+              "type": "ImplementationShortfallInput",
+              "contract": "totalfinance:ImplementationShortfallInput",
+              "typeDeclaration": "packages/risk/dist/execution-cost.d.ts#ImplementationShortfallInput",
+              "optional": false,
+              "rest": false,
+              "kind": "object",
+              "fieldTree": [
+                {
+                  "name": "arrivalPrice",
+                  "type": "number",
+                  "kind": "numeric",
+                  "optional": true,
+                  "nullable": false
+                },
+                {
+                  "name": "closingPrice",
+                  "type": "number",
+                  "kind": "numeric",
+                  "optional": true,
+                  "nullable": false
+                },
+                {
+                  "name": "decisionPrice",
+                  "type": "number",
+                  "kind": "numeric",
+                  "optional": false,
+                  "nullable": false
+                },
+                {
+                  "name": "fees",
+                  "type": "number",
+                  "kind": "numeric",
+                  "optional": true,
+                  "nullable": false
+                },
+                {
+                  "name": "fills",
+                  "type": "ReadonlyArray<OrderFill>",
+                  "kind": "array",
+                  "optional": false,
+                  "nullable": false,
+                  "element": {
+                    "name": "[]",
+                    "type": "OrderFill",
+                    "kind": "object",
+                    "optional": false,
+                    "nullable": false,
+                    "fields": [
+                      {
+                        "name": "price",
+                        "type": "number",
+                        "kind": "numeric",
+                        "optional": false,
+                        "nullable": false
+                      },
+                      {
+                        "name": "quantity",
+                        "type": "number",
+                        "kind": "numeric",
+                        "optional": false,
+                        "nullable": false
+                      }
+                    ]
+                  }
+                },
+                {
+                  "name": "multiplier",
+                  "type": "number",
+                  "kind": "numeric",
+                  "optional": true,
+                  "nullable": false
+                },
+                {
+                  "name": "orderQuantity",
+                  "type": "number",
+                  "kind": "numeric",
+                  "optional": false,
+                  "nullable": false
+                },
+                {
+                  "name": "side",
+                  "type": "'buy' | 'sell'",
+                  "kind": "enum",
+                  "optional": false,
+                  "nullable": false,
+                  "literals": ["buy", "sell"]
+                }
+              ]
+            }
+          ],
+          "returns": "Computed<ImplementationShortfall, { fees: number; multiplier: number; }>",
+          "resultContract": "totalfinance:Computed<ImplementationShortfall, { fees: number; multiplier: number; }>"
+        }
+      ],
+      "inputContract": "totalfinance:ImplementationShortfallInput",
+      "resultContract": "totalfinance:Computed<ImplementationShortfall, { fees: number; multiplier: number; }>",
+      "validators": [
+        "ensureEnum",
+        "ensureFiniteWhenPresent",
+        "ensureKnownKeys",
+        "ensurePositive",
+        "requireArgumentArray",
+        "requireArgumentObject",
+        "requireFiniteFields",
+        "requireRepresentableResult"
+      ],
+      "guardReachability": "direct",
+      "fields": [
+        "ImplementationShortfallInput.arrivalPrice",
+        "ImplementationShortfallInput.closingPrice",
+        "ImplementationShortfallInput.decisionPrice",
+        "ImplementationShortfallInput.fees",
+        "ImplementationShortfallInput.fills",
+        "ImplementationShortfallInput.multiplier",
+        "ImplementationShortfallInput.orderQuantity",
+        "ImplementationShortfallInput.side"
       ]
     },
     {
@@ -1184063,6 +1185141,95 @@
       "resultContract": "totalfinance:Computed<number, { coefficient: number; }>",
       "validators": [],
       "guardReachability": "none"
+    },
+    {
+      "id": "totalfinance:risk.marketMakingQuotes",
+      "package": "totalfinance",
+      "implementation": "packages/risk/dist/market-making.d.ts#marketMakingQuotes",
+      "role": "unclassified",
+      "grammar": "object",
+      "inputShape": "object-request",
+      "boundaryKind": "entry-point",
+      "signatures": [
+        {
+          "parameters": [
+            {
+              "name": "input",
+              "type": "MarketMakingQuotesInput",
+              "contract": "totalfinance:MarketMakingQuotesInput",
+              "typeDeclaration": "packages/risk/dist/market-making.d.ts#MarketMakingQuotesInput",
+              "optional": false,
+              "rest": false,
+              "kind": "object",
+              "fieldTree": [
+                {
+                  "name": "fillRateDecay",
+                  "type": "number",
+                  "kind": "numeric",
+                  "optional": false,
+                  "nullable": false
+                },
+                {
+                  "name": "inventory",
+                  "type": "number",
+                  "kind": "numeric",
+                  "optional": false,
+                  "nullable": false
+                },
+                {
+                  "name": "midPrice",
+                  "type": "number",
+                  "kind": "numeric",
+                  "optional": false,
+                  "nullable": false
+                },
+                {
+                  "name": "riskAversion",
+                  "type": "number",
+                  "kind": "numeric",
+                  "optional": false,
+                  "nullable": false
+                },
+                {
+                  "name": "timeRemainingYears",
+                  "type": "number",
+                  "kind": "numeric",
+                  "optional": false,
+                  "nullable": false
+                },
+                {
+                  "name": "volatility",
+                  "type": "number",
+                  "kind": "numeric",
+                  "optional": false,
+                  "nullable": false
+                }
+              ]
+            }
+          ],
+          "returns": "Computed<MarketMakingQuotes, { model: 'avellaneda-stoikov-2008'; priceProcess: 'driftless-arithmetic'; }>",
+          "resultContract": "totalfinance:Computed#4ce24c68d61c"
+        }
+      ],
+      "inputContract": "totalfinance:MarketMakingQuotesInput",
+      "resultContract": "totalfinance:Computed#4ce24c68d61c",
+      "validators": [
+        "ensureKnownKeys",
+        "ensureNonNegative",
+        "ensurePositive",
+        "requireArgumentObject",
+        "requireFiniteFields",
+        "requireRepresentableResult"
+      ],
+      "guardReachability": "direct",
+      "fields": [
+        "MarketMakingQuotesInput.fillRateDecay",
+        "MarketMakingQuotesInput.inventory",
+        "MarketMakingQuotesInput.midPrice",
+        "MarketMakingQuotesInput.riskAversion",
+        "MarketMakingQuotesInput.timeRemainingYears",
+        "MarketMakingQuotesInput.volatility"
+      ]
     },
     {
       "id": "totalfinance:risk.maxSharpe",
@@ -1187228,6 +1188395,105 @@
       ]
     },
     {
+      "id": "totalfinance:risk.riskOfRuin",
+      "package": "totalfinance",
+      "implementation": "packages/risk/dist/risk-of-ruin.d.ts#riskOfRuin",
+      "role": "unclassified",
+      "grammar": "object",
+      "inputShape": "object-request",
+      "boundaryKind": "entry-point",
+      "signatures": [
+        {
+          "parameters": [
+            {
+              "name": "input",
+              "type": "RiskOfRuinInput",
+              "contract": "totalfinance:RiskOfRuinInput",
+              "typeDeclaration": "packages/risk/dist/risk-of-ruin.d.ts#RiskOfRuinInput",
+              "optional": false,
+              "rest": false,
+              "kind": "object",
+              "fieldTree": [
+                {
+                  "name": "lossLimit",
+                  "type": "number",
+                  "kind": "numeric",
+                  "optional": false,
+                  "nullable": false
+                },
+                {
+                  "name": "profitTarget",
+                  "type": "number",
+                  "kind": "numeric",
+                  "optional": true,
+                  "nullable": false
+                },
+                {
+                  "name": "riskPerTrade",
+                  "type": "number",
+                  "kind": "numeric",
+                  "optional": false,
+                  "nullable": false
+                },
+                {
+                  "name": "sizing",
+                  "type": "'fixed-fraction' | 'fixed-amount'",
+                  "kind": "enum",
+                  "optional": false,
+                  "nullable": false,
+                  "literals": ["fixed-amount", "fixed-fraction"]
+                },
+                {
+                  "name": "tradeCount",
+                  "type": "number",
+                  "kind": "numeric",
+                  "optional": false,
+                  "nullable": false
+                },
+                {
+                  "name": "winAmount",
+                  "type": "number",
+                  "kind": "numeric",
+                  "optional": false,
+                  "nullable": false
+                },
+                {
+                  "name": "winProbability",
+                  "type": "number",
+                  "kind": "numeric",
+                  "optional": false,
+                  "nullable": false
+                }
+              ]
+            }
+          ],
+          "returns": "Computed<RiskOfRuin, { method: 'exact-recursion'; sizing: RiskOfRuinInput['sizing']; trades: 'independent-identical'; }>",
+          "resultContract": "totalfinance:Computed#1135fd25af83"
+        }
+      ],
+      "inputContract": "totalfinance:RiskOfRuinInput",
+      "resultContract": "totalfinance:Computed#1135fd25af83",
+      "validators": [
+        "ensureEnum",
+        "ensureFiniteWhenPresent",
+        "ensureKnownKeys",
+        "ensurePositive",
+        "requireArgumentObject",
+        "requireFiniteFields",
+        "requireRepresentableResult"
+      ],
+      "guardReachability": "direct",
+      "fields": [
+        "RiskOfRuinInput.lossLimit",
+        "RiskOfRuinInput.profitTarget",
+        "RiskOfRuinInput.riskPerTrade",
+        "RiskOfRuinInput.sizing",
+        "RiskOfRuinInput.tradeCount",
+        "RiskOfRuinInput.winAmount",
+        "RiskOfRuinInput.winProbability"
+      ]
+    },
+    {
       "id": "totalfinance:risk.riskParity",
       "package": "totalfinance",
       "implementation": "packages/risk/dist/optimize.d.ts#riskParity",
@@ -1189556,6 +1190822,105 @@
         "RiskNeutralOptions.spot",
         "RiskNeutralOptions.step",
         "RiskNeutralOptions.timeToExpiryYears"
+      ]
+    },
+    {
+      "id": "totalfinance:riskOfRuin",
+      "package": "totalfinance",
+      "implementation": "packages/risk/dist/risk-of-ruin.d.ts#riskOfRuin",
+      "role": "unclassified",
+      "grammar": "object",
+      "inputShape": "object-request",
+      "boundaryKind": "entry-point",
+      "signatures": [
+        {
+          "parameters": [
+            {
+              "name": "input",
+              "type": "RiskOfRuinInput",
+              "contract": "totalfinance:RiskOfRuinInput",
+              "typeDeclaration": "packages/risk/dist/risk-of-ruin.d.ts#RiskOfRuinInput",
+              "optional": false,
+              "rest": false,
+              "kind": "object",
+              "fieldTree": [
+                {
+                  "name": "lossLimit",
+                  "type": "number",
+                  "kind": "numeric",
+                  "optional": false,
+                  "nullable": false
+                },
+                {
+                  "name": "profitTarget",
+                  "type": "number",
+                  "kind": "numeric",
+                  "optional": true,
+                  "nullable": false
+                },
+                {
+                  "name": "riskPerTrade",
+                  "type": "number",
+                  "kind": "numeric",
+                  "optional": false,
+                  "nullable": false
+                },
+                {
+                  "name": "sizing",
+                  "type": "'fixed-fraction' | 'fixed-amount'",
+                  "kind": "enum",
+                  "optional": false,
+                  "nullable": false,
+                  "literals": ["fixed-amount", "fixed-fraction"]
+                },
+                {
+                  "name": "tradeCount",
+                  "type": "number",
+                  "kind": "numeric",
+                  "optional": false,
+                  "nullable": false
+                },
+                {
+                  "name": "winAmount",
+                  "type": "number",
+                  "kind": "numeric",
+                  "optional": false,
+                  "nullable": false
+                },
+                {
+                  "name": "winProbability",
+                  "type": "number",
+                  "kind": "numeric",
+                  "optional": false,
+                  "nullable": false
+                }
+              ]
+            }
+          ],
+          "returns": "Computed<RiskOfRuin, { method: 'exact-recursion'; sizing: RiskOfRuinInput['sizing']; trades: 'independent-identical'; }>",
+          "resultContract": "totalfinance:Computed#1135fd25af83"
+        }
+      ],
+      "inputContract": "totalfinance:RiskOfRuinInput",
+      "resultContract": "totalfinance:Computed#1135fd25af83",
+      "validators": [
+        "ensureEnum",
+        "ensureFiniteWhenPresent",
+        "ensureKnownKeys",
+        "ensurePositive",
+        "requireArgumentObject",
+        "requireFiniteFields",
+        "requireRepresentableResult"
+      ],
+      "guardReachability": "direct",
+      "fields": [
+        "RiskOfRuinInput.lossLimit",
+        "RiskOfRuinInput.profitTarget",
+        "RiskOfRuinInput.riskPerTrade",
+        "RiskOfRuinInput.sizing",
+        "RiskOfRuinInput.tradeCount",
+        "RiskOfRuinInput.winAmount",
+        "RiskOfRuinInput.winProbability"
       ]
     },
     {
