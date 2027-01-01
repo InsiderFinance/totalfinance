@@ -59736,11 +59736,16 @@ infinite-moment tails. See `docs/specs/evt-tail-risk.md`.
 - gammaThetaBreakeven: (input: import('@insiderfinance/totalfinance/risk').GammaThetaBreakevenInput) => import('@insiderfinance/totalfinance/core').Computed<import('@insiderfinance/totalfinance/risk').GammaThetaBreakeven, { holdingDays: number; daysPerYear: number; hedge: 'delta-neutral'; }>; default: not declared — How far spot must move before gamma pays for theta, for a delta-hedged position.
 
 Takes the Greeks a pricer or `Position.greeks()` already reports, so it works for a whole
-multi-leg position as well as one option. For one European option with no carry,
-`breakevenVolatility` is its implied volatility.
+multi-leg position as well as one option. For one European option with a zero interest rate and no
+dividends, `breakevenVolatility` is its implied volatility.
 
-This is a local approximation. It ignores vega, higher-order Greeks and the change in gamma as
-spot moves, so keep `holdingDays` short.
+Interest is left out, and a pricer's theta includes some. At a 4.5% rate, a 30-day at-the-money
+option priced at 30% volatility gives 31.6% from the call and 28.3% from the put. Deep and
+long-dated options differ more. To remove the gap, take both Greeks from a price with
+`riskFreeRate: 0` and no dividend yield.
+
+This is a local approximation. It also ignores vega, higher-order Greeks and the change in gamma
+as spot moves, so keep `holdingDays` short.
 - gammaThetaBreakeven().return.assumptions: import('@insiderfinance/totalfinance/core').Assumptions<{ holdingDays: number; daysPerYear: number; hedge: 'delta-neutral'; }>; default: not declared — Every applied convention, echoed back.
 - gammaThetaBreakeven().return.diagnostics: import('@insiderfinance/totalfinance/core').Diagnostics; default: not declared — How the value was computed, plus any warnings.
 - gammaThetaBreakeven().return.provenance?: import('@insiderfinance/totalfinance/core').Provenance; default: not declared — Optional data lineage when the inputs came from a provider.
@@ -59749,9 +59754,11 @@ beside a diagnostic that says why (Law 7 — a warning never licenses a non-fini
 - gammaThetaBreakeven(input): import('@insiderfinance/totalfinance/risk').GammaThetaBreakevenInput; default: not declared
 - gammaThetaBreakeven(input).gamma: number; default: not declared — Change in delta per $1 of spot. Per share or for the whole position.
 - gammaThetaBreakeven(input).holdingDays?: number; default: not declared — Calendar days held between hedges (default 1). Use 3 from Friday's close to Monday's.
-- gammaThetaBreakeven(input).realizedVolatility?: number; default: not declared — Annualized volatility you expect, as a decimal. Adds `expectedPnl`.
+- gammaThetaBreakeven(input).realizedVolatility?: number; default: not declared — Annualized volatility you expect, as a decimal. Adds `expectedPnl`, which spreads it evenly over
+the 365 days theta is quoted on, weekends included.
 - gammaThetaBreakeven(input).spot: number; default: not declared — Current price of the underlying.
 - gammaThetaBreakeven(input).theta: number; default: not declared — Change in value per **calendar day**, on the same basis as `gamma`. Negative when you pay it.
+Price with a zero rate and no dividends to leave interest out: see {@link gammaThetaBreakeven}.
 - hrp: (covariance: import('@insiderfinance/totalfinance/math').Matrix, options?: { budget?: number; }) => import('@insiderfinance/totalfinance/risk').OptimizeResult; default: not declared — Hierarchical Risk Parity portfolio (correlation-distance clustering + recursive bisection).
 - hrp().return.assumptions: import('@insiderfinance/totalfinance/core').Assumptions<{ objective: string; budget: number; }>; default: not declared — Every applied convention, echoed back.
 - hrp().return.diagnostics: import('@insiderfinance/totalfinance/core').Diagnostics; default: not declared — How the value was computed, plus any warnings.
@@ -59914,10 +59921,11 @@ beside a diagnostic that says why (Law 7 — a warning never licenses a non-fini
 - marketMakingQuotes(input): import('@insiderfinance/totalfinance/risk').MarketMakingQuotesInput; default: not declared
 - marketMakingQuotes(input).fillRateDecay: number; default: not declared — How fast fills dry up as a quote moves away from the mid, per unit of price: the fill rate is
 proportional to `exp(−fillRateDecay · distance)`. Must be > 0. Estimate it from your own fills.
-- marketMakingQuotes(input).inventory: number; default: not declared — Units held now: positive long, negative short.
+- marketMakingQuotes(input).inventory: number; default: not declared — Units held now: positive long, negative short. One unit is the size you quote, such as 100 shares.
 - marketMakingQuotes(input).midPrice: number; default: not declared — Mid price now.
-- marketMakingQuotes(input).riskAversion: number; default: not declared — How strongly inventory moves the quotes, per unit of currency. Must be > 0. Larger values hold
-less inventory and earn less. It scales with the size of one unit.
+- marketMakingQuotes(input).riskAversion: number; default: not declared — How strongly inventory moves the quotes. Must be > 0. Each unit held moves both quotes by
+`riskAversion · (midPrice · volatility)² · timeRemainingYears`, so larger values hold less
+inventory and earn less.
 - marketMakingQuotes(input).timeRemainingYears: number; default: not declared — Years until the position must be flat, such as the rest of the session. 0 is now.
 - marketMakingQuotes(input).volatility: number; default: not declared — Annualized volatility of the price, as a decimal.
 - maxSharpe: (input: import('@insiderfinance/totalfinance/risk/optimize').MaxSharpeInput) => import('@insiderfinance/totalfinance/risk').OptimizeResult; default: not declared
@@ -198228,7 +198236,10 @@ export interface GammaThetaBreakeven {
     breakevenMoveFraction: number | null;
     /** Annualized volatility at which the position breaks even on average, as a decimal. */
     breakevenVolatility: number | null;
-    /** Which side of the breakeven makes money. Long gamma wants a bigger move, short gamma a smaller one. */
+    /**
+     * Which side of the breakeven makes money. Long gamma wants a bigger move, short gamma a smaller one.
+     * `null` when neither side can.
+     */
     profitsWhen: 'realized-above-breakeven' | 'realized-below-breakeven' | null;
     /**
      * Average P&L over `holdingDays` if spot moves at `realizedVolatility`, in the currency and basis
@@ -198246,6 +198257,7 @@ Members/parameters (default = JSDoc only; not declared means no documented defau
 - expectedPnl?: number; default: not declared — Average P&L over `holdingDays` if spot moves at `realizedVolatility`, in the currency and basis
 of the Greeks. Present only when `realizedVolatility` is supplied.
 - profitsWhen: 'realized-above-breakeven' | 'realized-below-breakeven' | null; default: not declared — Which side of the breakeven makes money. Long gamma wants a bigger move, short gamma a smaller one.
+`null` when neither side can.
 
 ### @insiderfinance/totalfinance/risk#GammaThetaBreakevenInput
 
@@ -198260,11 +198272,17 @@ export interface GammaThetaBreakevenInput {
     spot: number;
     /** Change in delta per $1 of spot. Per share or for the whole position. */
     gamma: number;
-    /** Change in value per **calendar day**, on the same basis as `gamma`. Negative when you pay it. */
+    /**
+     * Change in value per **calendar day**, on the same basis as `gamma`. Negative when you pay it.
+     * Price with a zero rate and no dividends to leave interest out: see {@link gammaThetaBreakeven}.
+     */
     theta: number;
     /** Calendar days held between hedges (default 1). Use 3 from Friday's close to Monday's. */
     holdingDays?: number;
-    /** Annualized volatility you expect, as a decimal. Adds `expectedPnl`. */
+    /**
+     * Annualized volatility you expect, as a decimal. Adds `expectedPnl`, which spreads it evenly over
+     * the 365 days theta is quoted on, weekends included.
+     */
     realizedVolatility?: number;
 }
 ```
@@ -198273,9 +198291,11 @@ Members/parameters (default = JSDoc only; not declared means no documented defau
 
 - gamma: number; default: not declared — Change in delta per $1 of spot. Per share or for the whole position.
 - holdingDays?: number; default: not declared — Calendar days held between hedges (default 1). Use 3 from Friday's close to Monday's.
-- realizedVolatility?: number; default: not declared — Annualized volatility you expect, as a decimal. Adds `expectedPnl`.
+- realizedVolatility?: number; default: not declared — Annualized volatility you expect, as a decimal. Adds `expectedPnl`, which spreads it evenly over
+the 365 days theta is quoted on, weekends included.
 - spot: number; default: not declared — Current price of the underlying.
 - theta: number; default: not declared — Change in value per **calendar day**, on the same basis as `gamma`. Negative when you pay it.
+Price with a zero rate and no dividends to leave interest out: see {@link gammaThetaBreakeven}.
 
 ### @insiderfinance/totalfinance/risk#GeneralizedParetoFit
 
@@ -199261,7 +199281,7 @@ What {@link marketMakingQuotes} reports, in price units.
 ```typescript
 /** What {@link marketMakingQuotes} reports, in price units. */
 export interface MarketMakingQuotes {
-    /** Price at which one more unit, bought or sold, leaves the dealer no better or worse off. */
+    /** The middle of the two quotes: the mid price adjusted for the inventory held. */
     reservationPrice: number;
     /** `askPrice − bidPrice`. */
     spread: number;
@@ -199280,7 +199300,7 @@ Members/parameters (default = JSDoc only; not declared means no documented defau
 - askPrice: number; default: not declared
 - bidDistance: number; default: not declared — `midPrice − bidPrice`. Negative when the bid crosses the mid.
 - bidPrice: number; default: not declared
-- reservationPrice: number; default: not declared — Price at which one more unit, bought or sold, leaves the dealer no better or worse off.
+- reservationPrice: number; default: not declared — The middle of the two quotes: the mid price adjusted for the inventory held.
 - spread: number; default: not declared — `askPrice − bidPrice`.
 
 ### @insiderfinance/totalfinance/risk#MarketMakingQuotesInput
@@ -199294,15 +199314,16 @@ Input for {@link marketMakingQuotes}.
 export interface MarketMakingQuotesInput {
     /** Mid price now. */
     midPrice: number;
-    /** Units held now: positive long, negative short. */
+    /** Units held now: positive long, negative short. One unit is the size you quote, such as 100 shares. */
     inventory: number;
     /** Annualized volatility of the price, as a decimal. */
     volatility: number;
     /** Years until the position must be flat, such as the rest of the session. 0 is now. */
     timeRemainingYears: number;
     /**
-     * How strongly inventory moves the quotes, per unit of currency. Must be > 0. Larger values hold
-     * less inventory and earn less. It scales with the size of one unit.
+     * How strongly inventory moves the quotes. Must be > 0. Each unit held moves both quotes by
+     * `riskAversion · (midPrice · volatility)² · timeRemainingYears`, so larger values hold less
+     * inventory and earn less.
      */
     riskAversion: number;
     /**
@@ -199317,10 +199338,11 @@ Members/parameters (default = JSDoc only; not declared means no documented defau
 
 - fillRateDecay: number; default: not declared — How fast fills dry up as a quote moves away from the mid, per unit of price: the fill rate is
 proportional to `exp(−fillRateDecay · distance)`. Must be > 0. Estimate it from your own fills.
-- inventory: number; default: not declared — Units held now: positive long, negative short.
+- inventory: number; default: not declared — Units held now: positive long, negative short. One unit is the size you quote, such as 100 shares.
 - midPrice: number; default: not declared — Mid price now.
-- riskAversion: number; default: not declared — How strongly inventory moves the quotes, per unit of currency. Must be > 0. Larger values hold
-less inventory and earn less. It scales with the size of one unit.
+- riskAversion: number; default: not declared — How strongly inventory moves the quotes. Must be > 0. Each unit held moves both quotes by
+`riskAversion · (midPrice · volatility)² · timeRemainingYears`, so larger values hold less
+inventory and earn less.
 - timeRemainingYears: number; default: not declared — Years until the position must be flat, such as the rest of the session. 0 is now.
 - volatility: number; default: not declared — Annualized volatility of the price, as a decimal.
 
@@ -203373,11 +203395,16 @@ Kind: function; stability: stable-by-law (pre-1.0; not a 1.0 stability guarantee
 How far spot must move before gamma pays for theta, for a delta-hedged position.
 
 Takes the Greeks a pricer or `Position.greeks()` already reports, so it works for a whole
-multi-leg position as well as one option. For one European option with no carry,
-`breakevenVolatility` is its implied volatility.
+multi-leg position as well as one option. For one European option with a zero interest rate and no
+dividends, `breakevenVolatility` is its implied volatility.
 
-This is a local approximation. It ignores vega, higher-order Greeks and the change in gamma as
-spot moves, so keep `holdingDays` short.
+Interest is left out, and a pricer's theta includes some. At a 4.5% rate, a 30-day at-the-money
+option priced at 30% volatility gives 31.6% from the call and 28.3% from the put. Deep and
+long-dated options differ more. To remove the gap, take both Greeks from a price with
+`riskFreeRate: 0` and no dividend yield.
+
+This is a local approximation. It also ignores vega, higher-order Greeks and the change in gamma
+as spot moves, so keep `holdingDays` short.
 
 ```typescript
 export declare function gammaThetaBreakeven(input: GammaThetaBreakevenInput): Computed<GammaThetaBreakeven, { holdingDays: number; daysPerYear: number; hedge: 'delta-neutral'; }>;
@@ -203403,9 +203430,11 @@ Members/parameters (default = JSDoc only; not declared means no documented defau
 - (input): GammaThetaBreakevenInput; default: not declared
 - (input).gamma: number; default: not declared — Change in delta per $1 of spot. Per share or for the whole position.
 - (input).holdingDays?: number; default: not declared — Calendar days held between hedges (default 1). Use 3 from Friday's close to Monday's.
-- (input).realizedVolatility?: number; default: not declared — Annualized volatility you expect, as a decimal. Adds `expectedPnl`.
+- (input).realizedVolatility?: number; default: not declared — Annualized volatility you expect, as a decimal. Adds `expectedPnl`, which spreads it evenly over
+the 365 days theta is quoted on, weekends included.
 - (input).spot: number; default: not declared — Current price of the underlying.
 - (input).theta: number; default: not declared — Change in value per **calendar day**, on the same basis as `gamma`. Negative when you pay it.
+Price with a zero rate and no dividends to leave interest out: see {@link gammaThetaBreakeven}.
 - return.assumptions: import('@insiderfinance/totalfinance/core').Assumptions<{ holdingDays: number; daysPerYear: number; hedge: 'delta-neutral'; }>; default: not declared — Every applied convention, echoed back.
 - return.diagnostics: import('@insiderfinance/totalfinance/core').Diagnostics; default: not declared — How the value was computed, plus any warnings.
 - return.provenance?: import('@insiderfinance/totalfinance/core').Provenance; default: not declared — Optional data lineage when the inputs came from a provider.
@@ -203691,7 +203720,7 @@ Example (source JSDoc):
 ```ts
 import { marketMakingQuotes } from '@insiderfinance/totalfinance/risk';
 
-// The paper's own parameters: $2 of price volatility over the session, long 3 units.
+// The paper's own parameters: $2 of price volatility over the period, long 3 units.
 const quotes = marketMakingQuotes({
   midPrice: 100,
   inventory: 3,
@@ -203710,10 +203739,11 @@ Members/parameters (default = JSDoc only; not declared means no documented defau
 - (input): MarketMakingQuotesInput; default: not declared
 - (input).fillRateDecay: number; default: not declared — How fast fills dry up as a quote moves away from the mid, per unit of price: the fill rate is
 proportional to `exp(−fillRateDecay · distance)`. Must be > 0. Estimate it from your own fills.
-- (input).inventory: number; default: not declared — Units held now: positive long, negative short.
+- (input).inventory: number; default: not declared — Units held now: positive long, negative short. One unit is the size you quote, such as 100 shares.
 - (input).midPrice: number; default: not declared — Mid price now.
-- (input).riskAversion: number; default: not declared — How strongly inventory moves the quotes, per unit of currency. Must be > 0. Larger values hold
-less inventory and earn less. It scales with the size of one unit.
+- (input).riskAversion: number; default: not declared — How strongly inventory moves the quotes. Must be > 0. Each unit held moves both quotes by
+`riskAversion · (midPrice · volatility)² · timeRemainingYears`, so larger values hold less
+inventory and earn less.
 - (input).timeRemainingYears: number; default: not declared — Years until the position must be flat, such as the rest of the session. 0 is now.
 - (input).volatility: number; default: not declared — Annualized volatility of the price, as a decimal.
 - return.assumptions: import('@insiderfinance/totalfinance/core').Assumptions<{ model: 'avellaneda-stoikov-2008'; priceProcess: 'driftless-arithmetic'; }>; default: not declared — Every applied convention, echoed back.
