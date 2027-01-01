@@ -15,7 +15,7 @@
     "checkedUnderVocabulary": 93,
     "shippedNamesWatched": 10420,
     "documentedExceptions": 9,
-    "findings": 2
+    "findings": 0
   },
   "surfaces": [
     {
@@ -2014,25 +2014,6 @@
       "codeFences": 0
     }
   ],
-  "findings": [
-    {
-      "id": "docs/guides/regimes-and-return-statistics.md#calm",
-      "path": "docs/guides/regimes-and-return-statistics.md",
-      "class": "current-runnable",
-      "rule": "truthfulness",
-      "name": "calm",
-      "position": "destructure",
-      "line": "const [calm, volatile] = fit.regimes;"
-    },
-    {
-      "id": "docs/guides/regimes-and-return-statistics.md#volatile",
-      "path": "docs/guides/regimes-and-return-statistics.md",
-      "class": "current-runnable",
-      "rule": "truthfulness",
-      "name": "volatile",
-      "position": "destructure",
-      "line": "const [calm, volatile] = fit.regimes;"
-    }
-  ],
+  "findings": [],
   "unusedExceptions": []
 }

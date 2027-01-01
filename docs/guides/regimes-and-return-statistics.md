@@ -37,10 +37,11 @@ import {
 } from '@insiderfinance/totalfinance/volatility';
 
 const fit = fitMarketRegimes(returns);
-const [calm, volatile] = fit.regimes;
+const calm = fit.regimes[0]!;
+const volatile = fit.regimes[1]!;
 if (!fit.converged) throw new Error('check this before you use a fit');
-if (Math.abs(calm!.annualizedVolatility - 0.1) > 0.01) throw new Error('about 10% when calm');
-if (Math.abs(volatile!.annualizedVolatility - 0.32) > 0.03) throw new Error('about 32% when not');
+if (Math.abs(calm.annualizedVolatility - 0.1) > 0.01) throw new Error('about 10% when calm');
+if (Math.abs(volatile.annualizedVolatility - 0.32) > 0.03) throw new Error('about 32% when not');
 ```
 
 Each regime also reports `longRunShare`, the share of time spent in it, and `expectedDurationPeriods`,
