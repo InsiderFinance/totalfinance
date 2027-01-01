@@ -12,7 +12,8 @@ building the useful calculations that were missing. Two pull requests, in this o
 
 1. [Trade costs, market-maker quotes and position odds](./specs/trade-costs-and-position-odds.md):
    `implementationShortfall`, `gammaThetaBreakeven`, `riskOfRuin` and `marketMakingQuotes`.
-2. Market regimes, the current GARCH variance and a Sharpe ratio that allows for autocorrelation.
+2. [Regimes and return statistics](./specs/regimes-and-return-statistics.md): `fitMarketRegimes`,
+   `marketRegimeProbabilities`, `garchConditionalVariance` and `autocorrelationAdjustedSharpe`.
 
 Each is built from its original source and tested against values produced outside TotalFinance. No
 merge, version bump, publication or deployment is authorized.
