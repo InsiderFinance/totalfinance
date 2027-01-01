@@ -122,7 +122,7 @@ decomposition + variance risk premium)
 below it, the nearest zero gamma within 50% of spot or a given `zeroGammaRange`, max pain),
 `totalfinance_structure_flow` (sweeps/blocks/spreads with honest NBBO-estimation caveats)
 
-**TA** — `totalfinance_technical_analysis_calculate` (any registered indicator; the structured output is
+**TA** — `totalfinance_technical_analysis_calculate` (any of the ~300 registered indicators; the structured output is
 the explain envelope — `assumptions.params` echoes the parameters actually used),
 `totalfinance_technical_analysis_list`,
 `totalfinance_technical_analysis_describe` (one indicator's full metadata card: category, inputs,
