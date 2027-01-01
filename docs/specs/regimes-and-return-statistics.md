@@ -1,9 +1,7 @@
 # Market regimes, the current GARCH variance and a Sharpe ratio for dependent returns
 
-> Status: in review. Authorized 2027-01-01 by the maintainer after a function-by-function comparison
-> with a public Python library of trading formulas. Each calculation is built from its original
-> source. No code or wording comes from that library. Follows
-> [trade costs and position odds](./trade-costs-and-position-odds.md).
+> Status: in review. Authorized 2027-01-01 by the maintainer. Each calculation is built from the
+> original source it cites. Follows [trade costs and position odds](./trade-costs-and-position-odds.md).
 
 ## Outcome
 
@@ -31,6 +29,7 @@ The first three functions live in `@totalfinance/volatility`, the last in `@tota
 - No regime-dependent autoregression, no Student-t regimes and no time-varying moving probabilities.
 - No choice of regime count for the caller. The fit reports the score to compare.
 - No GARCH orders beyond (1,1) and no change to how `fitGarch` fits.
+- No saved-model artifact for a regime fit. The result is plain data, so `JSON.stringify` keeps it.
 - No new warning or error codes, subpath, MCP tool or workflow operation.
 
 ## Decisions

@@ -3,11 +3,12 @@ title: 'Volatility'
 description: 'Realized and implied volatility, smiles and surfaces (SVI, SSVI, SABR, Heston), GARCH.'
 ---
 
-Build implied-volatility surfaces from quotes with a choice of models and arbitrage checks, read skew and term structure, and estimate realized volatility with GARCH and HAR-RV. Event-volatility tools separate an earnings move from base volatility.
+Build implied-volatility surfaces from quotes with a choice of models and arbitrage checks, read skew and term structure, and estimate realized volatility with GARCH and HAR-RV. Find calm and volatile regimes in a return series. Event-volatility tools separate an earnings move from base volatility.
 
 ## Try it live
 
 - [Fit a volatility smile](/learn/fit-a-volatility-smile)
+- [Market regimes and return statistics](/guides/regimes-and-return-statistics)
 
 ## Common APIs
 
@@ -22,6 +23,9 @@ Build implied-volatility surfaces from quotes with a choice of models and arbitr
     'atmTermStructure',
     'fitGarch',
     'garchForecast',
+    'garchConditionalVariance',
+    'fitMarketRegimes',
+    'marketRegimeProbabilities',
     'expectedMoveFromImpliedVolatility',
     'impliedVolatilityRank',
     'eventVolatilityDecomposition',

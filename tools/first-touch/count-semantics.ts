@@ -212,6 +212,22 @@ const DATA_BOUNDED_OR_METADATA_COORDINATES = new Map<string, string>([
     'the optimizer iteration count is metadata from the supplied fit; the forecast does not loop on it',
   ],
   [
+    'volatility.garchConditionalVariance|0.fit.iterations',
+    'the optimizer iteration count is metadata from the supplied fit; the returns bound the work',
+  ],
+  [
+    'volatility.marketRegimeProbabilities|0.fit.iterations',
+    'the search iteration count is metadata from the supplied fit; the returns and regimes bound the work',
+  ],
+  [
+    'volatility.marketRegimeProbabilities|0.fit.assumptions.regimeCount',
+    'the echoed regime count is metadata from the supplied fit; the regimes array itself bounds the work',
+  ],
+  [
+    'volatility.marketRegimeProbabilities|0.fit.regimes.0.expectedDurationPeriods',
+    'the expected stay is an average in the supplied fit, fractional by nature; the probabilities never read it',
+  ],
+  [
     'volatility.harRvForecast|0.observationCount',
     'the observation count is metadata from the supplied fit; history length and fitted windows bound forecast work',
   ],

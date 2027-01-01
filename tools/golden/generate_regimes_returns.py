@@ -132,8 +132,11 @@ SHORT_RETURNS = [0.004, -0.011, 0.032, -0.027, 0.002, 0.0015, -0.006, 0.019]
 def long_probabilities(returns, model):
     """statsmodels' filter and Kim smoother at fixed parameters."""
     transition = np.array(model["transitionMatrix"])
-    # statsmodels starts one period before the first return, so undo one step of the matrix.
-    before = np.linalg.solve(transition.T, np.array(model["initialProbabilities"]))
+    # statsmodels moves its starting distribution two periods before it reads the first return, so
+    # step back twice. main() checks the result against enumerate_regimes.
+    before = np.array(model["initialProbabilities"])
+    for _ in range(2):
+        before = np.linalg.solve(transition.T, before)
     regression = sm.tsa.MarkovRegression(
         np.array(returns), k_regimes=2, trend="c", switching_variance=True
     )
@@ -167,9 +170,12 @@ def log_likelihood(parameters, returns):
     forward = initial * densities[0]
     for row in densities[1:]:
         size = forward.sum()
+        if not size > 0.0:
+            return -1e12  # A step so far out that the returns are impossible: send the search back.
         total += math.log(size)
         forward = (forward / size) @ transition * row
-    return total + math.log(forward.sum())
+    size = forward.sum()
+    return total + math.log(size) if size > 0.0 else -1e12
 
 
 def unpack(theta, count, scale):
@@ -312,6 +318,11 @@ def write(path, payload):
 
 
 def main():
+    paths = enumerate_regimes(SHORT_RETURNS, SHORT_MODELS[0])
+    package = long_probabilities(SHORT_RETURNS, SHORT_MODELS[0])
+    for name, values in paths.items():
+        assert np.allclose(values, package[name], rtol=0, atol=1e-10), name
+
     write(
         "packages/volatility/test/fixtures/market-regimes-golden.json",
         {

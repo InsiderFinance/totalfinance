@@ -90,6 +90,10 @@ const STATIC: Record<string, FixtureThunk> = {
   'performance.annualizedReturn': () => [RETURNS(), { periodsPerYear: 252 }],
   'performance.annualizedVolatility': () => [RETURNS(), { periodsPerYear: 252 }],
   'performance.sharpe': () => [RETURNS(), { periodsPerYear: 252 }],
+  'performance.autocorrelationAdjustedSharpe': () => [
+    RETURNS(),
+    { periodsPerYear: 252, riskFreeRate: 0.04, maximumLag: 5 },
+  ],
   'performance.sortino': () => [RETURNS(), { periodsPerYear: 252 }],
   'performance.calmar': () => [RETURNS(), { periodsPerYear: 252 }],
   'performance.treynor': () => [RETURNS(), RETURNS(), { periodsPerYear: 252 }],

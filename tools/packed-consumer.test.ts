@@ -2688,17 +2688,27 @@ describe('packed selective Greeks and exposure', () => {
   );
 });
 
-/** The guide's calculations, run as a reader would from the installed package. */
-describe('packed trade costs and position odds', () => {
+/** The guides' calculations, run as a reader would from the installed package. */
+describe.each([
+  {
+    topic: 'trade costs and position odds',
+    file: 'trade-costs-and-position-odds',
+    report: "'GUIDE_OK ' + cents(cost.total)",
+    expected: 'GUIDE_OK 8700',
+  },
+  {
+    topic: 'regimes and return statistics',
+    file: 'regimes-and-return-statistics',
+    report: "'GUIDE_OK ' + fit.regimes.length",
+    expected: 'GUIDE_OK 2',
+  },
+])('packed $topic', ({ file, report, expected }) => {
   it.each(['nodenext', 'bundler'] as const)('runs the complete guide with %s', (resolution) => {
-    const guide = readFileSync(join(ROOT, 'docs/guides/trade-costs-and-position-odds.md'), 'utf8');
+    const guide = readFileSync(join(ROOT, `docs/guides/${file}.md`), 'utf8');
     const source = [...guide.matchAll(/```ts\n([\s\S]*?)```/g)].map((match) => match[1]).join('\n');
-    const dir = join(consumer, `trade-costs-${resolution}`);
+    const dir = join(consumer, `${file}-${resolution}`);
     sh('mkdir', ['-p', dir], consumer);
-    writeFileSync(
-      join(dir, 'consumer.mts'),
-      `${source}\nconsole.log('TRADE_COSTS_OK ' + cents(cost.total));\n`,
-    );
+    writeFileSync(join(dir, 'consumer.mts'), `${source}\nconsole.log(${report});\n`);
     writeFileSync(
       join(dir, 'tsconfig.json'),
       JSON.stringify({
@@ -2716,9 +2726,7 @@ describe('packed trade costs and position odds', () => {
       }),
     );
     sh(TSC, ['-p', dir], dir);
-    expect(sh('node', [join(dir, 'compiled/consumer.mjs')], consumer)).toContain(
-      'TRADE_COSTS_OK 8700',
-    );
+    expect(sh('node', [join(dir, 'compiled/consumer.mjs')], consumer)).toContain(expected);
   });
 });
 

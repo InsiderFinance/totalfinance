@@ -16,8 +16,10 @@ import {
   type ESSVIParameters,
   fitGarch,
   fitHarRv,
+  fitMarketRegimes,
   type GarchFit,
   type HarRvFit,
+  type MarketRegimeFit,
   type SSVIParameters,
   type SVIParameters,
   volatilitySurface,
@@ -167,6 +169,9 @@ const RV_HISTORY = (): number[] =>
  * probe run is reproducible.
  */
 const GARCH_FIT = (): GarchFit => fitGarch(RETURNS(), { seed: 7 });
+
+/** A real fit, for the same reason. */
+const REGIME_FIT = (): MarketRegimeFit => fitMarketRegimes(RETURNS(), { seed: 7 });
 
 /**
  * A REAL fit, which is what `harRvForecast` tells callers to pass. The hand-written stand-in drifted
@@ -468,6 +473,16 @@ export const FI_VOL_RISK_FIXTURES: Record<string, FixtureThunk> = {
       horizonPeriods: 5,
       options: { periodsPerYear: 252 },
     },
+  ],
+  'volatility.garchConditionalVariance': () => [
+    { fit: GARCH_FIT(), returns: RETURNS(), meanReturn: 0.0001, initialVariance: 1.2e-4 },
+  ],
+  'volatility.fitMarketRegimes': () => [
+    RETURNS(),
+    { regimeCount: 2, periodsPerYear: 252, seed: 7 },
+  ],
+  'volatility.marketRegimeProbabilities': () => [
+    { fit: REGIME_FIT(), returns: RETURNS(), initialProbabilities: [0.5, 0.5] },
   ],
   'volatility.harRvForecast': () => [HAR_FIT(), RV_HISTORY()],
 

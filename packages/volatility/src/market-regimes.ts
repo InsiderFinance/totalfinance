@@ -218,6 +218,7 @@ function smoothRegimes(model: RegimeModel, workspace: RegimeWorkspace, pairs?: F
   const last = filtered.length - count;
   for (let k = 0; k < count; k++) smoothed[last + k] = filtered[last + k]!;
   for (let row = last - count; row >= 0; row -= count) {
+    let rowTotal = 0;
     for (let from = 0; from < count; from++) {
       let total = 0;
       for (let to = 0; to < count; to++) {
@@ -231,7 +232,10 @@ function smoothRegimes(model: RegimeModel, workspace: RegimeWorkspace, pairs?: F
         if (pairs !== undefined) pairs[from * count + to] = pairs[from * count + to]! + move;
       }
       smoothed[row + from] = total;
+      rowTotal += total;
     }
+    // The row adds to 1 but for rounding, which would otherwise build up over a long series.
+    for (let k = 0; k < count; k++) smoothed[row + k] = smoothed[row + k]! / rowTotal;
   }
 }
 
