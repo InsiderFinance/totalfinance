@@ -17,7 +17,7 @@ library did not have. Two pull requests, in this order:
 Each is built from its original source and tested against values produced outside TotalFinance. No
 merge, version bump, publication or deployment is authorized.
 
-- [ ] Trade costs and position odds: source, tests, guide and regenerated artifacts.
+- [x] Trade costs and position odds: source, tests, guide and regenerated artifacts.
 - [ ] Regimes and return statistics: specification, source, tests and regenerated artifacts.
 - [ ] Review and hosted CI.
 
