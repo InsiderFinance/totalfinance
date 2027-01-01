@@ -184,6 +184,12 @@
       "role": "analysis",
       "shape": "report"
     },
+    "fitMarketRegimes": {
+      "kind": "function",
+      "entrypoints": ["."],
+      "role": "analysis",
+      "shape": "report"
+    },
     "FITTED_MODEL_FAMILIES": {
       "kind": "object",
       "entrypoints": ["./artifacts"],
@@ -230,6 +236,12 @@
       "role": "helper",
       "note": "H21 facade (closed 2026-08-19): forward vol between expiries; .explain() discloses near/far total variances and the time gap"
     },
+    "garchConditionalVariance": {
+      "kind": "function",
+      "entrypoints": [".", "./forecast"],
+      "role": "analysis",
+      "shape": "report"
+    },
     "garchForecast": {
       "kind": "function",
       "entrypoints": [".", "./forecast"],
@@ -271,6 +283,12 @@
       "entrypoints": [".", "./local-volatility"],
       "role": "artifact",
       "note": "surface/cube factory"
+    },
+    "marketRegimeProbabilities": {
+      "kind": "function",
+      "entrypoints": ["."],
+      "role": "analysis",
+      "shape": "report"
     },
     "minimumVarianceDelta": {
       "kind": "function",

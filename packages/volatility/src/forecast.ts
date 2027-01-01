@@ -32,7 +32,9 @@ import {
   ensurePositive,
   finalizeResult,
   isQuantError,
+  missingFieldError,
   requireArgumentArray,
+  requireRepresentableResult,
   validateClosedRequest,
   warning,
 } from '@totalfinance/core';
@@ -67,6 +69,7 @@ const MAX_FORECAST_HORIZON_PERIODS = 100_000;
 const FIT_GARCH_OPTIONS_SPEC = forecastSpecOf('fitGarch#1');
 const FIT_HAR_RV_OPTIONS_SPEC = forecastSpecOf('fitHarRv#1');
 const GARCH_FORECAST_SPEC = forecastSpecOf('garchForecast#0');
+const GARCH_CONDITIONAL_VARIANCE_SPEC = forecastSpecOf('garchConditionalVariance#0');
 const HAR_RV_FORECAST_FIT_SPEC = forecastSpecOf('harRvForecast#0');
 
 const FIT_GARCH_EXAMPLE = (): string => "fitGarch(returns, { mean: 'zero', seed: 42 })";
@@ -74,6 +77,8 @@ const FIT_HAR_RV_EXAMPLE = (): string => 'fitHarRv(realizedVariances, { weekly: 
 const GARCH_FORECAST_EXAMPLE = (): string =>
   'garchForecast({ fit: fitGarch(returns), lastVariance: 0.0004, horizonPeriods: 10, ' +
   'options: { periodsPerYear: 252 } })';
+const GARCH_CONDITIONAL_VARIANCE_EXAMPLE = (): string =>
+  'garchConditionalVariance({ fit: fitGarch(returns), returns })';
 const HAR_RV_FORECAST_EXAMPLE = (): string =>
   'harRvForecast(fitHarRv(realizedVariances), realizedVariances)';
 
@@ -413,6 +418,103 @@ export function garchForecast(input: GarchForecastInput): GarchForecast {
     assumptions: { conventionsVersion: CONVENTIONS_VERSION, periodsPerYear, horizonPeriods },
     diagnostics: { warnings: [] },
   };
+}
+
+/** Input for {@link garchConditionalVariance}. */
+export interface GarchConditionalVarianceInput {
+  /** The result of {@link fitGarch}. */
+  fit: GarchFit;
+  /** Returns to run the model over, oldest first, per period and in the units the fit used. */
+  returns: number[];
+  /**
+   * Average return to subtract first. Required for a fit with `mean: 'sample'`: pass the mean of the
+   * returns you fitted. Defaults to 0 for the zero-mean fit.
+   */
+  meanReturn?: number;
+  /** Variance at the first return. Defaults to the fit's `longRunVariance`. */
+  initialVariance?: number;
+}
+
+/** What {@link garchConditionalVariance} reports. All variances are per period. */
+export interface GarchConditionalVariance {
+  /** Variance expected for each return, from the returns before it. */
+  conditionalVariances: number[];
+  /** Each return less `meanReturn`, divided by the volatility expected for it. */
+  standardizedResiduals: number[];
+  /** Variance expected for the period after the last return. */
+  nextVariance: number;
+  /** Applied conventions, echoed (Law 2 report grammar). */
+  assumptions: { conventionsVersion: string; meanReturn: number; initialVariance: number };
+  /** Structured warnings; always present (possibly empty). */
+  diagnostics: { warnings: QuantWarning[] };
+}
+
+/**
+ * Run a fitted GARCH(1,1) model over returns: the variance it expected each period, how surprising
+ * each return was, and the variance it expects next.
+ *
+ * Each value uses only earlier returns, so the path is safe for a backtest when the parameters came
+ * from earlier data. To look further ahead, pass `nextVariance` to {@link garchForecast} as
+ * `lastVariance`. That path starts one period after `nextVariance`.
+ *
+ * @example
+ * ```ts
+ * import { fitGarch, garchConditionalVariance } from '@insiderfinance/totalfinance/volatility';
+ *
+ * const fit = fitGarch(dailyReturns);
+ * const { nextVariance, standardizedResiduals } = garchConditionalVariance({
+ *   fit,
+ *   returns: dailyReturns,
+ * });
+ * Math.sqrt(nextVariance * 252); // tomorrow's volatility, annualized
+ * standardizedResiduals.at(-1); // today's move in standard deviations, such as -2.4
+ * ```
+ */
+export function garchConditionalVariance(
+  input: GarchConditionalVarianceInput,
+): GarchConditionalVariance {
+  const functionName = 'garchConditionalVariance';
+  validateClosedRequest(functionName, input, GARCH_CONDITIONAL_VARIANCE_SPEC, {
+    exampleCall: GARCH_CONDITIONAL_VARIANCE_EXAMPLE,
+  });
+  const { fit, returns } = input;
+  requireArgumentArray(functionName, 'returns', returns);
+  for (let i = 0; i < returns.length; i++) ensureFinite(returns[i]!, `returns[${i}]`, functionName);
+  ensurePositive(fit.omega, 'fit.omega', functionName);
+  ensureNonNegative(fit.alpha, 'fit.alpha', functionName);
+  ensureNonNegative(fit.beta, 'fit.beta', functionName);
+  if (input.meanReturn === undefined && fit.assumptions.mean === 'sample') {
+    throw missingFieldError(
+      functionName,
+      'meanReturn',
+      'garchConditionalVariance({ fit, returns, meanReturn: mean(fittedReturns) })',
+      "this fit used mean: 'sample', so the mean of the returns it was fitted to must come off these returns too.",
+    );
+  }
+  const meanReturn = input.meanReturn ?? 0;
+  const initialVariance = input.initialVariance ?? fit.longRunVariance;
+  ensurePositive(
+    initialVariance,
+    input.initialVariance === undefined ? 'fit.longRunVariance' : 'initialVariance',
+    functionName,
+  );
+
+  const conditionalVariances = new Array<number>(returns.length);
+  const standardizedResiduals = new Array<number>(returns.length);
+  let variance = initialVariance;
+  for (let t = 0; t < returns.length; t++) {
+    const residual = returns[t]! - meanReturn;
+    conditionalVariances[t] = variance;
+    standardizedResiduals[t] = residual / Math.sqrt(variance);
+    variance = fit.omega + fit.alpha * residual * residual + fit.beta * variance;
+  }
+  return requireRepresentableResult(functionName, {
+    conditionalVariances,
+    standardizedResiduals,
+    nextVariance: variance,
+    assumptions: { conventionsVersion: CONVENTIONS_VERSION, meanReturn, initialVariance },
+    diagnostics: { warnings: [] },
+  });
 }
 
 // ─────────────────────────────────── HAR-RV (Corsi) ───────────────────────────────────

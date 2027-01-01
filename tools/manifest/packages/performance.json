@@ -39,6 +39,12 @@
       "hasExplain": true,
       "role": "facade"
     },
+    "autocorrelationAdjustedSharpe": {
+      "kind": "function",
+      "entrypoints": ["."],
+      "role": "analysis",
+      "shape": "envelope"
+    },
     "benchmarkRelativeTimeline": {
       "kind": "function",
       "entrypoints": [".", "./flow-aware"],
