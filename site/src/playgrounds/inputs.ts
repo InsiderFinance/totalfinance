@@ -10,6 +10,7 @@ import {
   type TableControl,
   type TableRow,
 } from '../types';
+import { rangeMessage } from '../format';
 
 const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
 
@@ -204,7 +205,7 @@ function validateControl(control: Control, value: unknown): InputValue {
       value > control.max
     )
       throw new Error(
-        `${control.label} must be a finite number from ${control.min} to ${control.max} (${control.unit}).`,
+        `${control.label} (${control.unit}) must be a finite number. ${rangeMessage(control.min, control.max, control.display)}`,
       );
     return value;
   }

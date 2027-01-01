@@ -351,7 +351,7 @@ export function buildMarkdownPages(generated: GenerateResult, base: string): Mar
     title: 'API reference',
     description: 'Every public entry point of TotalFinance.',
     section: 'reference',
-    markdown: `# API reference\n\n${generated.reference.index.totals.entrypoints} entry points, ${generated.reference.index.totals.exportPaths} export paths.\n\nLink to any export with \`${base}/reference/totalfinance/<module>#<name>\`.\n\n${generated.reference.index.domains
+    markdown: `# API reference\n\n${generated.reference.index.totals.entrypoints} entry points, ${generated.reference.index.totals.exportPaths} export paths.\n\nTo link to one export, add its name to its module’s page: \`${base}/reference/totalfinance/risk#betaWeightedDelta\`.\n\n${generated.reference.index.domains
       .map(
         (domain) =>
           `## ${domain.title}\n\n${domain.summary}\n\n${domain.entrypoints.map((entrypoint) => `- [\`${entrypoint.specifier}\`](/${entrypoint.path}): ${entrypoint.exportCount} exports`).join('\n')}`,

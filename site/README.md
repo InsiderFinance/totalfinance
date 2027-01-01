@@ -98,8 +98,8 @@ data`) drives the form, boundary validation (`src/playgrounds/inputs.ts`), share
   a slash and never end in `/index` (see Hosting).
 - **Links to one export.** Publish `/reference/totalfinance/<module>#<export>`. Large modules are
   split across numbered pages and a new export can move others between them;
-  `components/reference/export-hash.tsx` takes the reader to the current page, also from an old
-  numbered link.
+  `components/reference/export-hash.tsx` takes the reader to the current page. A numbered link
+  works only while that page number exists.
 - `src/glossary.ts`: the functions whose reference entry links to an InsiderFinance glossary page.
 - `src/agents.ts`, `lib/agents.ts`, `components/agents/`: **Connect an AI agent**. One model produces
   the exact setup (command, config file, one-click install link) for Claude Code, Claude Desktop,

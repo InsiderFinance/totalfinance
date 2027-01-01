@@ -376,7 +376,7 @@ export default function HomePage() {
         <div className="mx-auto max-w-[88rem] px-5 py-16 sm:px-8 lg:px-10 lg:py-20">
           <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
             <div className="max-w-2xl">
-              <p className="tf-eyebrow">Ten calculators</p>
+              <p className="tf-eyebrow">Live calculators</p>
               <h2 className="mt-2 font-display text-3xl font-semibold tracking-tight">
                 Bring your own data. Keep the code.
               </h2>

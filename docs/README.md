@@ -8,7 +8,7 @@ TotalFinance is pre-1.0 software, not a 1.0 stability guarantee. Its two public 
 [`STABILITY.md`](../STABILITY.md) ships in both artifacts: domain conformance does not promote
 preview workflows or transports to production-ready status. Together the public packages provide option
 pricing (European, American, exotic, stochastic volatility), implied-volatility surfaces, options
-market structure, **[every registered technical-analysis indicator](./guides/ta-indicators.md)** (each one batch +
+market structure, **[hundreds of technical indicators](./guides/ta-indicators.md)** (each one batch +
 serializable-streaming), performance metrics, risk & portfolio analytics, an options profit
 calculator, backtesting, fixed income, crypto derivatives, exchange calendars, fundamentals, corporate
 valuation, research, foreign exchange, commodities, a durable event-derived portfolio ledger, shared
@@ -141,9 +141,9 @@ protocol-neutral operation registry, machine-first CLI, generated OpenAPI/local 
 read-only local MCP — landed, as did Stage 7B.1's trading environment and Stage 7B.2's safe trade
 lifecycle/paper execution. The [September review-repair gate](./specs/review-september-2026-repairs.md)
 is locally verified complete on `dccfce53` plus the repair changes, with the local full-coverage gate
-passed. Do not restart those stages or the repairs. Stage 5A publication and Stage 5B stable cutover
-remain maintainer-held under their own release gates; local verification does not authorize
-publication, commit/push, or claim hosted-matrix success. The
+passed. Do not restart those stages or the repairs. Each new release
+and the Stage 5B stable cutover remain maintainer-held under their own release gates; local
+verification does not authorize publication, commit/push, or claim hosted-matrix success. The
 [roadmap](./roadmap.md) remains feature inventory rather than a scheduler:
 
 - [Phase 0 — architecture spike](./milestones/phase-0.md)

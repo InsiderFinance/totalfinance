@@ -194,6 +194,8 @@ describe('built public documentation', () => {
       }
     }
     expect(elsewhere).toBeGreaterThan(1000);
+    expect(html('/reference/totalfinance/risk')).toContain('ExportHash');
+    expect(html('/reference/totalfinance/risk/page-2')).toContain('ExportHash');
   });
 
   it('links functions and calculators to the glossary page that defines them', () => {

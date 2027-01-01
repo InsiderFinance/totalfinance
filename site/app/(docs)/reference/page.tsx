@@ -11,6 +11,8 @@ export const metadata = pageMetadata({
   route: '/reference',
 });
 
+const EXPORT_LINK_EXAMPLE = '/reference/totalfinance/risk#betaWeightedDelta';
+
 export default function ReferenceIndexPage() {
   const index = referenceIndex();
   return (
@@ -19,9 +21,18 @@ export default function ReferenceIndexPage() {
         route="/reference"
         eyebrow="Generated from the source"
         title="API reference"
-        description={`${index.totals.packages} packages, ${index.totals.entrypoints} supported entry points and ${index.totals.exportPaths.toLocaleString('en-US')} export paths, including types. Browse signatures, types, field contracts and imports generated from the public source. Link to any export with /reference/totalfinance/<module>#<name>.`}
+        description={`${index.totals.packages} packages, ${index.totals.entrypoints} supported entry points and ${index.totals.exportPaths.toLocaleString('en-US')} export paths, including types. Browse signatures, types, field contracts and imports generated from the public source.`}
         crumbs={[{ title: 'TotalFinance', url: '/' }, { title: 'Reference' }]}
       >
+        <p className="mt-3 text-sm text-fd-muted-foreground">
+          To link to one export, add its name to its module&rsquo;s page:{' '}
+          <a
+            href={`${BASE_PATH}${EXPORT_LINK_EXAMPLE}`}
+            className="break-all font-mono text-[0.8125rem] text-fd-primary hover:underline"
+          >
+            {`${BASE_PATH}${EXPORT_LINK_EXAMPLE}`}
+          </a>
+        </p>
         <div className="mt-5 flex flex-wrap gap-2 text-xs">
           {index.packages.map((pkg) => (
             <span

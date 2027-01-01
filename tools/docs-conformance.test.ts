@@ -156,7 +156,10 @@ describe('documentation conformance (3B.N8-DOCS)', () => {
       'CONTRIBUTING.md',
       'docs/README.md',
       'docs/getting-started.md',
+      'docs/roadmap.md',
       'docs/stability.md',
+      'examples/community-connectors/alpaca-style/README.md',
+      'examples/community-connectors/starter/README.md',
       'site/README.md',
       ...readdirSync(resolve(DOCS, 'guides'))
         .filter((name) => name.endsWith('.md'))
@@ -166,7 +169,7 @@ describe('documentation conformance (3B.N8-DOCS)', () => {
         .map((name) => `site/content/${name}`),
     ];
     const stale = pages.flatMap((page) =>
-      [...readFileSync(resolve(ROOT, page), 'utf8').matchAll(/(?<![\w.])0\.[1-9]\d*\.\d+/g)]
+      [...readFileSync(resolve(ROOT, page), 'utf8').matchAll(/(?<![\d.])0\.[1-9]\d*\.\d+/g)]
         .map((match) => match[0])
         .filter((found) => found !== version || !updatedByRelease.includes(page))
         .map((found) => `${page}: ${found}`),
