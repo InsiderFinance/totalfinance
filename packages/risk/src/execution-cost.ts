@@ -207,12 +207,12 @@ export function implementationShortfall(
   const executionCost = execution * multiplier;
   const opportunityCost = opportunity * multiplier;
   const total = executionCost + opportunityCost + fees;
-  const orderUnits = orderQuantity * multiplier;
+  const costPerUnit = total / (orderQuantity * multiplier);
   return requireRepresentableResult(functionName, {
     value: {
       total,
-      totalBasisPoints: (total / (decisionPrice * orderUnits)) * 10_000,
-      costPerUnit: total / orderUnits,
+      totalBasisPoints: (costPerUnit / decisionPrice) * 10_000,
+      costPerUnit,
       execution: executionCost,
       ...(arrivalPrice === undefined
         ? {}

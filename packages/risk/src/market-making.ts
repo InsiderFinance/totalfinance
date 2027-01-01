@@ -24,15 +24,16 @@ import {
 export interface MarketMakingQuotesInput {
   /** Mid price now. */
   midPrice: number;
-  /** Units held now: positive long, negative short. */
+  /** Units held now: positive long, negative short. One unit is the size you quote, such as 100 shares. */
   inventory: number;
   /** Annualized volatility of the price, as a decimal. */
   volatility: number;
   /** Years until the position must be flat, such as the rest of the session. 0 is now. */
   timeRemainingYears: number;
   /**
-   * How strongly inventory moves the quotes, per unit of currency. Must be > 0. Larger values hold
-   * less inventory and earn less. It scales with the size of one unit.
+   * How strongly inventory moves the quotes. Must be > 0. Each unit held moves both quotes by
+   * `riskAversion · (midPrice · volatility)² · timeRemainingYears`, so larger values hold less
+   * inventory and earn less.
    */
   riskAversion: number;
   /**
@@ -44,7 +45,7 @@ export interface MarketMakingQuotesInput {
 
 /** What {@link marketMakingQuotes} reports, in price units. */
 export interface MarketMakingQuotes {
-  /** Price at which one more unit, bought or sold, leaves the dealer no better or worse off. */
+  /** The middle of the two quotes: the mid price adjusted for the inventory held. */
   reservationPrice: number;
   /** `askPrice − bidPrice`. */
   spread: number;
@@ -77,7 +78,7 @@ const INPUT_KEYS = [
  * ```ts
  * import { marketMakingQuotes } from '@insiderfinance/totalfinance/risk';
  *
- * // The paper's own parameters: $2 of price volatility over the session, long 3 units.
+ * // The paper's own parameters: $2 of price volatility over the period, long 3 units.
  * const quotes = marketMakingQuotes({
  *   midPrice: 100,
  *   inventory: 3,
@@ -127,7 +128,7 @@ export function marketMakingQuotes(
     warnings.push(
       warning(
         WarningCode.ModelLimitation,
-        `${functionName}: the ${bidPrice >= midPrice ? 'bid is at or above' : 'ask is at or below'} the mid, so posting it would take liquidity instead of providing it. The inventory is large for this riskAversion.`,
+        `${functionName}: the ${bidPrice >= midPrice ? 'bid is at or above' : 'ask is at or below'} the mid, so posting it would take liquidity instead of providing it.`,
         'warn',
         { midPrice, bidPrice, askPrice },
       ),

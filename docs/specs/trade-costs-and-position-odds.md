@@ -1,8 +1,7 @@
 # Trade costs, market-maker quotes and position odds (`@totalfinance/risk`)
 
-> Status: in review. Authorized 2027-01-01 by the maintainer after a function-by-function comparison
-> with a public Python library of trading formulas. Each calculation is built from its original
-> source. No code or wording comes from that library.
+> Status: in review. Authorized 2027-01-01 by the maintainer. Each calculation is built from the
+> original source it cites.
 
 ## Outcome
 
@@ -85,9 +84,12 @@ expectedPnl         = holdingDays · (theta + ½ · gamma · spot² · realizedV
 - `profitsWhen` says which side of the breakeven wins: `'realized-above-breakeven'` for long gamma
   and `'realized-below-breakeven'` for short gamma.
 - When gamma is zero, or gamma and theta have the same sign, no move makes them cancel. The three
-  breakeven fields are `null` with a warning that says why.
-- For a European option with no carry, `breakevenVolatility` is exactly its implied volatility. That
-  identity is a test.
+  breakeven fields are `null` with a warning that says why. Short gamma with zero theta breaks even
+  only if nothing moves, so its `profitsWhen` is `null` with the same warning.
+- For a European option with a zero rate and no dividends, `breakevenVolatility` is exactly its implied
+  volatility. That identity is a test. Interest is not modelled: with a rate, a pricer's theta includes
+  it, and the documentation says how far that moves the answer and how to remove it.
+- `expectedPnl` spreads volatility evenly over calendar days, the basis theta is quoted on.
 
 ### D3. `riskOfRuin`
 

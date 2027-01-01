@@ -61,6 +61,46 @@ describe('riskOfRuin', () => {
     expect(compounded.ruinProbability).toBeCloseTo(0.55 ** 10, 14);
   });
 
+  it('does not count a limit that is narrowly missed', () => {
+    const fiveLosses = {
+      ...BASE,
+      sizing: 'fixed-amount',
+      riskPerTrade: 0.1,
+      tradeCount: 5,
+    } as const;
+    expect(riskOfRuin({ ...fiveLosses, lossLimit: 0.4999 }).value.ruinProbability).toBeGreaterThan(
+      0,
+    );
+    const missed = riskOfRuin({ ...fiveLosses, lossLimit: 0.5001 }).value;
+    expect(missed.ruinProbability).toBe(0);
+    expect(missed.consecutiveLossesToRuin).toBe(6);
+  });
+
+  it('never reports a probability above 1', () => {
+    const { value } = riskOfRuin({
+      winProbability: 0.364244454407247,
+      winAmount: 0.22618089040097822,
+      riskPerTrade: 0.012222496924094156,
+      sizing: 'fixed-amount',
+      tradeCount: 345,
+      lossLimit: 0.5403091436672532,
+      profitTarget: 0.49438413970376555,
+    });
+    expect(value.ruinProbability).toBe(1); // The raw sum is 1.0000000000000044.
+  });
+
+  it('keeps every path when capital grows past the largest double', () => {
+    const { value } = riskOfRuin({
+      winProbability: 0.5,
+      winAmount: 1e308,
+      riskPerTrade: 1,
+      sizing: 'fixed-amount',
+      tradeCount: 3,
+      lossLimit: 1,
+    });
+    expect(value.ruinProbability + value.unresolvedProbability).toBe(1);
+  });
+
   it('needs more losses in a row when bets shrink with the account', () => {
     const shrinking = riskOfRuin(BASE).value;
     const constant = riskOfRuin({ ...BASE, sizing: 'fixed-amount' }).value;

@@ -30,11 +30,17 @@ export interface GammaThetaBreakevenInput {
   spot: number;
   /** Change in delta per $1 of spot. Per share or for the whole position. */
   gamma: number;
-  /** Change in value per **calendar day**, on the same basis as `gamma`. Negative when you pay it. */
+  /**
+   * Change in value per **calendar day**, on the same basis as `gamma`. Negative when you pay it.
+   * Price with a zero rate and no dividends to leave interest out: see {@link gammaThetaBreakeven}.
+   */
   theta: number;
   /** Calendar days held between hedges (default 1). Use 3 from Friday's close to Monday's. */
   holdingDays?: number;
-  /** Annualized volatility you expect, as a decimal. Adds `expectedPnl`. */
+  /**
+   * Annualized volatility you expect, as a decimal. Adds `expectedPnl`, which spreads it evenly over
+   * the 365 days theta is quoted on, weekends included.
+   */
   realizedVolatility?: number;
 }
 
@@ -46,7 +52,10 @@ export interface GammaThetaBreakeven {
   breakevenMoveFraction: number | null;
   /** Annualized volatility at which the position breaks even on average, as a decimal. */
   breakevenVolatility: number | null;
-  /** Which side of the breakeven makes money. Long gamma wants a bigger move, short gamma a smaller one. */
+  /**
+   * Which side of the breakeven makes money. Long gamma wants a bigger move, short gamma a smaller one.
+   * `null` when neither side can.
+   */
   profitsWhen: 'realized-above-breakeven' | 'realized-below-breakeven' | null;
   /**
    * Average P&L over `holdingDays` if spot moves at `realizedVolatility`, in the currency and basis
@@ -61,11 +70,16 @@ const INPUT_KEYS = ['spot', 'gamma', 'theta', 'holdingDays', 'realizedVolatility
  * How far spot must move before gamma pays for theta, for a delta-hedged position.
  *
  * Takes the Greeks a pricer or `Position.greeks()` already reports, so it works for a whole
- * multi-leg position as well as one option. For one European option with no carry,
- * `breakevenVolatility` is its implied volatility.
+ * multi-leg position as well as one option. For one European option with a zero interest rate and no
+ * dividends, `breakevenVolatility` is its implied volatility.
  *
- * This is a local approximation. It ignores vega, higher-order Greeks and the change in gamma as
- * spot moves, so keep `holdingDays` short.
+ * Interest is left out, and a pricer's theta includes some. At a 4.5% rate, a 30-day at-the-money
+ * option priced at 30% volatility gives 31.6% from the call and 28.3% from the put. Deep and
+ * long-dated options differ more. To remove the gap, take both Greeks from a price with
+ * `riskFreeRate: 0` and no dividend yield.
+ *
+ * This is a local approximation. It also ignores vega, higher-order Greeks and the change in gamma
+ * as spot moves, so keep `holdingDays` short.
  *
  * @example
  * ```ts
@@ -114,14 +128,20 @@ export function gammaThetaBreakeven(
     const dailySquaredMove = Math.abs((2 * theta) / gamma);
     breakevenMove = Math.sqrt(dailySquaredMove * holdingDays);
     breakevenVolatility = Math.sqrt(dailySquaredMove * DAYS_PER_YEAR) / spot;
-    profitsWhen = gamma > 0 ? 'realized-above-breakeven' : 'realized-below-breakeven';
-  } else {
+    if (gamma > 0) profitsWhen = 'realized-above-breakeven';
+    else if (theta > 0) profitsWhen = 'realized-below-breakeven';
+  }
+  if (profitsWhen === null) {
+    let reason = `gamma is ${gamma} and theta is ${theta}, so any move loses money and standing still earns none`;
+    if (gamma === 0) reason = 'gamma is 0, so no move can offset theta';
+    else if (gamma > 0)
+      reason = 'gamma and theta are both positive, so the position gains either way';
+    else if (theta < 0)
+      reason = 'gamma and theta are both negative, so the position loses either way';
     warnings.push(
       warning(
         WarningCode.DegenerateInput,
-        gamma === 0
-          ? `${functionName}: gamma is 0, so no move can offset theta. The breakeven fields are null.`
-          : `${functionName}: gamma and theta are both ${gamma > 0 ? 'positive, so the position gains' : 'negative, so the position loses'} whether or not spot moves. There is no breakeven, and its fields are null.`,
+        `${functionName}: ${reason}. No breakeven separates profit from loss.`,
         'info',
         { gamma, theta },
       ),
