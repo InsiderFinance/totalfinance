@@ -34,6 +34,7 @@ import { listIndicators } from '@totalfinance/technical-analysis';
 
 const GUIDE = fileURLToPath(new URL('../docs/guides/mcp.md', import.meta.url));
 const guide = readFileSync(GUIDE, 'utf8');
+const readme = readFileSync(fileURLToPath(new URL('../README.md', import.meta.url)), 'utf8');
 
 /**
  * Tool ids the guide names, in backticks.
@@ -97,6 +98,11 @@ describe('MCP guide conformance (3B.N8-DOCS item 6)', () => {
           `broken call, not a typo:\n${phantom.join('\n')}`,
       ).toEqual([]);
     }));
+
+  it('the README and the guide state the size of the default profile', () => {
+    expect(readme).toContain(`**${tools.length} read-only tools**`);
+    expect(guide).toContain(`exposes ${tools.length} read-only tools`);
+  });
 
   it('documents every shared task profile and its exact packs', () => {
     for (const profile of REGISTRY_PROFILES) {

@@ -45,7 +45,7 @@ console.log(price); // 0.8983…
 Rates and volatility are decimals: `0.045` means 4.5%, `0.22` means 22%. Time is in years;
 the result uses the same currency as spot and strike.
 
-[Try the calculator →](https://www.totalfinance.io/docs/totalfinance/learn/price-an-option/)
+[Try the calculator →](https://www.totalfinance.io/docs/totalfinance/learn/price-an-option)
 
 ## Market data connectors — preview protocol
 
@@ -53,7 +53,7 @@ Connect an independently maintained provider once, fetch normalized research dat
 arrays such as `prices.closePrices` into existing TotalFinance calculations. Source timestamps,
 provenance, coverage and quality warnings stay available alongside the data.
 
-SDK **0.1.5** includes the provider-neutral preview connector APIs at `data` and `/data`, with
+The package includes the provider-neutral preview connector APIs at `data` and `/data`, with
 contracts and authoring tools at `/core/data` and `/core/data-conformance`. Start with the [no-key synthetic walkthrough](./docs/guides/community-connector-first-success.md),
 which runs entirely offline. The [connector guide](./docs/guides/community-connectors.md) covers
 consumer setup, provider authoring and the current price-bar/option-chain research scope.
@@ -191,7 +191,7 @@ Agents can also use the [agent handbook](https://www.totalfinance.io/docs/totalf
 ## Documentation
 
 - [Interactive docs](https://www.totalfinance.io/docs/totalfinance/start) — start with a task, run a calculator, and explore the result.
-- [API reference](https://www.totalfinance.io/docs/totalfinance/reference/) — exports, types, and operations.
+- [API reference](https://www.totalfinance.io/docs/totalfinance/reference) — exports, types, and operations. Link straight to any function with `/reference/totalfinance/<module>#<function>`, such as [`risk#betaWeightedDelta`](https://www.totalfinance.io/docs/totalfinance/reference/totalfinance/risk#betaWeightedDelta).
 - [Examples](./docs/examples/) — executable examples across the toolkit.
 - [Assumptions & conventions](https://www.totalfinance.io/docs/totalfinance/guides/assumptions) — units, models, dates, and day counts.
 - [Errors & diagnostics](https://www.totalfinance.io/docs/totalfinance/guides/errors) — understand a refusal and fix the input.

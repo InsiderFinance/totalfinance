@@ -74,7 +74,7 @@ confidently wrong indicator. A cache-key collision or a schema-less blob store i
 `JSON.stringify(NaN)` is `null`. That matters here more than it looks, because NaN is a _legitimate_
 value in this package: fed a zero price series, every log-return is NaN, so `realizedVolatility`'s
 window is NaN-filled from perfectly valid input; `acos` outside `[-1, 1]` caches NaN as its last
-output. Measured across all 335 indicators, 38 distinct state paths can hold one.
+output. Across the registered indicators, dozens of distinct state paths can hold one.
 
 So `snapshotOf` — the single point every `toJSON` goes through — encodes them:
 

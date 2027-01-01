@@ -143,6 +143,40 @@ describe('documentation conformance (3B.N8-DOCS)', () => {
     ).toEqual([]);
   });
 
+  it('names no release but the current one, and only in the files the release script updates', () => {
+    // `release.sh` replaces the previous version in these three files. It reads no other page, and a
+    // number it misses once is never the "previous version" again: README said 0.1.5 at 0.1.11, and
+    // the CLI and HTTP guides told readers to install 0.1.0.
+    const updatedByRelease = ['README.md', 'SECURITY.md', 'STABILITY.md'];
+    const { version } = JSON.parse(
+      readFileSync(resolve(ROOT, 'distribution/totalfinance/package.json'), 'utf8'),
+    ) as { version: string };
+    const pages = [
+      ...updatedByRelease,
+      'CONTRIBUTING.md',
+      'docs/README.md',
+      'docs/getting-started.md',
+      'docs/stability.md',
+      'site/README.md',
+      ...readdirSync(resolve(DOCS, 'guides'))
+        .filter((name) => name.endsWith('.md'))
+        .map((name) => `docs/guides/${name}`),
+      ...readdirSync(resolve(ROOT, 'site/content'), { recursive: true, encoding: 'utf8' })
+        .filter((name) => /\.mdx?$/.test(name) && !name.includes('generated'))
+        .map((name) => `site/content/${name}`),
+    ];
+    const stale = pages.flatMap((page) =>
+      [...readFileSync(resolve(ROOT, page), 'utf8').matchAll(/(?<![\w.])0\.[1-9]\d*\.\d+/g)]
+        .map((match) => match[0])
+        .filter((found) => found !== version || !updatedByRelease.includes(page))
+        .map((found) => `${page}: ${found}`),
+    );
+    expect(
+      stale,
+      `write "the latest release" or leave the version out:\n${stale.join('\n')}`,
+    ).toEqual([]);
+  });
+
   it('no retired executable name appears in an active guide or package README', () => {
     /**
      * The retired forms are already recorded as data in `COMPILE_FAIL_FIXTURES`. This asserts none has

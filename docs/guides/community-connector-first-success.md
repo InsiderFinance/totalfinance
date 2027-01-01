@@ -1,12 +1,12 @@
 # First success: synthetic data to ordinary calculations
 
-SDK 0.1.5 includes the provider-neutral preview research protocol. This source-checkout walkthrough
+The SDK includes the provider-neutral preview research protocol. This source-checkout walkthrough
 builds the exact local SDK and an independent synthetic provider, so no key, market-data request or
 public provider package is needed. The SDK understands a finite set of provider-declared research
 timeframes; it is not a universal provider registry. Pure calculations stay ordinary; provider
 packages translate source facts once.
 
-Use Node22.23.2 and pnpm10.32.0 (the versions in .nvmrc and package.json). Install that toolchain
+Use the Node version in `.nvmrc` and the pnpm version in `package.json`. Install that toolchain
 first if missing. From a clean checkout at repository root, run:
 
 ```sh
@@ -14,7 +14,7 @@ pnpm install --frozen-lockfile
 pnpm build
 mkdir -p .local-connector-artifacts
 (cd distribution/totalfinance && pnpm pack --pack-destination ../../.local-connector-artifacts)
-node examples/community-connectors/starter/prepare-sdk.mjs .local-connector-artifacts/insiderfinance-totalfinance-0.1.5.tgz
+node examples/community-connectors/starter/prepare-sdk.mjs .local-connector-artifacts/insiderfinance-totalfinance-*.tgz
 (cd examples/community-connectors/starter && pnpm install --frozen-lockfile && pnpm build && pnpm test && pnpm pack --pack-destination ../../../.local-connector-artifacts)
 node examples/community-connectors/starter/run-consumer.mjs .local-connector-artifacts
 ```
@@ -24,7 +24,7 @@ starter's lock before frozen installation. The starter is an independent pnpm pr
 [examples/community-connectors/starter](../../examples/community-connectors/starter), outside the
 SDK's workspace glob, with its own project boundary and lock. It uses public SDK imports only.
 Packing an independently installable example is not npm publication. No SDK binary is committed.
-Use the SDK pack from this checkout so the installed example and contract match. Older registry SDK 0.1.4 does not supply the connector contract.
+Use the SDK pack from this checkout so the installed example and contract match.
 
 The runner installs both packs into a new temporary consumer and repeats frozen installation.
 Its synthetic JSON has cents-based OHLC fields, session labels and actual share volume. The source

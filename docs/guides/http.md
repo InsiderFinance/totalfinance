@@ -9,13 +9,13 @@ one `OperationError` (the same document the CLI prints and the MCP server return
 ## Quickstart
 
 ```sh
-pnpm --package=@insiderfinance/totalfinance@0.1.0 dlx totalfinance-http --port 8787 --profile full --store ~/.totalfinance/store
+pnpm --package=@insiderfinance/totalfinance dlx totalfinance-http --port 8787 --profile full --store ~/.totalfinance/store
 # In another terminal (no token needed for discovery or inline analytics):
 curl -s http://127.0.0.1:8787/operations | jq '.[].id'
 curl -s -X POST http://127.0.0.1:8787/operations/totalfinance.option.price/run \
   -H 'content-type: application/json' \
   -d '{"type":"call","spot":100,"strike":105,"timeToExpiryYears":0.25,"riskFreeRate":0.04,"volatility":0.2}'
-pnpm --package=@insiderfinance/totalfinance@0.1.0 dlx totalfinance-http --openapi > openapi.json
+pnpm --package=@insiderfinance/totalfinance dlx totalfinance-http --openapi > openapi.json
 ```
 
 The server binds `127.0.0.1` by default. `localhost` and IPv6 `::1` / `[::1]` are also loopback;
@@ -45,7 +45,7 @@ one, then start a server with the default analytics capabilities and the three w
 
 ```sh
 node --input-type=module -e 'import { randomBytes } from "node:crypto"; import { writeFileSync } from "node:fs"; writeFileSync(".totalfinance-http-token", randomBytes(32).toString("hex"), { mode: 0o600, flag: "wx" });'
-pnpm --package=@insiderfinance/totalfinance@0.1.0 dlx totalfinance-http --profile full --token-file .totalfinance-http-token \
+pnpm --package=@insiderfinance/totalfinance dlx totalfinance-http --profile full --token-file .totalfinance-http-token \
   --capability portfolio:read --capability analytics:run --capability trade:propose \
   --capability trade:approve --capability trade:paper --capability portfolio:write
 ```

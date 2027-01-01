@@ -138,7 +138,7 @@ discrete-dividend handling and `option.compareEngines`; stochastic-vol models (H
 local vol) and seeded Monte-Carlo/QMC pricing with barrier/Asian/lookback exotics; the
 `@insiderfinance/totalfinance/math` numerical foundation; implied-vol surfaces with SVI/SABR calibration, skew/smile
 metrics and event vol (`@insiderfinance/totalfinance/volatility`); options market structure — GEX/DEX/vanna/charm exposure,
-walls, max pain, scenario maps, flow (`@insiderfinance/totalfinance/structure`); exchange calendars; 335 registered
+walls, max pain, scenario maps, flow (`@insiderfinance/totalfinance/structure`); exchange calendars; hundreds of
 technical indicators (batch + streaming); performance metrics; risk & portfolio analytics —
 VaR/CVaR, stress/scenario testing, factor/PCA, optimization and research hygiene (`@insiderfinance/totalfinance/risk`);
 an options strategy/payoff calculator; backtesting — a vectorized research engine and an

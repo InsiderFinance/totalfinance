@@ -6,7 +6,7 @@ playground: measure-risk
 
 ## What this calculates
 
-`valueAtRiskReport` estimates one-period value at risk and expected shortfall (conditional VaR) from
+`valueAtRiskReport` estimates one-period [value at risk](https://www.insiderfinance.io/finance-glossary/value-at-risk-var) and [expected shortfall (conditional VaR)](https://www.insiderfinance.io/finance-glossary/conditional-value-at-risk-cvar) from
 a return series. Both are positive loss magnitudes, as decimals of the position: `0.021` means a 2.1%
 loss. The report echoes the confidence level, method and horizon, and its diagnostics explain any
 adjustment it could not apply.
@@ -20,6 +20,6 @@ adjustment it could not apply.
 
 ## Reading the charts
 
-The histogram shades the returns at or below −VaR; expected shortfall is their average. The drawdown
+The histogram shades the returns at or below −VaR; expected shortfall is their average. The [drawdown](https://www.insiderfinance.io/finance-glossary/drawdown)
 chart compounds the returns in order and shows how far below its running peak the investment fell,
 a path risk that a one-period VaR does not capture.

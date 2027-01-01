@@ -113,11 +113,10 @@ Bugs and questions: GitHub issues on the TotalFinance repository. Security: neve
 
 ## Publication layout (current)
 
-The first release is `@insiderfinance/totalfinance@0.1.0` plus optional
-`@insiderfinance/totalfinance-mcp@0.1.0`. The 25 `packages/*` workspaces are private source modules;
+Two packages are published together at one version: `@insiderfinance/totalfinance` and the optional
+`@insiderfinance/totalfinance-mcp`. The `packages/*` workspaces are private source modules;
 only `distribution/*` is published. Their old internal aliases remain useful for source-level
 contracts, not user installs. The [single-package release contract](docs/specs/scoped-single-package-release.md)
-supersedes older fixed-group and preview-version instructions. Initial 0.1.0 metadata is already
-prepared: do not run `changeset version` again for that cut. For subsequent releases, after Changesets updates the
+supersedes older fixed-group and preview-version instructions. After Changesets updates the
 two public versions, run `pnpm publication:update` and `pnpm install --no-frozen-lockfile`, then the
 full gates. `pnpm build` assembles the distributable modules; it refuses stale metadata.

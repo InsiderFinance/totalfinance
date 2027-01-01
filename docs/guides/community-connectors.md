@@ -7,8 +7,7 @@ bars and option-chain research. Provider authors own their packages, releases an
 TotalFinance inclusion PR, central allowlist or listing is required. Ordinary calculations still
 accept caller data and load no provider, network client or credential.
 
-SDK 0.1.5 includes this provider-neutral **preview** contract. Earlier SDK 0.1.4 does not contain
-these subpaths. The independent InsiderFinance provider and its API integration remain private and
+The SDK includes this provider-neutral **preview** contract. The independent InsiderFinance provider and its API integration remain private and
 are not publicly launched; this SDK release does not provide public onboarding or an API key.
 Start with the [no-key source-checkout journey](./community-connector-first-success.md), which
 builds the local SDK and an independently packed cents-based provider without internal receipts,
@@ -17,7 +16,7 @@ An external provider's provisional peer version alone never proves registry comp
 
 ## Fetch data and calculate
 
-Install SDK 0.1.5 and a separately available compatible provider in the same application. The
+Install the SDK and a separately available compatible provider in the same application. The
 [no-key source-checkout journey](./community-connector-first-success.md) builds and verifies a
 synthetic provider without a public provider package or API access.
 

@@ -4,6 +4,8 @@
  * renderer only reads these JSON shapes; it never imports repository internals.
  */
 
+import type { GlossaryLink } from './glossary';
+
 /** A public domain: one top-level subpath of the umbrella package (or the MCP package). */
 export interface DomainSummary {
   slug: string;
@@ -63,6 +65,8 @@ export interface ReferenceEntryView {
   examples: string[];
   tags: { name: string; text: string }[];
   stability: string;
+  /** The InsiderFinance glossary page that defines what this function calculates. */
+  concept?: GlossaryLink;
   memberCount: number;
   /**
    * Inline members for small contracts; null for larger ones, which the page loads on demand from

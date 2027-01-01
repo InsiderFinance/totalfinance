@@ -3,6 +3,7 @@ dist/
 *.tsbuildinfo
 coverage/
 .DS_Store
+.env
 *.log
 docs-site/
 docs/api/

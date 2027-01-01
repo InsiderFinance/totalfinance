@@ -6,8 +6,8 @@ playground: price-an-option
 
 ## What this calculates
 
-`blackScholes.price` returns the value of one European option in the same currency unit as the
-spot and strike. `blackScholes.greeks` returns delta, gamma, theta, vega and rho in TotalFinance's
+`blackScholes.price` returns the [Black–Scholes](https://www.insiderfinance.io/finance-glossary/black-scholes-model) value of one [European option](https://www.insiderfinance.io/finance-glossary/european-style-option) in the same currency unit as the
+spot and strike. `blackScholes.greeks` returns the [Greeks](https://www.insiderfinance.io/finance-glossary/option-greeks) (delta, gamma, theta, vega and rho) in TotalFinance's
 default units: theta per calendar day, vega per one volatility point and rho per one percentage
 point of rate. Add `.explain()` to either call and the answer arrives with its assumptions (day
 count, compounding, dividend model, units) and diagnostics (engine, method, convergence).
@@ -15,7 +15,7 @@ count, compounding, dividend model, units) and diagnostics (engine, method, conv
 ## Reading the charts
 
 - **Value across underlying prices** compares today's model value with the value at expiry. The
-  vertical distance between the two curves is time value; it is largest near the strike.
+  vertical distance between the two curves is [time value](https://www.insiderfinance.io/finance-glossary/extrinsic-value); it is largest near the strike.
 - **Delta, gamma, vega and theta** are drawn as small multiples on their own axes, never on a shared
   axis, so each sensitivity keeps its true scale.
 

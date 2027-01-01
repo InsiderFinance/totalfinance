@@ -6,8 +6,8 @@ playground: value-a-company
 
 ## What this calculates
 
-`discountedCashFlow` discounts a forecast of free cash flow plus a terminal value. Firm-basis cash
-flows (FCFF) produce **enterprise value**, not equity value: no debt, cash or share count is invented
+`discountedCashFlow` runs a [discounted cash flow](https://www.insiderfinance.io/finance-glossary/discounted-cash-flow) valuation: it discounts a forecast of free cash flow plus a [terminal value](https://www.insiderfinance.io/finance-glossary/terminal-value). Firm-basis cash
+flows (FCFF) produce **[enterprise value](https://www.insiderfinance.io/finance-glossary/enterprise-value)**, not equity value: no debt, cash or share count is invented
 for you. `discountedCashFlowSensitivityTable` re-runs the same valuation for every pair of discount
 rate and terminal growth, so each cell equals a direct `discountedCashFlow` call by construction.
 

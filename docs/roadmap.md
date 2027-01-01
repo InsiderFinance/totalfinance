@@ -1,7 +1,7 @@
 # TotalFinance roadmap — the ambitious surface
 
-Current publication target: `@insiderfinance/totalfinance@0.1.0` and optional
-`@insiderfinance/totalfinance-mcp@0.1.0`, not separately published domain packages. The
+Published packages: `@insiderfinance/totalfinance` and optional
+`@insiderfinance/totalfinance-mcp`, not separately published domain packages. The
 [release contract](./specs/scoped-single-package-release.md) owns this packaging cutover and the
 current implementation queue owns readiness. Historical phase-status snapshots below are not
 additional launch blockers. Optional WASM remains future measured work with unchanged ordinary

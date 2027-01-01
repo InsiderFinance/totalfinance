@@ -2,7 +2,7 @@
 import { Download, Plus, Trash2, Upload } from 'lucide-react';
 import { useEffect, useId, useRef, useState } from 'react';
 import { parseOhlcv, parseSeries } from '@/src/data/csv';
-import { formatControl } from '@/src/format';
+import { formatControl, rangeMessage } from '@/src/format';
 import type {
   DataControl as DataControlSpec,
   DataValue,
@@ -90,7 +90,7 @@ export function NumberControl({
       return;
     }
     if (parsed < control.min || parsed > control.max) {
-      setError(`Use ${control.min} to ${control.max}.`);
+      setError(rangeMessage(control.min, control.max, control.display));
       return;
     }
     setError(null);
