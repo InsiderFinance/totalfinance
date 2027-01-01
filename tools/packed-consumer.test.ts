@@ -2688,6 +2688,40 @@ describe('packed selective Greeks and exposure', () => {
   );
 });
 
+/** The guide's calculations, run as a reader would from the installed package. */
+describe('packed trade costs and position odds', () => {
+  it.each(['nodenext', 'bundler'] as const)('runs the complete guide with %s', (resolution) => {
+    const guide = readFileSync(join(ROOT, 'docs/guides/trade-costs-and-position-odds.md'), 'utf8');
+    const source = [...guide.matchAll(/```ts\n([\s\S]*?)```/g)].map((match) => match[1]).join('\n');
+    const dir = join(consumer, `trade-costs-${resolution}`);
+    sh('mkdir', ['-p', dir], consumer);
+    writeFileSync(
+      join(dir, 'consumer.mts'),
+      `${source}\nconsole.log('TRADE_COSTS_OK ' + cents(cost.total));\n`,
+    );
+    writeFileSync(
+      join(dir, 'tsconfig.json'),
+      JSON.stringify({
+        compilerOptions: {
+          module: resolution === 'nodenext' ? 'nodenext' : 'esnext',
+          moduleResolution: resolution,
+          strict: true,
+          exactOptionalPropertyTypes: true,
+          noUncheckedIndexedAccess: true,
+          skipLibCheck: false,
+          target: 'es2022',
+          outDir: './compiled',
+        },
+        include: ['consumer.mts'],
+      }),
+    );
+    sh(TSC, ['-p', dir], dir);
+    expect(sh('node', [join(dir, 'compiled/consumer.mjs')], consumer)).toContain(
+      'TRADE_COSTS_OK 8700',
+    );
+  });
+});
+
 /** The additive partition surface is verified from installed public tarballs, not workspace aliases. */
 describe('packed reported holding partitions', () => {
   it.each(['nodenext', 'bundler'] as const)(

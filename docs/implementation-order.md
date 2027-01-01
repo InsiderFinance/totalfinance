@@ -7,8 +7,8 @@
 
 ### Active: trade costs, position odds, regimes and return statistics (2027-01-01)
 
-The maintainer authorized comparing the library with a public Python library of trading formulas and
-building the useful calculations that were missing. Two pull requests, in this order:
+The maintainer authorized building the calculations a stock or options trader would expect that the
+library did not have. Two pull requests, in this order:
 
 1. [Trade costs, market-maker quotes and position odds](./specs/trade-costs-and-position-odds.md):
    `implementationShortfall`, `gammaThetaBreakeven`, `riskOfRuin` and `marketMakingQuotes`.

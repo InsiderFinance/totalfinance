@@ -161,7 +161,7 @@ export function riskOfRuin(
   const ruinLevel = (compounding ? Math.log1p(-lossLimit) : -lossLimit) * (1 - LIMIT_TOLERANCE);
   const targetLevel =
     profitTarget === undefined
-      ? Infinity
+      ? Number.NaN // Nothing reaches it, not even capital too large for a double.
       : (compounding ? Math.log1p(profitTarget) : profitTarget) * (1 - LIMIT_TOLERANCE);
   // A 100% bet makes `loss` −Infinity, and 0 losses of it must still be 0.
   const capitalLevel = (wins: number, losses: number): number =>
@@ -210,9 +210,10 @@ export function riskOfRuin(
 
   return requireRepresentableResult(functionName, {
     value: {
-      ruinProbability,
-      ...(profitTarget === undefined ? {} : { targetProbability }),
-      unresolvedProbability,
+      // Sums of thousands of roundings can land a hair above 1.
+      ruinProbability: Math.min(1, ruinProbability),
+      ...(profitTarget === undefined ? {} : { targetProbability: Math.min(1, targetProbability) }),
+      unresolvedProbability: Math.min(1, unresolvedProbability),
       expectedTradeCount,
       consecutiveLossesToRuin: Number.isFinite(streak) ? streak : null,
     },

@@ -14,6 +14,9 @@ describe('gammaThetaBreakeven', () => {
     expect(value.breakevenMoveFraction).toBeCloseTo(Math.sqrt(2.5) / 100, 12);
     expect(value.profitsWhen).toBe('realized-above-breakeven');
     expect(value).not.toHaveProperty('expectedPnl');
+    const dearer = gammaThetaBreakeven({ ...LONG, spot: 400 }).value;
+    expect(dearer.breakevenMove).toBe(value.breakevenMove);
+    expect(dearer.breakevenMoveFraction).toBeCloseTo(Math.sqrt(2.5) / 400, 12);
     expect(assumptions).toMatchObject({ holdingDays: 1, daysPerYear: 365, hedge: 'delta-neutral' });
     expect(diagnostics.warnings).toEqual([]);
   });
@@ -79,8 +82,8 @@ describe('gammaThetaBreakeven', () => {
 
   it.each([
     ['zero gamma', { gamma: 0, theta: -0.05 }, /gamma is 0/],
-    ['both positive', { gamma: 0.04, theta: 0.05 }, /gains whether or not/],
-    ['both negative', { gamma: -0.04, theta: -0.05 }, /loses whether or not/],
+    ['both positive', { gamma: 0.04, theta: 0.05 }, /gains either way/],
+    ['both negative', { gamma: -0.04, theta: -0.05 }, /loses either way/],
   ])('has no breakeven with %s, and says why', (_, greeks, message) => {
     const { value, diagnostics } = gammaThetaBreakeven({
       spot: 100,
@@ -95,6 +98,29 @@ describe('gammaThetaBreakeven', () => {
     expect(value.expectedPnl).toBeCloseTo(greeks.theta + (0.5 * greeks.gamma * 900) / 365, 12);
     expect(diagnostics.warnings).toHaveLength(1);
     expect(diagnostics.warnings[0]!.message).toMatch(message);
+  });
+
+  it('never says a short-gamma position that earns no theta can profit', () => {
+    const { value, diagnostics } = gammaThetaBreakeven({ spot: 100, gamma: -0.04, theta: 0 });
+    expect(value.breakevenMove).toBe(0);
+    expect(value.profitsWhen).toBeNull();
+    expect(diagnostics.warnings[0]!.message).toMatch(/any move loses money/);
+  });
+
+  it('includes the interest in theta when rates are not zero, as documented', () => {
+    const at = (type: 'call' | 'put') => {
+      const { gamma, theta } = blackScholes.greeks({
+        type,
+        spot: 100,
+        strike: 100,
+        timeToExpiryYears: 30 / 365,
+        riskFreeRate: 0.045,
+        volatility: 0.3,
+      });
+      return gammaThetaBreakeven({ spot: 100, gamma, theta }).value.breakevenVolatility;
+    };
+    expect(at('call')).toBeCloseTo(0.316, 3);
+    expect(at('put')).toBeCloseTo(0.283, 3);
   });
 
   it.each([

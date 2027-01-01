@@ -78,11 +78,20 @@ if (!(day.expectedPnl! > 0)) throw new Error('40% realized beats the 30% paid');
 ```
 
 For an option seller, `profitsWhen` is `'realized-below-breakeven'`. When gamma and theta have the
-same sign, no move makes them cancel, so the breakeven fields are `null` with a warning. From Friday's
-close to Monday's, pass `holdingDays: 3`, because theta counts calendar days.
+same sign, no move makes them cancel, so the breakeven fields are `null` with a warning.
 
-The answer is local. It leaves out vega and the way gamma changes as the stock moves, so use it for
-days, not months.
+Theta counts calendar days. From Friday's close to Monday's, pass `holdingDays: 3` to see the move that
+pays for the whole weekend. `expectedPnl` spreads your volatility evenly over those calendar days too,
+so it is too generous over a weekend, when the market is mostly closed, and too low on a trading
+day.
+
+Two things are left out:
+
+- **Interest.** The example uses a zero rate. At 4.5%, theta includes interest, and the same option gives
+  31.6% from the call and 28.3% from the put. Take the Greeks from a price with `riskFreeRate: 0` and no
+  dividends when you want the volatility alone.
+- **Larger changes.** Vega, and the way gamma changes as the stock moves, are ignored. Use it for days,
+  not months.
 
 ## The odds of losing too much
 
@@ -136,6 +145,7 @@ balance, not from your best balance so far. `kellyBet` answers the related quest
 
 `marketMakingQuotes` is the Avellaneda–Stoikov model. It centres the bid and ask on a price that moves
 away from the mid as inventory builds, so the next fill is more likely to bring you back to flat.
+Inventory counts in the size you quote. Here one unit is 100 shares.
 
 ```ts
 import { marketMakingQuotes } from '@insiderfinance/totalfinance/risk';
@@ -144,21 +154,23 @@ const session = {
   midPrice: 100,
   volatility: 0.3, // Annualized, like every volatility in the library.
   timeRemainingYears: 1 / 252,
-  riskAversion: 0.05,
+  riskAversion: 0.005, // Each unit held moves both quotes by about 1.8 cents.
   fillRateDecay: 20, // Fills fall by about 18% for each extra cent of distance.
 };
 const flat = marketMakingQuotes({ ...session, inventory: 0 }).value;
-const long = marketMakingQuotes({ ...session, inventory: 0.1 }).value;
-if (flat.bidDistance.toFixed(6) !== flat.askDistance.toFixed(6)) throw new Error('even when flat');
-if (!(long.askPrice < flat.askPrice && long.bidPrice < flat.bidPrice)) {
-  throw new Error('a long position lowers both quotes');
-}
+if (flat.bidPrice.toFixed(2) !== '99.94') throw new Error('6 cents below the mid');
+if (flat.askPrice.toFixed(2) !== '100.06') throw new Error('6 cents above the mid');
+
+const long = marketMakingQuotes({ ...session, inventory: 2 }).value; // Long 200 shares.
+if (long.bidPrice.toFixed(2) !== '99.91') throw new Error('less keen to buy more');
+if (long.askPrice.toFixed(2) !== '100.02') throw new Error('keener to sell');
 ```
 
 `fillRateDecay` and `riskAversion` are yours to set. Estimate the first from how often your own
-orders fill at each distance. The second scales with the size of one unit, so start small and raise it
-until inventory stays where you want it. The model ignores tick size, fees and your place in the
-queue. A quote that crosses the mid comes back with a warning, because posting it would take liquidity.
+orders fill at each distance. Start the second small and raise it until inventory stays where you want
+it. The model ignores tick size, fees and your place in the queue. A quote that crosses the mid comes
+back with a warning, because posting it would take liquidity. At four units here, the ask is below
+the mid.
 
 ## Sources
 
