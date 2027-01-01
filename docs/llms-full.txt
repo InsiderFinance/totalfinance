@@ -114,7 +114,8 @@ first if missing. From a clean checkout at repository root, run:
 ```sh
 pnpm install --frozen-lockfile
 pnpm build
-mkdir -p .local-connector-artifacts
+rm -rf .local-connector-artifacts
+mkdir .local-connector-artifacts
 (cd distribution/totalfinance && pnpm pack --pack-destination ../../.local-connector-artifacts)
 node examples/community-connectors/starter/prepare-sdk.mjs .local-connector-artifacts/insiderfinance-totalfinance-*.tgz
 (cd examples/community-connectors/starter && pnpm install --frozen-lockfile && pnpm build && pnpm test && pnpm pack --pack-destination ../../../.local-connector-artifacts)
