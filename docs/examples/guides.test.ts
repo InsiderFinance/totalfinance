@@ -37,6 +37,9 @@ describe('DX7.1 runnable guides execute against source', () => {
   it('trade-costs-and-position-odds.md — the cost, the breakeven, the odds and the quotes', async () => {
     await executeReadme(guide('trade-costs-and-position-odds.md'));
   });
+  it('regimes-and-return-statistics.md — regimes, tomorrow’s variance and the adjusted Sharpe', async () => {
+    await executeReadme(guide('regimes-and-return-statistics.md'));
+  });
   it('end-to-end.md — fundamentals to performance, reconciled at every step', async () => {
     await executeReadme(guide('end-to-end.md'));
   });

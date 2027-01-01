@@ -63,6 +63,7 @@ export const GUIDE_GROUPS: { title: string; routes: string[] }[] = [
     routes: [
       'guides/end-to-end',
       'guides/backtesting',
+      'guides/regimes-and-return-statistics',
       'guides/sector-performance',
       'guides/disclosed-holdings',
       'guides/disclosed-holding-partitions',

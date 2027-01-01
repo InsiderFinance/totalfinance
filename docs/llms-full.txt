@@ -57327,6 +57327,26 @@ beside a diagnostic that says why (Law 7 — a warning never licenses a non-fini
 - annualizedVolatility.explain().return.value: number | null; default: not declared — The computed value. Never `NaN` or `±Infinity`: a value the model cannot produce is `null`
 beside a diagnostic that says why (Law 7 — a warning never licenses a non-finite number).
 - annualizedVolatility.explain(callArguments): [returns: ArrayLike<number>, options?: import('@insiderfinance/totalfinance/performance').AnnualizationOptions | undefined]; default: not declared
+- autocorrelationAdjustedSharpe: (returns: ArrayLike<number>, options?: import('@insiderfinance/totalfinance/performance').AutocorrelationAdjustedSharpeOptions) => import('@insiderfinance/totalfinance/core').Computed<import('@insiderfinance/totalfinance/performance').AutocorrelationAdjustedSharpe, import('@insiderfinance/totalfinance/performance/sharpe').RiskAdjustedExtra & { maximumLag: number; }>; default: not declared — Sharpe ratio for returns that are not independent, with the evidence that it is not zero.
+
+The ordinary Sharpe ratio is annualized with the square root of time, which is right only when one
+return says nothing about the next. Smoothed or stale prices, as in funds holding illiquid assets,
+make it too high. Lo found hedge funds overstated by as much as 65%.
+
+The correction needs a long record. On a short one it tends to raise the ratio and make the p-value too
+small, so a warning appears below ten returns for each lag.
+- autocorrelationAdjustedSharpe().return.assumptions: import('@insiderfinance/totalfinance/core').Assumptions<import('@insiderfinance/totalfinance/performance/sharpe').RiskAdjustedExtra & { maximumLag: number; }>; default: not declared — Every applied convention, echoed back.
+- autocorrelationAdjustedSharpe().return.diagnostics: import('@insiderfinance/totalfinance/core').Diagnostics; default: not declared — How the value was computed, plus any warnings.
+- autocorrelationAdjustedSharpe().return.provenance?: import('@insiderfinance/totalfinance/core').Provenance; default: not declared — Optional data lineage when the inputs came from a provider.
+- autocorrelationAdjustedSharpe().return.value: import('@insiderfinance/totalfinance/performance').AutocorrelationAdjustedSharpe; default: not declared — The computed value. Never `NaN` or `±Infinity`: a value the model cannot produce is `null`
+beside a diagnostic that says why (Law 7 — a warning never licenses a non-finite number).
+- autocorrelationAdjustedSharpe(options)?: import('@insiderfinance/totalfinance/performance').AutocorrelationAdjustedSharpeOptions; default: not declared
+- autocorrelationAdjustedSharpe(options).maximumLag?: number; default: not declared — How many periods back returns may still matter. Defaults to the Newey–West rule
+`4 · (observations / 100)^(2/9)`, and never more than a year. `periodsPerYear − 1` gives Lo's
+formula exactly, which suits monthly returns and is too noisy for daily ones.
+- autocorrelationAdjustedSharpe(options).periodsPerYear?: number; default: not declared — Periods per year for annualization. Defaults to 252 (daily); pass 12 monthly, 52 weekly.
+- autocorrelationAdjustedSharpe(options).riskFreeRate?: number; default: not declared — Annualized risk-free rate (decimal, default 0).
+- autocorrelationAdjustedSharpe(returns): ArrayLike<number>; default: not declared
 - benchmarkRelativeTimeline: (input: import('@insiderfinance/totalfinance/performance').BenchmarkRelativeTimelineInput) => import('@insiderfinance/totalfinance/performance').BenchmarkRelativeTimelineResult; default: not declared — Benchmark-relative timeline: aligns a portfolio total-return index with benchmark period
 returns BY DATE and reports cumulative relative performance rows. A row exists only where BOTH
 a portfolio index value and a benchmark return dated exactly that day exist; missing dates on
@@ -93894,6 +93914,40 @@ normal-equations conditioning penalty). Requires more than `monthly` observation
 - fitHarRv(options).monthly?: number; default: not declared — Monthly averaging window in observations (default 22).
 - fitHarRv(options).weekly?: number; default: not declared — Weekly averaging window in observations (default 5).
 - fitHarRv(realizedVariances): number[]; default: not declared
+- fitMarketRegimes: (returns: number[], options?: import('@insiderfinance/totalfinance/volatility').MarketRegimeFitOptions) => import('@insiderfinance/totalfinance/volatility').MarketRegimeFit; default: not declared — Find calm and volatile regimes in a return series.
+
+Returns are treated as draws from a few normal distributions, with a fixed probability of moving
+from one to another each period. The fit finds the means, variances and moving probabilities that
+make the returns most likely. It always returns as many regimes as you ask for, so compare the two
+`BayesianInformationCriterion` fields: a warning says when one distribution explains the returns
+as well.
+
+The fit uses the whole series. For a backtest, fit on earlier data and classify later returns with
+{@link marketRegimeProbabilities}. Most fits take milliseconds. Ten thousand returns with no regimes
+in them can take several seconds.
+- fitMarketRegimes().return.assumptions: { conventionsVersion: string; regimeCount: number; observations: number; periodsPerYear: number; seed: number; distribution: 'normal'; varianceFloor: number; }; default: not declared
+- fitMarketRegimes().return.assumptions.conventionsVersion: string; default: not declared
+- fitMarketRegimes().return.assumptions.distribution: 'normal'; default: not declared
+- fitMarketRegimes().return.assumptions.observations: number; default: not declared
+- fitMarketRegimes().return.assumptions.periodsPerYear: number; default: not declared
+- fitMarketRegimes().return.assumptions.regimeCount: number; default: not declared
+- fitMarketRegimes().return.assumptions.seed: number; default: not declared
+- fitMarketRegimes().return.assumptions.varianceFloor: number; default: not declared — Smallest variance a regime may have, so none can collapse onto a single return.
+- fitMarketRegimes().return.bayesianInformationCriterion: number; default: not declared — Fit quality less a charge for each parameter. Lower is better.
+- fitMarketRegimes().return.converged: boolean; default: not declared — Whether the search settled. Check it before you use the fit.
+- fitMarketRegimes().return.diagnostics: { warnings: import('@insiderfinance/totalfinance/core').QuantWarning[]; }; default: not declared
+- fitMarketRegimes().return.diagnostics.warnings: import('@insiderfinance/totalfinance/core').QuantWarning[]; default: not declared
+- fitMarketRegimes().return.initialProbabilities: number[]; default: not declared — Fitted probability of each regime at the first return.
+- fitMarketRegimes().return.iterations: number; default: not declared — Iterations taken from the best starting point.
+- fitMarketRegimes().return.logLikelihood: number; default: not declared — Highest log-likelihood found.
+- fitMarketRegimes().return.regimes: import('@insiderfinance/totalfinance/volatility').MarketRegime[]; default: not declared
+- fitMarketRegimes().return.singleRegimeBayesianInformationCriterion: number; default: not declared — The same score for one normal distribution with no regimes.
+- fitMarketRegimes().return.transitionMatrix: number[][]; default: not declared — `transitionMatrix[from][to]`: the probability of moving between regimes in one period.
+- fitMarketRegimes(options)?: import('@insiderfinance/totalfinance/volatility').MarketRegimeFitOptions; default: not declared
+- fitMarketRegimes(options).periodsPerYear?: number; default: not declared — Periods per year, for `annualizedVolatility` (default 252). Use 365 for daily crypto returns.
+- fitMarketRegimes(options).regimeCount?: number; default: not declared — Number of regimes: 2 (default), 3 or 4.
+- fitMarketRegimes(options).seed?: number; default: not declared — Seed for the extra starting points (default `0x72656769`). The same seed gives the same fit.
+- fitMarketRegimes(returns): number[]; default: not declared
 - forwardSkew: import('@insiderfinance/totalfinance/volatility').ForwardSkewFacade; default: not declared — Forward skew: the skew slope of the *forward-starting* smile between two expiries, built from the
 added forward variance at fixed forward-log-moneyness. `d(σ_fwd)/d(logMoneyness)` via a central
 difference, where `σ_fwd(k) = √((w_far(k) − w_near(k))/(t_far − t_near))`.
@@ -94131,6 +94185,29 @@ with {@link VolatilitySurface.fromJSON}; the pair round-trips `iv()` identically
 policy (WS2.12), any non-finite chart-facing numeric is emitted as `null` (never `NaN`, never
 omitted).
 - forwardVolatility.explain(to): string | number; default: not declared
+- garchConditionalVariance: (input: import('@insiderfinance/totalfinance/volatility').GarchConditionalVarianceInput) => import('@insiderfinance/totalfinance/volatility').GarchConditionalVariance; default: not declared — Run a fitted GARCH(1,1) model over returns: the variance it expected each period, how surprising
+each return was, and the variance it expects next.
+
+Each value uses only earlier returns, so the path is safe for a backtest when the parameters came
+from earlier data. To look further ahead, pass `nextVariance` to {@link garchForecast} as
+`lastVariance`. That path starts one period after `nextVariance`.
+- garchConditionalVariance().return.assumptions: { conventionsVersion: string; meanReturn: number; initialVariance: number; }; default: not declared — Applied conventions, echoed (Law 2 report grammar).
+- garchConditionalVariance().return.assumptions.conventionsVersion: string; default: not declared
+- garchConditionalVariance().return.assumptions.initialVariance: number; default: not declared
+- garchConditionalVariance().return.assumptions.meanReturn: number; default: not declared
+- garchConditionalVariance().return.conditionalVariances: number[]; default: not declared — Variance expected for each return, from the returns before it.
+- garchConditionalVariance().return.diagnostics: { warnings: import('@insiderfinance/totalfinance/core').QuantWarning[]; }; default: not declared — Structured warnings; always present (possibly empty).
+- garchConditionalVariance().return.diagnostics.warnings: import('@insiderfinance/totalfinance/core').QuantWarning[]; default: not declared
+- garchConditionalVariance().return.nextVariance: number; default: not declared — Variance expected for the period after the last return.
+- garchConditionalVariance().return.standardizedResiduals: number[]; default: not declared — Each return less `meanReturn`, divided by the volatility expected for it.
+- garchConditionalVariance(input): import('@insiderfinance/totalfinance/volatility').GarchConditionalVarianceInput; default: not declared
+- garchConditionalVariance(input).fit: import('@insiderfinance/totalfinance/volatility').GarchFit; default: not declared — The result of {@link fitGarch}.
+- garchConditionalVariance(input).initialVariance?: number; default: not declared — Variance at the first return. Defaults to the fit's `longRunVariance`. Required when
+`fit.persistence` is at its limit of 0.999999, where that number means nothing: pass the average
+squared return of the data you fitted. The start fades as returns add up, so it matters most with few.
+- garchConditionalVariance(input).meanReturn?: number; default: not declared — Average return to subtract first. Required for a fit with `mean: 'sample'`: pass the mean of the
+returns you fitted. Defaults to 0 for the zero-mean fit.
+- garchConditionalVariance(input).returns: number[]; default: not declared — Returns to run the model over, oldest first, per period and in the units the fit used.
 - garchForecast: (input: import('@insiderfinance/totalfinance/volatility/forecast').GarchForecastInput) => import('@insiderfinance/totalfinance/volatility').GarchForecast; default: not declared
 - garchForecast().return.annualizedVolatility: number[]; default: not declared — `√(σ²ₜ₊ₕ · periodsPerYear)` — the annualized volatility.
 - garchForecast().return.assumptions: { conventionsVersion: string; periodsPerYear: number; horizonPeriods: number; }; default: not declared — Applied conventions, echoed (Law 2 report grammar).
@@ -94252,6 +94329,28 @@ far cheaper to evaluate inside a Monte-Carlo simulation than the raw finite-diff
 - localVolatilitySurface(input).impliedVolatility: (strike: number, timeToExpiryYears: number) => number; default: not declared
 - localVolatilitySurface(input).market: import('@insiderfinance/totalfinance/options').LocalVolatilityMarket; default: not declared
 - localVolatilitySurface(input).options?: import('@insiderfinance/totalfinance/options').DupireOptions; default: not declared
+- marketRegimeProbabilities: (input: import('@insiderfinance/totalfinance/volatility').MarketRegimeProbabilitiesInput) => import('@insiderfinance/totalfinance/volatility').MarketRegimeProbabilities; default: not declared — How likely each regime was at each return, and in the next period.
+
+`filteredProbabilities` uses returns up to each period, so it is the one to trade or backtest on. Two
+things keep it honest: fit on earlier data, and act on a row from the next period, because it includes
+that period's own return. `smoothedProbabilities` also uses later returns, which labels history better
+and would leak the future into a backtest.
+- marketRegimeProbabilities().return.assumptions: { conventionsVersion: string; initialProbabilities: number[]; }; default: not declared
+- marketRegimeProbabilities().return.assumptions.conventionsVersion: string; default: not declared
+- marketRegimeProbabilities().return.assumptions.initialProbabilities: number[]; default: not declared
+- marketRegimeProbabilities().return.diagnostics: { warnings: import('@insiderfinance/totalfinance/core').QuantWarning[]; }; default: not declared
+- marketRegimeProbabilities().return.diagnostics.warnings: import('@insiderfinance/totalfinance/core').QuantWarning[]; default: not declared
+- marketRegimeProbabilities().return.filteredProbabilities: number[][]; default: not declared — Using returns up to and including each period, so a row is known only once that period ends. Use
+these for a backtest, with a fit made on earlier data, and act on them from the next period.
+- marketRegimeProbabilities().return.logLikelihood: number; default: not declared — Log-likelihood of these returns under the fit.
+- marketRegimeProbabilities().return.nextProbabilities: number[]; default: not declared — Probability of each regime in the period after the last return.
+- marketRegimeProbabilities().return.nextVariance: number; default: not declared — Variance of the return in the period after the last one, across all regimes.
+- marketRegimeProbabilities().return.smoothedProbabilities: number[][]; default: not declared — Using every return, including later ones. For labelling history, never for a backtest.
+- marketRegimeProbabilities(input): import('@insiderfinance/totalfinance/volatility').MarketRegimeProbabilitiesInput; default: not declared
+- marketRegimeProbabilities(input).fit: import('@insiderfinance/totalfinance/volatility').MarketRegimeFit; default: not declared — The result of {@link fitMarketRegimes}.
+- marketRegimeProbabilities(input).initialProbabilities?: number[]; default: not declared — Probability of each regime at the first return. Defaults to the long-run shares. Pass
+`fit.initialProbabilities` when these are the returns you fitted.
+- marketRegimeProbabilities(input).returns: number[]; default: not declared — Returns to classify, oldest first, per period and in the units the fit used.
 - minimumVarianceDelta: (options: import('@insiderfinance/totalfinance/volatility').MinimumVarianceDeltaOptions) => import('@insiderfinance/totalfinance/core').Computed<import('@insiderfinance/totalfinance/volatility').MinimumVarianceDeltaResult, { measure: 'real-world-hedge'; betaSource: string; regime?: string; }>; default: not declared — The minimum-variance (smile-adjusted) delta for one option. Composes `blackScholesGreeks` (for `Δ_BS` and
 vega) with a vol–spot sensitivity `β`. See the spec — β should be empirical (leverage) for a true
 minimum-variance hedge; the skew-derived regimes are smile models, not the leverage effect.
@@ -174253,6 +174352,69 @@ Members/parameters (default = JSDoc only; not declared means no documented defau
 
 - basis: 'ACT/365F'; default: not declared
 
+### @insiderfinance/totalfinance/performance#AutocorrelationAdjustedSharpe
+
+Kind: interface; stability: stable-by-law (pre-1.0; not a 1.0 stability guarantee).
+
+What {@link autocorrelationAdjustedSharpe} reports.
+
+```typescript
+/** What {@link autocorrelationAdjustedSharpe} reports. */
+export interface AutocorrelationAdjustedSharpe {
+    /** The ordinary annualized Sharpe ratio, as `sharpe` reports it. */
+    sharpe: number | null;
+    /** Annualized Sharpe ratio with the autocorrelation taken into account. */
+    adjustedSharpe: number | null;
+    /**
+     * Long-horizon variance over what independent returns would have. Above 1, gains and losses run
+     * on, and the ordinary Sharpe ratio is too high.
+     */
+    varianceRatio: number | null;
+    /** Autocorrelation of the returns at lags 1 to `maximumLag`. */
+    autocorrelations: number[];
+    /** Average excess return over its standard error, allowing for the autocorrelation. */
+    tStatistic: number | null;
+    /** Two-sided probability of a t-statistic this large if the true average were zero. */
+    pValue: number | null;
+}
+```
+
+Members/parameters (default = JSDoc only; not declared means no documented default):
+
+- adjustedSharpe: number | null; default: not declared — Annualized Sharpe ratio with the autocorrelation taken into account.
+- autocorrelations: number[]; default: not declared — Autocorrelation of the returns at lags 1 to `maximumLag`.
+- pValue: number | null; default: not declared — Two-sided probability of a t-statistic this large if the true average were zero.
+- sharpe: number | null; default: not declared — The ordinary annualized Sharpe ratio, as `sharpe` reports it.
+- tStatistic: number | null; default: not declared — Average excess return over its standard error, allowing for the autocorrelation.
+- varianceRatio: number | null; default: not declared — Long-horizon variance over what independent returns would have. Above 1, gains and losses run
+on, and the ordinary Sharpe ratio is too high.
+
+### @insiderfinance/totalfinance/performance#AutocorrelationAdjustedSharpeOptions
+
+Kind: interface; stability: stable-by-law (pre-1.0; not a 1.0 stability guarantee).
+
+Options for {@link autocorrelationAdjustedSharpe}.
+
+```typescript
+/** Options for {@link autocorrelationAdjustedSharpe}. */
+export interface AutocorrelationAdjustedSharpeOptions extends SharpeOptions {
+    /**
+     * How many periods back returns may still matter. Defaults to the Newey–West rule
+     * `4 · (observations / 100)^(2/9)`, and never more than a year. `periodsPerYear − 1` gives Lo's
+     * formula exactly, which suits monthly returns and is too noisy for daily ones.
+     */
+    maximumLag?: number;
+}
+```
+
+Members/parameters (default = JSDoc only; not declared means no documented default):
+
+- maximumLag?: number; default: not declared — How many periods back returns may still matter. Defaults to the Newey–West rule
+`4 · (observations / 100)^(2/9)`, and never more than a year. `periodsPerYear − 1` gives Lo's
+formula exactly, which suits monthly returns and is too noisy for daily ones.
+- periodsPerYear?: number; default: not declared — Periods per year for annualization. Defaults to 252 (daily); pass 12 monthly, 52 weekly.
+- riskFreeRate?: number; default: not declared — Annualized risk-free rate (decimal, default 0).
+
 ### @insiderfinance/totalfinance/performance#BenchmarkRelativeRow
 
 Kind: interface; stability: stable-by-law (pre-1.0; not a 1.0 stability guarantee).
@@ -176228,6 +176390,51 @@ Members/parameters (default = JSDoc only; not declared means no documented defau
 - explain().return.value: number | null; default: not declared — The computed value. Never `NaN` or `±Infinity`: a value the model cannot produce is `null`
 beside a diagnostic that says why (Law 7 — a warning never licenses a non-finite number).
 - explain(callArguments): [returns: ArrayLike<number>, options?: AnnualizationOptions | undefined]; default: not declared
+
+### @insiderfinance/totalfinance/performance#autocorrelationAdjustedSharpe
+
+Kind: function; stability: stable-by-law (pre-1.0; not a 1.0 stability guarantee).
+
+Sharpe ratio for returns that are not independent, with the evidence that it is not zero.
+
+The ordinary Sharpe ratio is annualized with the square root of time, which is right only when one
+return says nothing about the next. Smoothed or stale prices, as in funds holding illiquid assets,
+make it too high. Lo found hedge funds overstated by as much as 65%.
+
+The correction needs a long record. On a short one it tends to raise the ratio and make the p-value too
+small, so a warning appears below ten returns for each lag.
+
+```typescript
+export declare function autocorrelationAdjustedSharpe(returns: ArrayLike<number>, options?: AutocorrelationAdjustedSharpeOptions): Computed<AutocorrelationAdjustedSharpe, RiskAdjustedExtra & { maximumLag: number; }>;
+```
+
+Example (source JSDoc):
+```ts
+import { autocorrelationAdjustedSharpe } from '@insiderfinance/totalfinance/performance';
+
+const { value } = autocorrelationAdjustedSharpe(monthlyReturns, {
+  periodsPerYear: 12,
+  maximumLag: 11,
+});
+value.sharpe; // such as 1.9
+value.adjustedSharpe; // such as 1.3, once each month's carry-over is counted
+value.pValue; // chance of an average this far from zero by luck
+```
+
+Members/parameters (default = JSDoc only; not declared means no documented default):
+
+- (options)?: AutocorrelationAdjustedSharpeOptions; default: not declared
+- (options).maximumLag?: number; default: not declared — How many periods back returns may still matter. Defaults to the Newey–West rule
+`4 · (observations / 100)^(2/9)`, and never more than a year. `periodsPerYear − 1` gives Lo's
+formula exactly, which suits monthly returns and is too noisy for daily ones.
+- (options).periodsPerYear?: number; default: not declared — Periods per year for annualization. Defaults to 252 (daily); pass 12 monthly, 52 weekly.
+- (options).riskFreeRate?: number; default: not declared — Annualized risk-free rate (decimal, default 0).
+- (returns): ArrayLike<number>; default: not declared
+- return.assumptions: import('@insiderfinance/totalfinance/core').Assumptions<RiskAdjustedExtra & { maximumLag: number; }>; default: not declared — Every applied convention, echoed back.
+- return.diagnostics: import('@insiderfinance/totalfinance/core').Diagnostics; default: not declared — How the value was computed, plus any warnings.
+- return.provenance?: import('@insiderfinance/totalfinance/core').Provenance; default: not declared — Optional data lineage when the inputs came from a provider.
+- return.value: AutocorrelationAdjustedSharpe; default: not declared — The computed value. Never `NaN` or `±Infinity`: a value the model cannot produce is `null`
+beside a diagnostic that says why (Law 7 — a warning never licenses a non-finite number).
 
 ### @insiderfinance/totalfinance/performance#benchmarkRelativeTimeline
 
@@ -283927,6 +284134,98 @@ policy (WS2.12), any non-finite chart-facing numeric is emitted as `null` (never
 omitted).
 - explain(to): string | number; default: not declared
 
+### @insiderfinance/totalfinance/volatility#GarchConditionalVariance
+
+Kind: interface; stability: stable-by-law (pre-1.0; not a 1.0 stability guarantee).
+
+What {@link garchConditionalVariance} reports. All variances are per period.
+
+```typescript
+/** What {@link garchConditionalVariance} reports. All variances are per period. */
+export interface GarchConditionalVariance {
+    /** Variance expected for each return, from the returns before it. */
+    conditionalVariances: number[];
+    /** Each return less `meanReturn`, divided by the volatility expected for it. */
+    standardizedResiduals: number[];
+    /** Variance expected for the period after the last return. */
+    nextVariance: number;
+    /** Applied conventions, echoed (Law 2 report grammar). */
+    assumptions: {
+        conventionsVersion: string;
+        meanReturn: number;
+        initialVariance: number;
+    };
+    /** Structured warnings; always present (possibly empty). */
+    diagnostics: {
+        warnings: QuantWarning[];
+    };
+}
+```
+
+Members/parameters (default = JSDoc only; not declared means no documented default):
+
+- assumptions: { conventionsVersion: string; initialVariance: number; meanReturn: number; }; default: not declared — Applied conventions, echoed (Law 2 report grammar).
+- assumptions.conventionsVersion: string; default: not declared
+- assumptions.initialVariance: number; default: not declared
+- assumptions.meanReturn: number; default: not declared
+- conditionalVariances: number[]; default: not declared — Variance expected for each return, from the returns before it.
+- diagnostics: { warnings: QuantWarning[]; }; default: not declared — Structured warnings; always present (possibly empty).
+- diagnostics.warnings: QuantWarning[]; default: not declared
+- nextVariance: number; default: not declared — Variance expected for the period after the last return.
+- standardizedResiduals: number[]; default: not declared — Each return less `meanReturn`, divided by the volatility expected for it.
+
+### @insiderfinance/totalfinance/volatility#GarchConditionalVarianceInput
+
+Kind: interface; stability: stable-by-law (pre-1.0; not a 1.0 stability guarantee).
+
+Input for {@link garchConditionalVariance}.
+
+```typescript
+/** Input for {@link garchConditionalVariance}. */
+export interface GarchConditionalVarianceInput {
+    /** The result of {@link fitGarch}. */
+    fit: GarchFit;
+    /** Returns to run the model over, oldest first, per period and in the units the fit used. */
+    returns: number[];
+    /**
+     * Average return to subtract first. Required for a fit with `mean: 'sample'`: pass the mean of the
+     * returns you fitted. Defaults to 0 for the zero-mean fit.
+     */
+    meanReturn?: number;
+    /**
+     * Variance at the first return. Defaults to the fit's `longRunVariance`. Required when
+     * `fit.persistence` is at its limit of 0.999999, where that number means nothing: pass the average
+     * squared return of the data you fitted. The start fades as returns add up, so it matters most with few.
+     */
+    initialVariance?: number;
+}
+```
+
+Members/parameters (default = JSDoc only; not declared means no documented default):
+
+- fit: GarchFit; default: not declared — The result of {@link fitGarch}.
+- fit.alpha: number; default: not declared — ARCH coefficient on the lagged squared return (`≥ 0`).
+- fit.assumptions: { conventionsVersion: string; initialParameters: 'supplied' | 'default'; mean: 'zero' | 'sample'; observations: number; }; default: not declared — Applied conventions, echoed (Law 2 report grammar).
+- fit.assumptions.conventionsVersion: string; default: not declared
+- fit.assumptions.initialParameters: 'supplied' | 'default'; default: not declared — Whether the primary start was caller-supplied (`initialParameters`) or the classic (0.05, 0.90).
+- fit.assumptions.mean: 'zero' | 'sample'; default: not declared
+- fit.assumptions.observations: number; default: not declared
+- fit.beta: number; default: not declared — GARCH coefficient on the lagged conditional variance (`≥ 0`).
+- fit.converged: boolean; default: not declared — Whether the optimizer converged (never fabricated).
+- fit.diagnostics: { warnings: QuantWarning[]; }; default: not declared — Structured warnings; a degenerate / non-converged fit explains itself here.
+- fit.diagnostics.warnings: QuantWarning[]; default: not declared
+- fit.iterations: number; default: not declared — Optimizer iterations performed.
+- fit.logLikelihood: number | null; default: not declared — Maximized Gaussian log-likelihood; `null` when the likelihood is degenerate (disclosed).
+- fit.longRunVariance: number; default: not declared — Unconditional variance `ω / (1 − α − β)` the forecast mean-reverts to.
+- fit.omega: number; default: not declared — Constant term of the variance recursion (`> 0`).
+- fit.persistence: number; default: not declared — `α + β` — the variance half-life driver; `< 1` for a stationary fit.
+- initialVariance?: number; default: not declared — Variance at the first return. Defaults to the fit's `longRunVariance`. Required when
+`fit.persistence` is at its limit of 0.999999, where that number means nothing: pass the average
+squared return of the data you fitted. The start fades as returns add up, so it matters most with few.
+- meanReturn?: number; default: not declared — Average return to subtract first. Required for a fit with `mean: 'sample'`: pass the mean of the
+returns you fitted. Defaults to 0 for the zero-mean fit.
+- returns: number[]; default: not declared — Returns to run the model over, oldest first, per period and in the units the fit used.
+
 ### @insiderfinance/totalfinance/volatility#GarchFit
 
 Kind: interface; stability: stable-by-law (pre-1.0; not a 1.0 stability guarantee).
@@ -284417,6 +284716,217 @@ far cheaper to evaluate inside a Monte-Carlo simulation than the raw finite-diff
 - localVolatility: (level: number, timeToExpiryYears: number) => number; default: not declared — Dupire local volatility `σ_loc(level, t)` (level = underlying price, t in years).
 - localVolatility(level): number; default: not declared
 - localVolatility(timeToExpiryYears): number; default: not declared
+
+### @insiderfinance/totalfinance/volatility#MarketRegime
+
+Kind: interface; stability: stable-by-law (pre-1.0; not a 1.0 stability guarantee).
+
+One regime, in units of the returns it was fitted to.
+
+```typescript
+/** One regime, in units of the returns it was fitted to. */
+export interface MarketRegime {
+    /** Average return per period in this regime. */
+    meanReturn: number;
+    /** Variance of the return per period in this regime. */
+    variance: number;
+    /** `√(variance · periodsPerYear)`, as a decimal. */
+    annualizedVolatility: number;
+    /** Share of time the model spends here in the long run. `null` when it depends on the start. */
+    longRunShare: number | null;
+    /** Average length of a stay, in periods. `null` when the model never leaves. */
+    expectedDurationPeriods: number | null;
+}
+```
+
+Members/parameters (default = JSDoc only; not declared means no documented default):
+
+- annualizedVolatility: number; default: not declared — `√(variance · periodsPerYear)`, as a decimal.
+- expectedDurationPeriods: number | null; default: not declared — Average length of a stay, in periods. `null` when the model never leaves.
+- longRunShare: number | null; default: not declared — Share of time the model spends here in the long run. `null` when it depends on the start.
+- meanReturn: number; default: not declared — Average return per period in this regime.
+- variance: number; default: not declared — Variance of the return per period in this regime.
+
+### @insiderfinance/totalfinance/volatility#MarketRegimeFit
+
+Kind: interface; stability: stable-by-law (pre-1.0; not a 1.0 stability guarantee).
+
+What {@link fitMarketRegimes} reports. Regimes run from the calmest to the most volatile, by the
+typical size of their returns.
+
+```typescript
+/**
+ * What {@link fitMarketRegimes} reports. Regimes run from the calmest to the most volatile, by the
+ * typical size of their returns.
+ */
+export interface MarketRegimeFit {
+    regimes: MarketRegime[];
+    /** `transitionMatrix[from][to]`: the probability of moving between regimes in one period. */
+    transitionMatrix: number[][];
+    /** Fitted probability of each regime at the first return. */
+    initialProbabilities: number[];
+    /** Highest log-likelihood found. */
+    logLikelihood: number;
+    /** Fit quality less a charge for each parameter. Lower is better. */
+    bayesianInformationCriterion: number;
+    /** The same score for one normal distribution with no regimes. */
+    singleRegimeBayesianInformationCriterion: number;
+    /** Whether the search settled. Check it before you use the fit. */
+    converged: boolean;
+    /** Iterations taken from the best starting point. */
+    iterations: number;
+    assumptions: {
+        conventionsVersion: string;
+        regimeCount: number;
+        observations: number;
+        periodsPerYear: number;
+        seed: number;
+        distribution: 'normal';
+        /** Smallest variance a regime may have, so none can collapse onto a single return. */
+        varianceFloor: number;
+    };
+    diagnostics: {
+        warnings: QuantWarning[];
+    };
+}
+```
+
+Members/parameters (default = JSDoc only; not declared means no documented default):
+
+- assumptions: { conventionsVersion: string; distribution: 'normal'; observations: number; periodsPerYear: number; regimeCount: number; seed: number; varianceFloor: number; }; default: not declared
+- assumptions.conventionsVersion: string; default: not declared
+- assumptions.distribution: 'normal'; default: not declared
+- assumptions.observations: number; default: not declared
+- assumptions.periodsPerYear: number; default: not declared
+- assumptions.regimeCount: number; default: not declared
+- assumptions.seed: number; default: not declared
+- assumptions.varianceFloor: number; default: not declared — Smallest variance a regime may have, so none can collapse onto a single return.
+- bayesianInformationCriterion: number; default: not declared — Fit quality less a charge for each parameter. Lower is better.
+- converged: boolean; default: not declared — Whether the search settled. Check it before you use the fit.
+- diagnostics: { warnings: QuantWarning[]; }; default: not declared
+- diagnostics.warnings: QuantWarning[]; default: not declared
+- initialProbabilities: number[]; default: not declared — Fitted probability of each regime at the first return.
+- iterations: number; default: not declared — Iterations taken from the best starting point.
+- logLikelihood: number; default: not declared — Highest log-likelihood found.
+- regimes: MarketRegime[]; default: not declared
+- singleRegimeBayesianInformationCriterion: number; default: not declared — The same score for one normal distribution with no regimes.
+- transitionMatrix: number[][]; default: not declared — `transitionMatrix[from][to]`: the probability of moving between regimes in one period.
+
+### @insiderfinance/totalfinance/volatility#MarketRegimeFitOptions
+
+Kind: interface; stability: stable-by-law (pre-1.0; not a 1.0 stability guarantee).
+
+Options for {@link fitMarketRegimes}.
+
+```typescript
+/** Options for {@link fitMarketRegimes}. */
+export interface MarketRegimeFitOptions {
+    /** Number of regimes: 2 (default), 3 or 4. */
+    regimeCount?: number;
+    /** Periods per year, for `annualizedVolatility` (default 252). Use 365 for daily crypto returns. */
+    periodsPerYear?: number;
+    /** Seed for the extra starting points (default `0x72656769`). The same seed gives the same fit. */
+    seed?: number;
+}
+```
+
+Members/parameters (default = JSDoc only; not declared means no documented default):
+
+- periodsPerYear?: number; default: not declared — Periods per year, for `annualizedVolatility` (default 252). Use 365 for daily crypto returns.
+- regimeCount?: number; default: not declared — Number of regimes: 2 (default), 3 or 4.
+- seed?: number; default: not declared — Seed for the extra starting points (default `0x72656769`). The same seed gives the same fit.
+
+### @insiderfinance/totalfinance/volatility#MarketRegimeProbabilities
+
+Kind: interface; stability: stable-by-law (pre-1.0; not a 1.0 stability guarantee).
+
+What {@link marketRegimeProbabilities} reports. Each row has one probability per regime.
+
+```typescript
+/** What {@link marketRegimeProbabilities} reports. Each row has one probability per regime. */
+export interface MarketRegimeProbabilities {
+    /**
+     * Using returns up to and including each period, so a row is known only once that period ends. Use
+     * these for a backtest, with a fit made on earlier data, and act on them from the next period.
+     */
+    filteredProbabilities: number[][];
+    /** Using every return, including later ones. For labelling history, never for a backtest. */
+    smoothedProbabilities: number[][];
+    /** Probability of each regime in the period after the last return. */
+    nextProbabilities: number[];
+    /** Variance of the return in the period after the last one, across all regimes. */
+    nextVariance: number;
+    /** Log-likelihood of these returns under the fit. */
+    logLikelihood: number;
+    assumptions: {
+        conventionsVersion: string;
+        initialProbabilities: number[];
+    };
+    diagnostics: {
+        warnings: QuantWarning[];
+    };
+}
+```
+
+Members/parameters (default = JSDoc only; not declared means no documented default):
+
+- assumptions: { conventionsVersion: string; initialProbabilities: number[]; }; default: not declared
+- assumptions.conventionsVersion: string; default: not declared
+- assumptions.initialProbabilities: number[]; default: not declared
+- diagnostics: { warnings: QuantWarning[]; }; default: not declared
+- diagnostics.warnings: QuantWarning[]; default: not declared
+- filteredProbabilities: number[][]; default: not declared — Using returns up to and including each period, so a row is known only once that period ends. Use
+these for a backtest, with a fit made on earlier data, and act on them from the next period.
+- logLikelihood: number; default: not declared — Log-likelihood of these returns under the fit.
+- nextProbabilities: number[]; default: not declared — Probability of each regime in the period after the last return.
+- nextVariance: number; default: not declared — Variance of the return in the period after the last one, across all regimes.
+- smoothedProbabilities: number[][]; default: not declared — Using every return, including later ones. For labelling history, never for a backtest.
+
+### @insiderfinance/totalfinance/volatility#MarketRegimeProbabilitiesInput
+
+Kind: interface; stability: stable-by-law (pre-1.0; not a 1.0 stability guarantee).
+
+Input for {@link marketRegimeProbabilities}.
+
+```typescript
+/** Input for {@link marketRegimeProbabilities}. */
+export interface MarketRegimeProbabilitiesInput {
+    /** The result of {@link fitMarketRegimes}. */
+    fit: MarketRegimeFit;
+    /** Returns to classify, oldest first, per period and in the units the fit used. */
+    returns: number[];
+    /**
+     * Probability of each regime at the first return. Defaults to the long-run shares. Pass
+     * `fit.initialProbabilities` when these are the returns you fitted.
+     */
+    initialProbabilities?: number[];
+}
+```
+
+Members/parameters (default = JSDoc only; not declared means no documented default):
+
+- fit: MarketRegimeFit; default: not declared — The result of {@link fitMarketRegimes}.
+- fit.assumptions: { conventionsVersion: string; distribution: 'normal'; observations: number; periodsPerYear: number; regimeCount: number; seed: number; varianceFloor: number; }; default: not declared
+- fit.assumptions.conventionsVersion: string; default: not declared
+- fit.assumptions.distribution: 'normal'; default: not declared
+- fit.assumptions.observations: number; default: not declared
+- fit.assumptions.periodsPerYear: number; default: not declared
+- fit.assumptions.regimeCount: number; default: not declared
+- fit.assumptions.seed: number; default: not declared
+- fit.assumptions.varianceFloor: number; default: not declared — Smallest variance a regime may have, so none can collapse onto a single return.
+- fit.bayesianInformationCriterion: number; default: not declared — Fit quality less a charge for each parameter. Lower is better.
+- fit.converged: boolean; default: not declared — Whether the search settled. Check it before you use the fit.
+- fit.diagnostics: { warnings: QuantWarning[]; }; default: not declared
+- fit.diagnostics.warnings: QuantWarning[]; default: not declared
+- fit.initialProbabilities: number[]; default: not declared — Fitted probability of each regime at the first return.
+- fit.iterations: number; default: not declared — Iterations taken from the best starting point.
+- fit.logLikelihood: number; default: not declared — Highest log-likelihood found.
+- fit.regimes: MarketRegime[]; default: not declared
+- fit.singleRegimeBayesianInformationCriterion: number; default: not declared — The same score for one normal distribution with no regimes.
+- fit.transitionMatrix: number[][]; default: not declared — `transitionMatrix[from][to]`: the probability of moving between regimes in one period.
+- initialProbabilities?: number[]; default: not declared — Probability of each regime at the first return. Defaults to the long-run shares. Pass
+`fit.initialProbabilities` when these are the returns you fitted.
+- returns: number[]; default: not declared — Returns to classify, oldest first, per period and in the units the fit used.
 
 ### @insiderfinance/totalfinance/volatility#MinimumVarianceDeltaOptions
 
@@ -290074,6 +290584,64 @@ Members/parameters (default = JSDoc only; not declared means no documented defau
 - return.windows.monthly: number; default: not declared
 - return.windows.weekly: number; default: not declared
 
+### @insiderfinance/totalfinance/volatility#fitMarketRegimes
+
+Kind: function; stability: stable-by-law (pre-1.0; not a 1.0 stability guarantee).
+
+Find calm and volatile regimes in a return series.
+
+Returns are treated as draws from a few normal distributions, with a fixed probability of moving
+from one to another each period. The fit finds the means, variances and moving probabilities that
+make the returns most likely. It always returns as many regimes as you ask for, so compare the two
+`BayesianInformationCriterion` fields: a warning says when one distribution explains the returns
+as well.
+
+The fit uses the whole series. For a backtest, fit on earlier data and classify later returns with
+{@link marketRegimeProbabilities}. Most fits take milliseconds. Ten thousand returns with no regimes
+in them can take several seconds.
+
+```typescript
+export declare function fitMarketRegimes(returns: number[], options?: MarketRegimeFitOptions): MarketRegimeFit;
+```
+
+Example (source JSDoc):
+```ts
+import { fitMarketRegimes, marketRegimeProbabilities } from '@insiderfinance/totalfinance/volatility';
+
+const fit = fitMarketRegimes(dailyReturns);
+fit.regimes[0].annualizedVolatility; // the calm regime, such as 0.11
+fit.regimes[1].expectedDurationPeriods; // how long a volatile spell lasts, such as 24 days
+
+const now = marketRegimeProbabilities({ fit, returns: dailyReturns });
+now.filteredProbabilities.at(-1); // [0.07, 0.93]: almost certainly volatile today
+```
+
+Members/parameters (default = JSDoc only; not declared means no documented default):
+
+- (options)?: MarketRegimeFitOptions; default: not declared
+- (options).periodsPerYear?: number; default: not declared — Periods per year, for `annualizedVolatility` (default 252). Use 365 for daily crypto returns.
+- (options).regimeCount?: number; default: not declared — Number of regimes: 2 (default), 3 or 4.
+- (options).seed?: number; default: not declared — Seed for the extra starting points (default `0x72656769`). The same seed gives the same fit.
+- (returns): number[]; default: not declared
+- return.assumptions: { conventionsVersion: string; distribution: 'normal'; observations: number; periodsPerYear: number; regimeCount: number; seed: number; varianceFloor: number; }; default: not declared
+- return.assumptions.conventionsVersion: string; default: not declared
+- return.assumptions.distribution: 'normal'; default: not declared
+- return.assumptions.observations: number; default: not declared
+- return.assumptions.periodsPerYear: number; default: not declared
+- return.assumptions.regimeCount: number; default: not declared
+- return.assumptions.seed: number; default: not declared
+- return.assumptions.varianceFloor: number; default: not declared — Smallest variance a regime may have, so none can collapse onto a single return.
+- return.bayesianInformationCriterion: number; default: not declared — Fit quality less a charge for each parameter. Lower is better.
+- return.converged: boolean; default: not declared — Whether the search settled. Check it before you use the fit.
+- return.diagnostics: { warnings: QuantWarning[]; }; default: not declared
+- return.diagnostics.warnings: QuantWarning[]; default: not declared
+- return.initialProbabilities: number[]; default: not declared — Fitted probability of each regime at the first return.
+- return.iterations: number; default: not declared — Iterations taken from the best starting point.
+- return.logLikelihood: number; default: not declared — Highest log-likelihood found.
+- return.regimes: MarketRegime[]; default: not declared
+- return.singleRegimeBayesianInformationCriterion: number; default: not declared — The same score for one normal distribution with no regimes.
+- return.transitionMatrix: number[][]; default: not declared — `transitionMatrix[from][to]`: the probability of moving between regimes in one period.
+
 ### @insiderfinance/totalfinance/volatility#forwardSkew
 
 Kind: function; stability: stable-by-law (pre-1.0; not a 1.0 stability guarantee).
@@ -290335,6 +290903,54 @@ policy (WS2.12), any non-finite chart-facing numeric is emitted as `null` (never
 omitted).
 - explain(to): string | number; default: not declared
 
+### @insiderfinance/totalfinance/volatility#garchConditionalVariance
+
+Kind: function; stability: stable-by-law (pre-1.0; not a 1.0 stability guarantee).
+
+Run a fitted GARCH(1,1) model over returns: the variance it expected each period, how surprising
+each return was, and the variance it expects next.
+
+Each value uses only earlier returns, so the path is safe for a backtest when the parameters came
+from earlier data. To look further ahead, pass `nextVariance` to {@link garchForecast} as
+`lastVariance`. That path starts one period after `nextVariance`.
+
+```typescript
+export declare function garchConditionalVariance(input: GarchConditionalVarianceInput): GarchConditionalVariance;
+```
+
+Example (source JSDoc):
+```ts
+import { fitGarch, garchConditionalVariance } from '@insiderfinance/totalfinance/volatility';
+
+const fit = fitGarch(dailyReturns);
+const { nextVariance, standardizedResiduals } = garchConditionalVariance({
+  fit,
+  returns: dailyReturns,
+});
+Math.sqrt(nextVariance * 252); // tomorrow's volatility, annualized
+standardizedResiduals.at(-1); // today's move in standard deviations, such as -2.4
+```
+
+Members/parameters (default = JSDoc only; not declared means no documented default):
+
+- (input): GarchConditionalVarianceInput; default: not declared
+- (input).fit: GarchFit; default: not declared — The result of {@link fitGarch}.
+- (input).initialVariance?: number; default: not declared — Variance at the first return. Defaults to the fit's `longRunVariance`. Required when
+`fit.persistence` is at its limit of 0.999999, where that number means nothing: pass the average
+squared return of the data you fitted. The start fades as returns add up, so it matters most with few.
+- (input).meanReturn?: number; default: not declared — Average return to subtract first. Required for a fit with `mean: 'sample'`: pass the mean of the
+returns you fitted. Defaults to 0 for the zero-mean fit.
+- (input).returns: number[]; default: not declared — Returns to run the model over, oldest first, per period and in the units the fit used.
+- return.assumptions: { conventionsVersion: string; initialVariance: number; meanReturn: number; }; default: not declared — Applied conventions, echoed (Law 2 report grammar).
+- return.assumptions.conventionsVersion: string; default: not declared
+- return.assumptions.initialVariance: number; default: not declared
+- return.assumptions.meanReturn: number; default: not declared
+- return.conditionalVariances: number[]; default: not declared — Variance expected for each return, from the returns before it.
+- return.diagnostics: { warnings: QuantWarning[]; }; default: not declared — Structured warnings; always present (possibly empty).
+- return.diagnostics.warnings: QuantWarning[]; default: not declared
+- return.nextVariance: number; default: not declared — Variance expected for the period after the last return.
+- return.standardizedResiduals: number[]; default: not declared — Each return less `meanReturn`, divided by the volatility expected for it.
+
 ### @insiderfinance/totalfinance/volatility#garchForecast
 
 Kind: function; stability: stable-by-law (pre-1.0; not a 1.0 stability guarantee).
@@ -290521,6 +291137,49 @@ Members/parameters (default = JSDoc only; not declared means no documented defau
 - return.grid: (specification: LocalVolatilityGridSpecification) => LocalVolatilityFunction; default: not declared — A grid-cached local-volatility function over the given (level, time) knots — bilinearly interpolated and
 far cheaper to evaluate inside a Monte-Carlo simulation than the raw finite-difference transform.
 - return.localVolatility: (level: number, timeToExpiryYears: number) => number; default: not declared — Dupire local volatility `σ_loc(level, t)` (level = underlying price, t in years).
+
+### @insiderfinance/totalfinance/volatility#marketRegimeProbabilities
+
+Kind: function; stability: stable-by-law (pre-1.0; not a 1.0 stability guarantee).
+
+How likely each regime was at each return, and in the next period.
+
+`filteredProbabilities` uses returns up to each period, so it is the one to trade or backtest on. Two
+things keep it honest: fit on earlier data, and act on a row from the next period, because it includes
+that period's own return. `smoothedProbabilities` also uses later returns, which labels history better
+and would leak the future into a backtest.
+
+```typescript
+export declare function marketRegimeProbabilities(input: MarketRegimeProbabilitiesInput): MarketRegimeProbabilities;
+```
+
+Example (source JSDoc):
+```ts
+import { fitMarketRegimes, marketRegimeProbabilities } from '@insiderfinance/totalfinance/volatility';
+
+const fit = fitMarketRegimes(returnsThrough2024);
+const { filteredProbabilities } = marketRegimeProbabilities({ fit, returns: returnsIn2025 });
+const volatile = filteredProbabilities.map((row) => row[1] > 0.5);
+```
+
+Members/parameters (default = JSDoc only; not declared means no documented default):
+
+- (input): MarketRegimeProbabilitiesInput; default: not declared
+- (input).fit: MarketRegimeFit; default: not declared — The result of {@link fitMarketRegimes}.
+- (input).initialProbabilities?: number[]; default: not declared — Probability of each regime at the first return. Defaults to the long-run shares. Pass
+`fit.initialProbabilities` when these are the returns you fitted.
+- (input).returns: number[]; default: not declared — Returns to classify, oldest first, per period and in the units the fit used.
+- return.assumptions: { conventionsVersion: string; initialProbabilities: number[]; }; default: not declared
+- return.assumptions.conventionsVersion: string; default: not declared
+- return.assumptions.initialProbabilities: number[]; default: not declared
+- return.diagnostics: { warnings: QuantWarning[]; }; default: not declared
+- return.diagnostics.warnings: QuantWarning[]; default: not declared
+- return.filteredProbabilities: number[][]; default: not declared — Using returns up to and including each period, so a row is known only once that period ends. Use
+these for a backtest, with a fit made on earlier data, and act on them from the next period.
+- return.logLikelihood: number; default: not declared — Log-likelihood of these returns under the fit.
+- return.nextProbabilities: number[]; default: not declared — Probability of each regime in the period after the last return.
+- return.nextVariance: number; default: not declared — Variance of the return in the period after the last one, across all regimes.
+- return.smoothedProbabilities: number[][]; default: not declared — Using every return, including later ones. For labelling history, never for a backtest.
 
 ### @insiderfinance/totalfinance/volatility#minimumVarianceDelta
 
@@ -294137,6 +294796,14 @@ Same declaration, documentation, members and stability as `@insiderfinance/total
 
 ## Entrypoint @insiderfinance/totalfinance/volatility/forecast
 
+### @insiderfinance/totalfinance/volatility/forecast#GarchConditionalVariance
+
+Same declaration, documentation, members and stability as `@insiderfinance/totalfinance/volatility#GarchConditionalVariance`.
+
+### @insiderfinance/totalfinance/volatility/forecast#GarchConditionalVarianceInput
+
+Same declaration, documentation, members and stability as `@insiderfinance/totalfinance/volatility#GarchConditionalVarianceInput`.
+
 ### @insiderfinance/totalfinance/volatility/forecast#GarchFit
 
 Same declaration, documentation, members and stability as `@insiderfinance/totalfinance/volatility#GarchFit`.
@@ -294184,6 +294851,10 @@ Same declaration, documentation, members and stability as `@insiderfinance/total
 ### @insiderfinance/totalfinance/volatility/forecast#fitHarRv
 
 Same declaration, documentation, members and stability as `@insiderfinance/totalfinance/volatility#fitHarRv`.
+
+### @insiderfinance/totalfinance/volatility/forecast#garchConditionalVariance
+
+Same declaration, documentation, members and stability as `@insiderfinance/totalfinance/volatility#garchConditionalVariance`.
 
 ### @insiderfinance/totalfinance/volatility/forecast#garchForecast
 

@@ -829,6 +829,26 @@ const SPEC_21: ClosedRequestSpecification = {
   ],
 };
 const SPEC_22: ClosedRequestSpecification = {
+  contract: '@totalfinance/volatility:MarketRegimeFitOptions | undefined',
+  fields: [
+    {
+      name: 'periodsPerYear',
+      kind: 'numeric',
+      optional: true,
+    },
+    {
+      name: 'regimeCount',
+      kind: 'numeric',
+      optional: true,
+    },
+    {
+      name: 'seed',
+      kind: 'numeric',
+      optional: true,
+    },
+  ],
+};
+const SPEC_23: ClosedRequestSpecification = {
   contract: '@totalfinance/volatility:{}#a7f15a60761c',
   fields: [
     {
@@ -838,7 +858,99 @@ const SPEC_22: ClosedRequestSpecification = {
     },
   ],
 };
-const SPEC_23: ClosedRequestSpecification = {
+const SPEC_24: ClosedRequestSpecification = {
+  contract: '@totalfinance/volatility:GarchConditionalVarianceInput',
+  fields: [
+    {
+      name: 'fit',
+      kind: 'object',
+      fields: [
+        {
+          name: 'alpha',
+          kind: 'numeric',
+        },
+        {
+          name: 'assumptions',
+          kind: 'object',
+          fields: [
+            {
+              name: 'conventionsVersion',
+              kind: 'string',
+            },
+            {
+              name: 'initialParameters',
+              kind: 'enum',
+              literals: ['default', 'supplied'],
+            },
+            {
+              name: 'mean',
+              kind: 'enum',
+              literals: ['sample', 'zero'],
+            },
+            {
+              name: 'observations',
+              kind: 'numeric',
+            },
+          ],
+        },
+        {
+          name: 'beta',
+          kind: 'numeric',
+        },
+        {
+          name: 'converged',
+          kind: 'boolean',
+        },
+        {
+          name: 'diagnostics',
+          kind: 'object',
+          fields: [
+            {
+              name: 'warnings',
+              kind: 'array',
+            },
+          ],
+        },
+        {
+          name: 'iterations',
+          kind: 'numeric',
+        },
+        {
+          name: 'logLikelihood',
+          kind: 'numeric',
+          nullable: true,
+        },
+        {
+          name: 'longRunVariance',
+          kind: 'numeric',
+        },
+        {
+          name: 'omega',
+          kind: 'numeric',
+        },
+        {
+          name: 'persistence',
+          kind: 'numeric',
+        },
+      ],
+    },
+    {
+      name: 'initialVariance',
+      kind: 'numeric',
+      optional: true,
+    },
+    {
+      name: 'meanReturn',
+      kind: 'numeric',
+      optional: true,
+    },
+    {
+      name: 'returns',
+      kind: 'array',
+    },
+  ],
+};
+const SPEC_25: ClosedRequestSpecification = {
   contract: '@totalfinance/volatility:GarchForecastInput',
   fields: [
     {
@@ -936,7 +1048,7 @@ const SPEC_23: ClosedRequestSpecification = {
     },
   ],
 };
-const SPEC_24: ClosedRequestSpecification = {
+const SPEC_26: ClosedRequestSpecification = {
   contract: '@totalfinance/volatility:HarRvFit',
   fields: [
     {
@@ -1023,7 +1135,104 @@ const SPEC_24: ClosedRequestSpecification = {
     },
   ],
 };
-const SPEC_25: ClosedRequestSpecification = {
+const SPEC_27: ClosedRequestSpecification = {
+  contract: '@totalfinance/volatility:MarketRegimeProbabilitiesInput',
+  fields: [
+    {
+      name: 'fit',
+      kind: 'object',
+      fields: [
+        {
+          name: 'assumptions',
+          kind: 'object',
+          fields: [
+            {
+              name: 'conventionsVersion',
+              kind: 'string',
+            },
+            {
+              name: 'distribution',
+              kind: 'enum',
+              literals: ['normal'],
+            },
+            {
+              name: 'observations',
+              kind: 'numeric',
+            },
+            {
+              name: 'periodsPerYear',
+              kind: 'numeric',
+            },
+            {
+              name: 'regimeCount',
+              kind: 'numeric',
+            },
+            {
+              name: 'seed',
+              kind: 'numeric',
+            },
+            {
+              name: 'varianceFloor',
+              kind: 'numeric',
+            },
+          ],
+        },
+        {
+          name: 'bayesianInformationCriterion',
+          kind: 'numeric',
+        },
+        {
+          name: 'converged',
+          kind: 'boolean',
+        },
+        {
+          name: 'diagnostics',
+          kind: 'object',
+          fields: [
+            {
+              name: 'warnings',
+              kind: 'array',
+            },
+          ],
+        },
+        {
+          name: 'initialProbabilities',
+          kind: 'array',
+        },
+        {
+          name: 'iterations',
+          kind: 'numeric',
+        },
+        {
+          name: 'logLikelihood',
+          kind: 'numeric',
+        },
+        {
+          name: 'regimes',
+          kind: 'array',
+        },
+        {
+          name: 'singleRegimeBayesianInformationCriterion',
+          kind: 'numeric',
+        },
+        {
+          name: 'transitionMatrix',
+          kind: 'array',
+        },
+      ],
+    },
+    {
+      name: 'initialProbabilities',
+      kind: 'array',
+      optional: true,
+    },
+    {
+      name: 'returns',
+      kind: 'array',
+    },
+  ],
+};
+const SPEC_28: ClosedRequestSpecification = {
   contract: '@totalfinance/volatility:MinimumVarianceDeltaOptions',
   fields: [
     {
@@ -1074,7 +1283,7 @@ const SPEC_25: ClosedRequestSpecification = {
     },
   ],
 };
-const SPEC_26: ClosedRequestSpecification = {
+const SPEC_29: ClosedRequestSpecification = {
   contract: '@totalfinance/volatility:SSVIPhi',
   fields: [
     {
@@ -1116,7 +1325,7 @@ const SPEC_26: ClosedRequestSpecification = {
     },
   ],
 };
-const SPEC_27: ClosedRequestSpecification = {
+const SPEC_30: ClosedRequestSpecification = {
   contract: '@totalfinance/volatility:RiskNeutralOptions',
   fields: [
     {
@@ -1143,7 +1352,7 @@ const SPEC_27: ClosedRequestSpecification = {
     },
   ],
 };
-const SPEC_28: ClosedRequestSpecification = {
+const SPEC_31: ClosedRequestSpecification = {
   contract: '@totalfinance/volatility:RiskReversalButterflyInput',
   fields: [
     {
@@ -1165,7 +1374,7 @@ const SPEC_28: ClosedRequestSpecification = {
     },
   ],
 };
-const SPEC_29: ClosedRequestSpecification = {
+const SPEC_32: ClosedRequestSpecification = {
   contract: '@totalfinance/volatility:SabrBartlettGreeksInput',
   fields: [
     {
@@ -1244,7 +1453,7 @@ const SPEC_29: ClosedRequestSpecification = {
     },
   ],
 };
-const SPEC_30: ClosedRequestSpecification = {
+const SPEC_33: ClosedRequestSpecification = {
   contract: '@totalfinance/volatility:SkewInput',
   fields: [
     {
@@ -1305,7 +1514,7 @@ const SPEC_30: ClosedRequestSpecification = {
     },
   ],
 };
-const SPEC_31: ClosedRequestSpecification = {
+const SPEC_34: ClosedRequestSpecification = {
   contract: '@totalfinance/volatility:SmileFromQuotesInput',
   fields: [
     {
@@ -1335,7 +1544,7 @@ const SPEC_31: ClosedRequestSpecification = {
     },
   ],
 };
-const SPEC_32: ClosedRequestSpecification = {
+const SPEC_35: ClosedRequestSpecification = {
   contract: '@totalfinance/volatility:SSVIParameters',
   fields: [
     {
@@ -1384,7 +1593,7 @@ const SPEC_32: ClosedRequestSpecification = {
     },
   ],
 };
-const SPEC_33: ClosedRequestSpecification = {
+const SPEC_36: ClosedRequestSpecification = {
   contract: '@totalfinance/volatility:{}#c22f9965277c',
   fields: [
     {
@@ -1394,7 +1603,7 @@ const SPEC_33: ClosedRequestSpecification = {
     },
   ],
 };
-const SPEC_34: ClosedRequestSpecification = {
+const SPEC_37: ClosedRequestSpecification = {
   contract: '@totalfinance/volatility:SsviSliceInput',
   fields: [
     {
@@ -1415,7 +1624,7 @@ const SPEC_34: ClosedRequestSpecification = {
     },
   ],
 };
-const SPEC_35: ClosedRequestSpecification = {
+const SPEC_38: ClosedRequestSpecification = {
   contract: '@totalfinance/volatility:SsviToSviInput',
   fields: [
     {
@@ -1432,7 +1641,7 @@ const SPEC_35: ClosedRequestSpecification = {
     },
   ],
 };
-const SPEC_36: ClosedRequestSpecification = {
+const SPEC_39: ClosedRequestSpecification = {
   contract: '@totalfinance/volatility:SurfacePcaInput',
   fields: [
     {
@@ -1457,7 +1666,7 @@ const SPEC_36: ClosedRequestSpecification = {
     },
   ],
 };
-const SPEC_37: ClosedRequestSpecification = {
+const SPEC_40: ClosedRequestSpecification = {
   contract: '@totalfinance/volatility:SurfacePcaScenarioInput',
   fields: [
     {
@@ -1616,7 +1825,7 @@ const SPEC_37: ClosedRequestSpecification = {
     },
   ],
 };
-const SPEC_38: ClosedRequestSpecification = {
+const SPEC_41: ClosedRequestSpecification = {
   contract: '@totalfinance/volatility:SVIParameters',
   fields: [
     {
@@ -1641,7 +1850,7 @@ const SPEC_38: ClosedRequestSpecification = {
     },
   ],
 };
-const SPEC_39: ClosedRequestSpecification = {
+const SPEC_42: ClosedRequestSpecification = {
   contract: '@totalfinance/volatility:SwaptionCubeVolatilityQuery',
   fields: [
     {
@@ -1790,7 +1999,7 @@ const SPEC_39: ClosedRequestSpecification = {
     },
   ],
 };
-const SPEC_40: ClosedRequestSpecification = {
+const SPEC_43: ClosedRequestSpecification = {
   contract: '@totalfinance/volatility:TailRiskOptions',
   fields: [
     {
@@ -1816,7 +2025,7 @@ const SPEC_40: ClosedRequestSpecification = {
     },
   ],
 };
-const SPEC_41: ClosedRequestSpecification = {
+const SPEC_44: ClosedRequestSpecification = {
   contract: '@totalfinance/volatility:VannaVolga5DensityInput',
   fields: [
     {
@@ -1874,7 +2083,7 @@ const SPEC_41: ClosedRequestSpecification = {
     },
   ],
 };
-const SPEC_42: ClosedRequestSpecification = {
+const SPEC_45: ClosedRequestSpecification = {
   contract: '@totalfinance/volatility:VarianceIndexOptions',
   fields: [
     {
@@ -1905,7 +2114,7 @@ const SPEC_42: ClosedRequestSpecification = {
     },
   ],
 };
-const SPEC_43: ClosedRequestSpecification = {
+const SPEC_46: ClosedRequestSpecification = {
   contract: '@totalfinance/volatility:VarianceRiskPremiumTermStructureOptions',
   fields: [
     {
@@ -1940,7 +2149,7 @@ const SPEC_43: ClosedRequestSpecification = {
     },
   ],
 };
-const SPEC_44: ClosedRequestSpecification = {
+const SPEC_47: ClosedRequestSpecification = {
   contract: '@totalfinance/volatility:{}#d68bc9ef0844',
   fields: [
     {
@@ -1975,7 +2184,7 @@ const SPEC_44: ClosedRequestSpecification = {
     },
   ],
 };
-const SPEC_45: ClosedRequestSpecification = {
+const SPEC_48: ClosedRequestSpecification = {
   contract: '@totalfinance/volatility:{}#38e2c51f21df',
   fields: [
     {
@@ -1989,7 +2198,7 @@ const SPEC_45: ClosedRequestSpecification = {
     },
   ],
 };
-const SPEC_46: ClosedRequestSpecification = {
+const SPEC_49: ClosedRequestSpecification = {
   contract: '@totalfinance/volatility:VolatilitySurfaceInput',
   fields: [
     {
@@ -2148,37 +2357,40 @@ export const VALIDATION_SPECS: Readonly<Record<string, ClosedRequestSpecificatio
   'estimateVolatilitySpotBeta#0': SPEC_19,
   'fitGarch#1': SPEC_20,
   'fitHarRv#1': SPEC_21,
-  'forwardSkew#3': SPEC_22,
-  'garchForecast#0': SPEC_23,
-  'harRvForecast#0': SPEC_24,
-  'minimumVarianceDelta#0': SPEC_25,
-  'phiValue#0': SPEC_26,
+  'fitMarketRegimes#1': SPEC_22,
+  'forwardSkew#3': SPEC_23,
+  'garchConditionalVariance#0': SPEC_24,
+  'garchForecast#0': SPEC_25,
+  'harRvForecast#0': SPEC_26,
+  'marketRegimeProbabilities#0': SPEC_27,
+  'minimumVarianceDelta#0': SPEC_28,
+  'phiValue#0': SPEC_29,
   'prepareSlices#0': SPEC_7,
-  'riskNeutralDistribution#1': SPEC_27,
-  'riskReversalButterfly#0': SPEC_28,
-  'sabrBartlettGreeks#0': SPEC_29,
-  'skew#0': SPEC_30,
-  'smileFromQuotes#0': SPEC_31,
-  'ssviArbitrageFree#0': SPEC_32,
-  'ssviArbitrageFree#1': SPEC_33,
-  'ssviSliceW#0': SPEC_34,
-  'ssviToSVI#0': SPEC_35,
-  'ssviTotalVariance#0': SPEC_32,
-  'ssviVolatility#0': SPEC_32,
+  'riskNeutralDistribution#1': SPEC_30,
+  'riskReversalButterfly#0': SPEC_31,
+  'sabrBartlettGreeks#0': SPEC_32,
+  'skew#0': SPEC_33,
+  'smileFromQuotes#0': SPEC_34,
+  'ssviArbitrageFree#0': SPEC_35,
+  'ssviArbitrageFree#1': SPEC_36,
+  'ssviSliceW#0': SPEC_37,
+  'ssviToSVI#0': SPEC_38,
+  'ssviTotalVariance#0': SPEC_35,
+  'ssviVolatility#0': SPEC_35,
   'surfaceArbitrageReport#1': SPEC_1,
-  'surfacePCA#0': SPEC_36,
-  'surfacePcaScenarios#0': SPEC_37,
-  'sviButterflyFree#0': SPEC_38,
-  'sviG#0': SPEC_38,
-  'sviMinG#0': SPEC_38,
-  'sviTotalVariance#0': SPEC_38,
-  'sviVolatility#0': SPEC_38,
-  'swaptionCubeVolatility#0': SPEC_39,
-  'tailRiskIndex#0': SPEC_40,
-  'vannaVolga5Density#0': SPEC_41,
-  'varianceIndex#0': SPEC_42,
-  'varianceRiskPremiumTermStructure#0': SPEC_43,
-  'varianceSwapRate#0': SPEC_44,
-  'volatilityCone#1': SPEC_45,
-  'volatilitySurface#0': SPEC_46,
+  'surfacePCA#0': SPEC_39,
+  'surfacePcaScenarios#0': SPEC_40,
+  'sviButterflyFree#0': SPEC_41,
+  'sviG#0': SPEC_41,
+  'sviMinG#0': SPEC_41,
+  'sviTotalVariance#0': SPEC_41,
+  'sviVolatility#0': SPEC_41,
+  'swaptionCubeVolatility#0': SPEC_42,
+  'tailRiskIndex#0': SPEC_43,
+  'vannaVolga5Density#0': SPEC_44,
+  'varianceIndex#0': SPEC_45,
+  'varianceRiskPremiumTermStructure#0': SPEC_46,
+  'varianceSwapRate#0': SPEC_47,
+  'volatilityCone#1': SPEC_48,
+  'volatilitySurface#0': SPEC_49,
 };

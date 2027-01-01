@@ -1,7 +1,8 @@
 /**
  * Internal (not an entrypoint): the sixteen-family grammar's VOLATILITY half — Stage 4.5 Decision 2.
  *
- * One table row per `calibrate*` / `fit*` export of this package. Each row knows how to re-issue
+ * One table row per `calibrate*` / `fit*` export of this package except `fitMarketRegimes`, whose
+ * result is already plain data. Each row knows how to re-issue
  * the direct calibrator (replay, stability, holdout), how to PROJECT the verbatim result into the
  * core `FittedModelSummary` grammar (no field dropped, renamed, or recomputed — residuals come
  * either from the calibrator's own report or from the family's direct evaluator re-issued at the

@@ -253,6 +253,8 @@ const FITTED_MODEL_VERB_HEADS = new Set([
   'volatility.replayFittedModel',
   'volatility.compareFittedModels',
   'volatility.warmStartFrom',
+  'volatility.garchConditionalVariance',
+  'volatility.marketRegimeProbabilities',
   'fixed-income.fittedModelArtifact',
   'fixed-income.readFittedModel',
   'fixed-income.evaluateFittedModel',

@@ -528,10 +528,11 @@ export const BUNDLE_BUDGETS: readonly BundleBudget[] = [
   {
     specifier: '@insiderfinance/totalfinance/workflows',
     entry: 'packages/workflows/src/index.ts',
-    budgetKB: 522.25,
+    budgetKB: 522.5,
     intent:
       'Stage 7A: the protocol-neutral operation registry and the curated operations every transport adapts — bundles the compute it composes; a transport imports it, an application imports the domain packages directly',
     rationale:
+      'Regimes and return statistics (2027-01-01): 522.25 → 522.5 KiB from 534,934 B gzip on Node 22.23.2 / esbuild 0.25.12. No operation changes. The volatility package keeps its generated input rules in one table, and three new functions add rows to it. ' +
       'Gamma levels (2026-12-10): 522 → 522.25 KiB from 534,547 B gzip on Node 26.5.0 / esbuild 0.25.12. The structure-exposures operation takes zeroGammaRange, its walls net calls against puts on each side of spot, and a flip is read off the profile. ' +
       'PR #44 review fixes (2026-12-02): 514.875 → 522 KiB from 534,190 B gzip on Node 22.23.2 / esbuild 0.25.12. The registry now carries the TAAPI catalog in code (all 263 names with usage, keywords, evidence and parameter bindings) so discovery answers report and withheld names, plus session-anchored delta and causal level clustering. Leaf technical-analysis subpaths exclude the catalog; see their own ceilings. ' +
       'Named TA studies and chart evidence (2026-12-01): the registry includes the named studies, mathematical transforms, residual error and qualified vendor names. Node 22.23.2 / esbuild 0.25.12 measured 527,077 B gzip. The 514.875 KiB ceiling applies to this whole-entrypoint import. ' +
@@ -732,10 +733,11 @@ export const BUNDLE_BUDGETS: readonly BundleBudget[] = [
   {
     specifier: '@insiderfinance/totalfinance',
     entry: 'packages/totalfinance/src/index.ts',
-    budgetKB: 746.75,
+    budgetKB: 751,
     intent: 'the deliberately-everything umbrella import; tree-shakes or use totalfinance/<domain>',
     timeoutMs: 120_000,
     rationale:
+      'Regimes and return statistics (2027-01-01): 746.75 → 751 KiB from 768,846 B gzip on Node 22.23.2 / esbuild 0.25.12. The whole-library import gains fitMarketRegimes, marketRegimeProbabilities, garchConditionalVariance and autocorrelationAdjustedSharpe. ' +
       'Trade costs and position odds (2027-01-01): 744.25 → 746.75 KiB from 764,423 B gzip on Node 22.23.2 / esbuild 0.25.12. The whole-library import gains implementationShortfall, gammaThetaBreakeven, riskOfRuin and marketMakingQuotes. No narrower entrypoint with a budget changes. ' +
       'American options with dated dividends (2026-12-29): 742 → 744.25 KiB from 761,636 B gzip on Node 22.23.2 / esbuild 0.25.12. The dated-dividend grid prices what the closed forms cannot, and the lattices and Crank–Nicolson exercise at the real stock price. ' +
       'Gamma levels (2026-12-10): 741.375 → 742 KiB from 759,484 B gzip on Node 26.5.0 / esbuild 0.25.12. The umbrella adds gammaWalls and zeroGammaLevels, the selections levels() makes, for exposures a caller already has. ' +

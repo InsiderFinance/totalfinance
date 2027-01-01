@@ -12,13 +12,14 @@ library did not have. Two pull requests, in this order:
 
 1. [Trade costs, market-maker quotes and position odds](./specs/trade-costs-and-position-odds.md):
    `implementationShortfall`, `gammaThetaBreakeven`, `riskOfRuin` and `marketMakingQuotes`.
-2. Market regimes, the current GARCH variance and a Sharpe ratio that allows for autocorrelation.
+2. [Regimes and return statistics](./specs/regimes-and-return-statistics.md): `fitMarketRegimes`,
+   `marketRegimeProbabilities`, `garchConditionalVariance` and `autocorrelationAdjustedSharpe`.
 
 Each is built from its original source and tested against values produced outside TotalFinance. No
 merge, version bump, publication or deployment is authorized.
 
 - [x] Trade costs and position odds: source, tests, guide and regenerated artifacts.
-- [ ] Regimes and return statistics: specification, source, tests and regenerated artifacts.
+- [x] Regimes and return statistics: specification, source, tests and regenerated artifacts.
 - [ ] Review and hosted CI.
 
 ### Active: American options with dated dividends, and touch probability (2026-12-29)
@@ -745,8 +746,8 @@ NAME entries for published notation (VaR/CVaR, R², p-value, stochastic %K/%D, I
 Bollinger %B, greeks partials, Gatheral's `g`, SSVI's `w`, G2++, z-score/Z-spread, k-fold) — names,
 never tokens, since one `r` or `k` token entry would exempt every compound containing that letter.
 
-45,747 public naming identities are walked and 0 are unresolved; 41,406 are `explicit`,
-4,179 allowlisted canonical terms each carry a written rationale — a gate fails if any is
+45,860 public naming identities are walked and 0 are unresolved; 41,510 are `explicit`,
+4,188 allowlisted canonical terms each carry a written rationale — a gate fails if any is
 blank — 159 are scoped notation and 3 are opaque payload interiors. All 115 retired forms have
 executable removal evidence (`tools/naming-removals.test.ts`),
 behind a gate that fails if a fixture is recorded without an assertion. Eight tests hold the surface;

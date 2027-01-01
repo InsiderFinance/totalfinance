@@ -46,6 +46,12 @@ export {
 // gone — one name per ratio; `informationRatio` stays descriptive (there is no bare form of it).
 export { sharpe, sortino, calmar, treynor };
 
+export { autocorrelationAdjustedSharpe } from './autocorrelation-sharpe.js';
+export type {
+  AutocorrelationAdjustedSharpe,
+  AutocorrelationAdjustedSharpeOptions,
+} from './autocorrelation-sharpe.js';
+
 export * from './flow-aware.js';
 export { sectorPerformance, sectorPerformanceSnapshot } from './sector-performance.js';
 export type {

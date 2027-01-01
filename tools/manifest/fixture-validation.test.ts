@@ -193,7 +193,8 @@ describe('hand-written fixtures satisfy the declarations they are measured again
     // Supplied-data technical studies and chart reports add 31 fixture-to-contract matches.
     // The gammaWalls and zeroGammaLevels selectors add two genuine fixtures (1374 → 1376).
     // Trade costs, gamma/theta breakeven, risk of ruin and market-maker quotes add four (1376 → 1380).
-    expect(matched, 'the fixture/contract join moved — update this number deliberately').toBe(1380);
+    // Regimes, GARCH conditional variance and the adjusted Sharpe ratio add four (1380 → 1384).
+    expect(matched, 'the fixture/contract join moved — update this number deliberately').toBe(1384);
   });
 
   it('every matched fixture can be BUILT', () => {

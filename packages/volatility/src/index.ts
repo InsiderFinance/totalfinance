@@ -243,18 +243,36 @@ export type {
 } from './event.js';
 
 // Variance forecasting (spec §10.2): GARCH(1,1) MLE + HAR-RV (Corsi) OLS.
-export { fitGarch, garchForecast, fitHarRv, harRvForecast } from './forecast.js';
+export {
+  fitGarch,
+  garchConditionalVariance,
+  garchForecast,
+  fitHarRv,
+  harRvForecast,
+} from './forecast.js';
 export type {
   GarchFit,
   GarchFitOptions,
   GarchForecast,
   GarchForecastOptions,
+  GarchConditionalVariance,
+  GarchConditionalVarianceInput,
   HarRvFit,
   HarRvCoefficients,
   HarRvOptions,
   HarRvForecastAssumptions,
   HarRvForecastFacade,
 } from './forecast.js';
+
+// Calm and volatile regimes in returns: a hidden Markov model and its filtered probabilities.
+export { fitMarketRegimes, marketRegimeProbabilities } from './market-regimes.js';
+export type {
+  MarketRegime,
+  MarketRegimeFit,
+  MarketRegimeFitOptions,
+  MarketRegimeProbabilities,
+  MarketRegimeProbabilitiesInput,
+} from './market-regimes.js';
 
 // Risk reversal & butterfly — the FX/crypto smile-quoting decomposition and its exact inverse.
 export { riskReversalButterfly, smileFromQuotes } from './risk-reversal.js';
