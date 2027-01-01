@@ -170,6 +170,47 @@ export const ANALYSIS_RISK_FIXTURES: Record<string, FixtureThunk> = {
       horizonPeriods: 100,
     },
   ],
+  // ── trade costs, hedged breakevens, quotes and the odds of ruin ─────────────────────────────────
+  // Partly filled, so the arrival split and the missed part are both live.
+  'risk.implementationShortfall': () => [
+    {
+      side: 'buy',
+      decisionPrice: 10,
+      orderQuantity: 1_000,
+      fills: [
+        { price: 10.06, quantity: 300 },
+        { price: 10.08, quantity: 400 },
+      ],
+      arrivalPrice: 10.05,
+      closingPrice: 10.1,
+      fees: 14,
+      multiplier: 1,
+    },
+  ],
+  'risk.gammaThetaBreakeven': () => [
+    { spot: 100, gamma: 0.04, theta: -0.05, holdingDays: 1, realizedVolatility: 0.35 },
+  ],
+  'risk.riskOfRuin': () => [
+    {
+      winProbability: 0.45,
+      winAmount: 1.5,
+      riskPerTrade: 0.02,
+      sizing: 'fixed-fraction',
+      tradeCount: 100,
+      lossLimit: 0.2,
+      profitTarget: 0.3,
+    },
+  ],
+  'risk.marketMakingQuotes': () => [
+    {
+      midPrice: 100,
+      inventory: 1,
+      volatility: 0.02,
+      timeRemainingYears: 1,
+      riskAversion: 0.1,
+      fillRateDecay: 1.5,
+    },
+  ],
   // sampleSize ≫ 2n keeps the estimation shrinkage positive (a real, non-zero book).
   'risk.shrunkKelly': () => [
     { mean: [0.02, 0.015], covariance: COV2(), sampleSize: 1_008, fraction: 0.5 },
