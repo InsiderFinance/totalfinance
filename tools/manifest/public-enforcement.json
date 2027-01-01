@@ -2963,8 +2963,8 @@
     "mcpToolsWithRequiredList": 19,
     "mcpToolsMeasured": 7,
     "mcpToolsDefective": 0,
-    "candidates": 5648,
-    "enforced": 2659,
+    "candidates": 5660,
+    "enforced": 2671,
     "defective": 0,
     "partial": 2802,
     "unmeasured": 187,
@@ -2991,34 +2991,34 @@
       "volatility.snapshot_version_mismatch": 1
     },
     "mutationsExecuted": {
-      "unknown-key": 2870,
-      "null-when-nonnullable": 27222,
-      "omit-required": 13739,
-      "wrong-type": 17467,
-      "non-finite": 9667,
+      "unknown-key": 2874,
+      "null-when-nonnullable": 27267,
+      "omit-required": 13776,
+      "wrong-type": 17513,
+      "non-finite": 9692,
       "optional-wrong-type": 8598,
-      "invalid-literal": 2032,
-      "empty-series": 950,
-      "non-finite-element": 878,
-      "wrong-element-type": 458,
+      "invalid-literal": 2035,
+      "empty-series": 952,
+      "non-finite-element": 880,
+      "wrong-element-type": 460,
       "ragged-matrix": 59
     },
     "mutationsCovered": {
-      "unknown-key": 6835,
-      "null-when-nonnullable": 68584,
-      "omit-required": 35049,
-      "wrong-type": 44699,
-      "non-finite": 25215,
+      "unknown-key": 6847,
+      "null-when-nonnullable": 68719,
+      "omit-required": 35160,
+      "wrong-type": 44837,
+      "non-finite": 25290,
       "optional-wrong-type": 20557,
-      "invalid-literal": 5220,
-      "empty-series": 2499,
-      "non-finite-element": 2261,
-      "wrong-element-type": 1221,
+      "invalid-literal": 5229,
+      "empty-series": 2505,
+      "non-finite-element": 2267,
+      "wrong-element-type": 1227,
       "ragged-matrix": 204
     },
     "failuresDirect": 0,
     "failuresAttributed": 0,
-    "inherited": 3193,
+    "inherited": 3201,
     "fromSynthesizedInput": 2072,
     "alternativeUnmeasuredByReason": {
       "no-input": 1812,
@@ -3030,8 +3030,8 @@
     },
     "receiverGroupingGaps": 75,
     "alternatives": {
-      "total": 13579,
-      "enforced": 4117,
+      "total": 13591,
+      "enforced": 4129,
       "partial": 2603,
       "defective": 0,
       "unmeasured": 6859,
@@ -49311,6 +49311,32 @@
           "returned": "{\"value\":null,\"assumptions\":{\"conventionsVersion\":\"0.0.1\",\"periodsPerYear\":252},\"diagnostics\":{\"warnings\":[{\"code\":\"inpu"
         }
       ]
+    },
+    {
+      "id": "@totalfinance/performance:autocorrelationAdjustedSharpe",
+      "package": "@totalfinance/performance",
+      "implementation": "packages/performance/dist/autocorrelation-sharpe.d.ts#autocorrelationAdjustedSharpe",
+      "verdict": "enforced",
+      "guardReachability": "direct",
+      "mutationsExecuted": {
+        "empty-series": 1,
+        "wrong-element-type": 1,
+        "non-finite-element": 1,
+        "unknown-key": 1,
+        "null-when-nonnullable": 3,
+        "wrong-type": 3,
+        "non-finite": 3
+      },
+      "mutationsCovered": {
+        "empty-series": 1,
+        "wrong-element-type": 1,
+        "non-finite-element": 1,
+        "unknown-key": 1,
+        "null-when-nonnullable": 3,
+        "wrong-type": 3,
+        "non-finite": 3
+      },
+      "fixtureSource": "@totalfinance/performance:autocorrelationAdjustedSharpe"
     },
     {
       "id": "@totalfinance/performance:benchmarkRelativeTimeline",
@@ -120198,6 +120224,32 @@
       "fixtureSource": "@totalfinance/volatility:fitHarRv"
     },
     {
+      "id": "@totalfinance/volatility:fitMarketRegimes",
+      "package": "@totalfinance/volatility",
+      "implementation": "packages/volatility/dist/market-regimes.d.ts#fitMarketRegimes",
+      "verdict": "enforced",
+      "guardReachability": "direct",
+      "mutationsExecuted": {
+        "empty-series": 1,
+        "wrong-element-type": 1,
+        "non-finite-element": 1,
+        "unknown-key": 1,
+        "null-when-nonnullable": 3,
+        "wrong-type": 3,
+        "non-finite": 3
+      },
+      "mutationsCovered": {
+        "empty-series": 1,
+        "wrong-element-type": 1,
+        "non-finite-element": 1,
+        "unknown-key": 1,
+        "null-when-nonnullable": 3,
+        "wrong-type": 3,
+        "non-finite": 3
+      },
+      "fixtureSource": "@totalfinance/volatility:fitMarketRegimes"
+    },
+    {
       "id": "@totalfinance/volatility:fittedModelArtifact",
       "package": "@totalfinance/volatility",
       "implementation": "packages/volatility/dist/fitted-model-artifacts.d.ts#fittedModelArtifact",
@@ -120476,6 +120528,30 @@
       }
     },
     {
+      "id": "@totalfinance/volatility:garchConditionalVariance",
+      "package": "@totalfinance/volatility",
+      "implementation": "packages/volatility/dist/forecast.d.ts#garchConditionalVariance",
+      "verdict": "enforced",
+      "guardReachability": "direct",
+      "mutationsExecuted": {
+        "unknown-key": 1,
+        "null-when-nonnullable": 18,
+        "omit-required": 17,
+        "wrong-type": 19,
+        "non-finite": 10,
+        "invalid-literal": 2
+      },
+      "mutationsCovered": {
+        "unknown-key": 1,
+        "null-when-nonnullable": 18,
+        "omit-required": 17,
+        "wrong-type": 19,
+        "non-finite": 10,
+        "invalid-literal": 2
+      },
+      "fixtureSource": "@totalfinance/volatility:garchConditionalVariance"
+    },
+    {
       "id": "@totalfinance/volatility:garchForecast",
       "package": "@totalfinance/volatility",
       "implementation": "packages/volatility/dist/forecast.d.ts#garchForecast",
@@ -120720,6 +120796,30 @@
         "non-finite": 2
       },
       "fixtureSource": "@totalfinance/volatility:localVolatilitySurface"
+    },
+    {
+      "id": "@totalfinance/volatility:marketRegimeProbabilities",
+      "package": "@totalfinance/volatility",
+      "implementation": "packages/volatility/dist/market-regimes.d.ts#marketRegimeProbabilities",
+      "verdict": "enforced",
+      "guardReachability": "direct",
+      "mutationsExecuted": {
+        "unknown-key": 1,
+        "null-when-nonnullable": 21,
+        "omit-required": 20,
+        "wrong-type": 21,
+        "invalid-literal": 1,
+        "non-finite": 9
+      },
+      "mutationsCovered": {
+        "unknown-key": 1,
+        "null-when-nonnullable": 21,
+        "omit-required": 20,
+        "wrong-type": 21,
+        "invalid-literal": 1,
+        "non-finite": 9
+      },
+      "fixtureSource": "@totalfinance/volatility:marketRegimeProbabilities"
     },
     {
       "id": "@totalfinance/volatility:minimumVarianceDelta",
@@ -130569,6 +130669,25 @@
         "optional-wrong-type": 5
       },
       "fixtureSource": "@totalfinance/options:autocallable.monteCarloPrice"
+    },
+    {
+      "id": "totalfinance:autocorrelationAdjustedSharpe",
+      "package": "totalfinance",
+      "implementation": "packages/performance/dist/autocorrelation-sharpe.d.ts#autocorrelationAdjustedSharpe",
+      "verdict": "enforced",
+      "measurementSource": "@totalfinance/performance:autocorrelationAdjustedSharpe",
+      "inheritedFrom": "@totalfinance/performance:autocorrelationAdjustedSharpe",
+      "guardReachability": "direct",
+      "mutationsCovered": {
+        "empty-series": 1,
+        "wrong-element-type": 1,
+        "non-finite-element": 1,
+        "unknown-key": 1,
+        "null-when-nonnullable": 3,
+        "wrong-type": 3,
+        "non-finite": 3
+      },
+      "fixtureSource": "@totalfinance/performance:autocorrelationAdjustedSharpe"
     },
     {
       "id": "totalfinance:averageDailyRange",
@@ -159717,6 +159836,25 @@
       "fixtureSource": "@totalfinance/volatility:fitHarRv"
     },
     {
+      "id": "totalfinance:fitMarketRegimes",
+      "package": "totalfinance",
+      "implementation": "packages/volatility/dist/market-regimes.d.ts#fitMarketRegimes",
+      "verdict": "enforced",
+      "measurementSource": "@totalfinance/volatility:fitMarketRegimes",
+      "inheritedFrom": "@totalfinance/volatility:fitMarketRegimes",
+      "guardReachability": "direct",
+      "mutationsCovered": {
+        "empty-series": 1,
+        "wrong-element-type": 1,
+        "non-finite-element": 1,
+        "unknown-key": 1,
+        "null-when-nonnullable": 3,
+        "wrong-type": 3,
+        "non-finite": 3
+      },
+      "fixtureSource": "@totalfinance/volatility:fitMarketRegimes"
+    },
+    {
       "id": "totalfinance:fixedIncome.adjustDate",
       "package": "totalfinance",
       "implementation": "packages/fixed-income/dist/conventions.d.ts#adjustDate",
@@ -179792,6 +179930,24 @@
       "fixtureSource": "@totalfinance/technical-analysis:gaps"
     },
     {
+      "id": "totalfinance:garchConditionalVariance",
+      "package": "totalfinance",
+      "implementation": "packages/volatility/dist/forecast.d.ts#garchConditionalVariance",
+      "verdict": "enforced",
+      "measurementSource": "@totalfinance/volatility:garchConditionalVariance",
+      "inheritedFrom": "@totalfinance/volatility:garchConditionalVariance",
+      "guardReachability": "direct",
+      "mutationsCovered": {
+        "unknown-key": 1,
+        "null-when-nonnullable": 18,
+        "omit-required": 17,
+        "wrong-type": 19,
+        "non-finite": 10,
+        "invalid-literal": 2
+      },
+      "fixtureSource": "@totalfinance/volatility:garchConditionalVariance"
+    },
+    {
       "id": "totalfinance:garchForecast",
       "package": "totalfinance",
       "implementation": "packages/volatility/dist/forecast.d.ts#garchForecast",
@@ -186360,6 +186516,24 @@
         "non-finite": 6
       },
       "fixtureSource": "@totalfinance/risk:marketMakingQuotes"
+    },
+    {
+      "id": "totalfinance:marketRegimeProbabilities",
+      "package": "totalfinance",
+      "implementation": "packages/volatility/dist/market-regimes.d.ts#marketRegimeProbabilities",
+      "verdict": "enforced",
+      "measurementSource": "@totalfinance/volatility:marketRegimeProbabilities",
+      "inheritedFrom": "@totalfinance/volatility:marketRegimeProbabilities",
+      "guardReachability": "direct",
+      "mutationsCovered": {
+        "unknown-key": 1,
+        "null-when-nonnullable": 21,
+        "omit-required": 20,
+        "wrong-type": 21,
+        "invalid-literal": 1,
+        "non-finite": 9
+      },
+      "fixtureSource": "@totalfinance/volatility:marketRegimeProbabilities"
     },
     {
       "id": "totalfinance:marketStructure",
@@ -198600,6 +198774,25 @@
         "optional-wrong-type": 1
       },
       "synthesized": true
+    },
+    {
+      "id": "totalfinance:performance.autocorrelationAdjustedSharpe",
+      "package": "totalfinance",
+      "implementation": "packages/performance/dist/autocorrelation-sharpe.d.ts#autocorrelationAdjustedSharpe",
+      "verdict": "enforced",
+      "measurementSource": "@totalfinance/performance:autocorrelationAdjustedSharpe",
+      "inheritedFrom": "@totalfinance/performance:autocorrelationAdjustedSharpe",
+      "guardReachability": "direct",
+      "mutationsCovered": {
+        "empty-series": 1,
+        "wrong-element-type": 1,
+        "non-finite-element": 1,
+        "unknown-key": 1,
+        "null-when-nonnullable": 3,
+        "wrong-type": 3,
+        "non-finite": 3
+      },
+      "fixtureSource": "@totalfinance/performance:autocorrelationAdjustedSharpe"
     },
     {
       "id": "totalfinance:performance.benchmarkRelativeTimeline",
@@ -272726,6 +272919,25 @@
       "fixtureSource": "@totalfinance/volatility:fitHarRv"
     },
     {
+      "id": "totalfinance:volatility.fitMarketRegimes",
+      "package": "totalfinance",
+      "implementation": "packages/volatility/dist/market-regimes.d.ts#fitMarketRegimes",
+      "verdict": "enforced",
+      "measurementSource": "@totalfinance/volatility:fitMarketRegimes",
+      "inheritedFrom": "@totalfinance/volatility:fitMarketRegimes",
+      "guardReachability": "direct",
+      "mutationsCovered": {
+        "empty-series": 1,
+        "wrong-element-type": 1,
+        "non-finite-element": 1,
+        "unknown-key": 1,
+        "null-when-nonnullable": 3,
+        "wrong-type": 3,
+        "non-finite": 3
+      },
+      "fixtureSource": "@totalfinance/volatility:fitMarketRegimes"
+    },
+    {
       "id": "totalfinance:volatility.forwardSkew",
       "package": "totalfinance",
       "implementation": "packages/volatility/dist/term.d.ts#forwardSkew",
@@ -272892,6 +273104,24 @@
         "defective": 0,
         "unmeasured": 3
       }
+    },
+    {
+      "id": "totalfinance:volatility.garchConditionalVariance",
+      "package": "totalfinance",
+      "implementation": "packages/volatility/dist/forecast.d.ts#garchConditionalVariance",
+      "verdict": "enforced",
+      "measurementSource": "@totalfinance/volatility:garchConditionalVariance",
+      "inheritedFrom": "@totalfinance/volatility:garchConditionalVariance",
+      "guardReachability": "direct",
+      "mutationsCovered": {
+        "unknown-key": 1,
+        "null-when-nonnullable": 18,
+        "omit-required": 17,
+        "wrong-type": 19,
+        "non-finite": 10,
+        "invalid-literal": 2
+      },
+      "fixtureSource": "@totalfinance/volatility:garchConditionalVariance"
     },
     {
       "id": "totalfinance:volatility.garchForecast",
@@ -273078,6 +273308,24 @@
         "non-finite": 2
       },
       "fixtureSource": "@totalfinance/volatility:localVolatilitySurface"
+    },
+    {
+      "id": "totalfinance:volatility.marketRegimeProbabilities",
+      "package": "totalfinance",
+      "implementation": "packages/volatility/dist/market-regimes.d.ts#marketRegimeProbabilities",
+      "verdict": "enforced",
+      "measurementSource": "@totalfinance/volatility:marketRegimeProbabilities",
+      "inheritedFrom": "@totalfinance/volatility:marketRegimeProbabilities",
+      "guardReachability": "direct",
+      "mutationsCovered": {
+        "unknown-key": 1,
+        "null-when-nonnullable": 21,
+        "omit-required": 20,
+        "wrong-type": 21,
+        "invalid-literal": 1,
+        "non-finite": 9
+      },
+      "fixtureSource": "@totalfinance/volatility:marketRegimeProbabilities"
     },
     {
       "id": "totalfinance:volatility.minimumVarianceDelta",

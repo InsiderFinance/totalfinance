@@ -123,9 +123,9 @@ from TotalFinance. The committed JSON means CI needs no Python.
 
 ## Exit gate
 
-- [ ] Every independent value above is asserted in a test.
-- [ ] Edge cases: one regime is enough, a regime on zeros, returns that never vary, an extreme return,
+- [x] Every independent value above is asserted in a test.
+- [x] Edge cases: one regime is enough, a regime on zeros, returns that never vary, an extreme return,
       a mean the fit removed, a fit with no variance process or no usable start, zero lags, too few
       returns, a lone crash day, a spell that never ends.
-- [ ] First-touch, contract, naming, declaration and bundle gates pass.
+- [x] First-touch, contract, naming, declaration and bundle gates pass.
 - [ ] Hosted CI is green on the pull request head.

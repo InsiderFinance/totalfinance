@@ -31,7 +31,7 @@ See [Imports and bundles](https://github.com/InsiderFinance/totalfinance/blob/ma
 
 ## API
 
-`@insiderfinance/totalfinance/performance` exposes **38** runtime exports (**102** including types) across 12 entrypoints (`.`, `./activity`, `./analyze`, `./drawdown`, `./flow-aware`, `./metrics`, `./ratios`, `./relative`, `./returns`, `./rolling`, `./sector-performance`, `./sharpe`). See the generated [`etc/performance.api.md`](https://github.com/InsiderFinance/totalfinance/blob/main/packages/performance/etc/performance.api.md) for the full surface.
+`@insiderfinance/totalfinance/performance` exposes **39** runtime exports (**105** including types) across 12 entrypoints (`.`, `./activity`, `./analyze`, `./drawdown`, `./flow-aware`, `./metrics`, `./ratios`, `./relative`, `./returns`, `./rolling`, `./sector-performance`, `./sharpe`). See the generated [`etc/performance.api.md`](https://github.com/InsiderFinance/totalfinance/blob/main/packages/performance/etc/performance.api.md) for the full surface.
 
 ## License
 

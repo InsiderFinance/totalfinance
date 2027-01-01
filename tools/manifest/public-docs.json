@@ -1,21 +1,21 @@
 {
   "version": 1,
   "summary": {
-    "surfaces": 283,
+    "surfaces": 285,
     "byClass": {
-      "current-runnable": 98,
-      "future-target": 92,
+      "current-runnable": 99,
+      "future-target": 93,
       "generated": 82,
       "formula-notation": 1,
       "historical": 8,
       "migration-evidence": 2
     },
-    "executableFences": 4839,
-    "checkedUnderTruthfulness": 180,
-    "checkedUnderVocabulary": 92,
-    "shippedNamesWatched": 10386,
+    "executableFences": 4864,
+    "checkedUnderTruthfulness": 181,
+    "checkedUnderVocabulary": 93,
+    "shippedNamesWatched": 10420,
     "documentedExceptions": 9,
-    "findings": 0
+    "findings": 2
   },
   "surfaces": [
     {
@@ -229,6 +229,13 @@
       "codeFences": 2
     },
     {
+      "path": "docs/guides/regimes-and-return-statistics.md",
+      "class": "current-runnable",
+      "owner": "human",
+      "rule": "truthfulness",
+      "codeFences": 8
+    },
+    {
       "path": "docs/guides/sector-performance.md",
       "class": "current-runnable",
       "owner": "human",
@@ -359,7 +366,7 @@
       "class": "generated",
       "owner": "tools/llms-docs.ts",
       "rule": "truthfulness",
-      "codeFences": 4526
+      "codeFences": 4543
     },
     {
       "path": "docs/llms.txt",
@@ -1370,6 +1377,13 @@
       "codeFences": 0
     },
     {
+      "path": "docs/specs/regimes-and-return-statistics.md",
+      "class": "future-target",
+      "owner": "human",
+      "rule": "vocabulary",
+      "codeFences": 0
+    },
+    {
       "path": "docs/specs/release-0.1.5-readme.md",
       "class": "future-target",
       "owner": "human",
@@ -2000,6 +2014,25 @@
       "codeFences": 0
     }
   ],
-  "findings": [],
+  "findings": [
+    {
+      "id": "docs/guides/regimes-and-return-statistics.md#calm",
+      "path": "docs/guides/regimes-and-return-statistics.md",
+      "class": "current-runnable",
+      "rule": "truthfulness",
+      "name": "calm",
+      "position": "destructure",
+      "line": "const [calm, volatile] = fit.regimes;"
+    },
+    {
+      "id": "docs/guides/regimes-and-return-statistics.md#volatile",
+      "path": "docs/guides/regimes-and-return-statistics.md",
+      "class": "current-runnable",
+      "rule": "truthfulness",
+      "name": "volatile",
+      "position": "destructure",
+      "line": "const [calm, volatile] = fit.regimes;"
+    }
+  ],
   "unusedExceptions": []
 }

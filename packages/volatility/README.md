@@ -70,7 +70,7 @@ _This example runs in CI (`docs/examples/readme-snippets.test.ts`) — it cannot
 
 ## API
 
-`@insiderfinance/totalfinance/volatility` exposes **57** runtime exports (**200** including types) across 28 entrypoints (`.`, `./analytics`, `./arbitrage`, `./artifacts`, `./earnings`, `./essvi`, `./estimate`, `./event`, `./forecast`, `./heston-surface`, `./local-volatility`, `./metrics`, `./min-variance-delta`, `./risk-reversal`, `./sabr`, `./sabr-delta`, `./skew`, `./ssvi`, `./sticky-regime`, `./surface`, `./surface-pca`, `./svi`, `./swaption-cube`, `./tail-risk`, `./term`, `./vanna-volga`, `./variance-index`, `./volatility-spot-beta`). See the generated [`etc/volatility.api.md`](https://github.com/InsiderFinance/totalfinance/blob/main/packages/volatility/etc/volatility.api.md) for the full surface.
+`@insiderfinance/totalfinance/volatility` exposes **60** runtime exports (**210** including types) across 28 entrypoints (`.`, `./analytics`, `./arbitrage`, `./artifacts`, `./earnings`, `./essvi`, `./estimate`, `./event`, `./forecast`, `./heston-surface`, `./local-volatility`, `./metrics`, `./min-variance-delta`, `./risk-reversal`, `./sabr`, `./sabr-delta`, `./skew`, `./ssvi`, `./sticky-regime`, `./surface`, `./surface-pca`, `./svi`, `./swaption-cube`, `./tail-risk`, `./term`, `./vanna-volga`, `./variance-index`, `./volatility-spot-beta`). See the generated [`etc/volatility.api.md`](https://github.com/InsiderFinance/totalfinance/blob/main/packages/volatility/etc/volatility.api.md) for the full surface.
 
 ## License
 

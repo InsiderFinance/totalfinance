@@ -61,7 +61,7 @@ function aliasProbeAccountingErrors(subject: typeof artifact): string[] {
   }
   if (inherited !== subject.summary.inherited)
     errors.push('inherited total differs from alias rows');
-  if (inherited < 3193) errors.push('inherited alias population regressed');
+  if (inherited < 3201) errors.push('inherited alias population regressed');
   for (const kind of new Set([
     ...Object.keys(totals),
     ...Object.keys(subject.summary.mutationsExecuted),

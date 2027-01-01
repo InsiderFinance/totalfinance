@@ -272546,6 +272546,69 @@
       ]
     },
     {
+      "id": "@totalfinance/performance:autocorrelationAdjustedSharpe",
+      "package": "@totalfinance/performance",
+      "path": "autocorrelationAdjustedSharpe",
+      "owner": "export",
+      "entrypoints": ["."],
+      "role": "analysis",
+      "implementation": "packages/performance/dist/autocorrelation-sharpe.d.ts#autocorrelationAdjustedSharpe",
+      "grammar": "series-options",
+      "signatures": [
+        {
+          "parameters": [
+            {
+              "name": "returns",
+              "type": "ArrayLike<number>",
+              "element": {
+                "name": "[]",
+                "type": "number",
+                "kind": "numeric",
+                "optional": false,
+                "nullable": false
+              },
+              "instantiatedGeneric": true,
+              "optional": false,
+              "rest": false,
+              "kind": "series"
+            },
+            {
+              "name": "options",
+              "type": "AutocorrelationAdjustedSharpeOptions | undefined",
+              "typeDeclaration": "packages/performance/dist/autocorrelation-sharpe.d.ts#AutocorrelationAdjustedSharpeOptions",
+              "checkerFieldTree": [
+                {
+                  "name": "maximumLag",
+                  "type": "number",
+                  "kind": "numeric",
+                  "optional": true,
+                  "nullable": false
+                },
+                {
+                  "name": "periodsPerYear",
+                  "type": "number",
+                  "kind": "numeric",
+                  "optional": true,
+                  "nullable": false
+                },
+                {
+                  "name": "riskFreeRate",
+                  "type": "number",
+                  "kind": "numeric",
+                  "optional": true,
+                  "nullable": false
+                }
+              ],
+              "optional": true,
+              "rest": false,
+              "kind": "object"
+            }
+          ],
+          "returns": "Computed<AutocorrelationAdjustedSharpe, RiskAdjustedExtra & { maximumLag: number; }>"
+        }
+      ]
+    },
+    {
       "id": "@totalfinance/performance:benchmarkRelativeTimeline",
       "package": "@totalfinance/performance",
       "path": "benchmarkRelativeTimeline",
@@ -507890,6 +507953,69 @@
       ]
     },
     {
+      "id": "@totalfinance/volatility:fitMarketRegimes",
+      "package": "@totalfinance/volatility",
+      "path": "fitMarketRegimes",
+      "owner": "export",
+      "entrypoints": ["."],
+      "role": "analysis",
+      "implementation": "packages/volatility/dist/market-regimes.d.ts#fitMarketRegimes",
+      "grammar": "series-options",
+      "signatures": [
+        {
+          "parameters": [
+            {
+              "name": "returns",
+              "type": "Array<number>",
+              "element": {
+                "name": "[]",
+                "type": "number",
+                "kind": "numeric",
+                "optional": false,
+                "nullable": false
+              },
+              "instantiatedGeneric": true,
+              "optional": false,
+              "rest": false,
+              "kind": "series"
+            },
+            {
+              "name": "options",
+              "type": "MarketRegimeFitOptions | undefined",
+              "typeDeclaration": "packages/volatility/dist/market-regimes.d.ts#MarketRegimeFitOptions",
+              "checkerFieldTree": [
+                {
+                  "name": "periodsPerYear",
+                  "type": "number",
+                  "kind": "numeric",
+                  "optional": true,
+                  "nullable": false
+                },
+                {
+                  "name": "regimeCount",
+                  "type": "number",
+                  "kind": "numeric",
+                  "optional": true,
+                  "nullable": false
+                },
+                {
+                  "name": "seed",
+                  "type": "number",
+                  "kind": "numeric",
+                  "optional": true,
+                  "nullable": false
+                }
+              ],
+              "optional": true,
+              "rest": false,
+              "kind": "object"
+            }
+          ],
+          "returns": "MarketRegimeFit"
+        }
+      ]
+    },
+    {
       "id": "@totalfinance/volatility:fittedModelArtifact",
       "package": "@totalfinance/volatility",
       "path": "fittedModelArtifact",
@@ -508792,6 +508918,189 @@
             }
           ],
           "returns": "Omit<Computed<number, Record<never, never>>, 'assumptions'> & { assumptions: ForwardVolatilityAssumptions; }"
+        }
+      ]
+    },
+    {
+      "id": "@totalfinance/volatility:garchConditionalVariance",
+      "package": "@totalfinance/volatility",
+      "path": "garchConditionalVariance",
+      "owner": "export",
+      "entrypoints": [".", "./forecast"],
+      "role": "analysis",
+      "implementation": "packages/volatility/dist/forecast.d.ts#garchConditionalVariance",
+      "grammar": "object",
+      "signatures": [
+        {
+          "parameters": [
+            {
+              "name": "input",
+              "type": "GarchConditionalVarianceInput",
+              "typeDeclaration": "packages/volatility/dist/forecast.d.ts#GarchConditionalVarianceInput",
+              "checkerFieldTree": [
+                {
+                  "name": "fit",
+                  "type": "GarchFit",
+                  "kind": "object",
+                  "optional": false,
+                  "nullable": false,
+                  "fields": [
+                    {
+                      "name": "alpha",
+                      "type": "number",
+                      "kind": "numeric",
+                      "optional": false,
+                      "nullable": false
+                    },
+                    {
+                      "name": "assumptions",
+                      "type": "{ conventionsVersion: string; mean: 'sample' | 'zero'; observations: number; initialParameters: 'supplied' | 'default'; }",
+                      "kind": "object",
+                      "optional": false,
+                      "nullable": false,
+                      "fields": [
+                        {
+                          "name": "conventionsVersion",
+                          "type": "string",
+                          "kind": "string",
+                          "optional": false,
+                          "nullable": false
+                        },
+                        {
+                          "name": "initialParameters",
+                          "type": "'supplied' | 'default'",
+                          "kind": "enum",
+                          "optional": false,
+                          "nullable": false,
+                          "literals": ["default", "supplied"]
+                        },
+                        {
+                          "name": "mean",
+                          "type": "'sample' | 'zero'",
+                          "kind": "enum",
+                          "optional": false,
+                          "nullable": false,
+                          "literals": ["sample", "zero"]
+                        },
+                        {
+                          "name": "observations",
+                          "type": "number",
+                          "kind": "numeric",
+                          "optional": false,
+                          "nullable": false
+                        }
+                      ]
+                    },
+                    {
+                      "name": "beta",
+                      "type": "number",
+                      "kind": "numeric",
+                      "optional": false,
+                      "nullable": false
+                    },
+                    {
+                      "name": "converged",
+                      "type": "boolean",
+                      "kind": "boolean",
+                      "optional": false,
+                      "nullable": false
+                    },
+                    {
+                      "name": "diagnostics",
+                      "type": "{ warnings: Array<QuantWarning>; }",
+                      "kind": "object",
+                      "optional": false,
+                      "nullable": false,
+                      "fields": [
+                        {
+                          "name": "warnings",
+                          "type": "Array<QuantWarning>",
+                          "kind": "array",
+                          "optional": false,
+                          "nullable": false,
+                          "element": {
+                            "name": "[]",
+                            "type": "QuantWarning",
+                            "kind": "object",
+                            "optional": false,
+                            "nullable": false,
+                            "truncated": true
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "name": "iterations",
+                      "type": "number",
+                      "kind": "numeric",
+                      "optional": false,
+                      "nullable": false
+                    },
+                    {
+                      "name": "logLikelihood",
+                      "type": "number | null",
+                      "kind": "numeric",
+                      "optional": false,
+                      "nullable": true
+                    },
+                    {
+                      "name": "longRunVariance",
+                      "type": "number",
+                      "kind": "numeric",
+                      "optional": false,
+                      "nullable": false
+                    },
+                    {
+                      "name": "omega",
+                      "type": "number",
+                      "kind": "numeric",
+                      "optional": false,
+                      "nullable": false
+                    },
+                    {
+                      "name": "persistence",
+                      "type": "number",
+                      "kind": "numeric",
+                      "optional": false,
+                      "nullable": false
+                    }
+                  ]
+                },
+                {
+                  "name": "initialVariance",
+                  "type": "number",
+                  "kind": "numeric",
+                  "optional": true,
+                  "nullable": false
+                },
+                {
+                  "name": "meanReturn",
+                  "type": "number",
+                  "kind": "numeric",
+                  "optional": true,
+                  "nullable": false
+                },
+                {
+                  "name": "returns",
+                  "type": "Array<number>",
+                  "kind": "array",
+                  "optional": false,
+                  "nullable": false,
+                  "element": {
+                    "name": "[]",
+                    "type": "number",
+                    "kind": "numeric",
+                    "optional": false,
+                    "nullable": false
+                  }
+                }
+              ],
+              "optional": false,
+              "rest": false,
+              "kind": "object"
+            }
+          ],
+          "returns": "GarchConditionalVariance"
         }
       ]
     },
@@ -510166,6 +510475,274 @@
             }
           ],
           "returns": "number"
+        }
+      ]
+    },
+    {
+      "id": "@totalfinance/volatility:marketRegimeProbabilities",
+      "package": "@totalfinance/volatility",
+      "path": "marketRegimeProbabilities",
+      "owner": "export",
+      "entrypoints": ["."],
+      "role": "analysis",
+      "implementation": "packages/volatility/dist/market-regimes.d.ts#marketRegimeProbabilities",
+      "grammar": "object",
+      "signatures": [
+        {
+          "parameters": [
+            {
+              "name": "input",
+              "type": "MarketRegimeProbabilitiesInput",
+              "typeDeclaration": "packages/volatility/dist/market-regimes.d.ts#MarketRegimeProbabilitiesInput",
+              "checkerFieldTree": [
+                {
+                  "name": "fit",
+                  "type": "MarketRegimeFit",
+                  "kind": "object",
+                  "optional": false,
+                  "nullable": false,
+                  "fields": [
+                    {
+                      "name": "assumptions",
+                      "type": "{ conventionsVersion: string; regimeCount: number; observations: number; periodsPerYear: number; seed: number; distribution: 'normal'; varianceFloor: number; }",
+                      "kind": "object",
+                      "optional": false,
+                      "nullable": false,
+                      "fields": [
+                        {
+                          "name": "conventionsVersion",
+                          "type": "string",
+                          "kind": "string",
+                          "optional": false,
+                          "nullable": false
+                        },
+                        {
+                          "name": "distribution",
+                          "type": "'normal'",
+                          "kind": "enum",
+                          "optional": false,
+                          "nullable": false,
+                          "literals": ["normal"]
+                        },
+                        {
+                          "name": "observations",
+                          "type": "number",
+                          "kind": "numeric",
+                          "optional": false,
+                          "nullable": false
+                        },
+                        {
+                          "name": "periodsPerYear",
+                          "type": "number",
+                          "kind": "numeric",
+                          "optional": false,
+                          "nullable": false
+                        },
+                        {
+                          "name": "regimeCount",
+                          "type": "number",
+                          "kind": "numeric",
+                          "optional": false,
+                          "nullable": false
+                        },
+                        {
+                          "name": "seed",
+                          "type": "number",
+                          "kind": "numeric",
+                          "optional": false,
+                          "nullable": false
+                        },
+                        {
+                          "name": "varianceFloor",
+                          "type": "number",
+                          "kind": "numeric",
+                          "optional": false,
+                          "nullable": false
+                        }
+                      ]
+                    },
+                    {
+                      "name": "bayesianInformationCriterion",
+                      "type": "number",
+                      "kind": "numeric",
+                      "optional": false,
+                      "nullable": false
+                    },
+                    {
+                      "name": "converged",
+                      "type": "boolean",
+                      "kind": "boolean",
+                      "optional": false,
+                      "nullable": false
+                    },
+                    {
+                      "name": "diagnostics",
+                      "type": "{ warnings: Array<QuantWarning>; }",
+                      "kind": "object",
+                      "optional": false,
+                      "nullable": false,
+                      "fields": [
+                        {
+                          "name": "warnings",
+                          "type": "Array<QuantWarning>",
+                          "kind": "array",
+                          "optional": false,
+                          "nullable": false,
+                          "element": {
+                            "name": "[]",
+                            "type": "QuantWarning",
+                            "kind": "object",
+                            "optional": false,
+                            "nullable": false,
+                            "truncated": true
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "name": "initialProbabilities",
+                      "type": "Array<number>",
+                      "kind": "array",
+                      "optional": false,
+                      "nullable": false,
+                      "element": {
+                        "name": "[]",
+                        "type": "number",
+                        "kind": "numeric",
+                        "optional": false,
+                        "nullable": false
+                      }
+                    },
+                    {
+                      "name": "iterations",
+                      "type": "number",
+                      "kind": "numeric",
+                      "optional": false,
+                      "nullable": false
+                    },
+                    {
+                      "name": "logLikelihood",
+                      "type": "number",
+                      "kind": "numeric",
+                      "optional": false,
+                      "nullable": false
+                    },
+                    {
+                      "name": "regimes",
+                      "type": "Array<MarketRegime>",
+                      "kind": "array",
+                      "optional": false,
+                      "nullable": false,
+                      "element": {
+                        "name": "[]",
+                        "type": "MarketRegime",
+                        "kind": "object",
+                        "optional": false,
+                        "nullable": false,
+                        "fields": [
+                          {
+                            "name": "annualizedVolatility",
+                            "type": "number",
+                            "kind": "numeric",
+                            "optional": false,
+                            "nullable": false
+                          },
+                          {
+                            "name": "expectedDurationPeriods",
+                            "type": "number | null",
+                            "kind": "numeric",
+                            "optional": false,
+                            "nullable": true
+                          },
+                          {
+                            "name": "longRunShare",
+                            "type": "number | null",
+                            "kind": "numeric",
+                            "optional": false,
+                            "nullable": true
+                          },
+                          {
+                            "name": "meanReturn",
+                            "type": "number",
+                            "kind": "numeric",
+                            "optional": false,
+                            "nullable": false
+                          },
+                          {
+                            "name": "variance",
+                            "type": "number",
+                            "kind": "numeric",
+                            "optional": false,
+                            "nullable": false
+                          }
+                        ]
+                      }
+                    },
+                    {
+                      "name": "singleRegimeBayesianInformationCriterion",
+                      "type": "number",
+                      "kind": "numeric",
+                      "optional": false,
+                      "nullable": false
+                    },
+                    {
+                      "name": "transitionMatrix",
+                      "type": "Array<Array<number>>",
+                      "kind": "array",
+                      "optional": false,
+                      "nullable": false,
+                      "element": {
+                        "name": "[]",
+                        "type": "Array<number>",
+                        "kind": "array",
+                        "optional": false,
+                        "nullable": false,
+                        "element": {
+                          "name": "[]",
+                          "type": "number",
+                          "kind": "numeric",
+                          "optional": false,
+                          "nullable": false
+                        }
+                      }
+                    }
+                  ]
+                },
+                {
+                  "name": "initialProbabilities",
+                  "type": "Array<number>",
+                  "kind": "array",
+                  "optional": true,
+                  "nullable": false,
+                  "element": {
+                    "name": "[]",
+                    "type": "number",
+                    "kind": "numeric",
+                    "optional": false,
+                    "nullable": false
+                  }
+                },
+                {
+                  "name": "returns",
+                  "type": "Array<number>",
+                  "kind": "array",
+                  "optional": false,
+                  "nullable": false,
+                  "element": {
+                    "name": "[]",
+                    "type": "number",
+                    "kind": "numeric",
+                    "optional": false,
+                    "nullable": false
+                  }
+                }
+              ],
+              "optional": false,
+              "rest": false,
+              "kind": "object"
+            }
+          ],
+          "returns": "MarketRegimeProbabilities"
         }
       ]
     },
@@ -549952,6 +550529,68 @@
             }
           ],
           "returns": "ExoticMonteCarloResult"
+        }
+      ]
+    },
+    {
+      "id": "totalfinance:autocorrelationAdjustedSharpe",
+      "package": "totalfinance",
+      "path": "autocorrelationAdjustedSharpe",
+      "owner": "export",
+      "entrypoints": ["./performance"],
+      "implementation": "packages/performance/dist/autocorrelation-sharpe.d.ts#autocorrelationAdjustedSharpe",
+      "grammar": "series-options",
+      "signatures": [
+        {
+          "parameters": [
+            {
+              "name": "returns",
+              "type": "ArrayLike<number>",
+              "element": {
+                "name": "[]",
+                "type": "number",
+                "kind": "numeric",
+                "optional": false,
+                "nullable": false
+              },
+              "instantiatedGeneric": true,
+              "optional": false,
+              "rest": false,
+              "kind": "series"
+            },
+            {
+              "name": "options",
+              "type": "AutocorrelationAdjustedSharpeOptions | undefined",
+              "typeDeclaration": "packages/performance/dist/autocorrelation-sharpe.d.ts#AutocorrelationAdjustedSharpeOptions",
+              "checkerFieldTree": [
+                {
+                  "name": "maximumLag",
+                  "type": "number",
+                  "kind": "numeric",
+                  "optional": true,
+                  "nullable": false
+                },
+                {
+                  "name": "periodsPerYear",
+                  "type": "number",
+                  "kind": "numeric",
+                  "optional": true,
+                  "nullable": false
+                },
+                {
+                  "name": "riskFreeRate",
+                  "type": "number",
+                  "kind": "numeric",
+                  "optional": true,
+                  "nullable": false
+                }
+              ],
+              "optional": true,
+              "rest": false,
+              "kind": "object"
+            }
+          ],
+          "returns": "Computed<AutocorrelationAdjustedSharpe, RiskAdjustedExtra & { maximumLag: number; }>"
         }
       ]
     },
@@ -681386,6 +682025,68 @@
             }
           ],
           "returns": "HarRvFit"
+        }
+      ]
+    },
+    {
+      "id": "totalfinance:fitMarketRegimes",
+      "package": "totalfinance",
+      "path": "fitMarketRegimes",
+      "owner": "export",
+      "entrypoints": ["./volatility"],
+      "implementation": "packages/volatility/dist/market-regimes.d.ts#fitMarketRegimes",
+      "grammar": "series-options",
+      "signatures": [
+        {
+          "parameters": [
+            {
+              "name": "returns",
+              "type": "Array<number>",
+              "element": {
+                "name": "[]",
+                "type": "number",
+                "kind": "numeric",
+                "optional": false,
+                "nullable": false
+              },
+              "instantiatedGeneric": true,
+              "optional": false,
+              "rest": false,
+              "kind": "series"
+            },
+            {
+              "name": "options",
+              "type": "MarketRegimeFitOptions | undefined",
+              "typeDeclaration": "packages/volatility/dist/market-regimes.d.ts#MarketRegimeFitOptions",
+              "checkerFieldTree": [
+                {
+                  "name": "periodsPerYear",
+                  "type": "number",
+                  "kind": "numeric",
+                  "optional": true,
+                  "nullable": false
+                },
+                {
+                  "name": "regimeCount",
+                  "type": "number",
+                  "kind": "numeric",
+                  "optional": true,
+                  "nullable": false
+                },
+                {
+                  "name": "seed",
+                  "type": "number",
+                  "kind": "numeric",
+                  "optional": true,
+                  "nullable": false
+                }
+              ],
+              "optional": true,
+              "rest": false,
+              "kind": "object"
+            }
+          ],
+          "returns": "MarketRegimeFit"
         }
       ]
     },
@@ -824341,6 +825042,188 @@
       ]
     },
     {
+      "id": "totalfinance:garchConditionalVariance",
+      "package": "totalfinance",
+      "path": "garchConditionalVariance",
+      "owner": "export",
+      "entrypoints": ["./volatility"],
+      "implementation": "packages/volatility/dist/forecast.d.ts#garchConditionalVariance",
+      "grammar": "object",
+      "signatures": [
+        {
+          "parameters": [
+            {
+              "name": "input",
+              "type": "GarchConditionalVarianceInput",
+              "typeDeclaration": "packages/volatility/dist/forecast.d.ts#GarchConditionalVarianceInput",
+              "checkerFieldTree": [
+                {
+                  "name": "fit",
+                  "type": "GarchFit",
+                  "kind": "object",
+                  "optional": false,
+                  "nullable": false,
+                  "fields": [
+                    {
+                      "name": "alpha",
+                      "type": "number",
+                      "kind": "numeric",
+                      "optional": false,
+                      "nullable": false
+                    },
+                    {
+                      "name": "assumptions",
+                      "type": "{ conventionsVersion: string; mean: 'sample' | 'zero'; observations: number; initialParameters: 'supplied' | 'default'; }",
+                      "kind": "object",
+                      "optional": false,
+                      "nullable": false,
+                      "fields": [
+                        {
+                          "name": "conventionsVersion",
+                          "type": "string",
+                          "kind": "string",
+                          "optional": false,
+                          "nullable": false
+                        },
+                        {
+                          "name": "initialParameters",
+                          "type": "'supplied' | 'default'",
+                          "kind": "enum",
+                          "optional": false,
+                          "nullable": false,
+                          "literals": ["default", "supplied"]
+                        },
+                        {
+                          "name": "mean",
+                          "type": "'sample' | 'zero'",
+                          "kind": "enum",
+                          "optional": false,
+                          "nullable": false,
+                          "literals": ["sample", "zero"]
+                        },
+                        {
+                          "name": "observations",
+                          "type": "number",
+                          "kind": "numeric",
+                          "optional": false,
+                          "nullable": false
+                        }
+                      ]
+                    },
+                    {
+                      "name": "beta",
+                      "type": "number",
+                      "kind": "numeric",
+                      "optional": false,
+                      "nullable": false
+                    },
+                    {
+                      "name": "converged",
+                      "type": "boolean",
+                      "kind": "boolean",
+                      "optional": false,
+                      "nullable": false
+                    },
+                    {
+                      "name": "diagnostics",
+                      "type": "{ warnings: Array<QuantWarning>; }",
+                      "kind": "object",
+                      "optional": false,
+                      "nullable": false,
+                      "fields": [
+                        {
+                          "name": "warnings",
+                          "type": "Array<QuantWarning>",
+                          "kind": "array",
+                          "optional": false,
+                          "nullable": false,
+                          "element": {
+                            "name": "[]",
+                            "type": "QuantWarning",
+                            "kind": "object",
+                            "optional": false,
+                            "nullable": false,
+                            "truncated": true
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "name": "iterations",
+                      "type": "number",
+                      "kind": "numeric",
+                      "optional": false,
+                      "nullable": false
+                    },
+                    {
+                      "name": "logLikelihood",
+                      "type": "number | null",
+                      "kind": "numeric",
+                      "optional": false,
+                      "nullable": true
+                    },
+                    {
+                      "name": "longRunVariance",
+                      "type": "number",
+                      "kind": "numeric",
+                      "optional": false,
+                      "nullable": false
+                    },
+                    {
+                      "name": "omega",
+                      "type": "number",
+                      "kind": "numeric",
+                      "optional": false,
+                      "nullable": false
+                    },
+                    {
+                      "name": "persistence",
+                      "type": "number",
+                      "kind": "numeric",
+                      "optional": false,
+                      "nullable": false
+                    }
+                  ]
+                },
+                {
+                  "name": "initialVariance",
+                  "type": "number",
+                  "kind": "numeric",
+                  "optional": true,
+                  "nullable": false
+                },
+                {
+                  "name": "meanReturn",
+                  "type": "number",
+                  "kind": "numeric",
+                  "optional": true,
+                  "nullable": false
+                },
+                {
+                  "name": "returns",
+                  "type": "Array<number>",
+                  "kind": "array",
+                  "optional": false,
+                  "nullable": false,
+                  "element": {
+                    "name": "[]",
+                    "type": "number",
+                    "kind": "numeric",
+                    "optional": false,
+                    "nullable": false
+                  }
+                }
+              ],
+              "optional": false,
+              "rest": false,
+              "kind": "object"
+            }
+          ],
+          "returns": "GarchConditionalVariance"
+        }
+      ]
+    },
+    {
       "id": "totalfinance:garchForecast",
       "package": "totalfinance",
       "path": "garchForecast",
@@ -848020,6 +848903,273 @@
             }
           ],
           "returns": "Computed<MarketMakingQuotes, { model: 'avellaneda-stoikov-2008'; priceProcess: 'driftless-arithmetic'; }>"
+        }
+      ]
+    },
+    {
+      "id": "totalfinance:marketRegimeProbabilities",
+      "package": "totalfinance",
+      "path": "marketRegimeProbabilities",
+      "owner": "export",
+      "entrypoints": ["./volatility"],
+      "implementation": "packages/volatility/dist/market-regimes.d.ts#marketRegimeProbabilities",
+      "grammar": "object",
+      "signatures": [
+        {
+          "parameters": [
+            {
+              "name": "input",
+              "type": "MarketRegimeProbabilitiesInput",
+              "typeDeclaration": "packages/volatility/dist/market-regimes.d.ts#MarketRegimeProbabilitiesInput",
+              "checkerFieldTree": [
+                {
+                  "name": "fit",
+                  "type": "MarketRegimeFit",
+                  "kind": "object",
+                  "optional": false,
+                  "nullable": false,
+                  "fields": [
+                    {
+                      "name": "assumptions",
+                      "type": "{ conventionsVersion: string; regimeCount: number; observations: number; periodsPerYear: number; seed: number; distribution: 'normal'; varianceFloor: number; }",
+                      "kind": "object",
+                      "optional": false,
+                      "nullable": false,
+                      "fields": [
+                        {
+                          "name": "conventionsVersion",
+                          "type": "string",
+                          "kind": "string",
+                          "optional": false,
+                          "nullable": false
+                        },
+                        {
+                          "name": "distribution",
+                          "type": "'normal'",
+                          "kind": "enum",
+                          "optional": false,
+                          "nullable": false,
+                          "literals": ["normal"]
+                        },
+                        {
+                          "name": "observations",
+                          "type": "number",
+                          "kind": "numeric",
+                          "optional": false,
+                          "nullable": false
+                        },
+                        {
+                          "name": "periodsPerYear",
+                          "type": "number",
+                          "kind": "numeric",
+                          "optional": false,
+                          "nullable": false
+                        },
+                        {
+                          "name": "regimeCount",
+                          "type": "number",
+                          "kind": "numeric",
+                          "optional": false,
+                          "nullable": false
+                        },
+                        {
+                          "name": "seed",
+                          "type": "number",
+                          "kind": "numeric",
+                          "optional": false,
+                          "nullable": false
+                        },
+                        {
+                          "name": "varianceFloor",
+                          "type": "number",
+                          "kind": "numeric",
+                          "optional": false,
+                          "nullable": false
+                        }
+                      ]
+                    },
+                    {
+                      "name": "bayesianInformationCriterion",
+                      "type": "number",
+                      "kind": "numeric",
+                      "optional": false,
+                      "nullable": false
+                    },
+                    {
+                      "name": "converged",
+                      "type": "boolean",
+                      "kind": "boolean",
+                      "optional": false,
+                      "nullable": false
+                    },
+                    {
+                      "name": "diagnostics",
+                      "type": "{ warnings: Array<QuantWarning>; }",
+                      "kind": "object",
+                      "optional": false,
+                      "nullable": false,
+                      "fields": [
+                        {
+                          "name": "warnings",
+                          "type": "Array<QuantWarning>",
+                          "kind": "array",
+                          "optional": false,
+                          "nullable": false,
+                          "element": {
+                            "name": "[]",
+                            "type": "QuantWarning",
+                            "kind": "object",
+                            "optional": false,
+                            "nullable": false,
+                            "truncated": true
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "name": "initialProbabilities",
+                      "type": "Array<number>",
+                      "kind": "array",
+                      "optional": false,
+                      "nullable": false,
+                      "element": {
+                        "name": "[]",
+                        "type": "number",
+                        "kind": "numeric",
+                        "optional": false,
+                        "nullable": false
+                      }
+                    },
+                    {
+                      "name": "iterations",
+                      "type": "number",
+                      "kind": "numeric",
+                      "optional": false,
+                      "nullable": false
+                    },
+                    {
+                      "name": "logLikelihood",
+                      "type": "number",
+                      "kind": "numeric",
+                      "optional": false,
+                      "nullable": false
+                    },
+                    {
+                      "name": "regimes",
+                      "type": "Array<MarketRegime>",
+                      "kind": "array",
+                      "optional": false,
+                      "nullable": false,
+                      "element": {
+                        "name": "[]",
+                        "type": "MarketRegime",
+                        "kind": "object",
+                        "optional": false,
+                        "nullable": false,
+                        "fields": [
+                          {
+                            "name": "annualizedVolatility",
+                            "type": "number",
+                            "kind": "numeric",
+                            "optional": false,
+                            "nullable": false
+                          },
+                          {
+                            "name": "expectedDurationPeriods",
+                            "type": "number | null",
+                            "kind": "numeric",
+                            "optional": false,
+                            "nullable": true
+                          },
+                          {
+                            "name": "longRunShare",
+                            "type": "number | null",
+                            "kind": "numeric",
+                            "optional": false,
+                            "nullable": true
+                          },
+                          {
+                            "name": "meanReturn",
+                            "type": "number",
+                            "kind": "numeric",
+                            "optional": false,
+                            "nullable": false
+                          },
+                          {
+                            "name": "variance",
+                            "type": "number",
+                            "kind": "numeric",
+                            "optional": false,
+                            "nullable": false
+                          }
+                        ]
+                      }
+                    },
+                    {
+                      "name": "singleRegimeBayesianInformationCriterion",
+                      "type": "number",
+                      "kind": "numeric",
+                      "optional": false,
+                      "nullable": false
+                    },
+                    {
+                      "name": "transitionMatrix",
+                      "type": "Array<Array<number>>",
+                      "kind": "array",
+                      "optional": false,
+                      "nullable": false,
+                      "element": {
+                        "name": "[]",
+                        "type": "Array<number>",
+                        "kind": "array",
+                        "optional": false,
+                        "nullable": false,
+                        "element": {
+                          "name": "[]",
+                          "type": "number",
+                          "kind": "numeric",
+                          "optional": false,
+                          "nullable": false
+                        }
+                      }
+                    }
+                  ]
+                },
+                {
+                  "name": "initialProbabilities",
+                  "type": "Array<number>",
+                  "kind": "array",
+                  "optional": true,
+                  "nullable": false,
+                  "element": {
+                    "name": "[]",
+                    "type": "number",
+                    "kind": "numeric",
+                    "optional": false,
+                    "nullable": false
+                  }
+                },
+                {
+                  "name": "returns",
+                  "type": "Array<number>",
+                  "kind": "array",
+                  "optional": false,
+                  "nullable": false,
+                  "element": {
+                    "name": "[]",
+                    "type": "number",
+                    "kind": "numeric",
+                    "optional": false,
+                    "nullable": false
+                  }
+                }
+              ],
+              "optional": false,
+              "rest": false,
+              "kind": "object"
+            }
+          ],
+          "returns": "MarketRegimeProbabilities"
         }
       ]
     },
@@ -904120,6 +905270,68 @@
             }
           ],
           "returns": "Computed<number | null, AnnualizationExtra>"
+        }
+      ]
+    },
+    {
+      "id": "totalfinance:performance.autocorrelationAdjustedSharpe",
+      "package": "totalfinance",
+      "path": "performance.autocorrelationAdjustedSharpe",
+      "owner": "export",
+      "entrypoints": ["."],
+      "implementation": "packages/performance/dist/autocorrelation-sharpe.d.ts#autocorrelationAdjustedSharpe",
+      "grammar": "series-options",
+      "signatures": [
+        {
+          "parameters": [
+            {
+              "name": "returns",
+              "type": "ArrayLike<number>",
+              "element": {
+                "name": "[]",
+                "type": "number",
+                "kind": "numeric",
+                "optional": false,
+                "nullable": false
+              },
+              "instantiatedGeneric": true,
+              "optional": false,
+              "rest": false,
+              "kind": "series"
+            },
+            {
+              "name": "options",
+              "type": "AutocorrelationAdjustedSharpeOptions | undefined",
+              "typeDeclaration": "packages/performance/dist/autocorrelation-sharpe.d.ts#AutocorrelationAdjustedSharpeOptions",
+              "checkerFieldTree": [
+                {
+                  "name": "maximumLag",
+                  "type": "number",
+                  "kind": "numeric",
+                  "optional": true,
+                  "nullable": false
+                },
+                {
+                  "name": "periodsPerYear",
+                  "type": "number",
+                  "kind": "numeric",
+                  "optional": true,
+                  "nullable": false
+                },
+                {
+                  "name": "riskFreeRate",
+                  "type": "number",
+                  "kind": "numeric",
+                  "optional": true,
+                  "nullable": false
+                }
+              ],
+              "optional": true,
+              "rest": false,
+              "kind": "object"
+            }
+          ],
+          "returns": "Computed<AutocorrelationAdjustedSharpe, RiskAdjustedExtra & { maximumLag: number; }>"
         }
       ]
     },
@@ -1179645,6 +1180857,68 @@
       ]
     },
     {
+      "id": "totalfinance:volatility.fitMarketRegimes",
+      "package": "totalfinance",
+      "path": "volatility.fitMarketRegimes",
+      "owner": "export",
+      "entrypoints": ["."],
+      "implementation": "packages/volatility/dist/market-regimes.d.ts#fitMarketRegimes",
+      "grammar": "series-options",
+      "signatures": [
+        {
+          "parameters": [
+            {
+              "name": "returns",
+              "type": "Array<number>",
+              "element": {
+                "name": "[]",
+                "type": "number",
+                "kind": "numeric",
+                "optional": false,
+                "nullable": false
+              },
+              "instantiatedGeneric": true,
+              "optional": false,
+              "rest": false,
+              "kind": "series"
+            },
+            {
+              "name": "options",
+              "type": "MarketRegimeFitOptions | undefined",
+              "typeDeclaration": "packages/volatility/dist/market-regimes.d.ts#MarketRegimeFitOptions",
+              "checkerFieldTree": [
+                {
+                  "name": "periodsPerYear",
+                  "type": "number",
+                  "kind": "numeric",
+                  "optional": true,
+                  "nullable": false
+                },
+                {
+                  "name": "regimeCount",
+                  "type": "number",
+                  "kind": "numeric",
+                  "optional": true,
+                  "nullable": false
+                },
+                {
+                  "name": "seed",
+                  "type": "number",
+                  "kind": "numeric",
+                  "optional": true,
+                  "nullable": false
+                }
+              ],
+              "optional": true,
+              "rest": false,
+              "kind": "object"
+            }
+          ],
+          "returns": "MarketRegimeFit"
+        }
+      ]
+    },
+    {
       "id": "totalfinance:volatility.forwardSkew",
       "package": "totalfinance",
       "path": "volatility.forwardSkew",
@@ -1179921,6 +1181195,188 @@
             }
           ],
           "returns": "Omit<Computed<number, Record<never, never>>, 'assumptions'> & { assumptions: ForwardVolatilityAssumptions; }"
+        }
+      ]
+    },
+    {
+      "id": "totalfinance:volatility.garchConditionalVariance",
+      "package": "totalfinance",
+      "path": "volatility.garchConditionalVariance",
+      "owner": "export",
+      "entrypoints": ["."],
+      "implementation": "packages/volatility/dist/forecast.d.ts#garchConditionalVariance",
+      "grammar": "object",
+      "signatures": [
+        {
+          "parameters": [
+            {
+              "name": "input",
+              "type": "GarchConditionalVarianceInput",
+              "typeDeclaration": "packages/volatility/dist/forecast.d.ts#GarchConditionalVarianceInput",
+              "checkerFieldTree": [
+                {
+                  "name": "fit",
+                  "type": "GarchFit",
+                  "kind": "object",
+                  "optional": false,
+                  "nullable": false,
+                  "fields": [
+                    {
+                      "name": "alpha",
+                      "type": "number",
+                      "kind": "numeric",
+                      "optional": false,
+                      "nullable": false
+                    },
+                    {
+                      "name": "assumptions",
+                      "type": "{ conventionsVersion: string; mean: 'sample' | 'zero'; observations: number; initialParameters: 'supplied' | 'default'; }",
+                      "kind": "object",
+                      "optional": false,
+                      "nullable": false,
+                      "fields": [
+                        {
+                          "name": "conventionsVersion",
+                          "type": "string",
+                          "kind": "string",
+                          "optional": false,
+                          "nullable": false
+                        },
+                        {
+                          "name": "initialParameters",
+                          "type": "'supplied' | 'default'",
+                          "kind": "enum",
+                          "optional": false,
+                          "nullable": false,
+                          "literals": ["default", "supplied"]
+                        },
+                        {
+                          "name": "mean",
+                          "type": "'sample' | 'zero'",
+                          "kind": "enum",
+                          "optional": false,
+                          "nullable": false,
+                          "literals": ["sample", "zero"]
+                        },
+                        {
+                          "name": "observations",
+                          "type": "number",
+                          "kind": "numeric",
+                          "optional": false,
+                          "nullable": false
+                        }
+                      ]
+                    },
+                    {
+                      "name": "beta",
+                      "type": "number",
+                      "kind": "numeric",
+                      "optional": false,
+                      "nullable": false
+                    },
+                    {
+                      "name": "converged",
+                      "type": "boolean",
+                      "kind": "boolean",
+                      "optional": false,
+                      "nullable": false
+                    },
+                    {
+                      "name": "diagnostics",
+                      "type": "{ warnings: Array<QuantWarning>; }",
+                      "kind": "object",
+                      "optional": false,
+                      "nullable": false,
+                      "fields": [
+                        {
+                          "name": "warnings",
+                          "type": "Array<QuantWarning>",
+                          "kind": "array",
+                          "optional": false,
+                          "nullable": false,
+                          "element": {
+                            "name": "[]",
+                            "type": "QuantWarning",
+                            "kind": "object",
+                            "optional": false,
+                            "nullable": false,
+                            "truncated": true
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "name": "iterations",
+                      "type": "number",
+                      "kind": "numeric",
+                      "optional": false,
+                      "nullable": false
+                    },
+                    {
+                      "name": "logLikelihood",
+                      "type": "number | null",
+                      "kind": "numeric",
+                      "optional": false,
+                      "nullable": true
+                    },
+                    {
+                      "name": "longRunVariance",
+                      "type": "number",
+                      "kind": "numeric",
+                      "optional": false,
+                      "nullable": false
+                    },
+                    {
+                      "name": "omega",
+                      "type": "number",
+                      "kind": "numeric",
+                      "optional": false,
+                      "nullable": false
+                    },
+                    {
+                      "name": "persistence",
+                      "type": "number",
+                      "kind": "numeric",
+                      "optional": false,
+                      "nullable": false
+                    }
+                  ]
+                },
+                {
+                  "name": "initialVariance",
+                  "type": "number",
+                  "kind": "numeric",
+                  "optional": true,
+                  "nullable": false
+                },
+                {
+                  "name": "meanReturn",
+                  "type": "number",
+                  "kind": "numeric",
+                  "optional": true,
+                  "nullable": false
+                },
+                {
+                  "name": "returns",
+                  "type": "Array<number>",
+                  "kind": "array",
+                  "optional": false,
+                  "nullable": false,
+                  "element": {
+                    "name": "[]",
+                    "type": "number",
+                    "kind": "numeric",
+                    "optional": false,
+                    "nullable": false
+                  }
+                }
+              ],
+              "optional": false,
+              "rest": false,
+              "kind": "object"
+            }
+          ],
+          "returns": "GarchConditionalVariance"
         }
       ]
     },
@@ -1180947,6 +1182403,273 @@
             }
           ],
           "returns": "LocalVolatilitySurface"
+        }
+      ]
+    },
+    {
+      "id": "totalfinance:volatility.marketRegimeProbabilities",
+      "package": "totalfinance",
+      "path": "volatility.marketRegimeProbabilities",
+      "owner": "export",
+      "entrypoints": ["."],
+      "implementation": "packages/volatility/dist/market-regimes.d.ts#marketRegimeProbabilities",
+      "grammar": "object",
+      "signatures": [
+        {
+          "parameters": [
+            {
+              "name": "input",
+              "type": "MarketRegimeProbabilitiesInput",
+              "typeDeclaration": "packages/volatility/dist/market-regimes.d.ts#MarketRegimeProbabilitiesInput",
+              "checkerFieldTree": [
+                {
+                  "name": "fit",
+                  "type": "MarketRegimeFit",
+                  "kind": "object",
+                  "optional": false,
+                  "nullable": false,
+                  "fields": [
+                    {
+                      "name": "assumptions",
+                      "type": "{ conventionsVersion: string; regimeCount: number; observations: number; periodsPerYear: number; seed: number; distribution: 'normal'; varianceFloor: number; }",
+                      "kind": "object",
+                      "optional": false,
+                      "nullable": false,
+                      "fields": [
+                        {
+                          "name": "conventionsVersion",
+                          "type": "string",
+                          "kind": "string",
+                          "optional": false,
+                          "nullable": false
+                        },
+                        {
+                          "name": "distribution",
+                          "type": "'normal'",
+                          "kind": "enum",
+                          "optional": false,
+                          "nullable": false,
+                          "literals": ["normal"]
+                        },
+                        {
+                          "name": "observations",
+                          "type": "number",
+                          "kind": "numeric",
+                          "optional": false,
+                          "nullable": false
+                        },
+                        {
+                          "name": "periodsPerYear",
+                          "type": "number",
+                          "kind": "numeric",
+                          "optional": false,
+                          "nullable": false
+                        },
+                        {
+                          "name": "regimeCount",
+                          "type": "number",
+                          "kind": "numeric",
+                          "optional": false,
+                          "nullable": false
+                        },
+                        {
+                          "name": "seed",
+                          "type": "number",
+                          "kind": "numeric",
+                          "optional": false,
+                          "nullable": false
+                        },
+                        {
+                          "name": "varianceFloor",
+                          "type": "number",
+                          "kind": "numeric",
+                          "optional": false,
+                          "nullable": false
+                        }
+                      ]
+                    },
+                    {
+                      "name": "bayesianInformationCriterion",
+                      "type": "number",
+                      "kind": "numeric",
+                      "optional": false,
+                      "nullable": false
+                    },
+                    {
+                      "name": "converged",
+                      "type": "boolean",
+                      "kind": "boolean",
+                      "optional": false,
+                      "nullable": false
+                    },
+                    {
+                      "name": "diagnostics",
+                      "type": "{ warnings: Array<QuantWarning>; }",
+                      "kind": "object",
+                      "optional": false,
+                      "nullable": false,
+                      "fields": [
+                        {
+                          "name": "warnings",
+                          "type": "Array<QuantWarning>",
+                          "kind": "array",
+                          "optional": false,
+                          "nullable": false,
+                          "element": {
+                            "name": "[]",
+                            "type": "QuantWarning",
+                            "kind": "object",
+                            "optional": false,
+                            "nullable": false,
+                            "truncated": true
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "name": "initialProbabilities",
+                      "type": "Array<number>",
+                      "kind": "array",
+                      "optional": false,
+                      "nullable": false,
+                      "element": {
+                        "name": "[]",
+                        "type": "number",
+                        "kind": "numeric",
+                        "optional": false,
+                        "nullable": false
+                      }
+                    },
+                    {
+                      "name": "iterations",
+                      "type": "number",
+                      "kind": "numeric",
+                      "optional": false,
+                      "nullable": false
+                    },
+                    {
+                      "name": "logLikelihood",
+                      "type": "number",
+                      "kind": "numeric",
+                      "optional": false,
+                      "nullable": false
+                    },
+                    {
+                      "name": "regimes",
+                      "type": "Array<MarketRegime>",
+                      "kind": "array",
+                      "optional": false,
+                      "nullable": false,
+                      "element": {
+                        "name": "[]",
+                        "type": "MarketRegime",
+                        "kind": "object",
+                        "optional": false,
+                        "nullable": false,
+                        "fields": [
+                          {
+                            "name": "annualizedVolatility",
+                            "type": "number",
+                            "kind": "numeric",
+                            "optional": false,
+                            "nullable": false
+                          },
+                          {
+                            "name": "expectedDurationPeriods",
+                            "type": "number | null",
+                            "kind": "numeric",
+                            "optional": false,
+                            "nullable": true
+                          },
+                          {
+                            "name": "longRunShare",
+                            "type": "number | null",
+                            "kind": "numeric",
+                            "optional": false,
+                            "nullable": true
+                          },
+                          {
+                            "name": "meanReturn",
+                            "type": "number",
+                            "kind": "numeric",
+                            "optional": false,
+                            "nullable": false
+                          },
+                          {
+                            "name": "variance",
+                            "type": "number",
+                            "kind": "numeric",
+                            "optional": false,
+                            "nullable": false
+                          }
+                        ]
+                      }
+                    },
+                    {
+                      "name": "singleRegimeBayesianInformationCriterion",
+                      "type": "number",
+                      "kind": "numeric",
+                      "optional": false,
+                      "nullable": false
+                    },
+                    {
+                      "name": "transitionMatrix",
+                      "type": "Array<Array<number>>",
+                      "kind": "array",
+                      "optional": false,
+                      "nullable": false,
+                      "element": {
+                        "name": "[]",
+                        "type": "Array<number>",
+                        "kind": "array",
+                        "optional": false,
+                        "nullable": false,
+                        "element": {
+                          "name": "[]",
+                          "type": "number",
+                          "kind": "numeric",
+                          "optional": false,
+                          "nullable": false
+                        }
+                      }
+                    }
+                  ]
+                },
+                {
+                  "name": "initialProbabilities",
+                  "type": "Array<number>",
+                  "kind": "array",
+                  "optional": true,
+                  "nullable": false,
+                  "element": {
+                    "name": "[]",
+                    "type": "number",
+                    "kind": "numeric",
+                    "optional": false,
+                    "nullable": false
+                  }
+                },
+                {
+                  "name": "returns",
+                  "type": "Array<number>",
+                  "kind": "array",
+                  "optional": false,
+                  "nullable": false,
+                  "element": {
+                    "name": "[]",
+                    "type": "number",
+                    "kind": "numeric",
+                    "optional": false,
+                    "nullable": false
+                  }
+                }
+              ],
+              "optional": false,
+              "rest": false,
+              "kind": "object"
+            }
+          ],
+          "returns": "MarketRegimeProbabilities"
         }
       ]
     },

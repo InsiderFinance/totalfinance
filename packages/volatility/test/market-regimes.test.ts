@@ -9,6 +9,7 @@ import { InputError } from '@totalfinance/core';
 import { mulberry32 } from '@totalfinance/math';
 import {
   type MarketRegimeFit,
+  type MarketRegimeFitOptions,
   type MarketRegimeProbabilitiesInput,
   fitMarketRegimes,
   marketRegimeProbabilities,
@@ -399,6 +400,8 @@ describe('fitMarketRegimes', () => {
     [[...golden.twoRegimeReturns, Number.NaN], {}, /returns\[1200\]/],
     ['returns', {}, /returns/],
   ])('refuses bad input and names the field (%#)', (returns, options, message) => {
-    expect(() => fitMarketRegimes(returns as number[], options)).toThrow(message);
+    expect(() => fitMarketRegimes(returns as number[], options as MarketRegimeFitOptions)).toThrow(
+      message,
+    );
   });
 });

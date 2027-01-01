@@ -1,25 +1,25 @@
 {
   "version": 1,
   "summary": {
-    "identities": 45747,
+    "identities": 45860,
     "unresolved": 0,
     "byDisposition": {
-      "canonical-term": 4179,
-      "explicit": 41406,
+      "canonical-term": 4188,
+      "explicit": 41510,
       "opaque-state": 3,
       "scoped-symbol": 159
     },
     "byKind": {
       "code-string": 299,
       "enum-member": 299,
-      "export": 7815,
-      "field": 24136,
-      "literal-value": 5257,
+      "export": 7841,
+      "field": 24216,
+      "literal-value": 5258,
       "mcp-field": 1566,
       "mcp-tool": 57,
       "method": 1805,
       "package": 25,
-      "parameter": 4293,
+      "parameter": 4299,
       "subpath": 195
     },
     "byPackage": {
@@ -36,7 +36,7 @@
       "@totalfinance/math": 923,
       "@totalfinance/mcp": 493,
       "@totalfinance/options": 2720,
-      "@totalfinance/performance": 716,
+      "@totalfinance/performance": 746,
       "@totalfinance/portfolio": 2716,
       "@totalfinance/research": 1392,
       "@totalfinance/risk": 1981,
@@ -45,9 +45,9 @@
       "@totalfinance/structure": 1158,
       "@totalfinance/technical-analysis": 5863,
       "@totalfinance/valuation": 1492,
-      "@totalfinance/volatility": 2866,
+      "@totalfinance/volatility": 2936,
       "@totalfinance/workflows": 2719,
-      "totalfinance": 3386
+      "totalfinance": 3399
     },
     "byForbiddenToken": {},
     "directions": {}
@@ -131668,6 +131668,30 @@
       "disposition": "explicit"
     },
     {
+      "id": "@totalfinance/performance|export|autocorrelationAdjustedSharpe",
+      "name": "autocorrelationAdjustedSharpe",
+      "kind": "export",
+      "position": "module",
+      "entrypoints": ["."],
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/performance|export|AutocorrelationAdjustedSharpe",
+      "name": "AutocorrelationAdjustedSharpe",
+      "kind": "export",
+      "position": "module",
+      "entrypoints": ["."],
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/performance|export|AutocorrelationAdjustedSharpeOptions",
+      "name": "AutocorrelationAdjustedSharpeOptions",
+      "kind": "export",
+      "position": "module",
+      "entrypoints": ["."],
+      "disposition": "explicit"
+    },
+    {
       "id": "@totalfinance/performance|export|BenchmarkRelativeRow",
       "name": "BenchmarkRelativeRow",
       "kind": "export",
@@ -132679,6 +132703,13 @@
       "disposition": "explicit"
     },
     {
+      "id": "@totalfinance/performance|field|Assumptions.maximumLag",
+      "name": "maximumLag",
+      "kind": "field",
+      "position": "result",
+      "disposition": "explicit"
+    },
+    {
       "id": "@totalfinance/performance|field|Assumptions.model",
       "name": "model",
       "kind": "field",
@@ -132688,6 +132719,13 @@
     {
       "id": "@totalfinance/performance|field|Assumptions.periodsPerYear",
       "name": "periodsPerYear",
+      "kind": "field",
+      "position": "result",
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/performance|field|Assumptions.riskFreeRate",
+      "name": "riskFreeRate",
       "kind": "field",
       "position": "result",
       "disposition": "explicit"
@@ -132718,6 +132756,92 @@
       "name": "units",
       "kind": "field",
       "position": "result",
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/performance|field|AutocorrelationAdjustedSharpe.adjustedSharpe",
+      "name": "adjustedSharpe",
+      "kind": "field",
+      "position": "result",
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/performance|field|AutocorrelationAdjustedSharpe.autocorrelations",
+      "name": "autocorrelations",
+      "kind": "field",
+      "position": "result",
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/performance|field|AutocorrelationAdjustedSharpe.pValue",
+      "name": "pValue",
+      "kind": "field",
+      "position": "result",
+      "disposition": "canonical-term",
+      "policy": "The p-value is the standard statistical term; `p` here is the quantity's name, not an abbreviation of one."
+    },
+    {
+      "id": "@totalfinance/performance|field|AutocorrelationAdjustedSharpe.sharpe",
+      "name": "sharpe",
+      "kind": "field",
+      "position": "result",
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/performance|field|AutocorrelationAdjustedSharpe.tStatistic",
+      "name": "tStatistic",
+      "kind": "field",
+      "position": "result",
+      "disposition": "canonical-term",
+      "policy": "Student's t-statistic — the canonical name; the `t` names the distribution."
+    },
+    {
+      "id": "@totalfinance/performance|field|AutocorrelationAdjustedSharpe.varianceRatio",
+      "name": "varianceRatio",
+      "kind": "field",
+      "position": "result",
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/performance|field|autocorrelationAdjustedSharpe(options).maximumLag",
+      "name": "maximumLag",
+      "kind": "field",
+      "position": "request",
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/performance|field|autocorrelationAdjustedSharpe(options).periodsPerYear",
+      "name": "periodsPerYear",
+      "kind": "field",
+      "position": "request",
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/performance|field|autocorrelationAdjustedSharpe(options).riskFreeRate",
+      "name": "riskFreeRate",
+      "kind": "field",
+      "position": "request",
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/performance|field|AutocorrelationAdjustedSharpeOptions.maximumLag",
+      "name": "maximumLag",
+      "kind": "field",
+      "position": "artifact",
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/performance|field|AutocorrelationAdjustedSharpeOptions.periodsPerYear",
+      "name": "periodsPerYear",
+      "kind": "field",
+      "position": "artifact",
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/performance|field|AutocorrelationAdjustedSharpeOptions.riskFreeRate",
+      "name": "riskFreeRate",
+      "kind": "field",
+      "position": "artifact",
       "disposition": "explicit"
     },
     {
@@ -132858,6 +132982,34 @@
       "name": "periodsPerYear",
       "kind": "field",
       "position": "request",
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/performance|field|Computed.assumptions",
+      "name": "assumptions",
+      "kind": "field",
+      "position": "result",
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/performance|field|Computed.diagnostics",
+      "name": "diagnostics",
+      "kind": "field",
+      "position": "result",
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/performance|field|Computed.provenance",
+      "name": "provenance",
+      "kind": "field",
+      "position": "result",
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/performance|field|Computed.value",
+      "name": "value",
+      "kind": "field",
+      "position": "result",
       "disposition": "explicit"
     },
     {
@@ -133912,6 +134064,56 @@
       "name": "valuationDate",
       "kind": "field",
       "position": "request",
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/performance|field|Provenance.asOf",
+      "name": "asOf",
+      "kind": "field",
+      "position": "result",
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/performance|field|Provenance.dataset",
+      "name": "dataset",
+      "kind": "field",
+      "position": "result",
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/performance|field|Provenance.provider",
+      "name": "provider",
+      "kind": "field",
+      "position": "result",
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/performance|field|Provenance.receivedAt",
+      "name": "receivedAt",
+      "kind": "field",
+      "position": "result",
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/performance|field|Provenance.requestId",
+      "name": "requestId",
+      "kind": "field",
+      "position": "result",
+      "disposition": "canonical-term",
+      "policy": "Universal."
+    },
+    {
+      "id": "@totalfinance/performance|field|Provenance.sourceVersion",
+      "name": "sourceVersion",
+      "kind": "field",
+      "position": "result",
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/performance|field|Provenance.warnings",
+      "name": "warnings",
+      "kind": "field",
+      "position": "result",
       "disposition": "explicit"
     },
     {
@@ -136378,6 +136580,20 @@
     {
       "id": "@totalfinance/performance|parameter|annualizedVolatility(callArguments)",
       "name": "callArguments",
+      "kind": "parameter",
+      "position": "signature",
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/performance|parameter|autocorrelationAdjustedSharpe(options)",
+      "name": "options",
+      "kind": "parameter",
+      "position": "signature",
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/performance|parameter|autocorrelationAdjustedSharpe(returns)",
+      "name": "returns",
       "kind": "parameter",
       "position": "signature",
       "disposition": "explicit"
@@ -265308,6 +265524,14 @@
       "policy": "HAR-RV is the model identity (Corsi 2009); expanding `Rv` renames the model."
     },
     {
+      "id": "@totalfinance/volatility|export|fitMarketRegimes",
+      "name": "fitMarketRegimes",
+      "kind": "export",
+      "position": "module",
+      "entrypoints": ["."],
+      "disposition": "explicit"
+    },
+    {
       "id": "@totalfinance/volatility|export|FitOf",
       "name": "FitOf",
       "kind": "export",
@@ -265498,6 +265722,33 @@
       "position": "module",
       "entrypoints": [".", "./term"],
       "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/volatility|export|garchConditionalVariance",
+      "name": "garchConditionalVariance",
+      "kind": "export",
+      "position": "module",
+      "entrypoints": [".", "./forecast"],
+      "disposition": "canonical-term",
+      "policy": "Model."
+    },
+    {
+      "id": "@totalfinance/volatility|export|GarchConditionalVariance",
+      "name": "GarchConditionalVariance",
+      "kind": "export",
+      "position": "module",
+      "entrypoints": [".", "./forecast"],
+      "disposition": "canonical-term",
+      "policy": "Model."
+    },
+    {
+      "id": "@totalfinance/volatility|export|GarchConditionalVarianceInput",
+      "name": "GarchConditionalVarianceInput",
+      "kind": "export",
+      "position": "module",
+      "entrypoints": [".", "./forecast"],
+      "disposition": "canonical-term",
+      "policy": "Model."
     },
     {
       "id": "@totalfinance/volatility|export|GarchFit",
@@ -265729,6 +265980,54 @@
       "kind": "export",
       "position": "module",
       "entrypoints": ["./local-volatility"],
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/volatility|export|MarketRegime",
+      "name": "MarketRegime",
+      "kind": "export",
+      "position": "module",
+      "entrypoints": ["."],
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/volatility|export|MarketRegimeFit",
+      "name": "MarketRegimeFit",
+      "kind": "export",
+      "position": "module",
+      "entrypoints": ["."],
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/volatility|export|MarketRegimeFitOptions",
+      "name": "MarketRegimeFitOptions",
+      "kind": "export",
+      "position": "module",
+      "entrypoints": ["."],
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/volatility|export|marketRegimeProbabilities",
+      "name": "marketRegimeProbabilities",
+      "kind": "export",
+      "position": "module",
+      "entrypoints": ["."],
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/volatility|export|MarketRegimeProbabilities",
+      "name": "MarketRegimeProbabilities",
+      "kind": "export",
+      "position": "module",
+      "entrypoints": ["."],
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/volatility|export|MarketRegimeProbabilitiesInput",
+      "name": "MarketRegimeProbabilitiesInput",
+      "kind": "export",
+      "position": "module",
+      "entrypoints": ["."],
       "disposition": "explicit"
     },
     {
@@ -269995,6 +270294,27 @@
       "disposition": "explicit"
     },
     {
+      "id": "@totalfinance/volatility|field|fitMarketRegimes(options).periodsPerYear",
+      "name": "periodsPerYear",
+      "kind": "field",
+      "position": "request",
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/volatility|field|fitMarketRegimes(options).regimeCount",
+      "name": "regimeCount",
+      "kind": "field",
+      "position": "request",
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/volatility|field|fitMarketRegimes(options).seed",
+      "name": "seed",
+      "kind": "field",
+      "position": "request",
+      "disposition": "explicit"
+    },
+    {
       "id": "@totalfinance/volatility|field|FitOf.alpha",
       "name": "alpha",
       "kind": "field",
@@ -272856,6 +273176,97 @@
       "disposition": "explicit"
     },
     {
+      "id": "@totalfinance/volatility|field|GarchConditionalVariance.assumptions",
+      "name": "assumptions",
+      "kind": "field",
+      "position": "result",
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/volatility|field|GarchConditionalVariance.assumptions.conventionsVersion",
+      "name": "conventionsVersion",
+      "kind": "field",
+      "position": "result",
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/volatility|field|GarchConditionalVariance.assumptions.initialVariance",
+      "name": "initialVariance",
+      "kind": "field",
+      "position": "result",
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/volatility|field|GarchConditionalVariance.assumptions.meanReturn",
+      "name": "meanReturn",
+      "kind": "field",
+      "position": "result",
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/volatility|field|GarchConditionalVariance.conditionalVariances",
+      "name": "conditionalVariances",
+      "kind": "field",
+      "position": "result",
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/volatility|field|GarchConditionalVariance.diagnostics",
+      "name": "diagnostics",
+      "kind": "field",
+      "position": "result",
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/volatility|field|GarchConditionalVariance.diagnostics.warnings",
+      "name": "warnings",
+      "kind": "field",
+      "position": "result",
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/volatility|field|GarchConditionalVariance.nextVariance",
+      "name": "nextVariance",
+      "kind": "field",
+      "position": "result",
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/volatility|field|GarchConditionalVariance.standardizedResiduals",
+      "name": "standardizedResiduals",
+      "kind": "field",
+      "position": "result",
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/volatility|field|GarchConditionalVarianceInput.fit",
+      "name": "fit",
+      "kind": "field",
+      "position": "request",
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/volatility|field|GarchConditionalVarianceInput.initialVariance",
+      "name": "initialVariance",
+      "kind": "field",
+      "position": "request",
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/volatility|field|GarchConditionalVarianceInput.meanReturn",
+      "name": "meanReturn",
+      "kind": "field",
+      "position": "request",
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/volatility|field|GarchConditionalVarianceInput.returns",
+      "name": "returns",
+      "kind": "field",
+      "position": "request",
+      "disposition": "explicit"
+    },
+    {
       "id": "@totalfinance/volatility|field|GarchFit.alpha",
       "name": "alpha",
       "kind": "field",
@@ -273686,6 +274097,279 @@
     {
       "id": "@totalfinance/volatility|field|LocalVolatilitySurfaceInput.options",
       "name": "options",
+      "kind": "field",
+      "position": "request",
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/volatility|field|MarketRegime.annualizedVolatility",
+      "name": "annualizedVolatility",
+      "kind": "field",
+      "position": "result",
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/volatility|field|MarketRegime.expectedDurationPeriods",
+      "name": "expectedDurationPeriods",
+      "kind": "field",
+      "position": "result",
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/volatility|field|MarketRegime.longRunShare",
+      "name": "longRunShare",
+      "kind": "field",
+      "position": "result",
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/volatility|field|MarketRegime.meanReturn",
+      "name": "meanReturn",
+      "kind": "field",
+      "position": "result",
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/volatility|field|MarketRegime.variance",
+      "name": "variance",
+      "kind": "field",
+      "position": "result",
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/volatility|field|MarketRegimeFit.assumptions",
+      "name": "assumptions",
+      "kind": "field",
+      "position": "result",
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/volatility|field|MarketRegimeFit.assumptions.conventionsVersion",
+      "name": "conventionsVersion",
+      "kind": "field",
+      "position": "result",
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/volatility|field|MarketRegimeFit.assumptions.distribution",
+      "name": "distribution",
+      "kind": "field",
+      "position": "result",
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/volatility|field|MarketRegimeFit.assumptions.observations",
+      "name": "observations",
+      "kind": "field",
+      "position": "result",
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/volatility|field|MarketRegimeFit.assumptions.periodsPerYear",
+      "name": "periodsPerYear",
+      "kind": "field",
+      "position": "result",
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/volatility|field|MarketRegimeFit.assumptions.regimeCount",
+      "name": "regimeCount",
+      "kind": "field",
+      "position": "result",
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/volatility|field|MarketRegimeFit.assumptions.seed",
+      "name": "seed",
+      "kind": "field",
+      "position": "result",
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/volatility|field|MarketRegimeFit.assumptions.varianceFloor",
+      "name": "varianceFloor",
+      "kind": "field",
+      "position": "result",
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/volatility|field|MarketRegimeFit.bayesianInformationCriterion",
+      "name": "bayesianInformationCriterion",
+      "kind": "field",
+      "position": "result",
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/volatility|field|MarketRegimeFit.converged",
+      "name": "converged",
+      "kind": "field",
+      "position": "result",
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/volatility|field|MarketRegimeFit.diagnostics",
+      "name": "diagnostics",
+      "kind": "field",
+      "position": "result",
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/volatility|field|MarketRegimeFit.diagnostics.warnings",
+      "name": "warnings",
+      "kind": "field",
+      "position": "result",
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/volatility|field|MarketRegimeFit.initialProbabilities",
+      "name": "initialProbabilities",
+      "kind": "field",
+      "position": "result",
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/volatility|field|MarketRegimeFit.iterations",
+      "name": "iterations",
+      "kind": "field",
+      "position": "result",
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/volatility|field|MarketRegimeFit.logLikelihood",
+      "name": "logLikelihood",
+      "kind": "field",
+      "position": "result",
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/volatility|field|MarketRegimeFit.regimes",
+      "name": "regimes",
+      "kind": "field",
+      "position": "result",
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/volatility|field|MarketRegimeFit.singleRegimeBayesianInformationCriterion",
+      "name": "singleRegimeBayesianInformationCriterion",
+      "kind": "field",
+      "position": "result",
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/volatility|field|MarketRegimeFit.transitionMatrix",
+      "name": "transitionMatrix",
+      "kind": "field",
+      "position": "result",
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/volatility|field|MarketRegimeFitOptions.periodsPerYear",
+      "name": "periodsPerYear",
+      "kind": "field",
+      "position": "artifact",
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/volatility|field|MarketRegimeFitOptions.regimeCount",
+      "name": "regimeCount",
+      "kind": "field",
+      "position": "artifact",
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/volatility|field|MarketRegimeFitOptions.seed",
+      "name": "seed",
+      "kind": "field",
+      "position": "artifact",
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/volatility|field|MarketRegimeProbabilities.assumptions",
+      "name": "assumptions",
+      "kind": "field",
+      "position": "result",
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/volatility|field|MarketRegimeProbabilities.assumptions.conventionsVersion",
+      "name": "conventionsVersion",
+      "kind": "field",
+      "position": "result",
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/volatility|field|MarketRegimeProbabilities.assumptions.initialProbabilities",
+      "name": "initialProbabilities",
+      "kind": "field",
+      "position": "result",
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/volatility|field|MarketRegimeProbabilities.diagnostics",
+      "name": "diagnostics",
+      "kind": "field",
+      "position": "result",
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/volatility|field|MarketRegimeProbabilities.diagnostics.warnings",
+      "name": "warnings",
+      "kind": "field",
+      "position": "result",
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/volatility|field|MarketRegimeProbabilities.filteredProbabilities",
+      "name": "filteredProbabilities",
+      "kind": "field",
+      "position": "result",
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/volatility|field|MarketRegimeProbabilities.logLikelihood",
+      "name": "logLikelihood",
+      "kind": "field",
+      "position": "result",
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/volatility|field|MarketRegimeProbabilities.nextProbabilities",
+      "name": "nextProbabilities",
+      "kind": "field",
+      "position": "result",
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/volatility|field|MarketRegimeProbabilities.nextVariance",
+      "name": "nextVariance",
+      "kind": "field",
+      "position": "result",
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/volatility|field|MarketRegimeProbabilities.smoothedProbabilities",
+      "name": "smoothedProbabilities",
+      "kind": "field",
+      "position": "result",
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/volatility|field|MarketRegimeProbabilitiesInput.fit",
+      "name": "fit",
+      "kind": "field",
+      "position": "request",
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/volatility|field|MarketRegimeProbabilitiesInput.initialProbabilities",
+      "name": "initialProbabilities",
+      "kind": "field",
+      "position": "request",
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/volatility|field|MarketRegimeProbabilitiesInput.returns",
+      "name": "returns",
       "kind": "field",
       "position": "request",
       "disposition": "explicit"
@@ -282291,6 +282975,13 @@
       "disposition": "explicit"
     },
     {
+      "id": "@totalfinance/volatility|literal-value|MarketRegimeFit.assumptions.distribution:normal",
+      "name": "normal",
+      "kind": "literal-value",
+      "position": "serialized",
+      "disposition": "explicit"
+    },
+    {
       "id": "@totalfinance/volatility|literal-value|MinimumVarianceDeltaOptions.regime:sticky-moneyness",
       "name": "sticky-moneyness",
       "kind": "literal-value",
@@ -284330,6 +285021,20 @@
       "disposition": "explicit"
     },
     {
+      "id": "@totalfinance/volatility|parameter|fitMarketRegimes(options)",
+      "name": "options",
+      "kind": "parameter",
+      "position": "signature",
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/volatility|parameter|fitMarketRegimes(returns)",
+      "name": "returns",
+      "kind": "parameter",
+      "position": "signature",
+      "disposition": "explicit"
+    },
+    {
       "id": "@totalfinance/volatility|parameter|fittedModelArtifact(input)",
       "name": "input",
       "kind": "parameter",
@@ -284449,6 +285154,13 @@
       "disposition": "explicit"
     },
     {
+      "id": "@totalfinance/volatility|parameter|garchConditionalVariance(input)",
+      "name": "input",
+      "kind": "parameter",
+      "position": "signature",
+      "disposition": "explicit"
+    },
+    {
       "id": "@totalfinance/volatility|parameter|garchForecast(input)",
       "name": "input",
       "kind": "parameter",
@@ -284542,6 +285254,13 @@
     {
       "id": "@totalfinance/volatility|parameter|LocalVolatilitySurfaceInput.impliedVolatility(timeToExpiryYears)",
       "name": "timeToExpiryYears",
+      "kind": "parameter",
+      "position": "signature",
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/volatility|parameter|marketRegimeProbabilities(input)",
+      "name": "input",
       "kind": "parameter",
       "position": "signature",
       "disposition": "explicit"
@@ -306244,6 +306963,30 @@
       "disposition": "explicit"
     },
     {
+      "id": "totalfinance|export|autocorrelationAdjustedSharpe",
+      "name": "autocorrelationAdjustedSharpe",
+      "kind": "export",
+      "position": "module",
+      "entrypoints": ["./performance"],
+      "disposition": "explicit"
+    },
+    {
+      "id": "totalfinance|export|AutocorrelationAdjustedSharpe",
+      "name": "AutocorrelationAdjustedSharpe",
+      "kind": "export",
+      "position": "module",
+      "entrypoints": ["./performance"],
+      "disposition": "explicit"
+    },
+    {
+      "id": "totalfinance|export|AutocorrelationAdjustedSharpeOptions",
+      "name": "AutocorrelationAdjustedSharpeOptions",
+      "kind": "export",
+      "position": "module",
+      "entrypoints": ["./performance"],
+      "disposition": "explicit"
+    },
+    {
       "id": "totalfinance|export|AutoEngineOptions",
       "name": "AutoEngineOptions",
       "kind": "export",
@@ -314194,6 +314937,14 @@
       "policy": "HAR-RV is the model identity (Corsi 2009); expanding `Rv` renames the model."
     },
     {
+      "id": "totalfinance|export|fitMarketRegimes",
+      "name": "fitMarketRegimes",
+      "kind": "export",
+      "position": "module",
+      "entrypoints": ["./volatility"],
+      "disposition": "explicit"
+    },
+    {
       "id": "totalfinance|export|FittedExpiry",
       "name": "FittedExpiry",
       "kind": "export",
@@ -315179,6 +315930,33 @@
       "position": "module",
       "entrypoints": ["./technical-analysis"],
       "disposition": "explicit"
+    },
+    {
+      "id": "totalfinance|export|garchConditionalVariance",
+      "name": "garchConditionalVariance",
+      "kind": "export",
+      "position": "module",
+      "entrypoints": ["./volatility"],
+      "disposition": "canonical-term",
+      "policy": "Model."
+    },
+    {
+      "id": "totalfinance|export|GarchConditionalVariance",
+      "name": "GarchConditionalVariance",
+      "kind": "export",
+      "position": "module",
+      "entrypoints": ["./volatility"],
+      "disposition": "canonical-term",
+      "policy": "Model."
+    },
+    {
+      "id": "totalfinance|export|GarchConditionalVarianceInput",
+      "name": "GarchConditionalVarianceInput",
+      "kind": "export",
+      "position": "module",
+      "entrypoints": ["./volatility"],
+      "disposition": "canonical-term",
+      "policy": "Model."
     },
     {
       "id": "totalfinance|export|GarchFit",
@@ -318767,6 +319545,54 @@
       "kind": "export",
       "position": "module",
       "entrypoints": ["./fundamentals"],
+      "disposition": "explicit"
+    },
+    {
+      "id": "totalfinance|export|MarketRegime",
+      "name": "MarketRegime",
+      "kind": "export",
+      "position": "module",
+      "entrypoints": ["./volatility"],
+      "disposition": "explicit"
+    },
+    {
+      "id": "totalfinance|export|MarketRegimeFit",
+      "name": "MarketRegimeFit",
+      "kind": "export",
+      "position": "module",
+      "entrypoints": ["./volatility"],
+      "disposition": "explicit"
+    },
+    {
+      "id": "totalfinance|export|MarketRegimeFitOptions",
+      "name": "MarketRegimeFitOptions",
+      "kind": "export",
+      "position": "module",
+      "entrypoints": ["./volatility"],
+      "disposition": "explicit"
+    },
+    {
+      "id": "totalfinance|export|marketRegimeProbabilities",
+      "name": "marketRegimeProbabilities",
+      "kind": "export",
+      "position": "module",
+      "entrypoints": ["./volatility"],
+      "disposition": "explicit"
+    },
+    {
+      "id": "totalfinance|export|MarketRegimeProbabilities",
+      "name": "MarketRegimeProbabilities",
+      "kind": "export",
+      "position": "module",
+      "entrypoints": ["./volatility"],
+      "disposition": "explicit"
+    },
+    {
+      "id": "totalfinance|export|MarketRegimeProbabilitiesInput",
+      "name": "MarketRegimeProbabilitiesInput",
+      "kind": "export",
+      "position": "module",
+      "entrypoints": ["./volatility"],
       "disposition": "explicit"
     },
     {
