@@ -1,25 +1,25 @@
 {
   "version": 1,
   "summary": {
-    "identities": 45639,
+    "identities": 45747,
     "unresolved": 0,
     "byDisposition": {
-      "canonical-term": 4178,
-      "explicit": 41299,
+      "canonical-term": 4179,
+      "explicit": 41406,
       "opaque-state": 3,
       "scoped-symbol": 159
     },
     "byKind": {
       "code-string": 299,
       "enum-member": 299,
-      "export": 7789,
-      "field": 24069,
-      "literal-value": 5246,
+      "export": 7815,
+      "field": 24136,
+      "literal-value": 5257,
       "mcp-field": 1566,
       "mcp-tool": 57,
       "method": 1805,
       "package": 25,
-      "parameter": 4289,
+      "parameter": 4293,
       "subpath": 195
     },
     "byPackage": {
@@ -39,7 +39,7 @@
       "@totalfinance/performance": 716,
       "@totalfinance/portfolio": 2716,
       "@totalfinance/research": 1392,
-      "@totalfinance/risk": 1886,
+      "@totalfinance/risk": 1981,
       "@totalfinance/scenarios": 1375,
       "@totalfinance/strategy": 1751,
       "@totalfinance/structure": 1158,
@@ -47,7 +47,7 @@
       "@totalfinance/valuation": 1492,
       "@totalfinance/volatility": 2866,
       "@totalfinance/workflows": 2719,
-      "totalfinance": 3373
+      "totalfinance": 3386
     },
     "byForbiddenToken": {},
     "directions": {}
@@ -167074,6 +167074,30 @@
       "disposition": "explicit"
     },
     {
+      "id": "@totalfinance/risk|export|gammaThetaBreakeven",
+      "name": "gammaThetaBreakeven",
+      "kind": "export",
+      "position": "module",
+      "entrypoints": ["."],
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/risk|export|GammaThetaBreakeven",
+      "name": "GammaThetaBreakeven",
+      "kind": "export",
+      "position": "module",
+      "entrypoints": ["."],
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/risk|export|GammaThetaBreakevenInput",
+      "name": "GammaThetaBreakevenInput",
+      "kind": "export",
+      "position": "module",
+      "entrypoints": ["."],
+      "disposition": "explicit"
+    },
+    {
       "id": "@totalfinance/risk|export|GeneralizedParetoFit",
       "name": "GeneralizedParetoFit",
       "kind": "export",
@@ -167140,6 +167164,30 @@
       "entrypoints": [".", "./optimize"],
       "disposition": "canonical-term",
       "policy": "Hierarchical Risk Parity (Lopez de Prado) identity."
+    },
+    {
+      "id": "@totalfinance/risk|export|implementationShortfall",
+      "name": "implementationShortfall",
+      "kind": "export",
+      "position": "module",
+      "entrypoints": ["."],
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/risk|export|ImplementationShortfall",
+      "name": "ImplementationShortfall",
+      "kind": "export",
+      "position": "module",
+      "entrypoints": ["."],
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/risk|export|ImplementationShortfallInput",
+      "name": "ImplementationShortfallInput",
+      "kind": "export",
+      "position": "module",
+      "entrypoints": ["."],
+      "disposition": "explicit"
     },
     {
       "id": "@totalfinance/risk|export|kelly",
@@ -167308,6 +167356,30 @@
       "kind": "export",
       "position": "module",
       "entrypoints": [".", "./portfolio"],
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/risk|export|marketMakingQuotes",
+      "name": "marketMakingQuotes",
+      "kind": "export",
+      "position": "module",
+      "entrypoints": ["."],
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/risk|export|MarketMakingQuotes",
+      "name": "MarketMakingQuotes",
+      "kind": "export",
+      "position": "module",
+      "entrypoints": ["."],
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/risk|export|MarketMakingQuotesInput",
+      "name": "MarketMakingQuotesInput",
+      "kind": "export",
+      "position": "module",
+      "entrypoints": ["."],
       "disposition": "explicit"
     },
     {
@@ -167542,6 +167614,14 @@
       "kind": "export",
       "position": "module",
       "entrypoints": [".", "./portfolio", "./sizing"],
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/risk|export|OrderFill",
+      "name": "OrderFill",
+      "kind": "export",
+      "position": "module",
+      "entrypoints": ["."],
       "disposition": "explicit"
     },
     {
@@ -167864,6 +167944,30 @@
       "kind": "export",
       "position": "module",
       "entrypoints": [".", "./value-at-risk"],
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/risk|export|riskOfRuin",
+      "name": "riskOfRuin",
+      "kind": "export",
+      "position": "module",
+      "entrypoints": ["."],
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/risk|export|RiskOfRuin",
+      "name": "RiskOfRuin",
+      "kind": "export",
+      "position": "module",
+      "entrypoints": ["."],
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/risk|export|RiskOfRuinInput",
+      "name": "RiskOfRuinInput",
+      "kind": "export",
+      "position": "module",
+      "entrypoints": ["."],
       "disposition": "explicit"
     },
     {
@@ -168420,6 +168524,13 @@
       "disposition": "explicit"
     },
     {
+      "id": "@totalfinance/risk|field|Assumptions.daysPerYear",
+      "name": "daysPerYear",
+      "kind": "field",
+      "position": "result",
+      "disposition": "explicit"
+    },
+    {
       "id": "@totalfinance/risk|field|Assumptions.dividendModel",
       "name": "dividendModel",
       "kind": "field",
@@ -168443,6 +168554,13 @@
     {
       "id": "@totalfinance/risk|field|Assumptions.expiryConvention",
       "name": "expiryConvention",
+      "kind": "field",
+      "position": "result",
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/risk|field|Assumptions.fees",
+      "name": "fees",
       "kind": "field",
       "position": "result",
       "disposition": "explicit"
@@ -168478,6 +168596,27 @@
     {
       "id": "@totalfinance/risk|field|Assumptions.greekUnits.vega",
       "name": "vega",
+      "kind": "field",
+      "position": "result",
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/risk|field|Assumptions.hedge",
+      "name": "hedge",
+      "kind": "field",
+      "position": "result",
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/risk|field|Assumptions.holdingDays",
+      "name": "holdingDays",
+      "kind": "field",
+      "position": "result",
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/risk|field|Assumptions.method",
+      "name": "method",
       "kind": "field",
       "position": "result",
       "disposition": "explicit"
@@ -168525,6 +168664,13 @@
       "disposition": "explicit"
     },
     {
+      "id": "@totalfinance/risk|field|Assumptions.priceProcess",
+      "name": "priceProcess",
+      "kind": "field",
+      "position": "result",
+      "disposition": "explicit"
+    },
+    {
       "id": "@totalfinance/risk|field|Assumptions.riskAversion",
       "name": "riskAversion",
       "kind": "field",
@@ -168534,6 +168680,13 @@
     {
       "id": "@totalfinance/risk|field|Assumptions.seed",
       "name": "seed",
+      "kind": "field",
+      "position": "result",
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/risk|field|Assumptions.sizing",
+      "name": "sizing",
       "kind": "field",
       "position": "result",
       "disposition": "explicit"
@@ -168556,6 +168709,13 @@
     {
       "id": "@totalfinance/risk|field|Assumptions.timeToExpiryYears",
       "name": "timeToExpiryYears",
+      "kind": "field",
+      "position": "result",
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/risk|field|Assumptions.trades",
+      "name": "trades",
       "kind": "field",
       "position": "result",
       "disposition": "explicit"
@@ -169589,6 +169749,34 @@
       "name": "method",
       "kind": "field",
       "position": "artifact",
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/risk|field|Computed.assumptions",
+      "name": "assumptions",
+      "kind": "field",
+      "position": "result",
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/risk|field|Computed.diagnostics",
+      "name": "diagnostics",
+      "kind": "field",
+      "position": "result",
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/risk|field|Computed.provenance",
+      "name": "provenance",
+      "kind": "field",
+      "position": "result",
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/risk|field|Computed.value",
+      "name": "value",
+      "kind": "field",
+      "position": "result",
       "disposition": "explicit"
     },
     {
@@ -172107,6 +172295,77 @@
       "disposition": "explicit"
     },
     {
+      "id": "@totalfinance/risk|field|GammaThetaBreakeven.breakevenMove",
+      "name": "breakevenMove",
+      "kind": "field",
+      "position": "result",
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/risk|field|GammaThetaBreakeven.breakevenMoveFraction",
+      "name": "breakevenMoveFraction",
+      "kind": "field",
+      "position": "result",
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/risk|field|GammaThetaBreakeven.breakevenVolatility",
+      "name": "breakevenVolatility",
+      "kind": "field",
+      "position": "result",
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/risk|field|GammaThetaBreakeven.expectedPnl",
+      "name": "expectedPnl",
+      "kind": "field",
+      "position": "result",
+      "disposition": "canonical-term",
+      "policy": "Dominant readable finance term."
+    },
+    {
+      "id": "@totalfinance/risk|field|GammaThetaBreakeven.profitsWhen",
+      "name": "profitsWhen",
+      "kind": "field",
+      "position": "result",
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/risk|field|GammaThetaBreakevenInput.gamma",
+      "name": "gamma",
+      "kind": "field",
+      "position": "request",
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/risk|field|GammaThetaBreakevenInput.holdingDays",
+      "name": "holdingDays",
+      "kind": "field",
+      "position": "request",
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/risk|field|GammaThetaBreakevenInput.realizedVolatility",
+      "name": "realizedVolatility",
+      "kind": "field",
+      "position": "request",
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/risk|field|GammaThetaBreakevenInput.spot",
+      "name": "spot",
+      "kind": "field",
+      "position": "request",
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/risk|field|GammaThetaBreakevenInput.theta",
+      "name": "theta",
+      "kind": "field",
+      "position": "request",
+      "disposition": "explicit"
+    },
+    {
       "id": "@totalfinance/risk|field|GeneralizedParetoFit.assumptions",
       "name": "assumptions",
       "kind": "field",
@@ -172432,6 +172691,139 @@
     {
       "id": "@totalfinance/risk|field|hrp(options).budget",
       "name": "budget",
+      "kind": "field",
+      "position": "request",
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/risk|field|ImplementationShortfall.averageFillPrice",
+      "name": "averageFillPrice",
+      "kind": "field",
+      "position": "result",
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/risk|field|ImplementationShortfall.costPerUnit",
+      "name": "costPerUnit",
+      "kind": "field",
+      "position": "result",
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/risk|field|ImplementationShortfall.delay",
+      "name": "delay",
+      "kind": "field",
+      "position": "result",
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/risk|field|ImplementationShortfall.execution",
+      "name": "execution",
+      "kind": "field",
+      "position": "result",
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/risk|field|ImplementationShortfall.fees",
+      "name": "fees",
+      "kind": "field",
+      "position": "result",
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/risk|field|ImplementationShortfall.filledQuantity",
+      "name": "filledQuantity",
+      "kind": "field",
+      "position": "result",
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/risk|field|ImplementationShortfall.opportunity",
+      "name": "opportunity",
+      "kind": "field",
+      "position": "result",
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/risk|field|ImplementationShortfall.total",
+      "name": "total",
+      "kind": "field",
+      "position": "result",
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/risk|field|ImplementationShortfall.totalBasisPoints",
+      "name": "totalBasisPoints",
+      "kind": "field",
+      "position": "result",
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/risk|field|ImplementationShortfall.trading",
+      "name": "trading",
+      "kind": "field",
+      "position": "result",
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/risk|field|ImplementationShortfall.unfilledQuantity",
+      "name": "unfilledQuantity",
+      "kind": "field",
+      "position": "result",
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/risk|field|ImplementationShortfallInput.arrivalPrice",
+      "name": "arrivalPrice",
+      "kind": "field",
+      "position": "request",
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/risk|field|ImplementationShortfallInput.closingPrice",
+      "name": "closingPrice",
+      "kind": "field",
+      "position": "request",
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/risk|field|ImplementationShortfallInput.decisionPrice",
+      "name": "decisionPrice",
+      "kind": "field",
+      "position": "request",
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/risk|field|ImplementationShortfallInput.fees",
+      "name": "fees",
+      "kind": "field",
+      "position": "request",
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/risk|field|ImplementationShortfallInput.fills",
+      "name": "fills",
+      "kind": "field",
+      "position": "request",
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/risk|field|ImplementationShortfallInput.multiplier",
+      "name": "multiplier",
+      "kind": "field",
+      "position": "request",
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/risk|field|ImplementationShortfallInput.orderQuantity",
+      "name": "orderQuantity",
+      "kind": "field",
+      "position": "request",
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/risk|field|ImplementationShortfallInput.side",
+      "name": "side",
       "kind": "field",
       "position": "request",
       "disposition": "explicit"
@@ -173372,6 +173764,90 @@
       "name": "value",
       "kind": "field",
       "position": "artifact",
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/risk|field|MarketMakingQuotes.askDistance",
+      "name": "askDistance",
+      "kind": "field",
+      "position": "result",
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/risk|field|MarketMakingQuotes.askPrice",
+      "name": "askPrice",
+      "kind": "field",
+      "position": "result",
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/risk|field|MarketMakingQuotes.bidDistance",
+      "name": "bidDistance",
+      "kind": "field",
+      "position": "result",
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/risk|field|MarketMakingQuotes.bidPrice",
+      "name": "bidPrice",
+      "kind": "field",
+      "position": "result",
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/risk|field|MarketMakingQuotes.reservationPrice",
+      "name": "reservationPrice",
+      "kind": "field",
+      "position": "result",
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/risk|field|MarketMakingQuotes.spread",
+      "name": "spread",
+      "kind": "field",
+      "position": "result",
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/risk|field|MarketMakingQuotesInput.fillRateDecay",
+      "name": "fillRateDecay",
+      "kind": "field",
+      "position": "request",
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/risk|field|MarketMakingQuotesInput.inventory",
+      "name": "inventory",
+      "kind": "field",
+      "position": "request",
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/risk|field|MarketMakingQuotesInput.midPrice",
+      "name": "midPrice",
+      "kind": "field",
+      "position": "request",
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/risk|field|MarketMakingQuotesInput.riskAversion",
+      "name": "riskAversion",
+      "kind": "field",
+      "position": "request",
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/risk|field|MarketMakingQuotesInput.timeRemainingYears",
+      "name": "timeRemainingYears",
+      "kind": "field",
+      "position": "request",
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/risk|field|MarketMakingQuotesInput.volatility",
+      "name": "volatility",
+      "kind": "field",
+      "position": "request",
       "disposition": "explicit"
     },
     {
@@ -174394,6 +174870,20 @@
       "name": "netDebit",
       "kind": "field",
       "position": "result",
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/risk|field|OrderFill.price",
+      "name": "price",
+      "kind": "field",
+      "position": "request",
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/risk|field|OrderFill.quantity",
+      "name": "quantity",
+      "kind": "field",
+      "position": "request",
       "disposition": "explicit"
     },
     {
@@ -176464,6 +176954,90 @@
       "disposition": "explicit"
     },
     {
+      "id": "@totalfinance/risk|field|RiskOfRuin.consecutiveLossesToRuin",
+      "name": "consecutiveLossesToRuin",
+      "kind": "field",
+      "position": "result",
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/risk|field|RiskOfRuin.expectedTradeCount",
+      "name": "expectedTradeCount",
+      "kind": "field",
+      "position": "result",
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/risk|field|RiskOfRuin.ruinProbability",
+      "name": "ruinProbability",
+      "kind": "field",
+      "position": "result",
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/risk|field|RiskOfRuin.targetProbability",
+      "name": "targetProbability",
+      "kind": "field",
+      "position": "result",
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/risk|field|RiskOfRuin.unresolvedProbability",
+      "name": "unresolvedProbability",
+      "kind": "field",
+      "position": "result",
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/risk|field|RiskOfRuinInput.lossLimit",
+      "name": "lossLimit",
+      "kind": "field",
+      "position": "request",
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/risk|field|RiskOfRuinInput.profitTarget",
+      "name": "profitTarget",
+      "kind": "field",
+      "position": "request",
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/risk|field|RiskOfRuinInput.riskPerTrade",
+      "name": "riskPerTrade",
+      "kind": "field",
+      "position": "request",
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/risk|field|RiskOfRuinInput.sizing",
+      "name": "sizing",
+      "kind": "field",
+      "position": "request",
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/risk|field|RiskOfRuinInput.tradeCount",
+      "name": "tradeCount",
+      "kind": "field",
+      "position": "request",
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/risk|field|RiskOfRuinInput.winAmount",
+      "name": "winAmount",
+      "kind": "field",
+      "position": "request",
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/risk|field|RiskOfRuinInput.winProbability",
+      "name": "winProbability",
+      "kind": "field",
+      "position": "request",
+      "disposition": "explicit"
+    },
+    {
       "id": "@totalfinance/risk|field|riskParity(options).budget",
       "name": "budget",
       "kind": "field",
@@ -178079,8 +178653,43 @@
       "disposition": "explicit"
     },
     {
+      "id": "@totalfinance/risk|literal-value|Assumptions.hedge:delta-neutral",
+      "name": "delta-neutral",
+      "kind": "literal-value",
+      "position": "serialized",
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/risk|literal-value|Assumptions.method:exact-recursion",
+      "name": "exact-recursion",
+      "kind": "literal-value",
+      "position": "serialized",
+      "disposition": "explicit"
+    },
+    {
       "id": "@totalfinance/risk|literal-value|Assumptions.missingGreeks:counted-as-zero",
       "name": "counted-as-zero",
+      "kind": "literal-value",
+      "position": "serialized",
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/risk|literal-value|Assumptions.model:avellaneda-stoikov-2008",
+      "name": "avellaneda-stoikov-2008",
+      "kind": "literal-value",
+      "position": "serialized",
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/risk|literal-value|Assumptions.priceProcess:driftless-arithmetic",
+      "name": "driftless-arithmetic",
+      "kind": "literal-value",
+      "position": "serialized",
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/risk|literal-value|Assumptions.trades:independent-identical",
+      "name": "independent-identical",
       "kind": "literal-value",
       "position": "serialized",
       "disposition": "explicit"
@@ -178493,6 +179102,20 @@
       "policy": "Probability-Weighted Moments — the published GPD/EVT estimator, beside `mle`."
     },
     {
+      "id": "@totalfinance/risk|literal-value|GammaThetaBreakeven.profitsWhen:realized-above-breakeven",
+      "name": "realized-above-breakeven",
+      "kind": "literal-value",
+      "position": "serialized",
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/risk|literal-value|GammaThetaBreakeven.profitsWhen:realized-below-breakeven",
+      "name": "realized-below-breakeven",
+      "kind": "literal-value",
+      "position": "serialized",
+      "disposition": "explicit"
+    },
+    {
       "id": "@totalfinance/risk|literal-value|GeneralizedParetoFit.method:mle",
       "name": "mle",
       "kind": "literal-value",
@@ -178534,6 +179157,20 @@
     {
       "id": "@totalfinance/risk|literal-value|HistoricalPortfolioVaRInput.method:historical",
       "name": "historical",
+      "kind": "literal-value",
+      "position": "serialized",
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/risk|literal-value|ImplementationShortfallInput.side:buy",
+      "name": "buy",
+      "kind": "literal-value",
+      "position": "serialized",
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/risk|literal-value|ImplementationShortfallInput.side:sell",
+      "name": "sell",
       "kind": "literal-value",
       "position": "serialized",
       "disposition": "explicit"
@@ -178853,6 +179490,20 @@
     {
       "id": "@totalfinance/risk|literal-value|RhoUnit:perPoint",
       "name": "perPoint",
+      "kind": "literal-value",
+      "position": "serialized",
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/risk|literal-value|RiskOfRuinInput.sizing:fixed-amount",
+      "name": "fixed-amount",
+      "kind": "literal-value",
+      "position": "serialized",
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/risk|literal-value|RiskOfRuinInput.sizing:fixed-fraction",
+      "name": "fixed-fraction",
       "kind": "literal-value",
       "position": "serialized",
       "disposition": "explicit"
@@ -179413,6 +180064,13 @@
       "disposition": "explicit"
     },
     {
+      "id": "@totalfinance/risk|parameter|gammaThetaBreakeven(input)",
+      "name": "input",
+      "kind": "parameter",
+      "position": "signature",
+      "disposition": "explicit"
+    },
+    {
       "id": "@totalfinance/risk|parameter|hrp(covariance)",
       "name": "covariance",
       "kind": "parameter",
@@ -179422,6 +180080,13 @@
     {
       "id": "@totalfinance/risk|parameter|hrp(options)",
       "name": "options",
+      "kind": "parameter",
+      "position": "signature",
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/risk|parameter|implementationShortfall(input)",
+      "name": "input",
       "kind": "parameter",
       "position": "signature",
       "disposition": "explicit"
@@ -179485,6 +180150,13 @@
     {
       "id": "@totalfinance/risk|parameter|marketImpact(callArguments)",
       "name": "callArguments",
+      "kind": "parameter",
+      "position": "signature",
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/risk|parameter|marketMakingQuotes(input)",
+      "name": "input",
       "kind": "parameter",
       "position": "signature",
       "disposition": "explicit"
@@ -179681,6 +180353,13 @@
     {
       "id": "@totalfinance/risk|parameter|riskContributions(weights)",
       "name": "weights",
+      "kind": "parameter",
+      "position": "signature",
+      "disposition": "explicit"
+    },
+    {
+      "id": "@totalfinance/risk|parameter|riskOfRuin(input)",
+      "name": "input",
       "kind": "parameter",
       "position": "signature",
       "disposition": "explicit"
@@ -314381,6 +315060,30 @@
       "disposition": "explicit"
     },
     {
+      "id": "totalfinance|export|gammaThetaBreakeven",
+      "name": "gammaThetaBreakeven",
+      "kind": "export",
+      "position": "module",
+      "entrypoints": ["./risk"],
+      "disposition": "explicit"
+    },
+    {
+      "id": "totalfinance|export|GammaThetaBreakeven",
+      "name": "GammaThetaBreakeven",
+      "kind": "export",
+      "position": "module",
+      "entrypoints": ["./risk"],
+      "disposition": "explicit"
+    },
+    {
+      "id": "totalfinance|export|GammaThetaBreakevenInput",
+      "name": "GammaThetaBreakevenInput",
+      "kind": "export",
+      "position": "module",
+      "entrypoints": ["./risk"],
+      "disposition": "explicit"
+    },
+    {
       "id": "totalfinance|export|GammaUnit",
       "name": "GammaUnit",
       "kind": "export",
@@ -315431,6 +316134,30 @@
       "kind": "export",
       "position": "module",
       "entrypoints": ["./backtest"],
+      "disposition": "explicit"
+    },
+    {
+      "id": "totalfinance|export|implementationShortfall",
+      "name": "implementationShortfall",
+      "kind": "export",
+      "position": "module",
+      "entrypoints": ["./risk"],
+      "disposition": "explicit"
+    },
+    {
+      "id": "totalfinance|export|ImplementationShortfall",
+      "name": "ImplementationShortfall",
+      "kind": "export",
+      "position": "module",
+      "entrypoints": ["./risk"],
+      "disposition": "explicit"
+    },
+    {
+      "id": "totalfinance|export|ImplementationShortfallInput",
+      "name": "ImplementationShortfallInput",
+      "kind": "export",
+      "position": "module",
+      "entrypoints": ["./risk"],
       "disposition": "explicit"
     },
     {
@@ -318000,6 +318727,30 @@
       "kind": "export",
       "position": "module",
       "entrypoints": ["./core"],
+      "disposition": "explicit"
+    },
+    {
+      "id": "totalfinance|export|marketMakingQuotes",
+      "name": "marketMakingQuotes",
+      "kind": "export",
+      "position": "module",
+      "entrypoints": ["./risk"],
+      "disposition": "explicit"
+    },
+    {
+      "id": "totalfinance|export|MarketMakingQuotes",
+      "name": "MarketMakingQuotes",
+      "kind": "export",
+      "position": "module",
+      "entrypoints": ["./risk"],
+      "disposition": "explicit"
+    },
+    {
+      "id": "totalfinance|export|MarketMakingQuotesInput",
+      "name": "MarketMakingQuotesInput",
+      "kind": "export",
+      "position": "module",
+      "entrypoints": ["./risk"],
       "disposition": "explicit"
     },
     {
@@ -320584,6 +321335,14 @@
       "kind": "export",
       "position": "module",
       "entrypoints": ["./core", "./technical-analysis"],
+      "disposition": "explicit"
+    },
+    {
+      "id": "totalfinance|export|OrderFill",
+      "name": "OrderFill",
+      "kind": "export",
+      "position": "module",
+      "entrypoints": ["./risk"],
       "disposition": "explicit"
     },
     {
@@ -324393,6 +325152,30 @@
       "kind": "export",
       "position": "module",
       "entrypoints": ["./volatility"],
+      "disposition": "explicit"
+    },
+    {
+      "id": "totalfinance|export|riskOfRuin",
+      "name": "riskOfRuin",
+      "kind": "export",
+      "position": "module",
+      "entrypoints": ["./risk"],
+      "disposition": "explicit"
+    },
+    {
+      "id": "totalfinance|export|RiskOfRuin",
+      "name": "RiskOfRuin",
+      "kind": "export",
+      "position": "module",
+      "entrypoints": ["./risk"],
+      "disposition": "explicit"
+    },
+    {
+      "id": "totalfinance|export|RiskOfRuinInput",
+      "name": "RiskOfRuinInput",
+      "kind": "export",
+      "position": "module",
+      "entrypoints": ["./risk"],
       "disposition": "explicit"
     },
     {

@@ -59733,6 +59733,32 @@ infinite-moment tails. See `docs/specs/evt-tail-risk.md`.
 - fitGeneralizedParetoTail(options).tailFraction?: number; default: not declared — Worst fraction of losses used as exceedances; default 0.10. Ignored when `threshold` is set.
 - fitGeneralizedParetoTail(options).threshold?: number; default: not declared — Explicit loss threshold `u` (overrides `tailFraction`).
 - fitGeneralizedParetoTail(returns): ArrayLike<number>; default: not declared
+- gammaThetaBreakeven: (input: import('@insiderfinance/totalfinance/risk').GammaThetaBreakevenInput) => import('@insiderfinance/totalfinance/core').Computed<import('@insiderfinance/totalfinance/risk').GammaThetaBreakeven, { holdingDays: number; daysPerYear: number; hedge: 'delta-neutral'; }>; default: not declared — How far spot must move before gamma pays for theta, for a delta-hedged position.
+
+Takes the Greeks a pricer or `Position.greeks()` already reports, so it works for a whole
+multi-leg position as well as one option. For one European option with a zero interest rate and no
+dividends, `breakevenVolatility` is its implied volatility.
+
+Interest is left out, and a pricer's theta includes some. At a 4.5% rate, a 30-day at-the-money
+option priced at 30% volatility gives 31.6% from the call and 28.3% from the put. Deep and
+long-dated options differ more. To remove the gap, take both Greeks from a price with
+`riskFreeRate: 0` and no dividend yield.
+
+This is a local approximation. It also ignores vega, higher-order Greeks and the change in gamma
+as spot moves, so keep `holdingDays` short.
+- gammaThetaBreakeven().return.assumptions: import('@insiderfinance/totalfinance/core').Assumptions<{ holdingDays: number; daysPerYear: number; hedge: 'delta-neutral'; }>; default: not declared — Every applied convention, echoed back.
+- gammaThetaBreakeven().return.diagnostics: import('@insiderfinance/totalfinance/core').Diagnostics; default: not declared — How the value was computed, plus any warnings.
+- gammaThetaBreakeven().return.provenance?: import('@insiderfinance/totalfinance/core').Provenance; default: not declared — Optional data lineage when the inputs came from a provider.
+- gammaThetaBreakeven().return.value: import('@insiderfinance/totalfinance/risk').GammaThetaBreakeven; default: not declared — The computed value. Never `NaN` or `±Infinity`: a value the model cannot produce is `null`
+beside a diagnostic that says why (Law 7 — a warning never licenses a non-finite number).
+- gammaThetaBreakeven(input): import('@insiderfinance/totalfinance/risk').GammaThetaBreakevenInput; default: not declared
+- gammaThetaBreakeven(input).gamma: number; default: not declared — Change in delta per $1 of spot. Per share or for the whole position.
+- gammaThetaBreakeven(input).holdingDays?: number; default: not declared — Calendar days held between hedges (default 1). Use 3 from Friday's close to Monday's.
+- gammaThetaBreakeven(input).realizedVolatility?: number; default: not declared — Annualized volatility you expect, as a decimal. Adds `expectedPnl`, which spreads it evenly over
+the 365 days theta is quoted on, weekends included.
+- gammaThetaBreakeven(input).spot: number; default: not declared — Current price of the underlying.
+- gammaThetaBreakeven(input).theta: number; default: not declared — Change in value per **calendar day**, on the same basis as `gamma`. Negative when you pay it.
+Price with a zero rate and no dividends to leave interest out: see {@link gammaThetaBreakeven}.
 - hrp: (covariance: import('@insiderfinance/totalfinance/math').Matrix, options?: { budget?: number; }) => import('@insiderfinance/totalfinance/risk').OptimizeResult; default: not declared — Hierarchical Risk Parity portfolio (correlation-distance clustering + recursive bisection).
 - hrp().return.assumptions: import('@insiderfinance/totalfinance/core').Assumptions<{ objective: string; budget: number; }>; default: not declared — Every applied convention, echoed back.
 - hrp().return.diagnostics: import('@insiderfinance/totalfinance/core').Diagnostics; default: not declared — How the value was computed, plus any warnings.
@@ -59744,6 +59770,26 @@ beside a diagnostic that says why (Law 7 — a warning never licenses a non-fini
 - hrp(covariance): import('@insiderfinance/totalfinance/math').Matrix; default: not declared
 - hrp(options)?: { budget?: number; }; default: not declared
 - hrp(options).budget?: number; default: not declared
+- implementationShortfall: (input: import('@insiderfinance/totalfinance/risk').ImplementationShortfallInput) => import('@insiderfinance/totalfinance/core').Computed<import('@insiderfinance/totalfinance/risk').ImplementationShortfall, { multiplier: number; fees: number; }>; default: not declared — Implementation shortfall: what an order cost compared with trading all of it, free, at the price
+when you decided. A positive number is always a cost, for buys and sells.
+
+The missed part of a partly filled order counts too, so `closingPrice` is required when any
+quantity is unfilled.
+- implementationShortfall().return.assumptions: import('@insiderfinance/totalfinance/core').Assumptions<{ multiplier: number; fees: number; }>; default: not declared — Every applied convention, echoed back.
+- implementationShortfall().return.diagnostics: import('@insiderfinance/totalfinance/core').Diagnostics; default: not declared — How the value was computed, plus any warnings.
+- implementationShortfall().return.provenance?: import('@insiderfinance/totalfinance/core').Provenance; default: not declared — Optional data lineage when the inputs came from a provider.
+- implementationShortfall().return.value: import('@insiderfinance/totalfinance/risk').ImplementationShortfall; default: not declared — The computed value. Never `NaN` or `±Infinity`: a value the model cannot produce is `null`
+beside a diagnostic that says why (Law 7 — a warning never licenses a non-finite number).
+- implementationShortfall(input): import('@insiderfinance/totalfinance/risk').ImplementationShortfallInput; default: not declared
+- implementationShortfall(input).arrivalPrice?: number; default: not declared — Price per unit when the order reached the market. Splits `execution` into `delay` and `trading`.
+- implementationShortfall(input).closingPrice?: number; default: not declared — Price per unit when you stopped trying. Required when any quantity is unfilled.
+- implementationShortfall(input).decisionPrice: number; default: not declared — Price per unit when you decided to trade. To measure against VWAP or TWAP instead, pass that
+price here.
+- implementationShortfall(input).fees?: number; default: not declared — Total commissions and fees in currency (default 0). A rebate is negative.
+- implementationShortfall(input).fills: readonly import('@insiderfinance/totalfinance/risk').OrderFill[]; default: not declared — What was executed. An empty array is an order that never filled.
+- implementationShortfall(input).multiplier?: number; default: not declared — Currency value of one point for one unit (default 1). Use 100 for US equity options.
+- implementationShortfall(input).orderQuantity: number; default: not declared — Units you meant to trade, filled or not. Must be > 0.
+- implementationShortfall(input).side: 'buy' | 'sell'; default: not declared — Which way the order went. Fill quantities stay positive for both.
 - kelly: (input: import('@insiderfinance/totalfinance/risk/optimize').KellyInput) => import('@insiderfinance/totalfinance/risk').OptimizeResult; default: not declared
 - kelly().return.assumptions: import('@insiderfinance/totalfinance/core').Assumptions<{ objective: string; budget: number; }>; default: not declared — Every applied convention, echoed back.
 - kelly().return.diagnostics: import('@insiderfinance/totalfinance/core').Diagnostics; default: not declared — How the value was computed, plus any warnings.
@@ -59861,6 +59907,27 @@ leverage, and a maintenance-met flag.
 - marketImpact.explain().return.value: number; default: not declared — The computed value. Never `NaN` or `±Infinity`: a value the model cannot produce is `null`
 beside a diagnostic that says why (Law 7 — a warning never licenses a non-finite number).
 - marketImpact.explain(callArguments): [input: import('@insiderfinance/totalfinance/risk').MarketImpactInput, options?: { coefficient?: number; } | undefined]; default: not declared
+- marketMakingQuotes: (input: import('@insiderfinance/totalfinance/risk').MarketMakingQuotesInput) => import('@insiderfinance/totalfinance/core').Computed<import('@insiderfinance/totalfinance/risk').MarketMakingQuotes, { model: 'avellaneda-stoikov-2008'; priceProcess: 'driftless-arithmetic'; }>; default: not declared — Avellaneda–Stoikov quotes: a bid and ask centred on a reservation price that moves away from the
+mid as inventory builds, so the next fill is more likely to reduce the position.
+
+The paper states volatility in price units. This takes the library's annualized decimal and
+converts it at the mid. The model assumes a driftless price and ignores tick size, fees and queue
+position, so round the quotes and add fees yourself.
+- marketMakingQuotes().return.assumptions: import('@insiderfinance/totalfinance/core').Assumptions<{ model: 'avellaneda-stoikov-2008'; priceProcess: 'driftless-arithmetic'; }>; default: not declared — Every applied convention, echoed back.
+- marketMakingQuotes().return.diagnostics: import('@insiderfinance/totalfinance/core').Diagnostics; default: not declared — How the value was computed, plus any warnings.
+- marketMakingQuotes().return.provenance?: import('@insiderfinance/totalfinance/core').Provenance; default: not declared — Optional data lineage when the inputs came from a provider.
+- marketMakingQuotes().return.value: import('@insiderfinance/totalfinance/risk').MarketMakingQuotes; default: not declared — The computed value. Never `NaN` or `±Infinity`: a value the model cannot produce is `null`
+beside a diagnostic that says why (Law 7 — a warning never licenses a non-finite number).
+- marketMakingQuotes(input): import('@insiderfinance/totalfinance/risk').MarketMakingQuotesInput; default: not declared
+- marketMakingQuotes(input).fillRateDecay: number; default: not declared — How fast fills dry up as a quote moves away from the mid, per unit of price: the fill rate is
+proportional to `exp(−fillRateDecay · distance)`. Must be > 0. Estimate it from your own fills.
+- marketMakingQuotes(input).inventory: number; default: not declared — Units held now: positive long, negative short. One unit is the size you quote, such as 100 shares.
+- marketMakingQuotes(input).midPrice: number; default: not declared — Mid price now.
+- marketMakingQuotes(input).riskAversion: number; default: not declared — How strongly inventory moves the quotes. Must be > 0. Each unit held moves both quotes by
+`riskAversion · (midPrice · volatility)² · timeRemainingYears`, so larger values hold less
+inventory and earn less.
+- marketMakingQuotes(input).timeRemainingYears: number; default: not declared — Years until the position must be flat, such as the rest of the session. 0 is now.
+- marketMakingQuotes(input).volatility: number; default: not declared — Annualized volatility of the price, as a decimal.
 - maxSharpe: (input: import('@insiderfinance/totalfinance/risk/optimize').MaxSharpeInput) => import('@insiderfinance/totalfinance/risk').OptimizeResult; default: not declared
 - maxSharpe().return.assumptions: import('@insiderfinance/totalfinance/core').Assumptions<{ objective: string; budget: number; }>; default: not declared — Every applied convention, echoed back.
 - maxSharpe().return.diagnostics: import('@insiderfinance/totalfinance/core').Diagnostics; default: not declared — How the value was computed, plus any warnings.
@@ -60163,6 +60230,26 @@ naming the fields, never fabricated zeros.
 - riskContributions().return.portfolioVolatility: number; default: not declared
 - riskContributions(covariance): import('@insiderfinance/totalfinance/math').Matrix; default: not declared
 - riskContributions(weights): ArrayLike<number>; default: not declared
+- riskOfRuin: (input: import('@insiderfinance/totalfinance/risk').RiskOfRuinInput) => import('@insiderfinance/totalfinance/core').Computed<import('@insiderfinance/totalfinance/risk').RiskOfRuin, { sizing: import('@insiderfinance/totalfinance/risk').RiskOfRuinInput['sizing']; trades: 'independent-identical'; method: 'exact-recursion'; }>; default: not declared — Risk of ruin: the exact probability that a run of independent win-or-lose trades loses a set share
+of starting capital, from your win rate, payoff and bet size.
+
+Add `profitTarget` to ask which comes first, such as making 10% before losing 10%. The result is
+calculated, not simulated. It assumes every trade has the same odds and payoff and that trades do
+not depend on each other, so real losing streaks can be worse.
+- riskOfRuin().return.assumptions: import('@insiderfinance/totalfinance/core').Assumptions<{ sizing: import('@insiderfinance/totalfinance/risk').RiskOfRuinInput['sizing']; trades: 'independent-identical'; method: 'exact-recursion'; }>; default: not declared — Every applied convention, echoed back.
+- riskOfRuin().return.diagnostics: import('@insiderfinance/totalfinance/core').Diagnostics; default: not declared — How the value was computed, plus any warnings.
+- riskOfRuin().return.provenance?: import('@insiderfinance/totalfinance/core').Provenance; default: not declared — Optional data lineage when the inputs came from a provider.
+- riskOfRuin().return.value: import('@insiderfinance/totalfinance/risk').RiskOfRuin; default: not declared — The computed value. Never `NaN` or `±Infinity`: a value the model cannot produce is `null`
+beside a diagnostic that says why (Law 7 — a warning never licenses a non-finite number).
+- riskOfRuin(input): import('@insiderfinance/totalfinance/risk').RiskOfRuinInput; default: not declared
+- riskOfRuin(input).lossLimit: number; default: not declared — Loss that counts as ruin, as a fraction of starting capital, in (0, 1]: 0.3 is down 30%.
+- riskOfRuin(input).profitTarget?: number; default: not declared — Optional gain at which trading stops, as a fraction of starting capital: 0.1 is up 10%.
+- riskOfRuin(input).riskPerTrade: number; default: not declared — Fraction of capital lost on a losing trade, in (0, 1]: 0.01 risks 1%.
+- riskOfRuin(input).sizing: 'fixed-fraction' | 'fixed-amount'; default: not declared — What `riskPerTrade` is a fraction of: `'fixed-fraction'` current capital, so bets shrink as you
+lose, or `'fixed-amount'` starting capital, so every bet is the same size.
+- riskOfRuin(input).tradeCount: number; default: not declared — Trades to look ahead, up to 10,000.
+- riskOfRuin(input).winAmount: number; default: not declared — Gain per unit risked on a win: 2 means a winner makes twice what a loser loses. Must be > 0.
+- riskOfRuin(input).winProbability: number; default: not declared — Probability that one trade wins, in (0, 1).
 - riskParity: (covariance: import('@insiderfinance/totalfinance/math').Matrix, options?: { budget?: number; maximumIterations?: number; tolerance?: number; }) => import('@insiderfinance/totalfinance/risk').OptimizeResult; default: not declared — Equal-risk-contribution (risk parity) portfolio.
 - riskParity().return.assumptions: import('@insiderfinance/totalfinance/core').Assumptions<{ objective: string; budget: number; }>; default: not declared — Every applied convention, echoed back.
 - riskParity().return.diagnostics: import('@insiderfinance/totalfinance/core').Diagnostics; default: not declared — How the value was computed, plus any warnings.
@@ -198134,6 +198221,82 @@ Members/parameters (default = JSDoc only; not declared means no documented defau
 - warnings: QuantWarning[]; default: not declared
 - weights: number[] | null; default: not declared — `null` when the point failed (unreachable target or a non-finite solve).
 
+### @insiderfinance/totalfinance/risk#GammaThetaBreakeven
+
+Kind: interface; stability: stable-by-law (pre-1.0; not a 1.0 stability guarantee).
+
+What {@link gammaThetaBreakeven} reports.
+
+```typescript
+/** What {@link gammaThetaBreakeven} reports. */
+export interface GammaThetaBreakeven {
+    /** Move in spot, up or down, at which gamma exactly pays for theta. `null` when none does. */
+    breakevenMove: number | null;
+    /** `breakevenMove` as a fraction of spot. */
+    breakevenMoveFraction: number | null;
+    /** Annualized volatility at which the position breaks even on average, as a decimal. */
+    breakevenVolatility: number | null;
+    /**
+     * Which side of the breakeven makes money. Long gamma wants a bigger move, short gamma a smaller one.
+     * `null` when neither side can.
+     */
+    profitsWhen: 'realized-above-breakeven' | 'realized-below-breakeven' | null;
+    /**
+     * Average P&L over `holdingDays` if spot moves at `realizedVolatility`, in the currency and basis
+     * of the Greeks. Present only when `realizedVolatility` is supplied.
+     */
+    expectedPnl?: number;
+}
+```
+
+Members/parameters (default = JSDoc only; not declared means no documented default):
+
+- breakevenMove: number | null; default: not declared — Move in spot, up or down, at which gamma exactly pays for theta. `null` when none does.
+- breakevenMoveFraction: number | null; default: not declared — `breakevenMove` as a fraction of spot.
+- breakevenVolatility: number | null; default: not declared — Annualized volatility at which the position breaks even on average, as a decimal.
+- expectedPnl?: number; default: not declared — Average P&L over `holdingDays` if spot moves at `realizedVolatility`, in the currency and basis
+of the Greeks. Present only when `realizedVolatility` is supplied.
+- profitsWhen: 'realized-above-breakeven' | 'realized-below-breakeven' | null; default: not declared — Which side of the breakeven makes money. Long gamma wants a bigger move, short gamma a smaller one.
+`null` when neither side can.
+
+### @insiderfinance/totalfinance/risk#GammaThetaBreakevenInput
+
+Kind: interface; stability: stable-by-law (pre-1.0; not a 1.0 stability guarantee).
+
+Input for {@link gammaThetaBreakeven}.
+
+```typescript
+/** Input for {@link gammaThetaBreakeven}. */
+export interface GammaThetaBreakevenInput {
+    /** Current price of the underlying. */
+    spot: number;
+    /** Change in delta per $1 of spot. Per share or for the whole position. */
+    gamma: number;
+    /**
+     * Change in value per **calendar day**, on the same basis as `gamma`. Negative when you pay it.
+     * Price with a zero rate and no dividends to leave interest out: see {@link gammaThetaBreakeven}.
+     */
+    theta: number;
+    /** Calendar days held between hedges (default 1). Use 3 from Friday's close to Monday's. */
+    holdingDays?: number;
+    /**
+     * Annualized volatility you expect, as a decimal. Adds `expectedPnl`, which spreads it evenly over
+     * the 365 days theta is quoted on, weekends included.
+     */
+    realizedVolatility?: number;
+}
+```
+
+Members/parameters (default = JSDoc only; not declared means no documented default):
+
+- gamma: number; default: not declared — Change in delta per $1 of spot. Per share or for the whole position.
+- holdingDays?: number; default: not declared — Calendar days held between hedges (default 1). Use 3 from Friday's close to Monday's.
+- realizedVolatility?: number; default: not declared — Annualized volatility you expect, as a decimal. Adds `expectedPnl`, which spreads it evenly over
+the 365 days theta is quoted on, weekends included.
+- spot: number; default: not declared — Current price of the underlying.
+- theta: number; default: not declared — Change in value per **calendar day**, on the same basis as `gamma`. Negative when you pay it.
+Price with a zero rate and no dividends to leave interest out: see {@link gammaThetaBreakeven}.
+
 ### @insiderfinance/totalfinance/risk#GeneralizedParetoFit
 
 Kind: interface; stability: stable-by-law (pre-1.0; not a 1.0 stability guarantee).
@@ -198368,6 +198531,95 @@ a defect waiting to happen — a caller reading the stale one silently misses a 
 - samples?: number; default: not declared — Monte-Carlo only: the number of simulated samples actually drawn.
 - seed?: number; default: not declared — Monte-Carlo only: the PRNG seed actually used (echoed for reproducibility).
 - valueAtRisk: number; default: not declared — Positive loss magnitude at `confidence`.
+
+### @insiderfinance/totalfinance/risk#ImplementationShortfall
+
+Kind: interface; stability: stable-by-law (pre-1.0; not a 1.0 stability guarantee).
+
+The cost of an order. Every amount is in currency and positive when it cost you money.
+
+```typescript
+/** The cost of an order. Every amount is in currency and positive when it cost you money. */
+export interface ImplementationShortfall {
+    /** `execution + opportunity + fees`. */
+    total: number;
+    /** `total` in basis points of the order's value at the decision price. */
+    totalBasisPoints: number;
+    /** `total` per unit ordered, in price terms. */
+    costPerUnit: number;
+    /** Cost of trading at the fills instead of the decision price. */
+    execution: number;
+    /** The part of `execution` from the price moving before the order arrived. Needs `arrivalPrice`. */
+    delay?: number;
+    /** The part of `execution` from filling away from the arrival price. Needs `arrivalPrice`. */
+    trading?: number;
+    /** What the unfilled quantity would have earned. Negative when missing it helped. */
+    opportunity: number;
+    /** Commissions and fees as supplied. */
+    fees: number;
+    /** Quantity-weighted fill price, or `null` when nothing filled. */
+    averageFillPrice: number | null;
+    filledQuantity: number;
+    unfilledQuantity: number;
+}
+```
+
+Members/parameters (default = JSDoc only; not declared means no documented default):
+
+- averageFillPrice: number | null; default: not declared — Quantity-weighted fill price, or `null` when nothing filled.
+- costPerUnit: number; default: not declared — `total` per unit ordered, in price terms.
+- delay?: number; default: not declared — The part of `execution` from the price moving before the order arrived. Needs `arrivalPrice`.
+- execution: number; default: not declared — Cost of trading at the fills instead of the decision price.
+- fees: number; default: not declared — Commissions and fees as supplied.
+- filledQuantity: number; default: not declared
+- opportunity: number; default: not declared — What the unfilled quantity would have earned. Negative when missing it helped.
+- total: number; default: not declared — `execution + opportunity + fees`.
+- totalBasisPoints: number; default: not declared — `total` in basis points of the order's value at the decision price.
+- trading?: number; default: not declared — The part of `execution` from filling away from the arrival price. Needs `arrivalPrice`.
+- unfilledQuantity: number; default: not declared
+
+### @insiderfinance/totalfinance/risk#ImplementationShortfallInput
+
+Kind: interface; stability: stable-by-law (pre-1.0; not a 1.0 stability guarantee).
+
+Input for {@link implementationShortfall}.
+
+```typescript
+/** Input for {@link implementationShortfall}. */
+export interface ImplementationShortfallInput {
+    /** Which way the order went. Fill quantities stay positive for both. */
+    side: 'buy' | 'sell';
+    /**
+     * Price per unit when you decided to trade. To measure against VWAP or TWAP instead, pass that
+     * price here.
+     */
+    decisionPrice: number;
+    /** Units you meant to trade, filled or not. Must be > 0. */
+    orderQuantity: number;
+    /** What was executed. An empty array is an order that never filled. */
+    fills: readonly OrderFill[];
+    /** Price per unit when the order reached the market. Splits `execution` into `delay` and `trading`. */
+    arrivalPrice?: number;
+    /** Price per unit when you stopped trying. Required when any quantity is unfilled. */
+    closingPrice?: number;
+    /** Total commissions and fees in currency (default 0). A rebate is negative. */
+    fees?: number;
+    /** Currency value of one point for one unit (default 1). Use 100 for US equity options. */
+    multiplier?: number;
+}
+```
+
+Members/parameters (default = JSDoc only; not declared means no documented default):
+
+- arrivalPrice?: number; default: not declared — Price per unit when the order reached the market. Splits `execution` into `delay` and `trading`.
+- closingPrice?: number; default: not declared — Price per unit when you stopped trying. Required when any quantity is unfilled.
+- decisionPrice: number; default: not declared — Price per unit when you decided to trade. To measure against VWAP or TWAP instead, pass that
+price here.
+- fees?: number; default: not declared — Total commissions and fees in currency (default 0). A rebate is negative.
+- fills: readonly OrderFill[]; default: not declared — What was executed. An empty array is an order that never filled.
+- multiplier?: number; default: not declared — Currency value of one point for one unit (default 1). Use 100 for US equity options.
+- orderQuantity: number; default: not declared — Units you meant to trade, filled or not. Must be > 0.
+- side: 'buy' | 'sell'; default: not declared — Which way the order went. Fill quantities stay positive for both.
 
 ### @insiderfinance/totalfinance/risk#KellyBetInput
 
@@ -199019,6 +199271,80 @@ computation seeds. Equals the input length when the indicator never emitted.
 - provenance.warnings?: QuantWarning[]; default: not declared
 - value: number; default: not declared — The computed value. Never `NaN` or `±Infinity`: a value the model cannot produce is `null`
 beside a diagnostic that says why (Law 7 — a warning never licenses a non-finite number).
+
+### @insiderfinance/totalfinance/risk#MarketMakingQuotes
+
+Kind: interface; stability: stable-by-law (pre-1.0; not a 1.0 stability guarantee).
+
+What {@link marketMakingQuotes} reports, in price units.
+
+```typescript
+/** What {@link marketMakingQuotes} reports, in price units. */
+export interface MarketMakingQuotes {
+    /** The middle of the two quotes: the mid price adjusted for the inventory held. */
+    reservationPrice: number;
+    /** `askPrice − bidPrice`. */
+    spread: number;
+    bidPrice: number;
+    askPrice: number;
+    /** `midPrice − bidPrice`. Negative when the bid crosses the mid. */
+    bidDistance: number;
+    /** `askPrice − midPrice`. Negative when the ask crosses the mid. */
+    askDistance: number;
+}
+```
+
+Members/parameters (default = JSDoc only; not declared means no documented default):
+
+- askDistance: number; default: not declared — `askPrice − midPrice`. Negative when the ask crosses the mid.
+- askPrice: number; default: not declared
+- bidDistance: number; default: not declared — `midPrice − bidPrice`. Negative when the bid crosses the mid.
+- bidPrice: number; default: not declared
+- reservationPrice: number; default: not declared — The middle of the two quotes: the mid price adjusted for the inventory held.
+- spread: number; default: not declared — `askPrice − bidPrice`.
+
+### @insiderfinance/totalfinance/risk#MarketMakingQuotesInput
+
+Kind: interface; stability: stable-by-law (pre-1.0; not a 1.0 stability guarantee).
+
+Input for {@link marketMakingQuotes}.
+
+```typescript
+/** Input for {@link marketMakingQuotes}. */
+export interface MarketMakingQuotesInput {
+    /** Mid price now. */
+    midPrice: number;
+    /** Units held now: positive long, negative short. One unit is the size you quote, such as 100 shares. */
+    inventory: number;
+    /** Annualized volatility of the price, as a decimal. */
+    volatility: number;
+    /** Years until the position must be flat, such as the rest of the session. 0 is now. */
+    timeRemainingYears: number;
+    /**
+     * How strongly inventory moves the quotes. Must be > 0. Each unit held moves both quotes by
+     * `riskAversion · (midPrice · volatility)² · timeRemainingYears`, so larger values hold less
+     * inventory and earn less.
+     */
+    riskAversion: number;
+    /**
+     * How fast fills dry up as a quote moves away from the mid, per unit of price: the fill rate is
+     * proportional to `exp(−fillRateDecay · distance)`. Must be > 0. Estimate it from your own fills.
+     */
+    fillRateDecay: number;
+}
+```
+
+Members/parameters (default = JSDoc only; not declared means no documented default):
+
+- fillRateDecay: number; default: not declared — How fast fills dry up as a quote moves away from the mid, per unit of price: the fill rate is
+proportional to `exp(−fillRateDecay · distance)`. Must be > 0. Estimate it from your own fills.
+- inventory: number; default: not declared — Units held now: positive long, negative short. One unit is the size you quote, such as 100 shares.
+- midPrice: number; default: not declared — Mid price now.
+- riskAversion: number; default: not declared — How strongly inventory moves the quotes. Must be > 0. Each unit held moves both quotes by
+`riskAversion · (midPrice · volatility)² · timeRemainingYears`, so larger values hold less
+inventory and earn less.
+- timeRemainingYears: number; default: not declared — Years until the position must be flat, such as the rest of the session. 0 is now.
+- volatility: number; default: not declared — Annualized volatility of the price, as a decimal.
 
 ### @insiderfinance/totalfinance/risk#MaxSharpeOptions
 
@@ -199749,6 +200075,27 @@ loss IS capped (a put's underlying stops at 0), but the position is short naked 
 requirement is the Reg-T naked-put charge on the uncovered contracts plus the capped max loss
 of whatever remains — not the cash-secured exercise value.
 - netDebit: number; default: not declared — Net debit paid (> 0) or credit received (< 0), per contract.
+
+### @insiderfinance/totalfinance/risk#OrderFill
+
+Kind: interface; stability: stable-by-law (pre-1.0; not a 1.0 stability guarantee).
+
+One execution of the order.
+
+```typescript
+/** One execution of the order. */
+export interface OrderFill {
+    /** Execution price per unit. Must be > 0. */
+    price: number;
+    /** Units executed at that price. Must be > 0 for buys and sells alike. */
+    quantity: number;
+}
+```
+
+Members/parameters (default = JSDoc only; not declared means no documented default):
+
+- price: number; default: not declared — Execution price per unit. Must be > 0.
+- quantity: number; default: not declared — Units executed at that price. Must be > 0 for buys and sells alike.
 
 ### @insiderfinance/totalfinance/risk#ParameterSweepResult
 
@@ -200943,6 +201290,76 @@ Members/parameters (default = JSDoc only; not declared means no documented defau
 - diagnostics: { warnings: QuantWarning[]; }; default: not declared
 - diagnostics.warnings: QuantWarning[]; default: not declared
 - portfolioVolatility: number; default: not declared
+
+### @insiderfinance/totalfinance/risk#RiskOfRuin
+
+Kind: interface; stability: stable-by-law (pre-1.0; not a 1.0 stability guarantee).
+
+What {@link riskOfRuin} reports. The probabilities add to 1.
+
+```typescript
+/** What {@link riskOfRuin} reports. The probabilities add to 1. */
+export interface RiskOfRuin {
+    /** Probability of losing `lossLimit` within `tradeCount` trades, and before any `profitTarget`. */
+    ruinProbability: number;
+    /** Probability of reaching `profitTarget` first. Present only when it is supplied. */
+    targetProbability?: number;
+    /** Probability of reaching neither limit within `tradeCount` trades. */
+    unresolvedProbability: number;
+    /** Average number of trades placed before stopping at a limit or at `tradeCount`. */
+    expectedTradeCount: number;
+    /** Losing trades in a row, from the start, that reach `lossLimit`. `null` when no streak can. */
+    consecutiveLossesToRuin: number | null;
+}
+```
+
+Members/parameters (default = JSDoc only; not declared means no documented default):
+
+- consecutiveLossesToRuin: number | null; default: not declared — Losing trades in a row, from the start, that reach `lossLimit`. `null` when no streak can.
+- expectedTradeCount: number; default: not declared — Average number of trades placed before stopping at a limit or at `tradeCount`.
+- ruinProbability: number; default: not declared — Probability of losing `lossLimit` within `tradeCount` trades, and before any `profitTarget`.
+- targetProbability?: number; default: not declared — Probability of reaching `profitTarget` first. Present only when it is supplied.
+- unresolvedProbability: number; default: not declared — Probability of reaching neither limit within `tradeCount` trades.
+
+### @insiderfinance/totalfinance/risk#RiskOfRuinInput
+
+Kind: interface; stability: stable-by-law (pre-1.0; not a 1.0 stability guarantee).
+
+Input for {@link riskOfRuin}.
+
+```typescript
+/** Input for {@link riskOfRuin}. */
+export interface RiskOfRuinInput {
+    /** Probability that one trade wins, in (0, 1). */
+    winProbability: number;
+    /** Gain per unit risked on a win: 2 means a winner makes twice what a loser loses. Must be > 0. */
+    winAmount: number;
+    /** Fraction of capital lost on a losing trade, in (0, 1]: 0.01 risks 1%. */
+    riskPerTrade: number;
+    /**
+     * What `riskPerTrade` is a fraction of: `'fixed-fraction'` current capital, so bets shrink as you
+     * lose, or `'fixed-amount'` starting capital, so every bet is the same size.
+     */
+    sizing: 'fixed-fraction' | 'fixed-amount';
+    /** Trades to look ahead, up to 10,000. */
+    tradeCount: number;
+    /** Loss that counts as ruin, as a fraction of starting capital, in (0, 1]: 0.3 is down 30%. */
+    lossLimit: number;
+    /** Optional gain at which trading stops, as a fraction of starting capital: 0.1 is up 10%. */
+    profitTarget?: number;
+}
+```
+
+Members/parameters (default = JSDoc only; not declared means no documented default):
+
+- lossLimit: number; default: not declared — Loss that counts as ruin, as a fraction of starting capital, in (0, 1]: 0.3 is down 30%.
+- profitTarget?: number; default: not declared — Optional gain at which trading stops, as a fraction of starting capital: 0.1 is up 10%.
+- riskPerTrade: number; default: not declared — Fraction of capital lost on a losing trade, in (0, 1]: 0.01 risks 1%.
+- sizing: 'fixed-fraction' | 'fixed-amount'; default: not declared — What `riskPerTrade` is a fraction of: `'fixed-fraction'` current capital, so bets shrink as you
+lose, or `'fixed-amount'` starting capital, so every bet is the same size.
+- tradeCount: number; default: not declared — Trades to look ahead, up to 10,000.
+- winAmount: number; default: not declared — Gain per unit risked on a win: 2 means a winner makes twice what a loser loses. Must be > 0.
+- winProbability: number; default: not declared — Probability that one trade wins, in (0, 1).
 
 ### @insiderfinance/totalfinance/risk#Scenario
 
@@ -202971,6 +203388,59 @@ Members/parameters (default = JSDoc only; not declared means no documented defau
 - return.tailFraction: number; default: not declared — `Nu / observationCount` — the realized tail fraction.
 - return.threshold: number; default: not declared — Loss threshold `u` above which the GPD is fitted.
 
+### @insiderfinance/totalfinance/risk#gammaThetaBreakeven
+
+Kind: function; stability: stable-by-law (pre-1.0; not a 1.0 stability guarantee).
+
+How far spot must move before gamma pays for theta, for a delta-hedged position.
+
+Takes the Greeks a pricer or `Position.greeks()` already reports, so it works for a whole
+multi-leg position as well as one option. For one European option with a zero interest rate and no
+dividends, `breakevenVolatility` is its implied volatility.
+
+Interest is left out, and a pricer's theta includes some. At a 4.5% rate, a 30-day at-the-money
+option priced at 30% volatility gives 31.6% from the call and 28.3% from the put. Deep and
+long-dated options differ more. To remove the gap, take both Greeks from a price with
+`riskFreeRate: 0` and no dividend yield.
+
+This is a local approximation. It also ignores vega, higher-order Greeks and the change in gamma
+as spot moves, so keep `holdingDays` short.
+
+```typescript
+export declare function gammaThetaBreakeven(input: GammaThetaBreakevenInput): Computed<GammaThetaBreakeven, { holdingDays: number; daysPerYear: number; hedge: 'delta-neutral'; }>;
+```
+
+Example (source JSDoc):
+```ts
+import { gammaThetaBreakeven } from '@insiderfinance/totalfinance/risk';
+
+const today = gammaThetaBreakeven({
+  spot: 100,
+  gamma: 0.04,
+  theta: -0.05,
+  realizedVolatility: 0.35,
+});
+today.value.breakevenMove; // 1.58: the stock must move $1.58 to pay for the day
+today.value.breakevenVolatility; // 0.302
+today.value.expectedPnl; // 0.017 a share a day at 35% realized volatility
+```
+
+Members/parameters (default = JSDoc only; not declared means no documented default):
+
+- (input): GammaThetaBreakevenInput; default: not declared
+- (input).gamma: number; default: not declared — Change in delta per $1 of spot. Per share or for the whole position.
+- (input).holdingDays?: number; default: not declared — Calendar days held between hedges (default 1). Use 3 from Friday's close to Monday's.
+- (input).realizedVolatility?: number; default: not declared — Annualized volatility you expect, as a decimal. Adds `expectedPnl`, which spreads it evenly over
+the 365 days theta is quoted on, weekends included.
+- (input).spot: number; default: not declared — Current price of the underlying.
+- (input).theta: number; default: not declared — Change in value per **calendar day**, on the same basis as `gamma`. Negative when you pay it.
+Price with a zero rate and no dividends to leave interest out: see {@link gammaThetaBreakeven}.
+- return.assumptions: import('@insiderfinance/totalfinance/core').Assumptions<{ holdingDays: number; daysPerYear: number; hedge: 'delta-neutral'; }>; default: not declared — Every applied convention, echoed back.
+- return.diagnostics: import('@insiderfinance/totalfinance/core').Diagnostics; default: not declared — How the value was computed, plus any warnings.
+- return.provenance?: import('@insiderfinance/totalfinance/core').Provenance; default: not declared — Optional data lineage when the inputs came from a provider.
+- return.value: GammaThetaBreakeven; default: not declared — The computed value. Never `NaN` or `±Infinity`: a value the model cannot produce is `null`
+beside a diagnostic that says why (Law 7 — a warning never licenses a non-finite number).
+
 ### @insiderfinance/totalfinance/risk#hrp
 
 Kind: function; stability: stable-by-law (pre-1.0; not a 1.0 stability guarantee).
@@ -202993,6 +203463,56 @@ Members/parameters (default = JSDoc only; not declared means no documented defau
 beside a diagnostic that says why (Law 7 — a warning never licenses a non-finite number).
 - return.value.objective: number; default: not declared
 - return.value.weights: number[]; default: not declared
+
+### @insiderfinance/totalfinance/risk#implementationShortfall
+
+Kind: function; stability: stable-by-law (pre-1.0; not a 1.0 stability guarantee).
+
+Implementation shortfall: what an order cost compared with trading all of it, free, at the price
+when you decided. A positive number is always a cost, for buys and sells.
+
+The missed part of a partly filled order counts too, so `closingPrice` is required when any
+quantity is unfilled.
+
+```typescript
+export declare function implementationShortfall(input: ImplementationShortfallInput): Computed<ImplementationShortfall, { multiplier: number; fees: number; }>;
+```
+
+Example (source JSDoc):
+```ts
+import { implementationShortfall } from '@insiderfinance/totalfinance/risk';
+
+const cost = implementationShortfall({
+  side: 'buy',
+  decisionPrice: 20.035,
+  orderQuantity: 10_000,
+  fills: [
+    { price: 20.05, quantity: 3_000 },
+    { price: 20.06, quantity: 2_000 },
+    { price: 20.08, quantity: 5_000 },
+  ],
+});
+cost.value.costPerUnit; // 0.032 a share
+cost.value.total; // 320
+```
+
+Members/parameters (default = JSDoc only; not declared means no documented default):
+
+- (input): ImplementationShortfallInput; default: not declared
+- (input).arrivalPrice?: number; default: not declared — Price per unit when the order reached the market. Splits `execution` into `delay` and `trading`.
+- (input).closingPrice?: number; default: not declared — Price per unit when you stopped trying. Required when any quantity is unfilled.
+- (input).decisionPrice: number; default: not declared — Price per unit when you decided to trade. To measure against VWAP or TWAP instead, pass that
+price here.
+- (input).fees?: number; default: not declared — Total commissions and fees in currency (default 0). A rebate is negative.
+- (input).fills: readonly OrderFill[]; default: not declared — What was executed. An empty array is an order that never filled.
+- (input).multiplier?: number; default: not declared — Currency value of one point for one unit (default 1). Use 100 for US equity options.
+- (input).orderQuantity: number; default: not declared — Units you meant to trade, filled or not. Must be > 0.
+- (input).side: 'buy' | 'sell'; default: not declared — Which way the order went. Fill quantities stay positive for both.
+- return.assumptions: import('@insiderfinance/totalfinance/core').Assumptions<{ multiplier: number; fees: number; }>; default: not declared — Every applied convention, echoed back.
+- return.diagnostics: import('@insiderfinance/totalfinance/core').Diagnostics; default: not declared — How the value was computed, plus any warnings.
+- return.provenance?: import('@insiderfinance/totalfinance/core').Provenance; default: not declared — Optional data lineage when the inputs came from a provider.
+- return.value: ImplementationShortfall; default: not declared — The computed value. Never `NaN` or `±Infinity`: a value the model cannot produce is `null`
+beside a diagnostic that says why (Law 7 — a warning never licenses a non-finite number).
 
 ### @insiderfinance/totalfinance/risk#kelly
 
@@ -203180,6 +203700,57 @@ Members/parameters (default = JSDoc only; not declared means no documented defau
 - explain().return.value: number; default: not declared — The computed value. Never `NaN` or `±Infinity`: a value the model cannot produce is `null`
 beside a diagnostic that says why (Law 7 — a warning never licenses a non-finite number).
 - explain(callArguments): [input: MarketImpactInput, options?: { coefficient?: number; } | undefined]; default: not declared
+
+### @insiderfinance/totalfinance/risk#marketMakingQuotes
+
+Kind: function; stability: stable-by-law (pre-1.0; not a 1.0 stability guarantee).
+
+Avellaneda–Stoikov quotes: a bid and ask centred on a reservation price that moves away from the
+mid as inventory builds, so the next fill is more likely to reduce the position.
+
+The paper states volatility in price units. This takes the library's annualized decimal and
+converts it at the mid. The model assumes a driftless price and ignores tick size, fees and queue
+position, so round the quotes and add fees yourself.
+
+```typescript
+export declare function marketMakingQuotes(input: MarketMakingQuotesInput): Computed<MarketMakingQuotes, { model: 'avellaneda-stoikov-2008'; priceProcess: 'driftless-arithmetic'; }>;
+```
+
+Example (source JSDoc):
+```ts
+import { marketMakingQuotes } from '@insiderfinance/totalfinance/risk';
+
+// The paper's own parameters: $2 of price volatility over the period, long 3 units.
+const quotes = marketMakingQuotes({
+  midPrice: 100,
+  inventory: 3,
+  volatility: 0.02,
+  timeRemainingYears: 1,
+  riskAversion: 0.1,
+  fillRateDecay: 1.5,
+});
+quotes.value.reservationPrice; // 98.8: below the mid, because the dealer is long
+quotes.value.bidPrice; // 97.95
+quotes.value.askPrice; // 99.65, below the mid, with a warning
+```
+
+Members/parameters (default = JSDoc only; not declared means no documented default):
+
+- (input): MarketMakingQuotesInput; default: not declared
+- (input).fillRateDecay: number; default: not declared — How fast fills dry up as a quote moves away from the mid, per unit of price: the fill rate is
+proportional to `exp(−fillRateDecay · distance)`. Must be > 0. Estimate it from your own fills.
+- (input).inventory: number; default: not declared — Units held now: positive long, negative short. One unit is the size you quote, such as 100 shares.
+- (input).midPrice: number; default: not declared — Mid price now.
+- (input).riskAversion: number; default: not declared — How strongly inventory moves the quotes. Must be > 0. Each unit held moves both quotes by
+`riskAversion · (midPrice · volatility)² · timeRemainingYears`, so larger values hold less
+inventory and earn less.
+- (input).timeRemainingYears: number; default: not declared — Years until the position must be flat, such as the rest of the session. 0 is now.
+- (input).volatility: number; default: not declared — Annualized volatility of the price, as a decimal.
+- return.assumptions: import('@insiderfinance/totalfinance/core').Assumptions<{ model: 'avellaneda-stoikov-2008'; priceProcess: 'driftless-arithmetic'; }>; default: not declared — Every applied convention, echoed back.
+- return.diagnostics: import('@insiderfinance/totalfinance/core').Diagnostics; default: not declared — How the value was computed, plus any warnings.
+- return.provenance?: import('@insiderfinance/totalfinance/core').Provenance; default: not declared — Optional data lineage when the inputs came from a provider.
+- return.value: MarketMakingQuotes; default: not declared — The computed value. Never `NaN` or `±Infinity`: a value the model cannot produce is `null`
+beside a diagnostic that says why (Law 7 — a warning never licenses a non-finite number).
 
 ### @insiderfinance/totalfinance/risk#maxSharpe
 
@@ -203692,6 +204263,55 @@ Members/parameters (default = JSDoc only; not declared means no documented defau
 - return.diagnostics: { warnings: QuantWarning[]; }; default: not declared
 - return.diagnostics.warnings: QuantWarning[]; default: not declared
 - return.portfolioVolatility: number; default: not declared
+
+### @insiderfinance/totalfinance/risk#riskOfRuin
+
+Kind: function; stability: stable-by-law (pre-1.0; not a 1.0 stability guarantee).
+
+Risk of ruin: the exact probability that a run of independent win-or-lose trades loses a set share
+of starting capital, from your win rate, payoff and bet size.
+
+Add `profitTarget` to ask which comes first, such as making 10% before losing 10%. The result is
+calculated, not simulated. It assumes every trade has the same odds and payoff and that trades do
+not depend on each other, so real losing streaks can be worse.
+
+```typescript
+export declare function riskOfRuin(input: RiskOfRuinInput): Computed<RiskOfRuin, { sizing: RiskOfRuinInput['sizing']; trades: 'independent-identical'; method: 'exact-recursion'; }>;
+```
+
+Example (source JSDoc):
+```ts
+import { riskOfRuin } from '@insiderfinance/totalfinance/risk';
+
+// Win 45% of trades, make 1.5× the risk, risk 2% of the account each time.
+const odds = riskOfRuin({
+  winProbability: 0.45,
+  winAmount: 1.5,
+  riskPerTrade: 0.02,
+  sizing: 'fixed-fraction',
+  tradeCount: 200,
+  lossLimit: 0.2,
+});
+odds.value.ruinProbability; // 0.16: a 16% chance of being down 20% at some point
+odds.value.consecutiveLossesToRuin; // 12
+```
+
+Members/parameters (default = JSDoc only; not declared means no documented default):
+
+- (input): RiskOfRuinInput; default: not declared
+- (input).lossLimit: number; default: not declared — Loss that counts as ruin, as a fraction of starting capital, in (0, 1]: 0.3 is down 30%.
+- (input).profitTarget?: number; default: not declared — Optional gain at which trading stops, as a fraction of starting capital: 0.1 is up 10%.
+- (input).riskPerTrade: number; default: not declared — Fraction of capital lost on a losing trade, in (0, 1]: 0.01 risks 1%.
+- (input).sizing: 'fixed-fraction' | 'fixed-amount'; default: not declared — What `riskPerTrade` is a fraction of: `'fixed-fraction'` current capital, so bets shrink as you
+lose, or `'fixed-amount'` starting capital, so every bet is the same size.
+- (input).tradeCount: number; default: not declared — Trades to look ahead, up to 10,000.
+- (input).winAmount: number; default: not declared — Gain per unit risked on a win: 2 means a winner makes twice what a loser loses. Must be > 0.
+- (input).winProbability: number; default: not declared — Probability that one trade wins, in (0, 1).
+- return.assumptions: import('@insiderfinance/totalfinance/core').Assumptions<{ sizing: RiskOfRuinInput['sizing']; trades: 'independent-identical'; method: 'exact-recursion'; }>; default: not declared — Every applied convention, echoed back.
+- return.diagnostics: import('@insiderfinance/totalfinance/core').Diagnostics; default: not declared — How the value was computed, plus any warnings.
+- return.provenance?: import('@insiderfinance/totalfinance/core').Provenance; default: not declared — Optional data lineage when the inputs came from a provider.
+- return.value: RiskOfRuin; default: not declared — The computed value. Never `NaN` or `±Infinity`: a value the model cannot produce is `null`
+beside a diagnostic that says why (Law 7 — a warning never licenses a non-finite number).
 
 ### @insiderfinance/totalfinance/risk#riskParity
 

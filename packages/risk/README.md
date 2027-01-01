@@ -50,7 +50,7 @@ See [Imports and bundles](https://github.com/InsiderFinance/totalfinance/blob/ma
 
 ## API
 
-`@insiderfinance/totalfinance/risk` exposes **64** runtime exports (**221** including types) across 8 entrypoints (`.`, `./factor`, `./optimize`, `./portfolio`, `./research`, `./scenario`, `./sizing`, `./value-at-risk`). See the generated [`etc/risk.api.md`](https://github.com/InsiderFinance/totalfinance/blob/main/packages/risk/etc/risk.api.md) for the full surface.
+`@insiderfinance/totalfinance/risk` exposes **68** runtime exports (**234** including types) across 8 entrypoints (`.`, `./factor`, `./optimize`, `./portfolio`, `./research`, `./scenario`, `./sizing`, `./value-at-risk`). See the generated [`etc/risk.api.md`](https://github.com/InsiderFinance/totalfinance/blob/main/packages/risk/etc/risk.api.md) for the full surface.
 
 ## License
 

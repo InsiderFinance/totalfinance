@@ -34,6 +34,9 @@ describe('DX7.1 runnable guides execute against source', () => {
   it('selective-greeks-and-exposure.md — selected outputs and exposures equal the full calculation', async () => {
     await executeReadme(guide('selective-greeks-and-exposure.md'));
   });
+  it('trade-costs-and-position-odds.md — the cost, the breakeven, the odds and the quotes', async () => {
+    await executeReadme(guide('trade-costs-and-position-odds.md'));
+  });
   it('end-to-end.md — fundamentals to performance, reconciled at every step', async () => {
     await executeReadme(guide('end-to-end.md'));
   });

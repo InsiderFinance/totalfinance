@@ -45,6 +45,7 @@ export const GUIDE_GROUPS: { title: string; routes: string[] }[] = [
       'guides/strategies',
       'guides/selective-greeks-and-exposure',
       'guides/price-level-conversion',
+      'guides/trade-costs-and-position-odds',
     ],
   },
   {

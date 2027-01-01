@@ -167,9 +167,21 @@
       "role": "analysis",
       "shape": "report"
     },
+    "gammaThetaBreakeven": {
+      "kind": "function",
+      "entrypoints": ["."],
+      "role": "analysis",
+      "shape": "envelope"
+    },
     "hrp": {
       "kind": "function",
       "entrypoints": [".", "./optimize"],
+      "role": "analysis",
+      "shape": "envelope"
+    },
+    "implementationShortfall": {
+      "kind": "function",
+      "entrypoints": ["."],
       "role": "analysis",
       "shape": "envelope"
     },
@@ -209,6 +221,12 @@
       "entrypoints": [".", "./portfolio"],
       "hasExplain": true,
       "role": "facade"
+    },
+    "marketMakingQuotes": {
+      "kind": "function",
+      "entrypoints": ["."],
+      "role": "analysis",
+      "shape": "envelope"
     },
     "maxSharpe": {
       "kind": "function",
@@ -329,6 +347,12 @@
       "role": "analysis",
       "shape": "report",
       "note": "H10 report (closed 2026-08-19): portfolio volatility + rows; percent renamed fraction; zero-sigma rows are null with a degenerate-input warning, never fabricated zeros"
+    },
+    "riskOfRuin": {
+      "kind": "function",
+      "entrypoints": ["."],
+      "role": "analysis",
+      "shape": "envelope"
     },
     "riskParity": {
       "kind": "function",
