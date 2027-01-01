@@ -6,7 +6,6 @@
  * same facade before any computation runs.
  */
 
-import { createRequire } from 'node:module';
 import { Server } from '@modelcontextprotocol/sdk/server/index.js';
 import {
   CallToolRequestSchema,
@@ -107,19 +106,11 @@ export interface McpServerOptions {
 }
 
 /**
- * The server's advertised version, read from THIS package's `package.json`.
- *
- * It used to be the string literal `'0.0.1'`, hand-kept in sync with the manifest — which is to say
- * not kept in sync: every release would have told clients the wrong version, silently, and version
- * is exactly the field a client uses to decide what a server supports. `createRequire` keeps this
- * ESM-clean (no import assertions, no top-level await) and resolves identically from `src/` under
- * the test runner and from `dist/` when published, since both sit one directory below the manifest.
+ * The version clients see. `WORKFLOWS_VERSION` is generated from the released version, and a test
+ * compares it with this package's `package.json`. Reading that file here instead would stop the
+ * server from starting in a bundle, where it does not exist.
  */
-const { version: PACKAGE_VERSION } = createRequire(import.meta.url)('../package.json') as {
-  version: string;
-};
-
-const SERVER_INFO = { name: 'totalfinance', version: PACKAGE_VERSION } as const;
+const SERVER_INFO = { name: 'totalfinance', version: WORKFLOWS_VERSION } as const;
 
 /** Named schema resources surfaced for clients (spec §18.3). */
 const SCHEMA_RESOURCES: Record<string, { name: string; schema: Schema<unknown> }> = {

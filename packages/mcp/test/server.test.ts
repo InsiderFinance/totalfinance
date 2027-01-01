@@ -1,7 +1,9 @@
 import { readFileSync } from 'node:fs';
+import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js';
+import { build } from 'esbuild';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { InputError } from '@totalfinance/core';
 import { type Schema, schema } from '@totalfinance/core/schema';
@@ -1250,6 +1252,24 @@ describe('MCP protocol polish', () => {
     expect(info?.version).toBe(manifest.version);
     // Not vacuous: a real semver string, and one that tracks the manifest rather than a constant.
     expect(manifest.version).toMatch(/^\d+\.\d+\.\d+/);
+  });
+
+  it('starts from a single-file bundle, with no package.json or module URL to read', async () => {
+    const output = await build({
+      entryPoints: [fileURLToPath(new URL('../src/index.ts', import.meta.url))],
+      bundle: true,
+      write: false,
+      platform: 'node',
+      format: 'cjs', // `import.meta.url` is undefined here, as it is in some bundled runtimes.
+      logLevel: 'silent',
+    });
+    const bundled = { exports: {} as { createTotalFinanceMcpServer: () => unknown } };
+    new Function('module', 'exports', 'require', output.outputFiles[0]!.text)(
+      bundled,
+      bundled.exports,
+      createRequire(import.meta.url),
+    );
+    expect(bundled.exports.createTotalFinanceMcpServer()).toBeDefined();
   });
 
   it('evaluates the stochastic predicate AFTER schema defaults are applied', async () => {
