@@ -8,13 +8,14 @@ RSI starts with `NaN` while it warms up. An indicator now starts at the first nu
 stays aligned. The result is the same as on the trimmed series, for every indicator that takes a number series,
 in batch and in streams. Bars with no high, low or close before the first price are skipped too.
 
-`rsi(ema(closes))` and similar calls returned numbers that were slightly wrong. They now give the exact value.
+`rsi(ema(closes))` and similar calls returned wrong numbers. In one test they were 12 points off at the start, and
+closer later. They now give the exact value.
 
 **A missing price no longer freezes a trend or a stop.** After a gap, `supertrend` could repeat one value for the
 rest of the series. Its line and direction are now `NaN` from the gap on. So are the trend, flags or stop of
 `psar`, `psarExt`, `pMax`, `atrTrailingStop`, `volatilityStop`, `swingTrailingStop`, `elderThermometer`, `amat`,
-`htTrendMode`, `archerObv` and `crossSignals`. `trendSignals`, `longRun` and `shortRun` are `NaN` only while they
-compare with the missing value.
+`htTrendMode` and `crossSignals`, and the flags of `archerObv` after a missing volume. `trendSignals`, `longRun`
+and `shortRun` are `NaN` only while they compare with the missing value.
 
 **`beta`, `alpha` and `treynor` return `null` for a benchmark that does not vary.** Rounding could leave a tiny
 spread in equal returns, and dividing by it gave an enormous or random number. `treynor` is also `null` for a

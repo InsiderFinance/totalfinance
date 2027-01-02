@@ -129,6 +129,7 @@ describe('one indicator fed into another', () => {
     const inner = ta.rsi.stream({ period: 14 });
     const outer = ta.ema.stream({ period: 9 });
     const live = prices.map((price) => outer.next(inner.next(price) ?? NaN));
+    expect(finite(live.map((value) => value ?? NaN))).toBe(58);
     expect(live.map((value) => value ?? NaN)).toEqual(ta.ema(rsi, { period: 9 }));
   });
 
@@ -138,6 +139,7 @@ describe('one indicator fed into another', () => {
       { period: 14 },
     );
     const chained = ta.ema(gapped, { period: 9 });
+    expect(finite(chained)).toBe(28);
     expect(chained.slice(22, 50)).toEqual(ta.ema(rsi, { period: 9 }).slice(22, 50));
     expect(chained.slice(50).every(Number.isNaN)).toBe(true);
   });
@@ -154,6 +156,15 @@ describe('a stream that waits for its first price', () => {
 });
 
 describe('bars before the first price', () => {
+  it('count for a peek that follows another peek', () => {
+    const stream = ta.anchoredVwap.stream({ anchor: 1 });
+    expect(stream.peek(bars[0]!)).toBeNull();
+    stream.next(noPrice);
+    const point = stream.peek(bars[0]!);
+    expect(point).not.toBeNull();
+    expect(stream.next(bars[0]!)).toBe(point);
+  });
+
   const led = [noPrice, noPrice, ...bars];
 
   it('count for the indicators that name a bar by its position', () => {

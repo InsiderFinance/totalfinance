@@ -303,9 +303,10 @@ export const BUNDLE_BUDGETS: readonly BundleBudget[] = [
   {
     specifier: '@insiderfinance/totalfinance/technical-analysis/rsi',
     entry: 'packages/technical-analysis/src/rsi.ts',
-    budgetKB: 8.75,
+    budgetKB: 9.125,
     intent: 'single indicator, deep entrypoint',
     rationale:
+      'Chained indicators and gaps (issue #61, 2027-01-01): 8.75 → 9.125 KiB from 9,206 B gzip on Node 22.23.2 / esbuild 0.25.12. The module every indicator shares now starts an indicator at its first price, in batch, streams and saved streams. The one new import is the small missing-value module. ' +
       '8.25 → 8.75 KB (installed-consumer correctness repair, 2026-09-21): measured 8,842 B with Node 22.23.2/esbuild 0.25.12. The leaf now binds its own closed parameter set, defaults, input kind and conventions through a private immutable-copy helper; previously the full registry had to run before these guards and disclosures existed. No other indicator or discovery catalog is retained; installed cross-bundler boundaries verify that independently. ' +
       '7 KB (was 6): 3B.1a put the snapshot READER into the framework module every indicator already ' +
       'imports — envelope validation, the indicator-identity guard, the non-finite codec, and the ' +
@@ -323,7 +324,7 @@ export const BUNDLE_BUDGETS: readonly BundleBudget[] = [
   {
     specifier: '@insiderfinance/totalfinance/technical-analysis/momentum',
     entry: 'packages/technical-analysis/src/momentum.ts',
-    budgetKB: 47.375,
+    budgetKB: 47.75,
     intent:
       'momentum oscillators, the named studies (SMI, DSS, IMI, Accelerator, McClellan) and breadth',
     forbidden: [
@@ -333,12 +334,13 @@ export const BUNDLE_BUDGETS: readonly BundleBudget[] = [
       },
     ],
     rationale:
+      'Chained indicators and gaps (issue #61, 2027-01-01): 47.375 → 47.75 KiB from 48,734 B gzip on Node 22.23.2 / esbuild 0.25.12. The shared start at the first price, as in technical-analysis/rsi. ' +
       'Initial ceiling (PR #44 review fixes, 2026-12-02): measured 48,175 B gzip on Node 22.23.2 / esbuild 0.25.12 for the whole entrypoint, leaving 337 B. A consumer importing one named study tree-shakes far below this; this line catches a subpath that starts dragging discovery or chart code.',
   },
   {
     specifier: '@insiderfinance/totalfinance/technical-analysis/price-action',
     entry: 'packages/technical-analysis/src/price-action.ts',
-    budgetKB: 49.125,
+    budgetKB: 49.5,
     intent:
       'swings, pivots, chart patterns, level evidence, gap and session histories, trendlines and zigzag structure',
     forbidden: [
@@ -348,6 +350,7 @@ export const BUNDLE_BUDGETS: readonly BundleBudget[] = [
       },
     ],
     rationale:
+      'Chained indicators and gaps (issue #61, 2027-01-01): 49.125 → 49.5 KiB from 50,515 B gzip on Node 22.23.2 / esbuild 0.25.12. The shared start at the first price, as in technical-analysis/rsi, and the gap check in the two trailing stops. ' +
       'Initial ceiling (PR #44 review fixes, 2026-12-02): measured 47,901 B gzip on Node 22.23.2 / esbuild 0.25.12 for the whole entrypoint, with pivots validation for every SDK candle field. 47.125 → 47.75 KiB: session placement now infers the bar interval, reads daily bars as whole sessions and warns on bars that straddle the open (48,620 B, leaving 276 B). 47.75 → 48.375 KiB: a declared bar interval, close-straddle checks and seconds warnings on every chart report (49,202 B, leaving 334 B). 48.375 → 48.75 KiB: multi-day candles, session-aligned declarations and geometry-only cutoff checks (49,590 B, leaving 330 B). 48.75 → 49.125 KiB: absolute session windows across every touched date and whole-session overlap rules (49,965 B, leaving 339 B).',
   },
   {
@@ -528,10 +531,11 @@ export const BUNDLE_BUDGETS: readonly BundleBudget[] = [
   {
     specifier: '@insiderfinance/totalfinance/workflows',
     entry: 'packages/workflows/src/index.ts',
-    budgetKB: 522.5,
+    budgetKB: 523.25,
     intent:
       'Stage 7A: the protocol-neutral operation registry and the curated operations every transport adapts — bundles the compute it composes; a transport imports it, an application imports the domain packages directly',
     rationale:
+      'Chained indicators and gaps (issue #61, 2027-01-01): 522.5 → 523.25 KiB from 535,548 B gzip on Node 22.23.2 / esbuild 0.25.12. No operation changes. The indicators it bundles start at their first price and show a gap. ' +
       'Regimes and return statistics (2027-01-01): 522.25 → 522.5 KiB from 534,934 B gzip on Node 22.23.2 / esbuild 0.25.12. No operation changes. The volatility package keeps its generated input rules in one table, and three new functions add rows to it. ' +
       'Gamma levels (2026-12-10): 522 → 522.25 KiB from 534,547 B gzip on Node 26.5.0 / esbuild 0.25.12. The structure-exposures operation takes zeroGammaRange, its walls net calls against puts on each side of spot, and a flip is read off the profile. ' +
       'PR #44 review fixes (2026-12-02): 514.875 → 522 KiB from 534,190 B gzip on Node 22.23.2 / esbuild 0.25.12. The registry now carries the TAAPI catalog in code (all 263 names with usage, keywords, evidence and parameter bindings) so discovery answers report and withheld names, plus session-anchored delta and causal level clustering. Leaf technical-analysis subpaths exclude the catalog; see their own ceilings. ' +
@@ -733,10 +737,11 @@ export const BUNDLE_BUDGETS: readonly BundleBudget[] = [
   {
     specifier: '@insiderfinance/totalfinance',
     entry: 'packages/totalfinance/src/index.ts',
-    budgetKB: 751,
+    budgetKB: 751.75,
     intent: 'the deliberately-everything umbrella import; tree-shakes or use totalfinance/<domain>',
     timeoutMs: 120_000,
     rationale:
+      'Chained indicators and gaps (issue #61, 2027-01-01): 751 → 751.75 KiB from 769,457 B gzip on Node 22.23.2 / esbuild 0.25.12. Every indicator starts at its first price, and the trend and stop indicators show a gap. ' +
       'Regimes and return statistics (2027-01-01): 746.75 → 751 KiB from 768,846 B gzip on Node 22.23.2 / esbuild 0.25.12. The whole-library import gains fitMarketRegimes, marketRegimeProbabilities, garchConditionalVariance and autocorrelationAdjustedSharpe. ' +
       'Trade costs and position odds (2027-01-01): 744.25 → 746.75 KiB from 764,423 B gzip on Node 22.23.2 / esbuild 0.25.12. The whole-library import gains implementationShortfall, gammaThetaBreakeven, riskOfRuin and marketMakingQuotes. No narrower entrypoint with a budget changes. ' +
       'American options with dated dividends (2026-12-29): 742 → 744.25 KiB from 761,636 B gzip on Node 22.23.2 / esbuild 0.25.12. The dated-dividend grid prices what the closed forms cannot, and the lattices and Crank–Nicolson exercise at the real stock price. ' +

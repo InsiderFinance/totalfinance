@@ -27,7 +27,7 @@ import {
   ensureKnownKeys,
 } from '@totalfinance/core';
 import { MAX_TECHNICAL_ANALYSIS_LOOKBACK } from './limits.js';
-import { isMissingInput, skipBars } from './nan-policy.js';
+import { isMissingInput, skipBar } from './nan-policy.js';
 import {
   SNAPSHOT_ENVELOPE_KEYS,
   SNAPSHOT_SCHEMA_VERSION,
@@ -896,15 +896,13 @@ class VersionedStream<In, Out> implements LiveStream<In, Out> {
   ) {}
 
   next(input: In): Out | null {
-    if (!this.started) {
-      if (isMissingInput(input, this.meta.inputs)) {
-        skipBars(this.inner, 1);
-        return null;
-      }
-      this.started = true;
-    }
     // Committing advances the state, so any cached snapshot of the previous committed state is stale.
     this.committed = null;
+    if (!this.started && isMissingInput(input, this.meta.inputs)) {
+      skipBar(this.inner);
+      return null;
+    }
+    this.started = true;
     return this.inner.next(input);
   }
 

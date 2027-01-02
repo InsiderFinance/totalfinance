@@ -95,14 +95,17 @@ export function isMissingInput(input: unknown, inputs: IndicatorInputKind | unde
   return typeof value === 'number' && !Number.isFinite(value);
 }
 
+const skipCounters = new WeakMap<object, () => void>();
+
 /**
- * A stream whose parameters name a bar by its position, such as `anchoredVwap`'s `anchor`. It must count
- * the bars that were skipped before the first price.
+ * Tell a stream about the bars that were skipped before the first price. For one whose parameters name a
+ * bar by its position, such as `anchoredVwap`'s `anchor`. Kept here, not as a method, because the stream
+ * classes are public.
  */
-export interface CountsBars {
-  skipBars(count: number): void;
+export function onSkippedBar(stream: object, count: () => void): void {
+  skipCounters.set(stream, count);
 }
 
-export function skipBars(stream: object, count: number): void {
-  (stream as Partial<CountsBars>).skipBars?.(count);
+export function skipBar(stream: object): void {
+  skipCounters.get(stream)?.();
 }

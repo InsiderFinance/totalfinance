@@ -135,13 +135,6 @@ const cases: Case[] = [
     gaps: [1],
   },
   {
-    name: 'swingTrailingStop, missing close',
-    indicator: any(ta.swingTrailingStop),
-    series: bars,
-    spoil: without('close'),
-    gaps: [60, 120],
-  },
-  {
     name: 'archerObv, missing volume',
     indicator: any(ta.archerObv),
     series: bars,
@@ -253,16 +246,21 @@ describe('one missing price', () => {
     });
   });
 
-  it('swingTrailingStop has no direction once its stop is unknown', () => {
-    for (const field of ['high', 'low'] as const) {
-      for (let gap = 100; gap < 130; gap++) {
-        const points = ta.swingTrailingStop(
-          bars.map((bar, i) => (i === gap ? { ...bar, [field]: NaN } : bar)),
-        );
-        for (const { stop, trend } of points) expect(Number.isNaN(trend)).toBe(Number.isNaN(stop));
+  it.each(['high', 'low', 'close'] as const)(
+    'swingTrailingStop has no stop or trend from a missing %s on, even before its first stop',
+    (field) => {
+      for (let gap = 1; gap < 60; gap++) {
+        const gapped = bars.map((bar, i) => (i === gap ? { ...bar, [field]: NaN } : bar));
+        for (const strength of [1, 2]) {
+          const points = ta.swingTrailingStop(gapped, { strength });
+          expect(points.slice(0, gap)).toEqual(
+            ta.swingTrailingStop(bars, { strength }).slice(0, gap),
+          );
+          for (const point of points.slice(gap)) expect(point).toEqual({ stop: NaN, trend: NaN });
+        }
       }
-    }
-  });
+    },
+  );
 
   it('keeps +DM and −DM when only the close is missing, because they do not use it', () => {
     const gapped = bars.map((bar, i) => (i === 120 ? { ...bar, close: NaN } : bar));

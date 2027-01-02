@@ -437,6 +437,8 @@ class SwingTrailingStopStream implements IndicatorStream<BarInput, TrailingStopP
   }
   next(bar: BarInput): TrailingStopPoint | null {
     this.tracker.push(bar);
+    // A missing price can hide a swing or a cross, so the side of the market is unknown from there on.
+    this.trend = unlessMissing(this.trend, bar.high + bar.low + bar.close);
     const hi = this.tracker.lastHigh;
     const lo = this.tracker.lastLow;
     if (hi === null || lo === null) {
@@ -444,23 +446,23 @@ class SwingTrailingStopStream implements IndicatorStream<BarInput, TrailingStopP
       return null; // need both rails before a stop exists
     }
     if (!this.started) {
-      this.trend = 1;
+      this.trend = unlessMissing(1, this.trend);
       this.stop = lo;
       this.started = true;
     } else if (this.trend === 1) {
-      this.stop = unlessMissing(Math.max(this.stop, lo), bar.close); // ratchet up — a trailing stop never loosens
+      this.stop = Math.max(this.stop, lo); // ratchet up — a trailing stop never loosens
       if (bar.close < this.stop) {
         this.trend = -1;
         this.stop = hi;
       }
-    } else {
-      this.stop = unlessMissing(Math.min(this.stop, hi), bar.close);
+    } else if (this.trend === -1) {
+      this.stop = Math.min(this.stop, hi);
       if (bar.close > this.stop) {
         this.trend = 1;
         this.stop = lo;
       }
     }
-    this.value = { stop: this.stop, trend: unlessMissing(this.trend, this.stop) };
+    this.value = { stop: unlessMissing(this.stop, this.trend), trend: this.trend };
     return this.value;
   }
   toJSON(): TechnicalAnalysisSnapshot {

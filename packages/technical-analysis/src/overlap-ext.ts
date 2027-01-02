@@ -17,7 +17,7 @@ import {
   snapshotOf,
   readSnapshot,
 } from './framework.js';
-import type { CountsBars } from './nan-policy.js';
+import { onSkippedBar } from './nan-policy.js';
 import { SmaStream, trima, zlema } from './moving-averages.js';
 import { MAX_TECHNICAL_ANALYSIS_PARALLEL_STREAMS } from './limits.js';
 import { requireSnapshotArrayCardinality } from './snapshot-cardinality.js';
@@ -609,16 +609,14 @@ export interface SessionVwapParameters {
   resetEvery: number;
 }
 
-class SessionVwapStream implements IndicatorStream<BarInput, number>, CountsBars {
+class SessionVwapStream implements IndicatorStream<BarInput, number> {
   private idx = 0;
   private cumPV = 0;
   private cumV = 0;
   value: number | null = null;
   constructor(private readonly resetEvery: number) {
     requirePeriod(resetEvery, 'SessionVwapStream', 'resetEvery', 1, 'bars');
-  }
-  skipBars(count: number): void {
-    this.idx += count;
+    onSkippedBar(this, () => this.idx++);
   }
   next(bar: BarInput): number | null {
     if (this.idx % this.resetEvery === 0) {

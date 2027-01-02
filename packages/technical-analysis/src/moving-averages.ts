@@ -19,7 +19,7 @@ import {
   snapshotOf,
   readSnapshot,
 } from './framework.js';
-import { type CountsBars, dirtyRows, dirtySamples, isDirtySample } from './nan-policy.js';
+import { dirtyRows, dirtySamples, isDirtySample, onSkippedBar } from './nan-policy.js';
 import { requireSnapshotArrayCardinality } from './snapshot-cardinality.js';
 import { requireStreamParameters } from './stream-validation.js';
 import {
@@ -1003,14 +1003,13 @@ export interface AnchoredVwapParameters {
   anchor: number;
 }
 
-class AnchoredVwapStream implements IndicatorStream<BarInput, number>, CountsBars {
+class AnchoredVwapStream implements IndicatorStream<BarInput, number> {
   private idx = 0;
   private cumPV = 0;
   private cumV = 0;
   value: number | null = null;
-  constructor(private readonly anchor: number) {}
-  skipBars(count: number): void {
-    this.idx += count;
+  constructor(private readonly anchor: number) {
+    onSkippedBar(this, () => this.idx++);
   }
   next(bar: BarInput): number | null {
     const i = this.idx++;
