@@ -313,7 +313,7 @@ export default function HomePage() {
                 <Calculator className="mt-0.5 size-5 shrink-0 text-fd-primary" aria-hidden />
                 <span>
                   <strong className="text-fd-foreground">Calculations on your machine.</strong>{' '}
-                  {defaultTools} read-only tools by default, {operations().length} with profiles:
+                  {defaultTools} read-only tools by default, {operations().length} in total:
                   pricing, Greeks, strategies, volatility, indicators, risk, bonds and backtests.
                   The server sends nothing to TotalFinance.
                 </span>
