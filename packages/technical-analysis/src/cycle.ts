@@ -303,11 +303,12 @@ class EbswStream implements IndicatorStream<number, number> {
     const filt = (c1 * (hp + this.lastHp)) / 2 + c2 * this.filt1 + c3 * this.filt0;
     const wave = (filt + this.filt1 + this.filt0) / 3;
     const power = (filt * filt + this.filt1 * this.filt1 + this.filt0 * this.filt0) / 3;
-    this.value = power > 0 ? wave / Math.sqrt(power) : 0;
+    // `power > 0` would turn a missing price into 0.
+    this.value = power === 0 ? 0 : wave / Math.sqrt(power);
     this.filt0 = this.filt1;
     this.filt1 = filt;
     this.lastHp = hp;
-    this.lastClose = value;
+    this.lastClose = Number(value); // `undefined` becomes NaN, which a saved stream can hold.
     return this.value;
   }
   toJSON(): TechnicalAnalysisSnapshot {

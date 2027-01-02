@@ -1,21 +1,17 @@
 /**
  * One missing price must show. These indicators feed each change into a running average, so from the
- * gap on they report `NaN`, as `rma`, `atr` and `adx` do, in batch, streaming and restored streams.
+ * gap on they report `NaN`, as `rma` and `atr` do, in batch, streaming and restored streams.
  */
 
 import { describe, expect, it } from 'vitest';
 import * as ta from '@totalfinance/technical-analysis';
+import { InputError } from '@totalfinance/core';
 import type { BarInput, Indicator } from '@totalfinance/technical-analysis';
 
 type AnyIndicator = Indicator<Record<string, unknown>, unknown, unknown>;
 const any = (indicator: unknown): AnyIndicator => indicator as AnyIndicator;
 
-const LENGTH = 200;
-const GAP = 120;
-const closes = Array.from(
-  { length: LENGTH },
-  (_, i) => 100 + 5 * Math.sin(i / 3) + 2 * Math.cos(i * 1.7),
-);
+const closes = Array.from({ length: 200 }, (_, i) => 100 + 5 * Math.sin(i / 3) + Math.cos(i * 1.7));
 const bars: BarInput[] = closes.map((close, i) => ({
   open: closes[i - 1] ?? close,
   high: Math.max(close, closes[i - 1] ?? close) + 0.3 + 0.2 * Math.abs(Math.sin(i)),
@@ -23,68 +19,134 @@ const bars: BarInput[] = closes.map((close, i) => ({
   close,
   volume: 1_000 + ((i * 37) % 400),
 }));
+/** No range at all, as in an illiquid market. Klinger's volume force is 0 on every one of them. */
+const flatBars: BarInput[] = bars.map((bar) => ({ ...bar, high: bar.close, low: bar.close }));
 
-const withGap = (missing: number | undefined) => closes.map((c, i) => (i === GAP ? missing : c));
-const withBarGap = (...fields: (keyof BarInput)[]) =>
-  bars.map((bar, i) =>
-    i === GAP ? { ...bar, ...Object.fromEntries(fields.map((field) => [field, NaN])) } : bar,
-  );
+/** The first bar, inside the warmup, the bar that seeds a 14-bar average, and well after it. */
+const GAPS = [0, 5, 14, 120];
 
-/** Every number in one output: `null` and warmup slots have none, or only `NaN`. */
+interface Case {
+  name: string;
+  indicator: AnyIndicator;
+  parameters?: Record<string, unknown>;
+  series?: readonly unknown[];
+  /** What the gap does to one element. The default is a `NaN` price. */
+  spoil?: (element: unknown) => unknown;
+  gaps?: number[];
+}
+const without =
+  (field: keyof BarInput, value = NaN) =>
+  (bar: unknown) => ({ ...(bar as BarInput), [field]: value });
+
+const cases: Case[] = [
+  { name: 'rsi', indicator: any(ta.rsi) },
+  { name: 'rsi, undefined', indicator: any(ta.rsi), spoil: () => undefined },
+  { name: 'rsi, infinite', indicator: any(ta.rsi), spoil: () => Infinity },
+  { name: 'cmo with talib', indicator: any(ta.cmo), parameters: { talib: true } },
+  { name: 'stochRsi', indicator: any(ta.stochRsi) },
+  { name: 'connorsRsi', indicator: any(ta.connorsRsi) },
+  { name: 'connorsRsi, undefined', indicator: any(ta.connorsRsi), spoil: () => undefined },
+  { name: 'qqe', indicator: any(ta.qqe) },
+  { name: 'relativeVolatilityIndex', indicator: any(ta.relativeVolatilityIndex) },
+  {
+    name: 'relativeVolatilityIndex, undefined',
+    indicator: any(ta.relativeVolatilityIndex),
+    spoil: () => undefined,
+  },
+  { name: 'inertia', indicator: any(ta.inertia) },
+  // `ebsw` does not read the prices before bar 40, so a gap there changes nothing.
+  { name: 'ebsw', indicator: any(ta.ebsw), gaps: [40, 120] },
+  { name: 'ebsw, undefined', indicator: any(ta.ebsw), spoil: () => undefined, gaps: [40, 120] },
+  { name: 'dmi, missing high', indicator: any(ta.dmi), series: bars, spoil: without('high') },
+  {
+    name: 'dmi, infinite high',
+    indicator: any(ta.dmi),
+    series: bars,
+    spoil: without('high', Infinity),
+  },
+  { name: 'plusDM, missing low', indicator: any(ta.plusDM), series: bars, spoil: without('low') },
+  {
+    name: 'minusDM, missing high',
+    indicator: any(ta.minusDM),
+    series: bars,
+    spoil: without('high'),
+  },
+  { name: 'adx, missing high', indicator: any(ta.adx), series: bars, spoil: without('high') },
+  { name: 'adx, missing low', indicator: any(ta.adx), series: bars, spoil: without('low') },
+  {
+    name: 'klinger, missing close',
+    indicator: any(ta.klinger),
+    series: bars,
+    spoil: without('close'),
+  },
+  {
+    name: 'klinger, missing close, no range',
+    indicator: any(ta.klinger),
+    series: flatBars,
+    spoil: without('close'),
+  },
+  { name: 'kvo, missing close', indicator: any(ta.kvo), series: bars, spoil: without('close') },
+  { name: 'rma, for comparison', indicator: any(ta.rma), parameters: { period: 14 } },
+];
+const runs = cases.flatMap((c) =>
+  (c.gaps ?? GAPS).map((gap) => {
+    const { name, indicator, parameters = {}, series = closes, spoil = () => NaN } = c;
+    const gapped = series.map((element, i) => (i === gap ? spoil(element) : element));
+    return { name, gap, indicator, parameters, series, gapped };
+  }),
+);
+
+/** Every number in one output. `null`, a stream's warmup value, has none. */
 function numbers(value: unknown): number[] {
   if (typeof value === 'number') return [value];
   return value !== null && typeof value === 'object' ? Object.values(value).flatMap(numbers) : [];
 }
 
-const cases: [string, AnyIndicator, Record<string, unknown>, unknown[], unknown[]][] = [
-  ['rsi', any(ta.rsi), {}, closes, withGap(NaN)],
-  ['rsi, absent value', any(ta.rsi), {}, closes, withGap(undefined)],
-  ['rsi, infinite value', any(ta.rsi), {}, closes, withGap(Infinity)],
-  ['cmo with talib', any(ta.cmo), { talib: true }, closes, withGap(NaN)],
-  ['stochRsi', any(ta.stochRsi), {}, closes, withGap(NaN)],
-  ['connorsRsi', any(ta.connorsRsi), {}, closes, withGap(NaN)],
-  ['qqe', any(ta.qqe), {}, closes, withGap(NaN)],
-  ['relativeVolatilityIndex', any(ta.relativeVolatilityIndex), {}, closes, withGap(NaN)],
-  ['inertia', any(ta.inertia), {}, closes, withGap(NaN)],
-  ['dmi, missing high', any(ta.dmi), {}, bars, withBarGap('high')],
-  ['plusDM, missing high', any(ta.plusDM), {}, bars, withBarGap('high')],
-  ['plusDM, missing low', any(ta.plusDM), {}, bars, withBarGap('low')],
-  ['minusDM, missing high', any(ta.minusDM), {}, bars, withBarGap('high')],
-  ['adx, missing high', any(ta.adx), {}, bars, withBarGap('high')],
-  ['klinger, missing close', any(ta.klinger), {}, bars, withBarGap('close')],
-  ['kvo, missing close', any(ta.kvo), {}, bars, withBarGap('close')],
-  ['rma, for comparison', any(ta.rma), { period: 14 }, closes, withGap(NaN)],
-];
+/** All points of a stream, which is saved and restored after each of the given bars. */
+function streamed(
+  { indicator, parameters }: (typeof runs)[number],
+  series: readonly unknown[],
+  saveAfter: number[] = [],
+): unknown[] {
+  let stream = indicator.stream(parameters);
+  return series.map((element, i) => {
+    const point = stream.next(element);
+    if (saveAfter.includes(i)) {
+      stream = indicator.fromJSON(JSON.parse(JSON.stringify(stream.toJSON())));
+    }
+    return point;
+  });
+}
 
 describe('one missing price', () => {
-  it.each(cases)('%s: NaN from the gap on', (_, indicator, parameters, complete, gapped) => {
-    const clean = indicator(complete, parameters);
-    const dirty = indicator(gapped, parameters);
-    expect(dirty.slice(0, GAP)).toEqual(clean.slice(0, GAP));
-    expect(numbers(clean.slice(GAP)).every(Number.isFinite)).toBe(true);
-    for (let i = GAP; i < LENGTH; i++) {
-      const values = numbers(dirty[i]);
-      expect(values.length, `bar ${i}`).toBeGreaterThan(0);
-      expect(values.every(Number.isNaN), `bar ${i}: ${values.join(', ')}`).toBe(true);
-    }
+  it.each(runs)('$name at bar $gap: NaN from there on', (run) => {
+    const clean = streamed(run, run.series);
+    const gapped = streamed(run, run.gapped);
+    expect(gapped.slice(0, run.gap)).toEqual(clean.slice(0, run.gap));
+    gapped.slice(run.gap).forEach((point, i) => {
+      const before = clean[run.gap + i];
+      const at = `bar ${run.gap + i}`;
+      if (before === null) return expect(point, at).toBeNull();
+      expect(numbers(before).every(Number.isFinite), at).toBe(true);
+      expect(numbers(point).length, at).toBe(numbers(before).length);
+      expect(numbers(point).every(Number.isNaN), `${at}: ${numbers(point).join(', ')}`).toBe(true);
+    });
   });
 
-  it.each(cases)(
-    '%s: a stream agrees, saved and restored around the gap',
-    (_, indicator, parameters, __, gapped) => {
-      const batch = indicator(gapped, parameters);
-      for (const saveAfter of [GAP - 1, GAP, GAP + 1, GAP + 20]) {
-        let stream = indicator.stream(parameters);
-        gapped.forEach((value, i) => {
-          const point = stream.next(value);
-          if (point !== null) expect(point, `bar ${i}`).toEqual(batch[i]);
-          if (i === saveAfter) {
-            stream = indicator.fromJSON(JSON.parse(JSON.stringify(stream.toJSON())));
-          }
-        });
-      }
-    },
-  );
+  it.each(runs)('$name at bar $gap: the batch call and a restored stream agree', (run) => {
+    const points = streamed(run, run.gapped);
+    for (const saveAfter of [run.gap - 1, run.gap, run.gap + 1, run.gap + 20]) {
+      expect(streamed(run, run.gapped, [saveAfter])).toEqual(points);
+    }
+    if (run.gap === 0 && typeof run.gapped[0] === 'object') {
+      expect(() => run.indicator(run.gapped, run.parameters)).toThrow(InputError);
+      return;
+    }
+    run.indicator(run.gapped, run.parameters).forEach((value, i) => {
+      if (points[i] !== null) expect(value, `bar ${i}`).toEqual(points[i]);
+      else expect(numbers(value).every(Number.isNaN), `bar ${i}`).toBe(true);
+    });
+  });
 
   it('shows a gap in a rising market, where RSI is flat at 100', () => {
     const rising = Array.from({ length: 80 }, (_, i) => (i === 50 ? NaN : 100 + i));
@@ -94,7 +156,8 @@ describe('one missing price', () => {
   });
 
   it('keeps +DM and −DM when only the close is missing, because they do not use it', () => {
-    expect(ta.plusDM(withBarGap('close'))).toEqual(ta.plusDM(bars));
-    expect(ta.minusDM(withBarGap('close'))).toEqual(ta.minusDM(bars));
+    const gapped = bars.map((bar, i) => (i === 120 ? { ...bar, close: NaN } : bar));
+    expect(ta.plusDM(gapped)).toEqual(ta.plusDM(bars));
+    expect(ta.minusDM(gapped)).toEqual(ta.minusDM(bars));
   });
 });
