@@ -980,8 +980,8 @@ function validateFirstElement(
  * rejected by name; and the first element is shape-checked against the indicator's input kind.
  * Silence was the old failure mode — `rsi("hello")` returned `[null×5]`, `atr(closes)` returned
  * all-NaN — so garbage now throws a typed teaching error instead. Non-finite NUMERIC gaps inside a
- * valid array remain legal and flow through the indicator's own arithmetic as NaN. (Note: that
- * leniency is a TotalFinance choice, NOT TA-Lib parity — TA-Lib rejects interior NaNs outright.)
+ * valid array remain legal and flow through the indicator's own arithmetic as NaN. (See "Interior
+ * `NaN`" in `docs/compatibility/talib-differences.md` for which indicators recover.)
  */
 function validateSeries<In>(
   input: ArrayLike<In>,

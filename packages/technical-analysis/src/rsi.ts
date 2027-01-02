@@ -41,6 +41,7 @@ class RsiStream implements IndicatorStream<number, number> {
   }
 
   next(value: number): number | null {
+    value ??= NaN; // An absent price becomes NaN, which a saved stream can hold.
     if (this.prev === null) {
       this.prev = value;
       this.value = null;
@@ -48,8 +49,9 @@ class RsiStream implements IndicatorStream<number, number> {
     }
     const change = value - this.prev;
     this.prev = value;
-    const gain = change > 0 ? change : 0;
-    const loss = change < 0 ? -change : 0;
+    // `change * 0` is 0, or NaN after a missing price, which a plain 0 would count as no change.
+    const gain = change > 0 ? change : change * 0;
+    const loss = gain - change;
     this.count++;
 
     if (!this.seeded) {
@@ -107,6 +109,9 @@ class RsiStream implements IndicatorStream<number, number> {
  * Flat-series convention: when the average loss over the window is zero (a flat or monotonically
  * rising series), TotalFinance returns **100** (the RS → ∞ limit; TradingView's convention). TA-Lib
  * emits 0 there and pandas-ta NaN — see `docs/compatibility/talib-differences.md`.
+ *
+ * A missing price (`NaN`) makes this and every later value `NaN`, as in `rma` and `atr`. Fill or drop
+ * the gap first.
  */
 export const rsi = withBuiltinMetadata(
   makeIndicator<RsiParameters, number, number>(

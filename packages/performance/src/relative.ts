@@ -34,7 +34,11 @@ import {
   requireSeries,
   riskAdjustedAssumptions,
 } from './sharpe.js';
-import { resolvePeriodsPerYear, resolveRiskFreeRate } from './annualization-internal.js';
+import {
+  annualizedRatio,
+  resolvePeriodsPerYear,
+  resolveRiskFreeRate,
+} from './annualization-internal.js';
 
 function requireAligned(
   returns: ArrayLike<number>,
@@ -188,9 +192,7 @@ function informationRatioValue(
   if (n === 0) return NaN;
   const active = new Array<number>(n);
   for (let i = 0; i < n; i++) active[i] = returns[i]! - benchmark[i]!;
-  const sd = standardDeviation(active);
-  if (sd === 0) return NaN;
-  return (mean(active) / sd) * Math.sqrt(ppy);
+  return annualizedRatio(active, standardDeviation(active), ppy);
 }
 
 /**

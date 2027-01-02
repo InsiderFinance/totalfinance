@@ -903,6 +903,7 @@ class RviStream implements IndicatorStream<number, number> {
     this.negRma = new RmaStream(smoothPeriod);
   }
   next(value: number): number | null {
+    value ??= NaN; // An absent price becomes NaN, which a saved stream can hold.
     this.buf.push(value);
     if (this.buf.length > this.stdevPeriod) this.buf.shift();
     const havePrev = this.prev !== null;
@@ -921,7 +922,8 @@ class RviStream implements IndicatorStream<number, number> {
       acc += d * d;
     }
     const std = Math.sqrt(acc / (this.stdevPeriod - 1)); // sample std (pandas-ta convention)
-    const up = value > prev! ? std : 0;
+    // `std * 0` is 0, or NaN while the window holds a missing price. One NaN makes the ratio NaN.
+    const up = value > prev! ? std : std * 0;
     const down = value < prev! ? std : 0;
     const pa = this.posRma.next(up);
     const na = this.negRma.next(down);

@@ -112,9 +112,7 @@ export function autocorrelationAdjustedSharpe(
     );
   }
 
-  // Equal returns can leave a rounding-sized deviation, which would pass for an enormous ratio.
-  const varies = Array.from(returns).some((value) => value !== returns[0]);
-  const ordinary = varies ? sharpe(returns, { periodsPerYear, riskFreeRate }) : null;
+  const ordinary = sharpe(returns, { periodsPerYear, riskFreeRate });
   let autocorrelations: number[] = [];
   let varianceRatio = Number.NaN;
   let tStatistic = Number.NaN;

@@ -10,6 +10,7 @@ import {
   snapshotOf,
   readSnapshot,
 } from './framework.js';
+import { directionalMove } from './nan-policy.js';
 import { requireBooleanWhenPresent, requirePeriod } from './validate.js';
 import { requireStreamParameters } from './stream-validation.js';
 
@@ -233,8 +234,8 @@ class AdxStream implements IndicatorStream<BarInput, AdxPoint> {
     }
     const upMove = bar.high - this.prevHigh;
     const downMove = this.prevLow - bar.low;
-    const pdm = upMove > downMove && upMove > 0 ? upMove : 0;
-    const mdm = downMove > upMove && downMove > 0 ? downMove : 0;
+    const pdm = directionalMove(upMove, downMove);
+    const mdm = directionalMove(downMove, upMove);
     const tr = Math.max(
       bar.high - bar.low,
       Math.abs(bar.high - this.previousClose),

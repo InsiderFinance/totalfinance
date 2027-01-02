@@ -28,7 +28,11 @@ import {
   requireSeries,
   returnsDiagnostics,
 } from './sharpe.js';
-import { resolvePeriodsPerYear, resolveRiskFreeRate } from './annualization-internal.js';
+import {
+  resolvePeriodsPerYear,
+  resolveRiskFreeRate,
+  roundingSpread,
+} from './annualization-internal.js';
 
 function requireWindow(window: number, functionName: string): void {
   if (!Number.isSafeInteger(window) || window < 2) {
@@ -100,9 +104,9 @@ function rollingSharpeValue(
   const means = rollingMean(excess, window);
   const sds = rollingStandardDeviation(excess, window);
   const scale = Math.sqrt(ppy);
-  return means.map((m, i) => {
+  return means.map((average, i) => {
     const sd = sds[i]!;
-    return Number.isFinite(m) && sd !== 0 ? (m / sd) * scale : NaN;
+    return sd > roundingSpread(average, window) ? (average / sd) * scale : NaN;
   });
 }
 

@@ -25,7 +25,7 @@ import {
   readSnapshot,
 } from './framework.js';
 import { AtrStream, type WilderPeriodParameters } from './bars.js';
-import { dirtyRows, isDirtySample } from './nan-policy.js';
+import { directionalMove, dirtyRows, isDirtySample } from './nan-policy.js';
 import {
   requireAtMost,
   requireBars,
@@ -132,8 +132,8 @@ class DmiStream implements IndicatorStream<BarInput, DmiPoint> {
     }
     const upMove = bar.high - this.prevHigh;
     const downMove = this.prevLow - bar.low;
-    const pdm = upMove > downMove && upMove > 0 ? upMove : 0;
-    const mdm = downMove > upMove && downMove > 0 ? downMove : 0;
+    const pdm = directionalMove(upMove, downMove);
+    const mdm = directionalMove(downMove, upMove);
     const tr = Math.max(
       bar.high - bar.low,
       Math.abs(bar.high - this.previousClose),

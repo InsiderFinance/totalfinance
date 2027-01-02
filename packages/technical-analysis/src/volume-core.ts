@@ -579,7 +579,10 @@ class KlingerStream implements IndicatorStream<BarInput, KlingerPoint> {
     }
     const trend = hlc >= this.prevHlc ? 1 : -1;
     const cm = trend === this.prevTrend ? this.prevCm + dm : this.prevDm + dm;
-    const vf = cm === 0 ? 0 : volumeOf(bar) * Math.abs(2 * (dm / cm) - 1) * trend * 100;
+    // The last term is 0, or NaN after a missing price, which has no direction.
+    const vf =
+      (cm === 0 ? 0 : volumeOf(bar) * Math.abs(2 * (dm / cm) - 1) * trend * 100) +
+      (hlc - this.prevHlc) * 0;
     this.prevHlc = hlc;
     this.prevTrend = trend;
     this.prevDm = dm;
