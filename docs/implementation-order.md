@@ -44,6 +44,15 @@ The maintainer selected the library calculations from the TAAPI gap review. The
 [implementation contract](./specs/technical-analysis-patterns-and-studies.md) covers supplied-data
 studies, timestamped pattern and level evidence, compatibility mappings and public SDK verification.
 
+### Proposed: the three deferred dogfood features (2026-12-29)
+
+The maintainer asked for the features the 0.1.x dogfood repairs deferred. Each has a contract awaiting
+review; implementation follows approval, in this order, one PR each.
+
+1. [ ] [Year-to-date statement periods](./specs/year-to-date-periods.md) (DX-20)
+2. [ ] [Intraday portfolio P&L](./specs/intraday-portfolio-marks.md) (DX-06)
+3. [ ] [Backtests that know when data arrived](./specs/availability-aware-backtests.md) (DX-14)
+
 ### Active: Bjerksund–Stensland low-volatility stability (2026-11-24)
 
 The maintainer authorized a bounded source fix for [issue #37](https://github.com/InsiderFinance/totalfinance/issues/37).
