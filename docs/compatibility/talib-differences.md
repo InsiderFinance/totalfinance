@@ -87,13 +87,31 @@ first value later (`vfi`).
 
 Exponential and Wilder averages do not recover, because each value depends on every price before it.
 They are `NaN` **from the gap on**. These include `ema`, `rma`, `macd`, `atr`, `adx`, `dmi`, `rsi`,
-`stochRsi`, `connorsRsi`, `qqe`, `relativeVolatilityIndex`, `inertia`, `ebsw`, `klinger` and `kvo`. A gap at
-the start does the same, so drop leading `NaN` values, such as another indicator's warmup, before you pass
-a series to one of these. (`ebsw` is the exception: it does not read its first `period` prices.) Fill or drop
-an interior gap first if you need values after it.
+`stochRsi`, `connorsRsi`, `qqe`, `relativeVolatilityIndex`, `inertia`, `ebsw`, `klinger` and `kvo`. A
+direction, flag or stop that is carried from bar to bar does the same: `supertrend`, `psar`, `psarExt`,
+`pMax`, `atrTrailingStop`, `volatilityStop`, `swingTrailingStop`, `amat`, `htTrendMode`, `crossSignals`, and
+the flags of `elderThermometer` and `archerObv`. Fill or drop an interior gap first if you need values
+after it.
 
-Do not rely on every output to show a gap. The line and direction of `supertrend`, the flags of `amat`,
-`pMax`, `atrTrailingStop` and `volatilityStop`, and running totals such as `obv` can stay finite after one.
+Do not rely on every output to show a gap. These stay finite:
+
+- Running totals skip a bar with no close, as TA-Lib's `OBV` does: `obv`, `cvd`, `williamsAd` and `archerObv`'s
+  totals. `nvi` and `pvi` skip a bar with no volume.
+- Rolling highs, lows, ranks and medians can ignore a missing value until it leaves their window.
+  Examples are `rollingMax`, `donchian`, `stochastic`, `aroon`, `rollingMedian` and `percentRank`.
+
+## Leading `NaN` (the warmup of another indicator)
+
+Missing values before the first price are warmup, not a gap. An indicator starts at the first number, its
+output stays aligned with the input, and the reported warmup includes the values it skipped. TA-Lib's Python
+package does the same. So `ema(rsi(closes))` works without trimming, in batch and in a stream.
+
+- **Number series:** `NaN`, `null`, `undefined` and infinities in front are skipped.
+- **Bars:** a bar whose high, low and close are all `NaN` is skipped. If only some of them are missing in the
+  first bar that has a price, the batch call refuses it by name. `anchoredVwap` and `sessionVwap` still count the
+  skipped bars, because `anchor` and `resetEvery` are bar numbers.
+- **Pairs:** nothing is skipped, so the reported warmup does not include these rows. The values are the same as
+  on the trimmed pairs. The exception is `divergence`, which reads the price while its indicator warms up.
 
 ## Hilbert-transform family (approximate)
 

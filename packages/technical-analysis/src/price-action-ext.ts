@@ -22,6 +22,7 @@ import {
   snapshotOf,
   readSnapshot,
 } from './framework.js';
+import { unlessMissing } from './nan-policy.js';
 import { AtrStream } from './bars.js';
 import { requireInRange, requirePeriod, requirePositive } from './validate.js';
 
@@ -447,19 +448,19 @@ class SwingTrailingStopStream implements IndicatorStream<BarInput, TrailingStopP
       this.stop = lo;
       this.started = true;
     } else if (this.trend === 1) {
-      this.stop = Math.max(this.stop, lo); // ratchet up — a trailing stop never loosens
+      this.stop = unlessMissing(Math.max(this.stop, lo), bar.close); // ratchet up — a trailing stop never loosens
       if (bar.close < this.stop) {
         this.trend = -1;
         this.stop = hi;
       }
     } else {
-      this.stop = Math.min(this.stop, hi);
+      this.stop = unlessMissing(Math.min(this.stop, hi), bar.close);
       if (bar.close > this.stop) {
         this.trend = 1;
         this.stop = lo;
       }
     }
-    this.value = { stop: this.stop, trend: this.trend };
+    this.value = { stop: this.stop, trend: unlessMissing(this.trend, this.stop) };
     return this.value;
   }
   toJSON(): TechnicalAnalysisSnapshot {
@@ -523,7 +524,7 @@ class AtrTrailingStopStream implements IndicatorStream<BarInput, TrailingStopPoi
       this.stop = c - nLoss;
       this.previousClose = c;
       this.started = true;
-      this.value = { stop: this.stop, trend: c > this.stop ? 1 : -1 };
+      this.value = { stop: this.stop, trend: unlessMissing(c > this.stop ? 1 : -1, this.stop) };
       return this.value;
     }
     const prevStop = this.stop;
@@ -534,7 +535,7 @@ class AtrTrailingStopStream implements IndicatorStream<BarInput, TrailingStopPoi
     else if (c > prevStop) this.stop = c - nLoss;
     else this.stop = c + nLoss;
     this.previousClose = c;
-    this.value = { stop: this.stop, trend: c > this.stop ? 1 : -1 };
+    this.value = { stop: this.stop, trend: unlessMissing(c > this.stop ? 1 : -1, this.stop) };
     return this.value;
   }
   toJSON(): TechnicalAnalysisSnapshot {

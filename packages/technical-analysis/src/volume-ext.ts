@@ -17,6 +17,7 @@ import {
   snapshotOf,
   readSnapshot,
 } from './framework.js';
+import { unlessMissing } from './nan-policy.js';
 import { ObvStream } from './bars.js';
 import { EmaStream, SmaStream } from './moving-averages.js';
 import { easeOfMovement, forceIndex, klinger } from './volume-core.js';
@@ -86,7 +87,13 @@ class ArcherObvStream implements IndicatorStream<BarInput, ArcherObvPoint> {
     const sFirst = this.slowBuf[0]!;
     const long = fLast > fFirst && sLast > sFirst ? 1 : 0;
     const short = fLast < fFirst && sLast < sFirst ? 1 : 0;
-    this.value = { obv, fast, slow, long, short };
+    this.value = {
+      obv,
+      fast,
+      slow,
+      long: unlessMissing(long, fFirst + sFirst + fLast + sLast),
+      short: unlessMissing(short, fFirst + sFirst + fLast + sLast),
+    };
     return this.value;
   }
   toJSON(): TechnicalAnalysisSnapshot {

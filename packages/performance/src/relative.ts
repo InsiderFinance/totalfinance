@@ -38,6 +38,7 @@ import {
   annualizedRatio,
   resolvePeriodsPerYear,
   resolveRiskFreeRate,
+  varies,
 } from './annualization-internal.js';
 
 function requireAligned(
@@ -60,9 +61,7 @@ function requireAligned(
 
 function betaValue(returns: ArrayLike<number>, benchmark: ArrayLike<number>): number {
   requireAligned(returns, benchmark, 'beta');
-  const varB = variance(benchmark);
-  if (varB === 0) return NaN;
-  return covariance(returns, benchmark) / varB;
+  return varies(benchmark) ? covariance(returns, benchmark) / variance(benchmark) : NaN;
 }
 
 /** Beta: sensitivity of the strategy to the benchmark, `cov(r, b) / var(b)`. */
@@ -237,7 +236,8 @@ function treynorRatioValue(
   const ppy = resolvePeriodsPerYear('treynorRatio', options);
   const riskFreeRate = resolveRiskFreeRate('treynorRatio', options);
   const b = betaValue(returns, benchmark);
-  if (b === 0 || !Number.isFinite(b)) return NaN;
+  // A strategy that does not vary has a beta of 0, which rounding can turn into about 1e-17.
+  if (b === 0 || !Number.isFinite(b) || !varies(returns)) return NaN;
   // Exact-shaped hand-off: annualizedReturn takes AnnualizationOptions only — a riskFreeRate here
   // would (rightly) trip its Law 12 guard.
   const annReturn = annualizedReturn(returns, { periodsPerYear: ppy });

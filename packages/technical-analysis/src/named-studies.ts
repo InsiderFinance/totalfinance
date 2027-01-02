@@ -408,9 +408,10 @@ export const averageDailyRange = /* @__PURE__ */ composedStudy<
       const range = bar.high - bar.low;
       rangesStream.next(range);
       relativeRangesStream.next(bar.low === 0 ? NaN : (range / bar.low) * 100);
-      if (averageRange === null || averageRangePercent === null) return null;
+      if (averageRange === null) return null;
       return {
         averageRange,
+        // Null while the window holds a low of 0, which has no percentage.
         averageRangePercent: Number.isNaN(averageRangePercent) ? null : averageRangePercent,
         currentRange: range,
         rangeUsedPercent: averageRange === 0 ? null : (range / averageRange) * 100,

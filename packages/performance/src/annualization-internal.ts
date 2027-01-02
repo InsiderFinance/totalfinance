@@ -6,7 +6,7 @@
  */
 
 import { ensureFiniteWhenPresent, ErrorCode, InputError } from '@totalfinance/core';
-import { mean } from '@totalfinance/math';
+import { mean, standardDeviation } from '@totalfinance/math';
 import {
   type AnnualizationOptions,
   DEFAULT_PERIODS_PER_YEAR,
@@ -53,6 +53,11 @@ export function resolveRiskFreeRate(functionName: string, options: SharpeOptions
  */
 export function roundingSpread(average: number, observations: number): number {
   return Number.EPSILON * (8 + observations * Math.abs(average));
+}
+
+/** Whether the numbers in `series` differ by more than {@link roundingSpread}. */
+export function varies(series: ArrayLike<number>): boolean {
+  return standardDeviation(series) > roundingSpread(mean(series), series.length);
 }
 
 /** The average of a series over its spread, annualized, or `NaN` when {@link roundingSpread} covers it. */

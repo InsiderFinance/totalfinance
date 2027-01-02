@@ -18,6 +18,7 @@ import {
   snapshotOf,
   readSnapshot,
 } from './framework.js';
+import { unlessMissing } from './nan-policy.js';
 import { AtrStream } from './bars.js';
 import { EmaStream, SmaStream } from './moving-averages.js';
 import {
@@ -457,13 +458,10 @@ class RunStream implements IndicatorStream<Pair, number> {
       this.value = null;
       return null;
     }
-    const xMove = this.up
-      ? this.xs[this.xs.length - 1]! > this.xs[0]!
-      : this.xs[this.xs.length - 1]! < this.xs[0]!;
-    const yMove = this.up
-      ? this.ys[this.ys.length - 1]! > this.ys[0]!
-      : this.ys[this.ys.length - 1]! < this.ys[0]!;
-    this.value = xMove && yMove ? 1 : 0;
+    const xMove = this.xs[this.xs.length - 1]! - this.xs[0]!;
+    const yMove = this.ys[this.ys.length - 1]! - this.ys[0]!;
+    const both = this.up ? xMove > 0 && yMove > 0 : xMove < 0 && yMove < 0;
+    this.value = unlessMissing(both ? 1 : 0, xMove + yMove);
     return this.value;
   }
   toJSON(): TechnicalAnalysisSnapshot {
@@ -660,7 +658,8 @@ class PmaxStream implements IndicatorStream<BarInput, PmaxPoint> {
       this.dir = bar.close >= ma ? 1 : -1;
       this.prevMa = ma;
       this.started = true;
-      this.value = { pmax: this.dir === 1 ? this.longStop : this.shortStop, trend: this.dir };
+      const pmax = this.dir === 1 ? this.longStop : this.shortStop;
+      this.value = { pmax, trend: unlessMissing(this.dir, pmax) };
       return this.value;
     }
     const prevLong = this.longStop;
@@ -677,7 +676,8 @@ class PmaxStream implements IndicatorStream<BarInput, PmaxPoint> {
     this.shortStop = ss;
     this.dir = dir;
     this.prevMa = ma;
-    this.value = { pmax: dir === 1 ? ls : ss, trend: dir };
+    const pmax = dir === 1 ? ls : ss;
+    this.value = { pmax, trend: unlessMissing(dir, pmax) };
     return this.value;
   }
   toJSON(): TechnicalAnalysisSnapshot {
@@ -865,11 +865,14 @@ class TrendSignalsStream implements IndicatorStream<number, TrendSignalPoint> {
   private prevTrend = 0;
   value: TrendSignalPoint | null = null;
   next(value: number): TrendSignalPoint | null {
-    const trend = value > 0 ? 1 : 0;
-    const entry = trend === 1 && this.prevTrend === 0 ? 1 : 0;
-    const exit = trend === 0 && this.prevTrend === 1 ? 1 : 0;
+    const trend = unlessMissing(value > 0 ? 1 : 0, value);
+    const change = trend - this.prevTrend;
     this.prevTrend = trend;
-    this.value = { trend, entry, exit };
+    this.value = {
+      trend,
+      entry: unlessMissing(change > 0 ? 1 : 0, change),
+      exit: unlessMissing(change < 0 ? 1 : 0, change),
+    };
     return this.value;
   }
   toJSON(): TechnicalAnalysisSnapshot {
@@ -916,6 +919,8 @@ class CrossSignalsStream implements IndicatorStream<number, TrendSignalPoint> {
       this.value = null;
       return null;
     }
+    // A cross can hide in a gap, so the position is unknown from there on.
+    this.pos = unlessMissing(this.pos, value);
     const crossUp = prev <= this.above && value > this.above;
     const crossDown = prev >= this.below && value < this.below;
     let entry = 0;
@@ -927,7 +932,11 @@ class CrossSignalsStream implements IndicatorStream<number, TrendSignalPoint> {
       this.pos = 0;
       exit = 1;
     }
-    this.value = { trend: this.pos, entry, exit };
+    this.value = {
+      trend: this.pos,
+      entry: unlessMissing(entry, this.pos),
+      exit: unlessMissing(exit, this.pos),
+    };
     return this.value;
   }
   toJSON(): TechnicalAnalysisSnapshot {

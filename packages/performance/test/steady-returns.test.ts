@@ -1,17 +1,21 @@
 /**
  * A ratio over the spread of returns needs a spread. Equal returns rarely average to exactly
- * themselves, so their deviation comes out near 1e-19 instead of 0, and the ratio near 1e17. These
- * tests hold both sides: no spread gives no number, and a tiny real spread still gives one.
+ * themselves, so their deviation comes out near 1e-19 instead of 0, and the ratio near 1e17. `beta`
+ * divides by the spread of the benchmark in the same way. These tests hold both sides: no spread gives
+ * no number, and a tiny real spread still gives one.
  */
 
 import { describe, expect, it } from 'vitest';
 import { WarningCode } from '@totalfinance/core';
 import {
+  alpha,
   autocorrelationAdjustedSharpe,
+  beta,
   informationRatio,
   rollingSharpe,
   sharpe,
   sortino,
+  treynor,
 } from '@totalfinance/performance';
 
 const LENGTHS = [2, 3, 5, 7, 10, 21, 63, 252, 1000];
@@ -95,6 +99,57 @@ it('is null when a fund and its benchmark both grow at a fixed rate', () => {
       expect(informationRatio(fund, returnsFromPrices(rate / 3, length))).toBeNull();
     }
   }
+});
+
+describe('beta, alpha and treynor against a benchmark that does not vary', () => {
+  const fund = (length: number) => Array.from({ length }, (_, i) => 0.01 * Math.sin(i * 1.3 + 1));
+
+  it.each([
+    ['equal returns', (rate: number, length: number) => new Array<number>(length).fill(rate)],
+    ['one growth rate, read from prices', returnsFromPrices],
+    ['one growth rate, read from log prices', logReturnsFromPrices],
+  ])('are null for %s', (_, series) => {
+    const wrong: string[] = [];
+    for (const length of LENGTHS) {
+      for (const rate of RATES) {
+        const steady = series(rate, length);
+        const values = {
+          beta: beta(fund(length), steady),
+          alpha: alpha(fund(length), steady),
+          treynor: treynor(fund(length), steady),
+          // A fund that does not vary has a beta of 0, so it has no return per unit of beta.
+          'treynor of a steady fund': treynor(steady, fund(length)),
+        };
+        for (const [name, value] of Object.entries(values)) {
+          if (value !== null) wrong.push(`${name}, ${length} × ${rate}: ${value}`);
+        }
+      }
+    }
+    expect(wrong).toEqual([]);
+  });
+
+  it.each([
+    [0.0039, 1e-10],
+    [0.0039, 1e-12],
+    [-0.0039, 1e-12],
+  ])('keep their value for a benchmark of %d ± %d', (average, spread) => {
+    const benchmark = Array.from({ length: 252 }, (_, i) => average + (i % 2 ? spread : -spread));
+    // The fund moves three times as far as the benchmark, around the same average.
+    const geared = benchmark.map((value) => average + 3 * (value - average));
+    expect(beta(geared, benchmark)).toBeCloseTo(3, 2);
+    expect(alpha(geared, benchmark)! / (-2 * average * 252)).toBeCloseTo(1, 2);
+    expect(treynor(geared, benchmark)! / (((1 + average) ** 252 - 1) / 3)).toBeCloseTo(1, 2);
+  });
+
+  it('say why there is no value', () => {
+    for (const metric of [beta, alpha, treynor]) {
+      const { value, diagnostics } = metric.explain([0.01, -0.02, 0.03], [0.0039, 0.0039, 0.0039]);
+      expect(value).toBeNull();
+      expect(diagnostics.warnings.map((warning) => warning.code)).toEqual([
+        WarningCode.DegenerateInput,
+      ]);
+    }
+  });
 });
 
 it('rollingSharpe is NaN only for the windows that do not vary', () => {

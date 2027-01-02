@@ -110,8 +110,8 @@ class RsiStream implements IndicatorStream<number, number> {
  * rising series), TotalFinance returns **100** (the RS → ∞ limit; TradingView's convention). TA-Lib
  * emits 0 there and pandas-ta NaN — see `docs/compatibility/talib-differences.md`.
  *
- * A missing price (`NaN`) makes this and every later value `NaN`, as in `rma` and `atr`. Fill or drop
- * the gap first.
+ * After the first price, a missing one (`NaN`) makes this and every later value `NaN`, as in `rma` and
+ * `atr`. Fill or drop the gap first. Missing values before the first price are warmup.
  */
 export const rsi = withBuiltinMetadata(
   makeIndicator<RsiParameters, number, number>(

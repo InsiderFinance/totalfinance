@@ -25,7 +25,7 @@ import {
   readSnapshot,
 } from './framework.js';
 import { AtrStream, type WilderPeriodParameters } from './bars.js';
-import { directionalMove, dirtyRows, isDirtySample } from './nan-policy.js';
+import { directionalMove, dirtyRows, isDirtySample, unlessMissing } from './nan-policy.js';
 import {
   requireAtMost,
   requireBars,
@@ -486,16 +486,17 @@ class PsarStream implements IndicatorStream<BarInput, PsarPoint> {
         this.sar = this.prevHigh1;
         this.ep = bar.low;
       }
+      this.sar = unlessMissing(this.sar, bar.close + this.prevLow1);
       this.af = this.step;
       this.prevHigh2 = this.prevHigh1;
       this.prevLow2 = this.prevLow1;
       this.prevHigh1 = bar.high;
       this.prevLow1 = bar.low;
-      this.value = { sar: this.sar, trend: this.trend };
+      this.value = { sar: this.sar, trend: unlessMissing(this.trend, this.sar) };
       return this.value;
     }
 
-    let sar = this.sar + this.af * (this.ep - this.sar);
+    let sar = unlessMissing(this.sar + this.af * (this.ep - this.sar), bar.high + bar.low);
     if (this.trend === 1) {
       sar = Math.min(sar, this.prevLow1, this.prevLow2);
       if (bar.high > this.ep) {
@@ -526,7 +527,7 @@ class PsarStream implements IndicatorStream<BarInput, PsarPoint> {
     this.prevLow2 = this.prevLow1;
     this.prevHigh1 = bar.high;
     this.prevLow1 = bar.low;
-    this.value = { sar, trend: this.trend };
+    this.value = { sar, trend: unlessMissing(this.trend, sar) };
     return this.value;
   }
   toJSON(): TechnicalAnalysisSnapshot {
@@ -661,6 +662,7 @@ class PsarExtStream implements IndicatorStream<BarInput, number> {
         this.ep = bar.low;
         this.af = this.afInitShort;
       }
+      this.sar = unlessMissing(this.sar, bar.close + this.prevLow1);
       this.prevHigh2 = this.prevHigh1;
       this.prevLow2 = this.prevLow1;
       this.prevHigh1 = bar.high;
@@ -668,7 +670,7 @@ class PsarExtStream implements IndicatorStream<BarInput, number> {
       this.value = this.trend === 1 ? this.sar : -this.sar;
       return this.value;
     }
-    let sar = this.sar + this.af * (this.ep - this.sar);
+    let sar = unlessMissing(this.sar + this.af * (this.ep - this.sar), bar.high + bar.low);
     if (this.trend === 1) {
       sar = Math.min(sar, this.prevLow1, this.prevLow2);
       if (bar.high > this.ep) {
@@ -913,7 +915,11 @@ class SupertrendStream implements IndicatorStream<BarInput, SupertrendPoint> {
     this.prevUpper = finalUpper;
     this.prevLower = finalLower;
     this.prevST = st;
-    this.value = { supertrend: st, direction };
+    const basis = atr + bar.close;
+    this.value = {
+      supertrend: unlessMissing(st, basis),
+      direction: unlessMissing(direction, basis),
+    };
     return this.value;
   }
   toJSON(): TechnicalAnalysisSnapshot {
