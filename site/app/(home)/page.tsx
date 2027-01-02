@@ -315,8 +315,7 @@ export default function HomePage() {
                   <strong className="text-fd-foreground">Calculations on your machine.</strong>{' '}
                   {defaultTools} read-only tools by default, {operations().length} with profiles:
                   pricing, Greeks, strategies, volatility, indicators, risk, bonds and backtests.
-                  The server sends nothing to TotalFinance. Most AI clients send your inputs and the
-                  results to their model provider.
+                  The server sends nothing to TotalFinance.
                 </span>
               </li>
               <li className="flex gap-3">
