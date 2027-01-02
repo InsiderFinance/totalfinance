@@ -32,6 +32,14 @@ export function isDirtySample(x: number): boolean {
 }
 
 /**
+ * Wilder's directional movement: `move` if it is positive and the larger of the two, otherwise 0. A
+ * missing high or low makes either argument non-finite, and then the answer is `NaN`, not "no move".
+ */
+export function directionalMove(move: number, opposite: number): number {
+  return (move > opposite && move > 0 ? move : 0) + (move + opposite) * 0;
+}
+
+/**
  * How many samples of a window are non-finite. Used to rebuild the emission gate from a restored
  * snapshot without adding a state key (JSON serializes `NaN` as `null`, which is non-finite too, so
  * a round-tripped dirty window stays dirty).

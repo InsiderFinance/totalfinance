@@ -25,7 +25,6 @@ import {
 import { BollingerStream } from './bands.js';
 import { AtrStream } from './bars.js';
 import { EmaStream, RmaStream } from './moving-averages.js';
-import { isDirtySample } from './nan-policy.js';
 import { requireOneOf, requirePeriod, requirePositive, requireAnnualization } from './validate.js';
 import { requireStreamParameters } from './stream-validation.js';
 
@@ -903,8 +902,8 @@ class RviStream implements IndicatorStream<number, number> {
     this.posRma = new RmaStream(smoothPeriod);
     this.negRma = new RmaStream(smoothPeriod);
   }
-  next(price: number): number | null {
-    const value = Number(price); // `undefined` becomes NaN, which a saved stream can hold.
+  next(value: number): number | null {
+    value = Number(value); // `undefined` becomes NaN, which a saved stream can hold.
     this.buf.push(value);
     if (this.buf.length > this.stdevPeriod) this.buf.shift();
     const havePrev = this.prev !== null;
@@ -923,8 +922,8 @@ class RviStream implements IndicatorStream<number, number> {
       acc += d * d;
     }
     const std = Math.sqrt(acc / (this.stdevPeriod - 1)); // sample std (pandas-ta convention)
-    // A missing price in the window is neither up nor down. One NaN makes the ratio NaN.
-    const up = isDirtySample(std) ? NaN : value > prev! ? std : 0;
+    // `std * 0` is 0, or NaN while the window holds a missing price. One NaN makes the ratio NaN.
+    const up = value > prev! ? std : std * 0;
     const down = value < prev! ? std : 0;
     const pa = this.posRma.next(up);
     const na = this.negRma.next(down);

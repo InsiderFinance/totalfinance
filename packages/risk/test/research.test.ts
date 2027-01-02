@@ -55,6 +55,19 @@ describe('probabilistic Sharpe ratio', () => {
     expect(deflated.probabilisticSharpe).toBeNull();
     expect(deflated.diagnostics.warnings.map((w) => w.code)).toEqual(['risk.sharpe_undefined']);
   });
+
+  it('equal returns have no Sharpe even when their average is rounded, and a tiny spread does', () => {
+    for (const length of [3, 5, 21, 252]) {
+      for (let i = -60; i <= 60; i++) {
+        const equal = sharpeStatistics(new Array<number>(length).fill(i * 0.00013));
+        expect(equal.sharpe, `${length} × ${i * 0.00013}`).toBeNull();
+        expect(probabilisticSharpeRatio(equal)).toBeNull();
+      }
+    }
+    const steady = Array.from({ length: 252 }, (_, i) => 0.0039 + (i % 2 === 0 ? 1e-12 : -1e-12));
+    const expected = 0.0039 / (1e-12 * Math.sqrt(252 / 251));
+    expect(sharpeStatistics(steady).sharpe! / expected).toBeCloseTo(1, 4);
+  });
 });
 
 describe('deflated Sharpe ratio', () => {

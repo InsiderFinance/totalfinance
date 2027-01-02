@@ -485,8 +485,8 @@ class StochRsiStream implements IndicatorStream<number, StochRsiPoint> {
     const lo = minOf(this.rsiBuf);
     // Flat RSI window: 0/0 resolves to 0, matching pandas-ta's `stochrsi` (measured: 0 on a flat
     // series, 0.4.x) and TA-Lib's STOCHRSI — the same convention `stochastic` uses.
-    // `hi` and `lo` skip a NaN, so a missing price must not pass for a flat window.
-    const raw = isDirtySample(r) ? NaN : hi === lo ? 0 : ((r - lo) / (hi - lo)) * 100;
+    // `hi` and `lo` skip a NaN, so a missing price can look like a flat window. `r * 0` keeps the NaN.
+    const raw = hi === lo ? r * 0 : ((r - lo) / (hi - lo)) * 100;
     const k = this.kSma.next(raw);
     if (k === null) {
       this.value = null;
@@ -985,8 +985,8 @@ class ConnorsRsiStream implements IndicatorStream<number, number> {
     this.priceRsi = new RsiStream(rsiPeriod);
     this.streakRsi = new RsiStream(streakPeriod);
   }
-  next(price: number): number | null {
-    const value = Number(price); // `undefined` becomes NaN, which a saved stream can hold.
+  next(value: number): number | null {
+    value = Number(value); // `undefined` becomes NaN, which a saved stream can hold.
     const pr = this.priceRsi.next(value);
     // streak update
     let roc1: number | null = null;

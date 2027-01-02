@@ -22,7 +22,11 @@ import {
   requireSeries,
   riskAdjustedAssumptions,
 } from './sharpe.js';
-import { resolvePeriodsPerYear, resolveRiskFreeRate } from './annualization-internal.js';
+import {
+  annualizedRatio,
+  resolvePeriodsPerYear,
+  resolveRiskFreeRate,
+} from './annualization-internal.js';
 
 function annualizedReturnValue(returns: ArrayLike<number>, options: AnnualizationOptions): number {
   requireSeries(returns, 'annualizedReturn');
@@ -84,9 +88,7 @@ function sortinoRatioValue(returns: ArrayLike<number>, options: SortinoOptions):
     const below = Math.min(0, returns[i]! - target);
     downSq += below * below;
   }
-  const downsideDev = Math.sqrt(downSq / n);
-  if (downsideDev === 0) return NaN;
-  return (mean(excess) / downsideDev) * Math.sqrt(ppy);
+  return annualizedRatio(mean(excess), Math.sqrt(downSq / n), n, ppy);
 }
 
 /** Annualized Sortino ratio (downside-deviation-adjusted). */

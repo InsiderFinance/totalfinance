@@ -13,7 +13,6 @@ import {
   snapshotOf,
   readSnapshot,
 } from './framework.js';
-import { isDirtySample } from './nan-policy.js';
 import { requirePeriod } from './validate.js';
 
 export interface RsiParameters {
@@ -42,16 +41,16 @@ class RsiStream implements IndicatorStream<number, number> {
   }
 
   next(value: number): number | null {
-    const price = Number(value); // `undefined` becomes NaN, which a saved stream can hold.
+    value = Number(value); // `undefined` becomes NaN, which a saved stream can hold.
     if (this.prev === null) {
-      this.prev = price;
+      this.prev = value;
       this.value = null;
       return null;
     }
-    const change = price - this.prev;
-    this.prev = price;
-    // Both are NaN after a missing price. A bare `change > 0` would count it as no change.
-    const gain = isDirtySample(change) ? NaN : Math.max(change, 0);
+    const change = value - this.prev;
+    this.prev = value;
+    // `change * 0` is 0, or NaN after a missing price, which a plain 0 would count as no change.
+    const gain = change > 0 ? change : change * 0;
     const loss = gain - change;
     this.count++;
 

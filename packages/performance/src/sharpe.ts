@@ -26,7 +26,11 @@ import {
   ensureKnownKeys,
   requireArgumentObject,
 } from '@totalfinance/core';
-import { resolvePeriodsPerYear, resolveRiskFreeRate } from './annualization-internal.js';
+import {
+  annualizedRatio,
+  resolvePeriodsPerYear,
+  resolveRiskFreeRate,
+} from './annualization-internal.js';
 import { mean, standardDeviation } from '@totalfinance/math';
 
 /**
@@ -224,9 +228,7 @@ function sharpeRatioValue(returns: ArrayLike<number>, options: SharpeOptions): n
   const rfPerPeriod = resolveRiskFreeRate('sharpe', options) / ppy;
   const excess = new Array<number>(returns.length);
   for (let i = 0; i < returns.length; i++) excess[i] = returns[i]! - rfPerPeriod;
-  const sd = standardDeviation(excess);
-  if (sd === 0) return NaN;
-  return (mean(excess) / sd) * Math.sqrt(ppy);
+  return annualizedRatio(mean(excess), standardDeviation(excess), returns.length, ppy);
 }
 
 /** Annualized Sharpe ratio of a per-period return series. */

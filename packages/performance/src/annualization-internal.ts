@@ -41,3 +41,21 @@ export function resolveRiskFreeRate(functionName: string, options: SharpeOptions
   ensureFiniteWhenPresent(options.riskFreeRate, 'riskFreeRate', functionName);
   return options.riskFreeRate ?? 0;
 }
+
+/**
+ * An average return over its spread, annualized, or `NaN` when rounding alone could leave that spread.
+ *
+ * Equal returns rarely average to exactly themselves, so their deviation comes out tiny instead of 0
+ * and the ratio enormous. A return is a price ratio minus 1, which is good to about 2ε, and adding up
+ * `observations` of them can lose that many ε of their size. A real spread is far larger than both.
+ */
+export function annualizedRatio(
+  average: number,
+  spread: number,
+  observations: number,
+  periodsPerYear: number,
+): number {
+  return spread > Number.EPSILON * (2 + observations * Math.abs(average))
+    ? (average / spread) * Math.sqrt(periodsPerYear)
+    : NaN;
+}
