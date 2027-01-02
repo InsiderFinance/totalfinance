@@ -105,6 +105,12 @@ export function formatTick(value: number, format: ValueFormat = 'number', step =
   }
 }
 
+/** Shown for an out-of-range value. Rates are decimals, so a reader who types 5 for 5% sees both. */
+export function rangeMessage(min: number, max: number, display: string | undefined): string {
+  if (display !== 'decimal-percent') return `Use ${min} to ${max}.`;
+  return `Enter a decimal from ${min} (${formatControl(min, display)}) to ${max} (${formatControl(max, display)}).`;
+}
+
 /** Display of a number control's current value next to its slider. */
 export function formatControl(value: number, display: string | undefined): string {
   switch (display) {

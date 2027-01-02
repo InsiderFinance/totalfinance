@@ -9,10 +9,10 @@ contract.
 ## Quickstart
 
 ```sh
-npx -y --package=@insiderfinance/totalfinance@0.1.0 totalfinance operations list --pretty
-npx -y --package=@insiderfinance/totalfinance@0.1.0 totalfinance schema totalfinance.option.price --pretty
+npx -y --package=@insiderfinance/totalfinance totalfinance operations list --pretty
+npx -y --package=@insiderfinance/totalfinance totalfinance schema totalfinance.option.price --pretty
 echo '{"type":"call","spot":100,"strike":105,"timeToExpiryYears":0.25,"riskFreeRate":0.04,"volatility":0.2}' \
-  | npx -y --package=@insiderfinance/totalfinance@0.1.0 totalfinance run totalfinance.option.price --input -
+  | npx -y --package=@insiderfinance/totalfinance totalfinance run totalfinance.option.price --input -
 ```
 
 ## Commands

@@ -6,9 +6,9 @@ playground: backtest-a-strategy
 
 ## What this calculates
 
-`vectorized` runs a backtest from bars and a signal aligned to them. The signal says whether to hold
+`vectorized` runs a [backtest](https://www.insiderfinance.io/finance-glossary/backtesting) from bars and a signal aligned to them. The signal says whether to hold
 the asset on each bar; with `executionLag: 1` a signal observed on one bar trades on the next, so
-the strategy can never act on a price before it exists. Fees, slippage, borrow costs, leverage
+the strategy can never act on a price before it exists. Fees, [slippage](https://www.insiderfinance.io/finance-glossary/slippage), borrow costs, leverage
 limits and the annualization basis are explicit options, and the report echoes them.
 
 ## Bring your own data
@@ -20,13 +20,13 @@ your browser.
 
 ## Reading the chart
 
-Candles show each bar (hollow up, filled down), with the moving averages on top. Triangles mark
-entries and exits on the bar where they fill. The equity and drawdown panes share the price axis, so
+Candles show each bar (hollow up, filled down), with the [moving averages](https://www.insiderfinance.io/finance-glossary/types-of-moving-averages) on top. Triangles mark
+entries and exits on the bar where they fill. The [equity](https://www.insiderfinance.io/finance-glossary/equity-curve) and [drawdown](https://www.insiderfinance.io/finance-glossary/drawdown) panes share the price axis, so
 the crosshair lines up a trade with its effect.
 
 ## Honest limits
 
 The rebalance rule here is every bar, so small trades keep the position at its target weight; the
 fill count includes them. A good backtest on one series is not evidence of an edge. Read
-[Backtesting](/guides/backtesting) for the engines, the laws every engine keeps and out-of-sample
+[Backtesting](/guides/backtesting) for the engines, the laws every engine keeps and [out-of-sample](https://www.insiderfinance.io/finance-glossary/out-of-sample-testing)
 practice.

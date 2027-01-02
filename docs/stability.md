@@ -1,7 +1,7 @@
 # Stability tiers
 
-TotalFinance `0.1.0` is **pre-1.0 software**, not a 1.0 stability guarantee. The main toolkit
-and optional MCP server are the two public packages; the 25 source workspaces remain private.
+TotalFinance is **pre-1.0 software**, not a 1.0 stability guarantee. The main toolkit
+and optional MCP server are the two public packages; the source workspaces remain private.
 The main package includes preview workflows and transports: one install does not mean one maturity tier.
 A checkout version is not proof of publication. The short form of
 this page, [`STABILITY.md`](../STABILITY.md), is copied into every published package so the promise

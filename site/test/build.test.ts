@@ -166,6 +166,53 @@ describe('built public documentation', () => {
     }
   });
 
+  it('links every export permanently from the first page of its module, whatever page declares it', () => {
+    const { exportPaths } = JSON.parse(
+      readFileSync(join(OUT, 'reference-coverage.json'), 'utf8'),
+    ) as { exportPaths: { id: string; url: string }[] };
+    const ids = new Map<string, Map<string, string>>();
+    let elsewhere = 0;
+    for (const { id, url } of exportPaths) {
+      const [page, name] = url.split('#') as [string, string];
+      const first = page.replace(/\/page-\d+$/, '');
+      if (!ids.has(first))
+        ids.set(
+          first,
+          new Map(
+            [...html(first).matchAll(/<(?:a|article)\b[^>]*\bid="([^"]+)"[^>]*>/g)].map((match) => [
+              match[1]!,
+              match[0],
+            ]),
+          ),
+        );
+      const target = ids.get(first)!.get(name);
+      expect(target, `${first}#${name}`).toBeDefined();
+      // `ExportHash` follows this link to the page that declares the export.
+      if (page !== first) {
+        expect(target, id).toContain(`href="${BASE}${url}"`);
+        elsewhere += 1;
+      }
+    }
+    expect(elsewhere).toBeGreaterThan(1000);
+    expect(html('/reference/totalfinance/risk')).toContain('ExportHash');
+    expect(html('/reference/totalfinance/risk/page-2')).toContain('ExportHash');
+  });
+
+  it('links functions and calculators to the glossary page that defines them', () => {
+    const glossary = 'https://www.insiderfinance.io/finance-glossary';
+    const { exportPaths } = JSON.parse(
+      readFileSync(join(OUT, 'reference-coverage.json'), 'utf8'),
+    ) as { exportPaths: { id: string; url: string }[] };
+    const page = exportPaths
+      .find(({ url }) => /^\/reference\/totalfinance\/risk(?:\/page-\d+)?#valueAtRisk$/.test(url))!
+      .url.split('#')[0]!;
+    expect(html(page)).toContain(`href="${glossary}/value-at-risk-var"`);
+    expect(readFileSync(join(OUT, markdownRoute(page)), 'utf8')).toContain(
+      `Concept: [Value at Risk (VaR)](${glossary}/value-at-risk-var)`,
+    );
+    expect(html('learn/measure-risk')).toContain(`href="${glossary}/value-at-risk-var"`);
+  });
+
   it('loads a bounded amount of JavaScript and never the calculators outside calculator pages', () => {
     for (const route of routes) {
       const page = html(route);

@@ -6,8 +6,8 @@ playground: fit-a-volatility-smile
 
 ## What this calculates
 
-`volatilitySurface` turns option quotes into a fitted implied-volatility surface. With one expiry,
-that surface is a smile. `impliedVolatility(strike, expiry)` reads the fitted smile anywhere, the
+`volatilitySurface` turns option quotes into a fitted [implied-volatility surface](https://www.insiderfinance.io/finance-glossary/volatility-surface). With one expiry,
+that surface is a [smile](https://www.insiderfinance.io/finance-glossary/volatility-smile). `impliedVolatility(strike, expiry)` reads the fitted smile anywhere, the
 slice exposes the fitted parameters, and `arbitrage()` checks the fit for butterfly and calendar
 arbitrage.
 
@@ -15,7 +15,7 @@ arbitrage.
 
 - **SVI** (raw stochastic-volatility-inspired) fits total variance with five parameters and is the
   usual choice for equity smiles. It needs at least five strikes.
-- **SABR** with β = 0.5 fits a stochastic-volatility model's implied-volatility approximation.
+- **[SABR](https://www.insiderfinance.io/finance-glossary/sabr-model)** with β = 0.5 fits a stochastic-volatility model's implied-volatility approximation.
 - **Monotone interpolation** (PCHIP) passes through every quote and makes no shape assumption beyond
   them.
 

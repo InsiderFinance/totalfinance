@@ -241,9 +241,7 @@ export function PlaygroundClient({
       <div className="flex items-center justify-between gap-3 border-b border-panel-border px-5 py-4">
         <div>
           <h2 className="font-display text-lg font-semibold text-white">Run it</h2>
-          <p className="text-xs text-panel-muted">
-            Live, in your browser. Nothing leaves this page.
-          </p>
+          <p className="text-xs text-panel-muted">Calculations run in your browser.</p>
         </div>
         <span className="inline-flex items-center gap-1 rounded-full border border-panel-border px-2.5 py-1 text-[0.6875rem] text-panel-muted">
           {status.state === 'running' ? (

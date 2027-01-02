@@ -1,7 +1,7 @@
 # TotalFinance roadmap — the ambitious surface
 
-Current publication target: `@insiderfinance/totalfinance@0.1.0` and optional
-`@insiderfinance/totalfinance-mcp@0.1.0`, not separately published domain packages. The
+Published packages: `@insiderfinance/totalfinance` and optional
+`@insiderfinance/totalfinance-mcp`, not separately published domain packages. The
 [release contract](./specs/scoped-single-package-release.md) owns this packaging cutover and the
 current implementation queue owns readiness. Historical phase-status snapshots below are not
 additional launch blockers. Optional WASM remains future measured work with unchanged ordinary
@@ -813,15 +813,15 @@ one genuinely differentiated piece (avoids O(n) recompute per print) and would b
 - More packs: a fixed-income pack, a vol-surface pack; llms.txt served as an MCP resource.
 - ✅ **Leaner TA discovery** (`describeIndicator`/`searchIndicators`/`indicatorWarmup` in
   `@totalfinance/technical-analysis`; `totalfinance.technical_analysis.describe` + a searchable/paginated `totalfinance.technical_analysis.list` over MCP): the
-  targeted discovery paths for the ~335-indicator catalog. `technical_analysis.describe(name)` returns one indicator's
+  targeted discovery paths for the indicator catalog. `technical_analysis.describe(name)` returns one indicator's
   full card — params, defaults, required, **warmup** (measured on demand), input kind, and
   cross-library aliases — alias-aware (`describe('RSI')` → `rsi`). `technical_analysis.list` gains a name/alias
   **search**, `limit`/`offset` **pagination**, and a `total` count, while its default payload stays
   byte-for-byte backward-compatible. **Wave 6 §4** adds a **typo-tolerant** `searchIndicators`
   (deterministic Damerau–Levenshtein `match`/`minScore` with inspectable evidence) and **exhaustive
   output metadata** — a recursive value schema (scalar / record / vector) + optional visualization on
-  every one of the 335 built-ins, required by `register`/`defineIndicator`, exposed identically through
-  describe / search / registry Markdown, and verified against runtime for all 335. See
+  every built-in, required by `register`/`defineIndicator`, exposed identically through
+  describe / search / registry Markdown, and verified against runtime for all of them. See
   [`specs/ta-discovery.md`](./specs/ta-discovery.md) and
   [`specs/wave6-quant-moats.md`](./specs/wave6-quant-moats.md#wave6-ta-metadata).
   A static per-indicator MCP resource remains later inventory.

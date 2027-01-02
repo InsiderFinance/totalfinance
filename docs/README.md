@@ -2,14 +2,13 @@
 
 [No-key first success and connector author journey](./guides/community-connector-first-success.md).
 
-TotalFinance `0.1.0` is pre-1.0 software, not a 1.0 stability guarantee. Its two public packages are
+TotalFinance is pre-1.0 software, not a 1.0 stability guarantee. Its two public packages are
 `@insiderfinance/totalfinance` (all domains, workflows, CLI and HTTP) and the optional
-`@insiderfinance/totalfinance-mcp`. The 25 source workspaces are private implementation details.
+`@insiderfinance/totalfinance-mcp`. The source workspaces are private implementation details.
 [`STABILITY.md`](../STABILITY.md) ships in both artifacts: domain conformance does not promote
-preview workflows or transports to production-ready status. Publication still requires maintainer
-approval; a local checkout is not registry evidence. Together the public packages provide option
+preview workflows or transports to production-ready status. Together the public packages provide option
 pricing (European, American, exotic, stochastic volatility), implied-volatility surfaces, options
-market structure, **335 registered technical-analysis indicators** (every one batch +
+market structure, **[hundreds of technical indicators](./guides/ta-indicators.md)** (each one batch +
 serializable-streaming), performance metrics, risk & portfolio analytics, an options profit
 calculator, backtesting, fixed income, crypto derivatives, exchange calendars, fundamentals, corporate
 valuation, research, foreign exchange, commodities, a durable event-derived portfolio ledger, shared
@@ -73,7 +72,7 @@ server.
 ## Public packages and entry points
 
 Domain paths are exports of the main package, not separate npm installs. MCP is the only optional
-separate package. Install `@insiderfinance/totalfinance@0.1.0` after verifying registry availability.
+separate package. Install the latest release with `npm install @insiderfinance/totalfinance`.
 
 | Package                                           | What it gives you                                                                                                                        |
 | ------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
@@ -84,7 +83,7 @@ separate package. Install `@insiderfinance/totalfinance@0.1.0` after verifying r
 | `@insiderfinance/totalfinance/options`            | BSM / Black-76 / Bachelier, American & exotic engines, Heston / SABR / local-volatility, Monte-Carlo/QMC, Greeks, implied vol, batch API |
 | `@insiderfinance/totalfinance/volatility`         | implied-vol surfaces with SVI/SABR/Heston calibration, static-arbitrage checks, skew/smile + term structure, IV rank, event vol          |
 | `@insiderfinance/totalfinance/structure`          | dealer-positioning exposure (GEX/DEX/vanna/charm), walls, max pain, zero-gamma, scenario maps, options flow                              |
-| `@insiderfinance/totalfinance/technical-analysis` | 335 registered technical indicators — every one batch **and** serializable-streaming — plus bars, candles, pipeline, signal DSL          |
+| `@insiderfinance/totalfinance/technical-analysis` | hundreds of registered technical indicators — every one batch **and** serializable-streaming — plus bars, candles, pipeline, signal DSL  |
 | `@insiderfinance/totalfinance/performance`        | returns, Sharpe/Sortino/Calmar, benchmark-relative metrics, drawdowns, hit rate/expectancy, rolling metrics                              |
 | `@insiderfinance/totalfinance/portfolio`          | event-derived multi-account ledger, lots/cash/lifecycle state, valuation, P&L, reconciliation, allocation, rebalancing, and monitoring   |
 | `@insiderfinance/totalfinance/risk`               | VaR/CVaR, stress & scenario testing, factor/PCA exposure, portfolio optimization (min-var → Kelly/HRP), research hygiene                 |
@@ -134,18 +133,17 @@ Every documented snippet has an executed counterpart in
 
 ## Milestones
 
-Development phases 0–6, the Phase 3A callable-shape correction, and Wave 6 are complete (the
-planned first public version is `0.1.0`; no npm publication is asserted here). These pages are
-historical implementation records. The
+Development phases 0–6, the Phase 3A callable-shape correction, and Wave 6 are complete and
+both packages are on npm. These pages are historical implementation records. The
 [implementation order](./implementation-order.md) is the current work queue. Phase 3B, FC0–FC9,
 Platform Stages 4.1–4.7, Preview P1 (options marking truthfulness), and Stage 7A — the
 protocol-neutral operation registry, machine-first CLI, generated OpenAPI/local HTTP, and exemplary
 read-only local MCP — landed, as did Stage 7B.1's trading environment and Stage 7B.2's safe trade
 lifecycle/paper execution. The [September review-repair gate](./specs/review-september-2026-repairs.md)
 is locally verified complete on `dccfce53` plus the repair changes, with the local full-coverage gate
-passed. Do not restart those stages or the repairs. Stage 5A publication and Stage 5B stable cutover
-remain maintainer-held under their own release gates; local verification does not authorize
-publication, commit/push, or claim hosted-matrix success. The
+passed. Do not restart those stages or the repairs. Each new release
+and the Stage 5B stable cutover remain maintainer-held under their own release gates; local
+verification does not authorize publication, commit/push, or claim hosted-matrix success. The
 [roadmap](./roadmap.md) remains feature inventory rather than a scheduler:
 
 - [Phase 0 — architecture spike](./milestones/phase-0.md)

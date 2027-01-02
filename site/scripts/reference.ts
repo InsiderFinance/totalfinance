@@ -6,6 +6,7 @@ import { unitByName } from '../../tools/fields-doc.js';
 import { MCP_PACKAGE_NAME } from '../../tools/public-packages.js';
 import type { PublicReference, ReferenceEntry } from '../../tools/public-reference.js';
 import { DOMAINS, domainBySlug } from '../src/domains.js';
+import { FUNCTION_TERMS, glossaryLink } from '../src/glossary.js';
 import type { SearchRecord } from '../src/search.js';
 import type {
   DomainSummary,
@@ -75,6 +76,14 @@ export function generateReference(reference: PublicReference): GeneratedReferenc
     grouped.set(path, list);
   }
 
+  const exported = new Set(
+    reference.entries.map((entry) => `${domainOf(entry.package, entry.entrypoint)}#${entry.name}`),
+  );
+  for (const [module, terms] of Object.entries(FUNCTION_TERMS))
+    for (const name of Object.keys(terms))
+      if (!exported.has(`${module}#${name}`))
+        throw new Error(`site/src/glossary.ts lists ${module}#${name}, which is not exported.`);
+
   const routes: ReferenceIndex['routes'] = [];
   const addPage = (data: ReferencePageData) => {
     if (pages.has(data.path)) throw new Error(`Duplicate reference route: ${data.path}`);
@@ -90,6 +99,7 @@ export function generateReference(reference: PublicReference): GeneratedReferenc
   for (const [path, entries] of grouped) {
     for (const entry of entries) {
       const members = entry.members.map(memberView);
+      const concept = glossaryLink(domainOf(entry.package, entry.entrypoint), entry.name);
       views.set(entry.id, {
         id: entry.id,
         name: entry.name,
@@ -101,6 +111,7 @@ export function generateReference(reference: PublicReference): GeneratedReferenc
           (tag) => !['example', 'default', 'defaultValue'].includes(tag.name),
         ),
         stability: entry.stability,
+        ...(concept ? { concept } : {}),
         memberCount: members.length,
         members: members.length <= INLINE_MEMBER_LIMIT ? members : null,
       });

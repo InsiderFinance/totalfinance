@@ -93,7 +93,7 @@ const PROBLEMS = [
     icon: 'alert',
     problem: 'Wrong inputs don’t throw.',
     answer:
-      'A percent where a decimal belongs, days where years belong: the answer still looks plausible. TotalFinance flags suspicious inputs with the likely fix, and impossible ones throw a typed error that names the field.',
+      'A percent where a decimal belongs, days where years belong: the answer still looks plausible. Add .explain(), or ask through your AI agent, and TotalFinance flags suspicious inputs with the likely fix. Impossible ones throw a typed error that names the field.',
   },
   {
     icon: 'trace',
@@ -173,10 +173,10 @@ export default function HomePage() {
               <span className="text-fd-primary">AI agents.</span>
             </h1>
             <p className="mt-6 max-w-xl text-lg leading-8 text-fd-muted-foreground text-pretty">
-              Most quant work still means a Python service or an npm package nobody maintains.
-              TotalFinance puts options, volatility, technical analysis, risk, valuation, fixed
-              income and backtesting in one fully typed package with no runtime dependencies. It
-              runs in Node, browsers and edge workers, and your AI agent can call it as tools.
+              Most quant work still means a Python service or stitching together single-purpose npm
+              packages. TotalFinance puts options, volatility, technical analysis, risk, valuation,
+              fixed income and backtesting in one fully typed package with no runtime dependencies.
+              It runs in Node, browsers and edge workers, and your AI agent can call it as tools.
             </p>
             <div className="mt-8 flex flex-wrap items-center gap-3">
               <Link
@@ -313,9 +313,9 @@ export default function HomePage() {
                 <Calculator className="mt-0.5 size-5 shrink-0 text-fd-primary" aria-hidden />
                 <span>
                   <strong className="text-fd-foreground">Calculations on your machine.</strong>{' '}
-                  {defaultTools} read-only tools by default, {operations().length} with profiles:
+                  {defaultTools} read-only tools by default, {operations().length} in total:
                   pricing, Greeks, strategies, volatility, indicators, risk, bonds and backtests.
-                  Your data never leaves your computer.
+                  The server sends nothing to TotalFinance.
                 </span>
               </li>
               <li className="flex gap-3">
@@ -376,7 +376,7 @@ export default function HomePage() {
         <div className="mx-auto max-w-[88rem] px-5 py-16 sm:px-8 lg:px-10 lg:py-20">
           <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
             <div className="max-w-2xl">
-              <p className="tf-eyebrow">Ten calculators</p>
+              <p className="tf-eyebrow">Live calculators</p>
               <h2 className="mt-2 font-display text-3xl font-semibold tracking-tight">
                 Bring your own data. Keep the code.
               </h2>

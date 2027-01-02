@@ -45,6 +45,12 @@ export function ReferenceEntries({
                 behaviour is inferred.
               </p>
             )}
+            {entry.concept ? (
+              <p className="tf-entry-concept">
+                Concept: <a href={entry.concept.url}>{entry.concept.title}</a> in the InsiderFinance
+                glossary ↗
+              </p>
+            ) : null}
             <div className="space-y-4">
               <CodePanel code={`${importLine}\n\n${entry.signature}`} title="Signature" />
               {entry.memberCount ? <Members entry={entry} contract={contract} /> : null}
@@ -178,7 +184,12 @@ const KIND_ORDER: [string, string][] = [
   ['type', 'Types'],
 ];
 
-export function ExportGrid({ exports }: { exports: ExportLink[] }) {
+/**
+ * Every export of the module, on its first page. An export declared on a later page also carries its
+ * name as the link's id, so `/reference/totalfinance/<module>#<export>` lands on it and `ExportHash`
+ * follows the link to the declaration.
+ */
+export function ExportGrid({ exports, route }: { exports: ExportLink[]; route: string }) {
   return (
     <div className="space-y-6">
       {KIND_ORDER.map(([kind, title]) => {
@@ -192,7 +203,12 @@ export function ExportGrid({ exports }: { exports: ExportLink[] }) {
             <ul className="tf-export-grid">
               {items.map((entry) => (
                 <li key={`${entry.kind}-${entry.name}`}>
-                  <Link href={entry.url} prefetch={false} title={entry.summary}>
+                  <Link
+                    id={entry.url.startsWith(`${route}#`) ? undefined : entry.name}
+                    href={entry.url}
+                    prefetch={false}
+                    title={entry.summary}
+                  >
                     <code>{entry.name}</code>
                     <span>{entry.summary}</span>
                   </Link>

@@ -342,11 +342,11 @@ function buildReadme(
     '',
     '## Install',
     '',
-    `Source version ${pkg.version}: this command describes the planned published experience, not a verified npm installation. ` +
-      `Until publication, use a [source checkout](${REPO_URL}#contributing).`,
+    `This folder is the source of one part of the published package, \`${PUBLIC_PACKAGE_NAME}\`. Install that package from npm, ` +
+      `or [build it from source](${REPO_URL}#contributing).`,
     '',
     '```sh',
-    `pnpm add ${PUBLIC_PACKAGE_NAME}@${pkg.version}`,
+    `pnpm add ${PUBLIC_PACKAGE_NAME}`,
     '```',
     '',
   ];

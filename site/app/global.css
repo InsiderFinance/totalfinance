@@ -530,6 +530,12 @@
   .tf-entry-tags dd {
     @apply text-[0.8125rem] leading-6;
   }
+  .tf-entry-concept {
+    @apply mb-4 text-sm text-fd-muted-foreground;
+  }
+  .tf-entry-concept a {
+    @apply text-fd-primary hover:underline;
+  }
   .tf-entry-foot {
     @apply text-xs text-fd-muted-foreground;
   }

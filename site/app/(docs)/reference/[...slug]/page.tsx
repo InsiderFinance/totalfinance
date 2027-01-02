@@ -4,6 +4,7 @@ import { notFound } from 'next/navigation';
 import { CopyButton } from '@/components/code/copy-button';
 import { PageHeader } from '@/components/layout/page-header';
 import { TableOfContents } from '@/components/layout/toc';
+import { ExportHash } from '@/components/reference/export-hash';
 import { KindBadge } from '@/components/reference/kind-badge';
 import { ExportGrid, ReferenceEntries } from '@/components/reference/reference-entries';
 import { referenceIndex, referencePage } from '@/lib/data';
@@ -114,12 +115,13 @@ function EntrypointView({ page }: { page: EntrypointPageData }) {
           </p>
         ) : (
           <>
+            <ExportHash />
             {page.chunk === 0 ? (
               <section
                 aria-label="All exports"
                 className="mb-10 rounded-2xl border border-fd-border p-5"
               >
-                <ExportGrid exports={page.exports} />
+                <ExportGrid exports={page.exports} route={route} />
               </section>
             ) : null}
             <Pagination page={page} />

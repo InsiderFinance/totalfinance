@@ -1,6 +1,6 @@
 # TotalFinance marketing homepage and documentation
 
-The original marketing homepage at `/`, plus the public developer docs: task-first guides, ten live calculators that run the library in the
+The original marketing homepage at `/`, plus the public developer docs: task-first guides, live calculators that run the library in the
 browser, the complete generated API reference, and agent-first surfaces (Markdown twins,
 `llms.txt`, per-domain bundles, a docs MCP endpoint and browser agent tools). It is a static
 Next.js export. The marketing homepage is served at `https://www.totalfinance.io/`; the docs use
@@ -52,9 +52,8 @@ the generated inputs exist).
    per the indexing policy, the route inventory and the calculator catalogue.
 
 The docs describe the version in the public package manifests (`distribution/*/package.json`).
-SDK install commands are unpinned, so they install the latest npm release. The MCP package is not
-on npm yet: `MCP_PUBLISHED_ON_NPM` in `src/agents.ts` keeps every MCP setup on the source build
-until it is set to true.
+SDK install commands are unpinned, so they install the latest npm release. MCP setups run the
+published server with `npx`.
 
 ### Environment
 
@@ -76,7 +75,7 @@ until it is set to true.
 - `docs/guides/*.md` and a few root documents are the single source for the Guides section;
   `scripts/guides.ts` rewrites their repository links and neutralizes links to non-public files.
   Edit the source, never `content/generated/`.
-- `src/playgrounds/`: the ten calculators. Each is a framework-free module that calls public
+- `src/playgrounds/`: the calculators. Each is a framework-free module that calls public
   package APIs and returns a typed `Calculation`. One control schema (`number | select | table |
 data`) drives the form, boundary validation (`src/playgrounds/inputs.ts`), shareable URL state,
   the browser agent-tool schema and the copied TypeScript. The React UI never computes finance.
@@ -97,11 +96,15 @@ data`) drives the form, boundary validation (`src/playgrounds/inputs.ts`), share
   sandbox itself is verified in real browsers (see the spec's completion record).
 - `src/routes.ts`: every route, canonical URL, sitemap entry and Markdown twin. Routes never end in
   a slash and never end in `/index` (see Hosting).
+- **Links to one export.** Publish `/reference/totalfinance/<module>#<export>`. Large modules are
+  split across numbered pages and a new export can move others between them;
+  `components/reference/export-hash.tsx` takes the reader to the current page. A numbered link
+  works only while that page number exists.
+- `src/glossary.ts`: the functions whose reference entry links to an InsiderFinance glossary page.
 - `src/agents.ts`, `lib/agents.ts`, `components/agents/`: **Connect an AI agent**. One model produces
   the exact setup (command, config file, one-click install link) for Claude Code, Claude Desktop,
   Cursor, VS Code, Codex, Windsurf, Gemini CLI and ChatGPT, for each server this build offers: the
-  calculations MCP (local; a source build until `MCP_PUBLISHED_ON_NPM` is true, then a pinned
-  `npx` command), the hosted docs MCP, and hosted calculations only when
+  calculations MCP (local, a pinned `npx` command), the hosted docs MCP, and hosted calculations only when
   `TOTALFINANCE_DOCS_HOSTED_MCP_URL` names an endpoint. The same model renders the home page
   section, `/agents`, the page twins and the MCP section of `llms.txt`. `src/playgrounds/agent.ts`
   maps each calculator to its MCP tool and builds the **Ask your AI agent** prompt from the

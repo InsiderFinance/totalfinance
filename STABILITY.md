@@ -17,12 +17,12 @@ Result envelopes preserve their `assumptions` and `diagnostics`; facade calls ex
 `.explain()`. Refusals are typed `QuantError`s with registered codes. Calculations use only
 caller-supplied data. No component grants brokerage access or live-trading authority.
 
-The 25 source workspaces are private build inputs, not separately installable npm products.
+The source workspaces are private build inputs, not separately installable npm products.
 Browser root/domain imports do not load Node-only transports or MCP. See `SECURITY.md` for
 private reporting and the release changelog for changes. The public semantic-versioning
-stability promise begins at 1.0, not at this first release.
+stability promise begins at 1.0.
 
-SDK 0.1.5 includes the provider-neutral preview research protocol. Independent providers supply
+The SDK includes the provider-neutral preview research protocol. Independent providers supply
 their own availability and access; the InsiderFinance provider/API integration remains private and
 not publicly launched. The optional MCP server is published alongside the SDK at the same version
 (`npx -y @insiderfinance/totalfinance-mcp`).

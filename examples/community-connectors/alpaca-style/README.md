@@ -9,7 +9,7 @@ are supplied per returned page, not registered globally on the provider.
 The source returns protocol2 pages naturally through public SDK imports, using the original query
 on every call and the vendor page token directly. No whole-page duplicate envelope, conditional
 return assertion, private SDK workspace or query-in-cursor bookkeeping. Its own pnpm workspace
-boundary and lock install the explicit local SDK tarball. Registry0.1.4 has no C5 exports.
+boundary and lock install the explicit local SDK tarball.
 
 Prepare the local SDK with `node prepare-sdk.mjs <sdk.tgz>`, then pinned pnpm10.32.0 frozen install,
 build and test. `test.mjs` has a literal independently authored expected-row oracle,04Z/flags/storage

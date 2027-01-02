@@ -26,7 +26,7 @@ describe('package README import guidance', () => {
     const content = readmes.find(({ dir }) => dir === 'cli')!.content;
     expect(content).toContain('behind the `totalfinance` command line');
     expect(content).not.toContain('behind the `@insiderfinance/totalfinance` command line');
-    expect(content).toContain('pnpm add @insiderfinance/totalfinance@');
+    expect(content).toContain('pnpm add @insiderfinance/totalfinance\n');
   });
 
   it('generates portable import guidance and a public guide link for every package', () => {
@@ -44,13 +44,10 @@ describe('package README import guidance', () => {
       expect(content, dir).toContain(
         '](https://github.com/InsiderFinance/totalfinance/blob/main/docs/guides/imports-and-bundles.md)',
       );
-      const manifest = JSON.parse(
-        readFileSync(new URL(`../packages/${dir}/package.json`, import.meta.url), 'utf8'),
-      ) as { version: string };
-      expect(content, dir).toContain(`Source version ${manifest.version}`);
-      expect(content, dir).toContain(`@${manifest.version}`);
+      // No version: a README regenerated before a release must not name one npm does not have yet.
+      expect(content, dir).toContain('```sh\npnpm add @insiderfinance/totalfinance\n```');
+      expect(content, dir).not.toMatch(/(?<![\d.])0\.[1-9]\d*\.\d+/);
       expect(content, dir).not.toContain('@totalfinance/');
-      expect(content, dir).toContain('not a verified npm installation');
     }
   });
 

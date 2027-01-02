@@ -6,7 +6,7 @@ import { heatStep } from '../components/charts/heatmap-chart';
 import { binValues } from '../components/charts/histogram-chart';
 import { playgrounds } from '../src/playgrounds/index';
 import { defaultInput } from '../src/playgrounds/inputs';
-import { formatControl, formatTick, formatValue } from '../src/format';
+import { formatControl, formatTick, formatValue, rangeMessage } from '../src/format';
 import type { Chart as ChartSpec } from '../src/types';
 
 const render = (chart: ChartSpec) => renderToStaticMarkup(<Chart chart={chart} />);
@@ -131,5 +131,12 @@ describe('display formatting', () => {
     expect(formatTick(25000, 'currency', 5000)).toBe('25K');
     expect(formatControl(0.2, 'decimal-percent')).toBe('20%');
     expect(formatControl(0.25, 'years')).toBe('0.25 years');
+  });
+
+  it('tells a reader who typed 5 for 5% which decimals a rate takes', () => {
+    expect(rangeMessage(0.0005, 0.3, 'decimal-percent')).toBe(
+      'Enter a decimal from 0.0005 (0.05%) to 0.3 (30%).',
+    );
+    expect(rangeMessage(1, 30, 'integer')).toBe('Use 1 to 30.');
   });
 });
