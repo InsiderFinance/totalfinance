@@ -17009,13 +17009,13 @@
     "unnameableUnreachable": 0,
     "unnameableForeign": 8,
     "byGuardReachability": {
-      "none": 1194,
+      "none": 1191,
       "no-implementation": 1007,
-      "ambiguous": 310,
+      "ambiguous": 313,
       "direct": 3027,
       "delegated": 2676
     },
-    "ambiguousReachability": 310,
+    "ambiguousReachability": 313,
     "byBoundaryKind": {
       "entry-point": 6575,
       "callback-contract": 1007,
@@ -436958,7 +436958,7 @@
       "inputContract": null,
       "resultContract": "@totalfinance/technical-analysis:AnchoredVwapStream",
       "validators": [],
-      "guardReachability": "none",
+      "guardReachability": "ambiguous",
       "fields": ["AnchoredVwapStream.value"]
     },
     {
@@ -450652,7 +450652,7 @@
       "inputContract": null,
       "resultContract": "@totalfinance/technical-analysis:Out | null",
       "validators": [],
-      "guardReachability": "none"
+      "guardReachability": "ambiguous"
     },
     {
       "id": "@totalfinance/technical-analysis:IndicatorStream#toJSON",
@@ -452962,7 +452962,7 @@
       "inputContract": null,
       "resultContract": "@totalfinance/technical-analysis:Out | null",
       "validators": [],
-      "guardReachability": "none"
+      "guardReachability": "ambiguous"
     },
     {
       "id": "@totalfinance/technical-analysis:LiveStream#peek",

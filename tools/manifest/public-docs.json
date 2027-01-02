@@ -10,7 +10,7 @@
       "historical": 8,
       "migration-evidence": 2
     },
-    "executableFences": 4864,
+    "executableFences": 4865,
     "checkedUnderTruthfulness": 181,
     "checkedUnderVocabulary": 93,
     "shippedNamesWatched": 10420,
@@ -268,7 +268,7 @@
       "class": "generated",
       "owner": "tools/ta-registry-doc.ts",
       "rule": "truthfulness",
-      "codeFences": 0
+      "codeFences": 1
     },
     {
       "path": "docs/guides/ta-live-charts.md",

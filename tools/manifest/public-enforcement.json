@@ -95180,7 +95180,7 @@
           "mutation": "non-finite-element",
           "argumentIndex": 0,
           "verdict": "accepted",
-          "returned": "[null,null,null,null,null,null,1,0,0,0,0,0,0,1,1,1,1,1,1,1,1,1,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,1,1,1,1,1,1,1,1,1,1"
+          "returned": "[null,null,null,null,null,null,1,0,0,0,0,0,0,1,1,1,1,1,1,1,1,1,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,null,null,null,null,n"
         }
       ],
       "fixtureSource": "@totalfinance/technical-analysis:htTrendMode"
@@ -95216,7 +95216,7 @@
           "mutation": "non-finite-element",
           "argumentIndex": 0,
           "verdict": "accepted",
-          "returned": "{\"value\":[null,null,null,null,null,null,1,0,1,1,0,0,0,1,1,1,1,1,1,1,1,1,1,1,1,0,0,0,0,0,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,"
+          "returned": "{\"value\":[null,null,null,null,null,null,1,0,1,1,0,0,0,1,1,1,1,1,1,1,1,1,1,1,1,0,0,0,0,0,null,null,null,null,null,null,nu"
         }
       ]
     },
@@ -97840,7 +97840,7 @@
           "argumentIndex": 0,
           "field": "x",
           "verdict": "accepted",
-          "returned": "{\"value\":[null,null,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,"
+          "returned": "{\"value\":[null,null,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,null,0,null,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,"
         }
       ]
     },
@@ -107870,7 +107870,7 @@
           "argumentIndex": 0,
           "field": "x",
           "verdict": "accepted",
-          "returned": "{\"value\":[null,null,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,"
+          "returned": "{\"value\":[null,null,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,null,0,null,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,"
         }
       ]
     },
@@ -180983,7 +180983,7 @@
           "mutation": "non-finite-element",
           "argumentIndex": 0,
           "verdict": "accepted",
-          "returned": "[null,null,null,null,null,null,1,0,0,0,0,0,0,1,1,1,1,1,1,1,1,1,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,1,1,1,1,1,1,1,1,1,1"
+          "returned": "[null,null,null,null,null,null,1,0,0,0,0,0,0,1,1,1,1,1,1,1,1,1,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,null,null,null,null,n"
         }
       ],
       "undecided": ["empty-series", "no-authoritative-dimension-tested", "non-finite-element"],
@@ -249981,7 +249981,7 @@
           "mutation": "non-finite-element",
           "argumentIndex": 0,
           "verdict": "accepted",
-          "returned": "[null,null,null,null,null,null,1,0,0,0,0,0,0,1,1,1,1,1,1,1,1,1,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,1,1,1,1,1,1,1,1,1,1"
+          "returned": "[null,null,null,null,null,null,1,0,0,0,0,0,0,1,1,1,1,1,1,1,1,1,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,null,null,null,null,n"
         }
       ],
       "undecided": ["empty-series", "no-authoritative-dimension-tested", "non-finite-element"],
@@ -250011,7 +250011,7 @@
           "mutation": "non-finite-element",
           "argumentIndex": 0,
           "verdict": "accepted",
-          "returned": "{\"value\":[null,null,null,null,null,null,1,0,1,1,0,0,0,1,1,1,1,1,1,1,1,1,1,1,1,0,0,0,0,0,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,"
+          "returned": "{\"value\":[null,null,null,null,null,null,1,0,1,1,0,0,0,1,1,1,1,1,1,1,1,1,1,1,1,0,0,0,0,0,null,null,null,null,null,null,nu"
         }
       ],
       "undecided": ["empty-series", "non-finite-element"],
@@ -252237,7 +252237,7 @@
           "argumentIndex": 0,
           "field": "x",
           "verdict": "accepted",
-          "returned": "{\"value\":[null,null,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,"
+          "returned": "{\"value\":[null,null,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,null,0,null,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,"
         }
       ],
       "undecided": ["empty-series", "non-finite-element"],
@@ -260802,7 +260802,7 @@
           "argumentIndex": 0,
           "field": "x",
           "verdict": "accepted",
-          "returned": "{\"value\":[null,null,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,"
+          "returned": "{\"value\":[null,null,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,null,0,null,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,"
         }
       ],
       "undecided": ["empty-series", "non-finite-element"],
