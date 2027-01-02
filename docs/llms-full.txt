@@ -86925,6 +86925,9 @@ with an O(1) form later.
 Flat-series convention: when the average loss over the window is zero (a flat or monotonically
 rising series), TotalFinance returns **100** (the RS → ∞ limit; TradingView's convention). TA-Lib
 emits 0 there and pandas-ta NaN — see `docs/compatibility/talib-differences.md`.
+
+A missing price (`NaN`) makes this and every later value `NaN`, as in `rma` and `atr`. Fill or drop
+the gap first.
 - rsi(input): ArrayLike<number>; default: not declared
 - rsi(parameters)?: import('@insiderfinance/totalfinance/technical-analysis').RsiParameters | undefined; default: not declared
 - rsi(parameters).period?: number; default: not declared — Wilder lookback. Defaults to 14 (TA-Lib and pandas-ta agree); echoed via `.explain()`.
@@ -255831,6 +255834,9 @@ Wilder's RSI (period 14 default, disclosed via `.explain()`).
 Flat-series convention: when the average loss over the window is zero (a flat or monotonically
 rising series), TotalFinance returns **100** (the RS → ∞ limit; TradingView's convention). TA-Lib
 emits 0 there and pandas-ta NaN — see `docs/compatibility/talib-differences.md`.
+
+A missing price (`NaN`) makes this and every later value `NaN`, as in `rma` and `atr`. Fill or drop
+the gap first.
 
 ```typescript
 export declare const rsi: import('@insiderfinance/totalfinance/technical-analysis').Indicator<RsiParameters, number, number>;
