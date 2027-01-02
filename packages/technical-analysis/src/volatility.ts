@@ -903,7 +903,7 @@ class RviStream implements IndicatorStream<number, number> {
     this.negRma = new RmaStream(smoothPeriod);
   }
   next(value: number): number | null {
-    value = Number(value); // `undefined` becomes NaN, which a saved stream can hold.
+    value ??= NaN; // An absent price becomes NaN, which a saved stream can hold.
     this.buf.push(value);
     if (this.buf.length > this.stdevPeriod) this.buf.shift();
     const havePrev = this.prev !== null;

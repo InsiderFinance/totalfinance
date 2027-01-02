@@ -192,7 +192,7 @@ function informationRatioValue(
   if (n === 0) return NaN;
   const active = new Array<number>(n);
   for (let i = 0; i < n; i++) active[i] = returns[i]! - benchmark[i]!;
-  return annualizedRatio(mean(active), standardDeviation(active), n, ppy);
+  return annualizedRatio(active, standardDeviation(active), ppy);
 }
 
 /**

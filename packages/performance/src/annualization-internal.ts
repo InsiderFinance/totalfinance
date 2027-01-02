@@ -6,6 +6,7 @@
  */
 
 import { ensureFiniteWhenPresent, ErrorCode, InputError } from '@totalfinance/core';
+import { mean } from '@totalfinance/math';
 import {
   type AnnualizationOptions,
   DEFAULT_PERIODS_PER_YEAR,
@@ -43,19 +44,25 @@ export function resolveRiskFreeRate(functionName: string, options: SharpeOptions
 }
 
 /**
- * An average return over its spread, annualized, or `NaN` when rounding alone could leave that spread.
+ * The largest spread that rounding alone can leave in returns that do not vary. A ratio over a spread
+ * this small is noise, and comes out near 1e15 instead of undefined.
  *
- * Equal returns rarely average to exactly themselves, so their deviation comes out tiny instead of 0
- * and the ratio enormous. A return is a price ratio minus 1, which is good to about 2ε, and adding up
- * `observations` of them can lose that many ε of their size. A real spread is far larger than both.
+ * Two roundings add up. A return carries up to 8ε: that is two log prices below 8.9 million, each
+ * rounded before they are subtracted, and a price ratio minus 1 carries less. Adding up
+ * `observations` returns can lose that many ε of their average. A real spread is far larger.
  */
+export function roundingSpread(average: number, observations: number): number {
+  return Number.EPSILON * (8 + observations * Math.abs(average));
+}
+
+/** The average of a series over its spread, annualized, or `NaN` when {@link roundingSpread} covers it. */
 export function annualizedRatio(
-  average: number,
+  series: ArrayLike<number>,
   spread: number,
-  observations: number,
   periodsPerYear: number,
 ): number {
-  return spread > Number.EPSILON * (2 + observations * Math.abs(average))
+  const average = mean(series);
+  return spread > roundingSpread(average, series.length)
     ? (average / spread) * Math.sqrt(periodsPerYear)
     : NaN;
 }

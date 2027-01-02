@@ -3,8 +3,8 @@
 '@insiderfinance/totalfinance-mcp': patch
 ---
 
-**`rsi` no longer hides a missing price.** With a `NaN` in the series, every later value used to be finite
-and wrong. It is now `NaN` from the gap on, as `rma`, `ema` and `atr` already were. Complete series give
+**`rsi` no longer hides a missing price.** With a `NaN`, `undefined` or `null` in the series, later values used to
+be finite and wrong. They are now `NaN`, as `rma`, `ema` and `atr` already were. Complete series give
 exactly the same values as before.
 
 The same fix applies to `stochRsi`, `connorsRsi`, `qqe`, `cmo` with `talib: true`, `plusDM`, `minusDM`, `dmi`,

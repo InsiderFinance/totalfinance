@@ -41,11 +41,13 @@ const without =
 const cases: Case[] = [
   { name: 'rsi', indicator: any(ta.rsi) },
   { name: 'rsi, undefined', indicator: any(ta.rsi), spoil: () => undefined },
+  { name: 'rsi, null', indicator: any(ta.rsi), spoil: () => null },
   { name: 'rsi, infinite', indicator: any(ta.rsi), spoil: () => Infinity },
   { name: 'cmo with talib', indicator: any(ta.cmo), parameters: { talib: true } },
   { name: 'stochRsi', indicator: any(ta.stochRsi) },
   { name: 'connorsRsi', indicator: any(ta.connorsRsi) },
   { name: 'connorsRsi, undefined', indicator: any(ta.connorsRsi), spoil: () => undefined },
+  { name: 'connorsRsi, null', indicator: any(ta.connorsRsi), spoil: () => null },
   { name: 'qqe', indicator: any(ta.qqe) },
   { name: 'relativeVolatilityIndex', indicator: any(ta.relativeVolatilityIndex) },
   {
@@ -54,9 +56,11 @@ const cases: Case[] = [
     spoil: () => undefined,
   },
   { name: 'inertia', indicator: any(ta.inertia) },
+  { name: 'inertia, null', indicator: any(ta.inertia), spoil: () => null },
   // `ebsw` does not read the prices before bar 40, so a gap there changes nothing.
   { name: 'ebsw', indicator: any(ta.ebsw), gaps: [40, 120] },
   { name: 'ebsw, undefined', indicator: any(ta.ebsw), spoil: () => undefined, gaps: [40, 120] },
+  { name: 'ebsw, null', indicator: any(ta.ebsw), spoil: () => null, gaps: [40, 120] },
   { name: 'dmi, missing high', indicator: any(ta.dmi), series: bars, spoil: without('high') },
   {
     name: 'dmi, infinite high',
@@ -138,7 +142,7 @@ describe('one missing price', () => {
     for (const saveAfter of [run.gap - 1, run.gap, run.gap + 1, run.gap + 20]) {
       expect(streamed(run, run.gapped, [saveAfter])).toEqual(points);
     }
-    if (run.gap === 0 && typeof run.gapped[0] === 'object') {
+    if (run.gap === 0 && typeof run.series[0] === 'object') {
       expect(() => run.indicator(run.gapped, run.parameters)).toThrow(InputError);
       return;
     }

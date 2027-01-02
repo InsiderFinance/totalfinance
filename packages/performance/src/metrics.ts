@@ -7,7 +7,6 @@ import {
   finiteOrNull,
   ensureKnownKeys,
 } from '@totalfinance/core';
-import { mean } from '@totalfinance/math';
 import { maxDrawdown } from './drawdown.js';
 import { equityCurve } from './returns.js';
 import {
@@ -88,7 +87,7 @@ function sortinoRatioValue(returns: ArrayLike<number>, options: SortinoOptions):
     const below = Math.min(0, returns[i]! - target);
     downSq += below * below;
   }
-  return annualizedRatio(mean(excess), Math.sqrt(downSq / n), n, ppy);
+  return annualizedRatio(excess, Math.sqrt(downSq / n), ppy);
 }
 
 /** Annualized Sortino ratio (downside-deviation-adjusted). */

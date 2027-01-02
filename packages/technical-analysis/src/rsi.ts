@@ -41,7 +41,7 @@ class RsiStream implements IndicatorStream<number, number> {
   }
 
   next(value: number): number | null {
-    value = Number(value); // `undefined` becomes NaN, which a saved stream can hold.
+    value ??= NaN; // An absent price becomes NaN, which a saved stream can hold.
     if (this.prev === null) {
       this.prev = value;
       this.value = null;

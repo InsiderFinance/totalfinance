@@ -29,9 +29,9 @@ import {
   returnsDiagnostics,
 } from './sharpe.js';
 import {
-  annualizedRatio,
   resolvePeriodsPerYear,
   resolveRiskFreeRate,
+  roundingSpread,
 } from './annualization-internal.js';
 
 function requireWindow(window: number, functionName: string): void {
@@ -103,7 +103,11 @@ function rollingSharpeValue(
   for (let i = 0; i < n; i++) excess[i] = returns[i]! - rfPerPeriod;
   const means = rollingMean(excess, window);
   const sds = rollingStandardDeviation(excess, window);
-  return means.map((average, i) => annualizedRatio(average, sds[i]!, window, ppy));
+  const scale = Math.sqrt(ppy);
+  return means.map((average, i) => {
+    const sd = sds[i]!;
+    return sd > roundingSpread(average, window) ? (average / sd) * scale : NaN;
+  });
 }
 
 /** Rolling annualized Sharpe ratio over a trailing window (leading `window − 1` entries are `NaN`). */

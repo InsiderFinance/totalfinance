@@ -9,3 +9,6 @@ and their average, so a very steady series with a real spread keeps its ratio. A
 
 The same fix applies to `rollingSharpe`, `informationRatio`, `sortino`, `autocorrelationAdjustedSharpe` and
 `sharpeStatistics`, and so to the probabilistic and deflated Sharpe ratios.
+
+`rollingSharpe` is `NaN` for a window that does not vary, as before when the deviation was exactly 0.
+`rollingSharpe.explain()` still refuses a series with such a window, and now does so every time.

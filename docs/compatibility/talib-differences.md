@@ -73,8 +73,8 @@ from-scratch Ehlers implementation. (Flagged in the `ebsw` docstring too.)
 
 ## Interior `NaN` (a gap in the feed)
 
-TA-Lib has no single answer for an interior `NaN`. In 0.8.4, `SMA` and `EMA` are `NaN` from the gap on,
-and `RSI` stays at exactly 50. TotalFinance accepts it and gives indicators with a window **pandas' rolling
+TA-Lib has no single answer for an interior `NaN`. In release 0.8.4, `SMA` and `EMA` are `NaN` from the
+gap on, and `RSI` stays at exactly 50. TotalFinance accepts it and gives indicators with a window **pandas' rolling
 semantics: the gap flows through, then the indicator recovers.** A missing print at bar `i` makes the
 output `NaN` for exactly as long as that sample is inside the indicator's window (`period` bars, or
 `period + 1` for indicators that difference against the previous bar), and the values afterwards are
@@ -86,10 +86,11 @@ filter implies. Warmup is never pulled earlier by a gap; a gap inside the warmup
 first value later (`vfi`).
 
 Exponential and Wilder averages do not recover, because each value depends on every price before it.
-These are `NaN` **from the gap on**: `ema`, `rma`, `macd`, `atr`, `adx`, `dmi`, `rsi`, `stochRsi`,
-`connorsRsi`, `qqe`, `relativeVolatilityIndex`, `inertia`, `ebsw`, `klinger` and `kvo`. A gap at the start
-does the same, so drop leading `NaN` values, such as another indicator's warmup, before you pass a series
-to one of these. Fill or drop an interior gap first if you need values after it.
+They are `NaN` **from the gap on**. These include `ema`, `rma`, `macd`, `atr`, `adx`, `dmi`, `rsi`,
+`stochRsi`, `connorsRsi`, `qqe`, `relativeVolatilityIndex`, `inertia`, `ebsw`, `klinger` and `kvo`. A gap at
+the start does the same, so drop leading `NaN` values, such as another indicator's warmup, before you pass
+a series to one of these. (`ebsw` is the exception: it does not read its first `period` prices.) Fill or drop
+an interior gap first if you need values after it.
 
 Do not rely on every output to show a gap. The line and direction of `supertrend`, the flags of `amat`,
 `pMax`, `atrTrailingStop` and `volatilityStop`, and running totals such as `obv` can stay finite after one.

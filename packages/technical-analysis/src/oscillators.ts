@@ -986,7 +986,7 @@ class ConnorsRsiStream implements IndicatorStream<number, number> {
     this.streakRsi = new RsiStream(streakPeriod);
   }
   next(value: number): number | null {
-    value = Number(value); // `undefined` becomes NaN, which a saved stream can hold.
+    value ??= NaN; // An absent price becomes NaN, which a saved stream can hold.
     const pr = this.priceRsi.next(value);
     // streak update
     let roc1: number | null = null;

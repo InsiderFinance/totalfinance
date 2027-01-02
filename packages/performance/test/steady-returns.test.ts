@@ -23,6 +23,12 @@ function returnsFromPrices(rate: number, length: number): number[] {
   return prices.slice(1).map((price, i) => price / prices[i]! - 1);
 }
 
+/** The same growth as differences of log prices, for an asset priced near 50,000. */
+function logReturnsFromPrices(rate: number, length: number): number[] {
+  const logs = Array.from({ length: length + 1 }, (_, i) => Math.log(50_000 * (1 + rate) ** i));
+  return logs.slice(1).map((log, i) => log - logs[i]!);
+}
+
 /** Each ratio as one number. `rollingSharpe` uses a window of the whole series. */
 const ratios: Record<string, (returns: number[], riskFreeRate: number) => number | null> = {
   sharpe: (returns, riskFreeRate) => sharpe(returns, { riskFreeRate }),
@@ -45,6 +51,7 @@ describe.each(Object.entries(ratios))('%s of returns that do not vary', (_, rati
   it.each([
     ['equal returns', (rate: number, length: number) => new Array<number>(length).fill(rate)],
     ['one growth rate, read from prices', returnsFromPrices],
+    ['one growth rate, read from log prices', logReturnsFromPrices],
   ])('is null for %s', (__, series) => {
     const wrong: string[] = [];
     for (const length of LENGTHS) {
@@ -79,6 +86,25 @@ describe('a very steady series keeps its ratio', () => {
     const shortfall = (average / (spread / Math.SQRT2)) * Math.sqrt(252);
     expect(sortino(returns, { targetReturn: average })! / shortfall).toBeCloseTo(1, 4);
   });
+});
+
+it('is null when a fund and its benchmark both grow at a fixed rate', () => {
+  for (const length of LENGTHS) {
+    for (const rate of RATES) {
+      const fund = returnsFromPrices(rate, length);
+      expect(informationRatio(fund, returnsFromPrices(rate / 3, length))).toBeNull();
+    }
+  }
+});
+
+it('rollingSharpe is NaN only for the windows that do not vary', () => {
+  const returns = Array.from({ length: 60 }, (_, i) =>
+    i < 30 ? 0.01 * Math.sin(i * 1.3) : 0.0039,
+  );
+  const values = rollingSharpe(returns, 10);
+  // The first window of ten equal returns ends at index 39.
+  expect(values.slice(9, 39).every(Number.isFinite)).toBe(true);
+  expect(values.slice(39).every(Number.isNaN)).toBe(true);
 });
 
 it('says why three returns of 0.0039 have no Sharpe ratio', () => {

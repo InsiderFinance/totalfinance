@@ -104,8 +104,8 @@ export function sharpeStatistics(
   }
   const sd = standardDeviation(returns);
   const average = mean(excess);
-  // The largest spread that rounding alone can leave: 2ε in a return, and n·ε of their size in the average.
-  const degenerate = !(sd > Number.EPSILON * (2 + n * Math.abs(average)));
+  // Rounding alone can leave this spread: up to 8ε in a return and n·ε of their size in the average.
+  const degenerate = !(sd > Number.EPSILON * (8 + n * Math.abs(average)));
   return {
     sharpe: degenerate ? null : average / sd,
     observations: n,

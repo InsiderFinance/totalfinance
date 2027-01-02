@@ -281,6 +281,7 @@ class EbswStream implements IndicatorStream<number, number> {
     this.bars = bars;
   }
   next(value: number): number | null {
+    value ??= NaN; // An absent price becomes NaN, which a saved stream can hold.
     this.count++;
     if (this.count < this.period) {
       this.value = null;
@@ -308,7 +309,7 @@ class EbswStream implements IndicatorStream<number, number> {
     this.filt0 = this.filt1;
     this.filt1 = filt;
     this.lastHp = hp;
-    this.lastClose = Number(value); // `undefined` becomes NaN, which a saved stream can hold.
+    this.lastClose = value;
     return this.value;
   }
   toJSON(): TechnicalAnalysisSnapshot {
