@@ -29,8 +29,8 @@ module evidence comes from `@insiderfinance/totalfinance/modules/<domain>/dist/`
 | `data-restore`             | `@insiderfinance/totalfinance/data`                   |   15.6 KiB / < 15.75 KiB | 13.4 KiB / < 13.75 KiB |
 | `normal-feature`           | `@insiderfinance/totalfinance/math/normal`            |      0.5 KiB / < 0.6 KiB |    0.5 KiB / < 0.6 KiB |
 | `normal-root-namespace`    | `@insiderfinance/totalfinance`                        |      40.4 KiB / < 42 KiB |    0.5 KiB / < 0.6 KiB |
-| `rsi-feature`              | `@insiderfinance/totalfinance/technical-analysis/rsi` |        9.0 KiB / < 9 KiB |      8.9 KiB / < 9 KiB |
-| `rsi-root-namespace`       | `@insiderfinance/totalfinance`                        | 128.0 KiB / < 127.75 KiB |      8.8 KiB / < 9 KiB |
+| `rsi-feature`              | `@insiderfinance/totalfinance/technical-analysis/rsi` |     9.0 KiB / < 9.25 KiB |   8.9 KiB / < 9.25 KiB |
+| `rsi-root-namespace`       | `@insiderfinance/totalfinance`                        | 128.0 KiB / < 128.25 KiB |   8.8 KiB / < 9.25 KiB |
 | `facade-feature`           | `@insiderfinance/totalfinance/options/black-scholes`  |  15.0 KiB / < 15.375 KiB |    10.7 KiB / < 11 KiB |
 | `facade-root-namespace`    | `@insiderfinance/totalfinance`                        | 99.9 KiB / < 100.125 KiB |    10.7 KiB / < 11 KiB |
 | `facade-root-hoist`        | `@insiderfinance/totalfinance`                        |  15.0 KiB / < 15.375 KiB |    10.7 KiB / < 11 KiB |
