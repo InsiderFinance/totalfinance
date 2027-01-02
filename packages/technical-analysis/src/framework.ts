@@ -27,6 +27,7 @@ import {
   ensureKnownKeys,
 } from '@totalfinance/core';
 import { MAX_TECHNICAL_ANALYSIS_LOOKBACK } from './limits.js';
+import { isMissingInput, skipBar } from './nan-policy.js';
 import {
   SNAPSHOT_ENVELOPE_KEYS,
   SNAPSHOT_SCHEMA_VERSION,
@@ -873,11 +874,14 @@ function cloneSnapshot(snapshot: TechnicalAnalysisSnapshot): TechnicalAnalysisSn
   return JSON.parse(JSON.stringify(snapshot)) as TechnicalAnalysisSnapshot;
 }
 
+/** The snapshot state key of a stream that has not seen a price yet. */
+const WAITING = 'waitingForPrice';
+
 /**
- * Thin delegating wrapper that (a) stamps the schema version onto a stream's snapshot at the facade
- * boundary, so no individual indicator has to manage versioning, and (b) supplies the forming-bar
- * `update` affordance (WS6.1) for every indicator. The batch path (`collect`) uses the raw stream and
- * never pays for either.
+ * Thin delegating wrapper around every indicator's stream, in batch as well. It (a) stamps the schema
+ * version onto a stream's snapshot at the facade boundary, so no individual indicator has to manage
+ * versioning, (b) supplies the forming-bar `update` affordance (WS6.1), and (c) starts the indicator at
+ * the first input that has a price, so the `NaN` warmup of one indicator can feed another.
  */
 class VersionedStream<In, Out> implements LiveStream<In, Out> {
   /** Lazily-captured snapshot of the committed state; invalidated on each `next`. */
@@ -886,11 +890,19 @@ class VersionedStream<In, Out> implements LiveStream<In, Out> {
   constructor(
     private readonly inner: IndicatorStream<In, Out>,
     private readonly restore: (snapshot: TechnicalAnalysisSnapshot) => IndicatorStream<In, Out>,
+    private readonly meta: RuntimeMetadata,
+    /** Whether an input with a price has arrived. Until then, missing ones are warmup. */
+    private started = false,
   ) {}
 
   next(input: In): Out | null {
     // Committing advances the state, so any cached snapshot of the previous committed state is stale.
     this.committed = null;
+    if (!this.started && isMissingInput(input, this.meta.inputs)) {
+      skipBar(this.inner);
+      return null;
+    }
+    this.started = true;
     return this.inner.next(input);
   }
 
@@ -899,6 +911,7 @@ class VersionedStream<In, Out> implements LiveStream<In, Out> {
   }
 
   peek(input: In): Out | null {
+    if (!this.started && isMissingInput(input, this.meta.inputs)) return null;
     // Capture the committed state once (cached until the next commit), then apply `input` to a fresh
     // deep clone so the committed stream is never mutated — the forming-bar value without a repaint.
     if (this.committed === null) this.committed = this.inner.toJSON();
@@ -911,7 +924,8 @@ class VersionedStream<In, Out> implements LiveStream<In, Out> {
     // boundary. The old wrapper merged a `v` field into the flat snapshot and had to police streams
     // that serialized their own `v` — a collision the envelope makes structurally impossible, since
     // indicator state now lives under `state` and cannot reach the envelope's fields.
-    return this.inner.toJSON();
+    const snapshot = this.inner.toJSON();
+    return this.started ? snapshot : { ...snapshot, state: { ...snapshot.state, [WAITING]: true } };
   }
 }
 
@@ -925,7 +939,7 @@ const OHLCV_KEYS = ['open', 'high', 'low', 'close', 'volume'] as const;
  * deliberate hot-path trade-off).
  */
 function validateFirstElement(
-  first: unknown,
+  { first, index }: { first: unknown; index: number },
   kindOf: () => string,
   inputs: IndicatorInputKind,
 ): void {
@@ -939,7 +953,7 @@ function validateFirstElement(
     }
     if (first === null || typeof first !== 'object') {
       throw new InputError(
-        `technicalAnalysis.${kindOf()}: expects OHLC bars ({ high, low, close, … } per element) — bars[0] is ` +
+        `technicalAnalysis.${kindOf()}: expects OHLC bars ({ high, low, close, … } per element) — bars[${index}] is ` +
           `${first === null ? 'null' : typeof first}.`,
         {
           code: ErrorCode.InputWrongType,
@@ -951,7 +965,7 @@ function validateFirstElement(
       const v = (first as Record<string, unknown>)[k];
       if (typeof v !== 'number' || !Number.isFinite(v)) {
         throw new InputError(
-          `technicalAnalysis.${kindOf()}: bars[0].${k} must be a finite number, got ${typeof v === 'number' ? v : v === undefined ? 'undefined' : typeof v}.`,
+          `technicalAnalysis.${kindOf()}: bars[${index}].${k} must be a finite number, got ${typeof v === 'number' ? v : v === undefined ? 'undefined' : typeof v}.`,
           { code: ErrorCode.InputWrongType, context: { field: k } },
         );
       }
@@ -980,7 +994,8 @@ function validateFirstElement(
  * rejected by name; and the first element is shape-checked against the indicator's input kind.
  * Silence was the old failure mode — `rsi("hello")` returned `[null×5]`, `atr(closes)` returned
  * all-NaN — so garbage now throws a typed teaching error instead. Non-finite NUMERIC gaps inside a
- * valid array remain legal and flow through the indicator's own arithmetic as NaN. (See "Interior
+ * valid array remain legal and flow through the indicator's own arithmetic as NaN. Missing values before the
+ * first price are warmup, so the shape check looks at the first element that has one. (See "Interior
  * `NaN`" in `docs/compatibility/talib-differences.md` for which indicators recover.)
  */
 function validateSeries<In>(
@@ -1009,8 +1024,11 @@ function validateSeries<In>(
         );
       }
     }
-    if (input.length > 0 && inputs !== undefined && inputs !== 'series') {
-      validateFirstElement(input[0], kindOf, inputs);
+    if (inputs === 'bars' || inputs === 'pair') {
+      let index = 0;
+      while (index < input.length && isMissingInput(input[index], inputs)) index++;
+      if (index < input.length)
+        validateFirstElement({ first: input[index], index }, kindOf, inputs);
     }
     return;
   }
@@ -1246,17 +1264,18 @@ export function makeIndicator<Params, In, Out>(
     }
   };
   const meta: RuntimeMetadata = { defaults: { ...defaults } };
-  const fn = ((input: ArrayLike<In>, parameters?: Params): Out[] => {
-    const stream = make(resolve(parameters));
+  const run = (stream: IndicatorStream<In, Out>, input: ArrayLike<In>, parameters?: Params) => {
     validateSeries(input, lazyKind(stream), meta.inputs);
-    return collect(stream, input, nan(resolve(parameters))).value;
+    return collect(new VersionedStream(stream, restore, meta), input, nan(resolve(parameters)));
+  };
+  const fn = ((input: ArrayLike<In>, parameters?: Params): Out[] => {
+    return run(make(resolve(parameters)), input, parameters).value;
   }) as Indicator<Params, In, Out>;
   (fn as unknown as Record<symbol, RuntimeMetadata>)[META] = meta;
   fn.explain = (input, parameters) => {
     const stream = make(resolve(parameters));
-    validateSeries(input, lazyKind(stream), meta.inputs);
+    const { value, warmup } = run(stream, input, parameters);
     const kind = lazyKind(stream)();
-    const { value, warmup } = collect(stream, input, nan(resolve(parameters)));
     const supplied: Record<string, unknown> = {};
     for (const [k, v] of Object.entries(resolve(parameters) as Record<string, unknown>)) {
       if (v !== undefined) supplied[k] = v;
@@ -1274,7 +1293,7 @@ export function makeIndicator<Params, In, Out>(
       diagnostics: { warnings: [], warmup },
     };
   };
-  fn.stream = (parameters) => new VersionedStream(make(resolve(parameters)), restore);
+  fn.stream = (parameters) => new VersionedStream(make(resolve(parameters)), restore, meta);
   fn.fromJSON = (snapshot) => {
     checkSnapshotVersion(snapshot);
     // Identity guard: `checkSnapshotVersion` only validates the schema version. A restorer always
@@ -1320,7 +1339,7 @@ export function makeIndicator<Params, In, Out>(
         },
       );
     }
-    return new VersionedStream(stream, restore);
+    return new VersionedStream(stream, restore, meta, snapshot.state[WAITING] !== true);
   };
   return fn;
 }

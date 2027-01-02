@@ -22,6 +22,7 @@ import {
   snapshotOf,
   readSnapshot,
 } from './framework.js';
+import { unlessMissing } from './nan-policy.js';
 import { AtrStream } from './bars.js';
 import { requireInRange, requirePeriod, requirePositive } from './validate.js';
 
@@ -436,6 +437,8 @@ class SwingTrailingStopStream implements IndicatorStream<BarInput, TrailingStopP
   }
   next(bar: BarInput): TrailingStopPoint | null {
     this.tracker.push(bar);
+    // A missing price can hide a swing or a cross, so the side of the market is unknown from there on.
+    this.trend = unlessMissing(this.trend, bar.high + bar.low + bar.close);
     const hi = this.tracker.lastHigh;
     const lo = this.tracker.lastLow;
     if (hi === null || lo === null) {
@@ -443,7 +446,7 @@ class SwingTrailingStopStream implements IndicatorStream<BarInput, TrailingStopP
       return null; // need both rails before a stop exists
     }
     if (!this.started) {
-      this.trend = 1;
+      this.trend = unlessMissing(1, this.trend);
       this.stop = lo;
       this.started = true;
     } else if (this.trend === 1) {
@@ -452,14 +455,14 @@ class SwingTrailingStopStream implements IndicatorStream<BarInput, TrailingStopP
         this.trend = -1;
         this.stop = hi;
       }
-    } else {
+    } else if (this.trend === -1) {
       this.stop = Math.min(this.stop, hi);
       if (bar.close > this.stop) {
         this.trend = 1;
         this.stop = lo;
       }
     }
-    this.value = { stop: this.stop, trend: this.trend };
+    this.value = { stop: unlessMissing(this.stop, this.trend), trend: this.trend };
     return this.value;
   }
   toJSON(): TechnicalAnalysisSnapshot {
@@ -523,7 +526,7 @@ class AtrTrailingStopStream implements IndicatorStream<BarInput, TrailingStopPoi
       this.stop = c - nLoss;
       this.previousClose = c;
       this.started = true;
-      this.value = { stop: this.stop, trend: c > this.stop ? 1 : -1 };
+      this.value = { stop: this.stop, trend: unlessMissing(c > this.stop ? 1 : -1, this.stop) };
       return this.value;
     }
     const prevStop = this.stop;
@@ -534,7 +537,7 @@ class AtrTrailingStopStream implements IndicatorStream<BarInput, TrailingStopPoi
     else if (c > prevStop) this.stop = c - nLoss;
     else this.stop = c + nLoss;
     this.previousClose = c;
-    this.value = { stop: this.stop, trend: c > this.stop ? 1 : -1 };
+    this.value = { stop: this.stop, trend: unlessMissing(c > this.stop ? 1 : -1, this.stop) };
     return this.value;
   }
   toJSON(): TechnicalAnalysisSnapshot {

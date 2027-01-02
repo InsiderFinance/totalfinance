@@ -2,6 +2,27 @@
 
 Auto-generated from `@insiderfinance/totalfinance/technical-analysis` — 351 registered indicators.
 
+## Smooth one indicator with another
+
+Pass the output of one indicator straight into the next. This is a 9-bar average of RSI:
+
+```ts
+import { ema, rsi } from '@insiderfinance/totalfinance/technical-analysis';
+
+const closes = Array.from({ length: 80 }, (_, i) => 100 + 5 * Math.sin(i / 3) + Math.cos(i * 1.7));
+
+const smoothedRsi = ema(rsi(closes, { period: 14 }), { period: 9 });
+
+console.log(smoothedRsi.length); // 80
+console.log(smoothedRsi.findIndex(Number.isFinite)); // 22
+```
+
+RSI starts with 14 `NaN` values, because it needs 14 price changes. The average starts at the first number, so
+there is nothing to trim and the result still lines up with `closes`. In a live stream, `next()` returns `null`
+until RSI is ready, so pass `rsiValue ?? NaN` to the average.
+
+A missing price after the first number is a gap, and an average like this one is `NaN` from there on.
+
 ## transform (14)
 
 | Indicator           | Inputs | Parameters                | Output                         |

@@ -1,6 +1,9 @@
 /**
- * One missing price must show. These indicators feed each change into a running average, so from the
- * gap on they report `NaN`, as `rma` and `atr` do, in batch, streaming and restored streams.
+ * One missing price must show. These indicators feed each change into a running average, or keep a
+ * direction or stop from bar to bar, so from the gap on they report `NaN`, as `rma` and `atr` do, in
+ * batch, streaming and restored streams.
+ *
+ * A number series that starts with missing values has no gap there: see `leading-missing-values.test.ts`.
  */
 
 import { describe, expect, it } from 'vitest';
@@ -91,9 +94,60 @@ const cases: Case[] = [
   },
   { name: 'kvo, missing close', indicator: any(ta.kvo), series: bars, spoil: without('close') },
   { name: 'rma, for comparison', indicator: any(ta.rma), parameters: { period: 14 } },
+  // These compare prices with a line that the gap has made unknown, and used to keep their last answer.
+  ...(['high', 'low', 'close'] as const).flatMap((field): Case[] =>
+    [
+      { name: 'supertrend', indicator: any(ta.supertrend), parameters: { period: 10 } },
+      { name: 'pMax', indicator: any(ta.pMax) },
+      { name: 'volatilityStop', indicator: any(ta.volatilityStop) },
+      { name: 'atrTrailingStop', indicator: any(ta.atrTrailingStop) },
+    ].map((c) => ({
+      ...c,
+      name: `${c.name}, missing ${field}`,
+      series: bars,
+      spoil: without(field),
+    })),
+  ),
+  ...(['high', 'low'] as const).flatMap((field): Case[] =>
+    [
+      { name: 'psar', indicator: any(ta.psar), gaps: [2, 5, 14, 120, 123, 127] },
+      { name: 'psarExt', indicator: any(ta.psarExt), gaps: [2, 5, 14, 120, 123, 127] },
+    ].map((c) => ({
+      ...c,
+      name: `${c.name}, missing ${field}`,
+      series: bars,
+      spoil: without(field),
+    })),
+  ),
+  // The close of the second bar sets the first direction. No later close is used.
+  {
+    name: 'psar, close',
+    indicator: any(ta.psar),
+    series: bars,
+    spoil: without('close'),
+    gaps: [1],
+  },
+  {
+    name: 'psarExt, close',
+    indicator: any(ta.psarExt),
+    series: bars,
+    spoil: without('close'),
+    gaps: [1],
+  },
+  {
+    name: 'archerObv, missing volume',
+    indicator: any(ta.archerObv),
+    series: bars,
+    spoil: without('volume'),
+    gaps: [5, 14, 120],
+  },
+  { name: 'amat', indicator: any(ta.amat) },
+  { name: 'htTrendMode', indicator: any(ta.htTrendMode) },
+  { name: 'crossSignals', indicator: any(ta.crossSignals), parameters: { above: 101, below: 99 } },
 ];
 const runs = cases.flatMap((c) =>
-  (c.gaps ?? GAPS).map((gap) => {
+  // In a number series, a missing first value is warmup.
+  (c.gaps ?? (c.series ? GAPS : GAPS.slice(1))).map((gap) => {
     const { name, indicator, parameters = {}, series = closes, spoil = () => NaN } = c;
     const gapped = series.map((element, i) => (i === gap ? spoil(element) : element));
     return { name, gap, indicator, parameters, series, gapped };
@@ -158,6 +212,55 @@ describe('one missing price', () => {
     expect(points[49]).toEqual({ k: 0, d: 0 });
     for (const point of points.slice(50)) expect(point).toEqual({ k: NaN, d: NaN });
   });
+
+  it('does not turn a gap into a trade: trendSignals', () => {
+    const points = ta.trendSignals([1, 1, NaN, 1, 1]);
+    expect(points.slice(2)).toEqual([
+      { trend: NaN, entry: NaN, exit: NaN },
+      { trend: 1, entry: NaN, exit: NaN },
+      { trend: 1, entry: 0, exit: 0 },
+    ]);
+  });
+
+  it.each([
+    ['longRun', ta.longRun],
+    ['shortRun', ta.shortRun],
+  ])('%s is NaN while it compares with the gap, and then recovers', (_, run) => {
+    const rows = ta.pairs(
+      closes,
+      closes.map((close) => close * 2),
+    );
+    const gapped = rows.map((row, i) => (i === 50 ? { x: row.x, y: NaN } : row));
+    const expected = run(rows, { period: 4 }).map((v, i) => (i === 50 || i === 54 ? NaN : v));
+    expect(run(gapped, { period: 4 })).toEqual(expected);
+  });
+
+  it('elderThermometer keeps its range, and has no average or flags', () => {
+    const points = ta.elderThermometer(
+      bars.map((bar, i) => (i === 120 ? { ...bar, high: NaN } : bar)),
+    );
+    const clean = ta.elderThermometer(bars);
+    points.slice(122).forEach((point, i) => {
+      const { thermo } = clean[122 + i]!;
+      expect(point).toEqual({ thermo, movingAverage: NaN, long: NaN, short: NaN });
+    });
+  });
+
+  it.each(['high', 'low', 'close'] as const)(
+    'swingTrailingStop has no stop or trend from a missing %s on, even before its first stop',
+    (field) => {
+      for (let gap = 1; gap < 60; gap++) {
+        const gapped = bars.map((bar, i) => (i === gap ? { ...bar, [field]: NaN } : bar));
+        for (const strength of [1, 2]) {
+          const points = ta.swingTrailingStop(gapped, { strength });
+          expect(points.slice(0, gap)).toEqual(
+            ta.swingTrailingStop(bars, { strength }).slice(0, gap),
+          );
+          for (const point of points.slice(gap)) expect(point).toEqual({ stop: NaN, trend: NaN });
+        }
+      }
+    },
+  );
 
   it('keeps +DM and −DM when only the close is missing, because they do not use it', () => {
     const gapped = bars.map((bar, i) => (i === 120 ? { ...bar, close: NaN } : bar));

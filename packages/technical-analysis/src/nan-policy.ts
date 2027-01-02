@@ -26,6 +26,8 @@
  * is NaN) and no aligned output may leak an infinity.
  */
 
+import type { BarInput, IndicatorInputKind } from './framework.js';
+
 /** A sample that must never enter a running sum: `NaN` or `±Infinity`. */
 export function isDirtySample(x: number): boolean {
   return !Number.isFinite(x);
@@ -37,6 +39,15 @@ export function isDirtySample(x: number): boolean {
  */
 export function directionalMove(move: number, opposite: number): number {
   return (move > opposite && move > 0 ? move : 0) + (move + opposite) * 0;
+}
+
+/**
+ * `value`, or `NaN` when `basis` is not finite. Every comparison with `NaN` is false, so without this a
+ * missing price reads as "nothing changed" and a trend, flag or stop keeps its last answer. `basis` is
+ * what was compared: one number, or the sum of several.
+ */
+export function unlessMissing(value: number, basis: number): number {
+  return Number.isFinite(basis) ? value : NaN;
 }
 
 /**
@@ -63,4 +74,38 @@ export function dirtyRows(...windows: readonly ArrayLike<number>[]): number {
     if (windows.some((w) => !Number.isFinite(w[i]!))) n++;
   }
   return n;
+}
+
+/**
+ * Is there no price in this input yet? An indicator starts at its first input that has one, as TA-Lib's
+ * Python package does. Another indicator's output begins with `NaN` for its warmup, and that is not a
+ * gap in the prices.
+ *
+ * A bar has no price when its high, low and close are all `NaN`. One with only some of them is a damaged
+ * bar, which the batch call refuses by name. A pair always counts as started, because `divergence` reads
+ * the price while its indicator is still warming up.
+ */
+export function isMissingInput(input: unknown, inputs: IndicatorInputKind | undefined): boolean {
+  if (inputs === 'pair') return false;
+  if (inputs === 'bars') {
+    const { high, low, close } = Object(input) as BarInput;
+    return [high, low, close].every(Number.isNaN);
+  }
+  const value = input ?? NaN;
+  return typeof value === 'number' && !Number.isFinite(value);
+}
+
+const skipCounters = new WeakMap<object, () => void>();
+
+/**
+ * Tell a stream about the bars that were skipped before the first price. For one whose parameters name a
+ * bar by its position, such as `anchoredVwap`'s `anchor`. Kept here, not as a method, because the stream
+ * classes are public.
+ */
+export function onSkippedBar(stream: object, count: () => void): void {
+  skipCounters.set(stream, count);
+}
+
+export function skipBar(stream: object): void {
+  skipCounters.get(stream)?.();
 }

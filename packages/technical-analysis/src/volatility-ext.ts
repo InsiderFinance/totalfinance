@@ -16,6 +16,7 @@ import {
   snapshotOf,
   readSnapshot,
 } from './framework.js';
+import { unlessMissing } from './nan-policy.js';
 import { AtrStream } from './bars.js';
 import { EmaStream, SmaStream } from './moving-averages.js';
 import type { ChannelPoint } from './volatility.js';
@@ -493,8 +494,8 @@ class ElderThermometerStream implements IndicatorStream<BarInput, ElderThermomet
     this.value = {
       thermo,
       movingAverage: m,
-      long: thermo < m * this.longK ? 1 : 0,
-      short: thermo > m * this.shortK ? 1 : 0,
+      long: unlessMissing(thermo < m * this.longK ? 1 : 0, m),
+      short: unlessMissing(thermo > m * this.shortK ? 1 : 0, m),
     };
     return this.value;
   }
@@ -726,7 +727,7 @@ class VolatilityStopStream implements IndicatorStream<BarInput, VolatilityStopPo
       this.trend = 1;
       this.stop = bar.close - offset;
       this.started = true;
-      this.value = { stop: this.stop, trend: this.trend };
+      this.value = { stop: this.stop, trend: unlessMissing(this.trend, this.stop) };
       return this.value;
     }
     if (this.trend === 1) {
@@ -742,7 +743,7 @@ class VolatilityStopStream implements IndicatorStream<BarInput, VolatilityStopPo
         this.stop = bar.close - offset;
       }
     }
-    this.value = { stop: this.stop, trend: this.trend };
+    this.value = { stop: this.stop, trend: unlessMissing(this.trend, this.stop) };
     return this.value;
   }
   toJSON(): TechnicalAnalysisSnapshot {

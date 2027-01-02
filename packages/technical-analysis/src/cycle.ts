@@ -18,6 +18,7 @@ import {
   snapshotOf,
   readSnapshot,
 } from './framework.js';
+import { unlessMissing } from './nan-policy.js';
 import { EmaStream } from './moving-averages.js';
 import { requirePeriod } from './validate.js';
 import { requireStreamParameters } from './stream-validation.js';
@@ -583,7 +584,7 @@ class HtTrendModeStream implements IndicatorStream<number, number> {
     this.prevLead = lead;
     const mode = this.cycleBars > 0 ? 0 : 1;
     if (this.cycleBars > 0) this.cycleBars--;
-    this.value = mode;
+    this.value = unlessMissing(mode, sine);
     return this.value;
   }
   toJSON(): TechnicalAnalysisSnapshot {
