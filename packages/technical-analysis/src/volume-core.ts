@@ -577,7 +577,9 @@ class KlingerStream implements IndicatorStream<BarInput, KlingerPoint> {
       this.value = null;
       return null;
     }
-    const trend = hlc >= this.prevHlc ? 1 : -1;
+    // A missing price gives no direction, and NaN carries that into the averages.
+    const change = hlc - this.prevHlc;
+    const trend = isDirtySample(change) ? NaN : change >= 0 ? 1 : -1;
     const cm = trend === this.prevTrend ? this.prevCm + dm : this.prevDm + dm;
     const vf = cm === 0 ? 0 : volumeOf(bar) * Math.abs(2 * (dm / cm) - 1) * trend * 100;
     this.prevHlc = hlc;

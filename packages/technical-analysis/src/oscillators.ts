@@ -485,7 +485,8 @@ class StochRsiStream implements IndicatorStream<number, StochRsiPoint> {
     const lo = minOf(this.rsiBuf);
     // Flat RSI window: 0/0 resolves to 0, matching pandas-ta's `stochrsi` (measured: 0 on a flat
     // series, 0.4.x) and TA-Lib's STOCHRSI — the same convention `stochastic` uses.
-    const raw = hi === lo ? 0 : ((r - lo) / (hi - lo)) * 100;
+    // `hi` and `lo` skip a NaN, so a missing price must not pass for a flat window.
+    const raw = isDirtySample(r) ? NaN : hi === lo ? 0 : ((r - lo) / (hi - lo)) * 100;
     const k = this.kSma.next(raw);
     if (k === null) {
       this.value = null;

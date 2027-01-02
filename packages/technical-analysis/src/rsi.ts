@@ -13,6 +13,7 @@ import {
   snapshotOf,
   readSnapshot,
 } from './framework.js';
+import { isDirtySample } from './nan-policy.js';
 import { requirePeriod } from './validate.js';
 
 export interface RsiParameters {
@@ -41,15 +42,17 @@ class RsiStream implements IndicatorStream<number, number> {
   }
 
   next(value: number): number | null {
+    const price = Number(value); // An absent price becomes NaN, which a saved stream can hold.
     if (this.prev === null) {
-      this.prev = value;
+      this.prev = price;
       this.value = null;
       return null;
     }
-    const change = value - this.prev;
-    this.prev = value;
-    const gain = change > 0 ? change : 0;
-    const loss = change < 0 ? -change : 0;
+    const change = price - this.prev;
+    this.prev = price;
+    // Both are NaN after a missing price. A bare `change > 0` would count it as no change.
+    const gain = isDirtySample(change) ? NaN : Math.max(change, 0);
+    const loss = gain - change;
     this.count++;
 
     if (!this.seeded) {
@@ -107,6 +110,9 @@ class RsiStream implements IndicatorStream<number, number> {
  * Flat-series convention: when the average loss over the window is zero (a flat or monotonically
  * rising series), TotalFinance returns **100** (the RS → ∞ limit; TradingView's convention). TA-Lib
  * emits 0 there and pandas-ta NaN — see `docs/compatibility/talib-differences.md`.
+ *
+ * A missing price (`NaN`) makes this and every later value `NaN`, as in `rma` and `atr`. Fill or drop
+ * the gap first.
  */
 export const rsi = withBuiltinMetadata(
   makeIndicator<RsiParameters, number, number>(

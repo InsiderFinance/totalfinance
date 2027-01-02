@@ -73,7 +73,8 @@ from-scratch Ehlers implementation. (Flagged in the `ebsw` docstring too.)
 
 ## Interior `NaN` (a gap in the feed)
 
-TA-Lib rejects an interior `NaN` outright. TotalFinance accepts it and gives it **pandas' rolling
+TA-Lib has no single answer for an interior `NaN`. In 0.8.4, `SMA` and `EMA` are `NaN` from the gap on,
+and `RSI` settles on 50. TotalFinance accepts it and gives indicators with a window **pandas' rolling
 semantics: the gap flows through, then the indicator recovers.** A missing print at bar `i` makes the
 output `NaN` for exactly as long as that sample is inside the indicator's window (`period` bars, or
 `period + 1` for indicators that difference against the previous bar), and the values afterwards are
@@ -83,6 +84,11 @@ that recursion across the gap instead of feeding it a `NaN` — feeding it would
 forever — so they resume finite and correct going forward, with the small, permanent offset a held
 filter implies. Warmup is never pulled earlier by a gap; a gap inside the warmup region can push the
 first value later (`vfi`).
+
+Exponential and Wilder averages do not recover. `ema`, `rma`, `rsi`, `atr`, `adx`, `macd` and anything built
+on them are `NaN` **from the gap on**, because each value depends on every price before it. A gap at the
+start does the same, so drop leading `NaN` values, such as another indicator's warmup, before you pass a
+series to one of these. Fill or drop an interior gap first if you need values after it.
 
 ## Hilbert-transform family (approximate)
 

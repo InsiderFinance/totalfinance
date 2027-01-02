@@ -25,6 +25,7 @@ import {
 import { BollingerStream } from './bands.js';
 import { AtrStream } from './bars.js';
 import { EmaStream, RmaStream } from './moving-averages.js';
+import { isDirtySample } from './nan-policy.js';
 import { requireOneOf, requirePeriod, requirePositive, requireAnnualization } from './validate.js';
 import { requireStreamParameters } from './stream-validation.js';
 
@@ -921,8 +922,10 @@ class RviStream implements IndicatorStream<number, number> {
       acc += d * d;
     }
     const std = Math.sqrt(acc / (this.stdevPeriod - 1)); // sample std (pandas-ta convention)
-    const up = value > prev! ? std : 0;
-    const down = value < prev! ? std : 0;
+    // A missing price is neither up nor down. One NaN is enough to make the ratio NaN.
+    const change = value - prev!;
+    const up = isDirtySample(change) ? NaN : change > 0 ? std : 0;
+    const down = change < 0 ? std : 0;
     const pa = this.posRma.next(up);
     const na = this.negRma.next(down);
     if (pa === null || na === null) {
