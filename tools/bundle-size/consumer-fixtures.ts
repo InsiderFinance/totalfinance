@@ -67,9 +67,13 @@ const NAMESPACE_REASON =
 // offsets part of the intrinsic-sensitivity guard and explanatory-IV-message cost.
 // Facade ceilings become 15.375/11 KiB; expert Rollup 3.25/3.125 KiB, coarse 97.75.
 // Expert esbuild remains 5.5 KiB (66 B above the largest measured consumer).
+// Chained indicators and gaps (issue #61, 2027-01-01): every indicator starts at its first price, in
+// batch, streams and saved streams. Installed lean RSI is 9215–9241 B esbuild / 9042–9064 B Rollup, so
+// its ceiling goes from 9 to 9.25 KiB. It now retains one more module, nan-policy.js (231 B minified),
+// which decides what counts as a missing price. No other module is admitted.
 const leanBudgets = {
   normal: 0.6,
-  rsi: 9,
+  rsi: 9.25,
   facade: 15.375,
   expert: 3.25,
   'expert-black76': 3.125,
@@ -99,7 +103,9 @@ const leanBudgets = {
 // American options with dated dividends (2026-12-29): esbuild's coarse root options namespace retains
 // the dated-dividend grid. Node 22.23.2 measured 102,285 B gzip; 97.75 → 100.125 KiB leaves 243 B.
 // The feature import, Rollup and every unrelated-domain exclusion are unchanged.
-const coarseBudgets = { normal: 42, rsi: 127.75, facade: 100.125 } as const;
+// Chained indicators and gaps (issue #61, 2027-01-01): the coarse root TA namespace measured 131,102 B
+// gzip with the start at the first price and the gap checks; 127.75 → 128.25 KiB leaves 226 B.
+const coarseBudgets = { normal: 42, rsi: 128.25, facade: 100.125 } as const;
 
 function calculation(
   canary: Exclude<ConsumerCanary, 'unused' | 'dynamic'>,
@@ -342,7 +348,7 @@ export function allowedConsumerModule(
   if (/^@insiderfinance\/totalfinance\/modules\/core\/dist\//.test(id))
     return !/(?:schema|artifacts|serialization)/.test(id);
   if (fixture.canary === 'rsi') {
-    return /^@insiderfinance\/totalfinance\/modules\/technical-analysis\/dist\/(?:rsi|framework|validate|limits|snapshot-envelope|builtin-metadata|indicator-metadata)\.js$/.test(
+    return /^@insiderfinance\/totalfinance\/modules\/technical-analysis\/dist\/(?:rsi|framework|validate|limits|nan-policy|snapshot-envelope|builtin-metadata|indicator-metadata)\.js$/.test(
       id,
     );
   }
